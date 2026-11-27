@@ -3,67 +3,100 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 12h (pré-remplissage, à valider avec la skill `demarrage`)
+- **Dernière mise à jour** : 27/11 14h30 (démarrage et cadrage terminés)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
 ## Mission
-Transformer le projet d'un élève (goûts, matières, débouché visé, contraintes) en une liste de **formations réelles**, classées de façon transparente et expliquées. Permettre ensuite un classement personnalisé selon les critères que l'élève choisit. C'est la fonction qui apporte de la valeur même sans utilisateurs sur le réseau.
+Transformer le projet d'un élève (niveau, matières, débouché visé, contraintes) en une liste de **formations réelles**, classées de façon transparente et expliquées. Permettre ensuite un classement personnalisé selon les critères que l'élève choisit. C'est la fonction qui apporte de la valeur même sans utilisateurs sur le réseau.
 
 ## Périmètre
-**Je fais** : définition de la taxonomie (C3) avec data, API de recommandation (C5), prompts, calcul du score, interface des résultats et du classement personnalisé, enrichissement des formations par LLM hors ligne (en binôme avec data), évaluation sur des profils types.
+**Je fais** : questionnaire d'orientation (deux parcours : post-bac et master), définition de la taxonomie (C3) avec data, API de recommandation (C5), prompts, calcul du score, interface des résultats et du classement personnalisé, enrichissement des formations par LLM hors ligne (en binôme avec data), évaluation sur des profils types.
 **Je ne fais pas** : l'import des sources (data), les pages communes (front), les comptes et les canaux (social).
 
 ## Je fournis
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
-| C3 Taxonomie, définition | data, front | point 0 | à définir |
-| C5 API de recommandation | front | proposition au point 0, maquette JSON à J0 | à définir |
-| Composants de résultats (`<RecoResults>`, `<SimilarFormations>`…) | front | J1 | à définir |
+| C3 Taxonomie, définition | data, front | point 0 | proposé ([reco/contrats-proposition.md](reco/contrats-proposition.md)) |
+| C5 API de recommandation | front | proposition au point 0, maquette JSON à J0 | proposé (idem) ; maquette à faire (T-REC-04) |
+| Pages `/orientation` (questionnaire) et `/resultats` dans `app/(reco)/` | front | J1 | proposé (idem) |
+| Vitrine `features/reco/index.ts` : `<SimilarFormations>` et ce dont front a besoin | front | J1 (fiche après J2) | à faire |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| data | C1, C2 et un échantillon | J0 | en attente |
-| équipe | Clé API LLM pour l'application | J0 | question d'équipe ouverte |
-| front | Place de la reco dans le parcours de démo | point 0 | en attente |
+| data | C1, C2 et un échantillon, avec les champs utiles au score : niveau d'entrée, type de diplôme, durée, public/privé, alternance, taux d'accès, insertion/réussite si disponible | J0 | en attente (Q-REC-03) |
+| data | Mon Master chargé pour le parcours master | J2 | en attente (Q-REC-04) |
+| data | Accord pour écrire l'étiquetage C3 en Python dans `data/enrichissement/` | J1 | en attente (Q-REC-05) |
+| équipe | Décision : démo en local ou application déployée sur Vercel | point 0 | en attente (Q-REC-01) |
+| front | Variables `LLM_*` dans `web/.env.example` | J0 | en attente (Q-REC-02) |
+| front | Accueil → `/orientation` au lieu du champ texte libre ; liens vers `/etablissements/[id]` | point 0 | en attente (Q-REC-06) |
 | social | Avis agrégés (C8), seulement si utile au classement | après J2 | facultatif |
 
 ## État
-**Fait** : —
-**En cours** : —
+**Fait** : démarrage, entretien de cadrage, propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`.
+**En cours** : T-REC-02 (test de l'API du SSP Cloud), puis T-REC-03 et T-REC-04 avant le point 0.
 **Bloqué** : —
 
 ## Prochaines tâches
-- [ ] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
-- [ ] T-REC-02 · Proposer la taxonomie C3 pour la réunion contrats
-- [ ] T-REC-03 · Proposer C5 (entrée, sortie) et sa maquette JSON
-- [ ] T-REC-04 · Prototype « texte libre → critères structurés » sur 10 profils types
-- [ ] T-REC-05 · Avec data : enrichissement des formations (matières, débouchés)
+- [x] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
+- [ ] T-REC-02 · Tester l'API LLM du SSP Cloud depuis le PC : URL, format (compatible OpenAI ?), sortie JSON forcée, latence, débit, mode « thinking » de Qwen désactivable, modèle d'embeddings disponible. Noter le résultat dans « Choix techniques locaux ». Maintenant, 15 min.
+- [ ] T-REC-03 · Taxonomie C3 v1 complète (~15 domaines, ~60 matières, ~30 familles de métiers, 13 spécialités du bac) pour le point 0
+- [ ] T-REC-04 · Maquette JSON de C5 (3 profils : lycéen data, lycéen santé, M1 ENSAI) dans `docs/equipe/reco/maquettes/`, avant J0
+- [ ] T-REC-05 · Config déclarative du questionnaire à deux parcours, avec la correspondance de chaque réponse vers C3
+- [ ] T-REC-06 · Moteur de score : sous-scores de 0 à 1, poids par défaut, élargissement automatique, données manquantes
+- [ ] T-REC-07 · Route `POST /api/reco` sur la maquette C1/C2 de data, explications par gabarit (J1)
+- [ ] T-REC-08 · Composants `<RecoQuestionnaire>`, `<RecoResults>` (curseurs, recalcul côté client), `<SimilarFormations>` (J1)
+- [ ] T-REC-09 · Script d'étiquetage C3 des formations par LLM dans `data/enrichissement/`, avec l'accord de data (J1 → J2)
+- [ ] T-REC-10 · Interprétation LLM de la phrase de projet, explications LLM, cache (J2)
+- [ ] T-REC-11 · Évaluation : 5 profils écrits à la main, 5 générés par LLM puis relus, script « attendus trouvés dans le top 10 » (J2)
+- [ ] T-REC-12 · Cache des réponses des profils de démo (avant J3)
+- [ ] T-REC-13 · v2 : embeddings multilingual-e5-small et pgvector, si le temps le permet après J2
 
 ## Pistes de départ (propositions à discuter pendant le cadrage)
-- **Chaîne en quatre temps** : le LLM traduit le texte de l'élève en critères structurés (JSON) ; la base sélectionne les formations (filtres SQL et/ou recherche sémantique pgvector) ; un score transparent les classe (pondérations visibles) ; le LLM explique le classement en ne citant que les données récupérées.
+- **Chaîne en quatre temps** : le questionnaire (et le LLM pour la phrase de projet) donne des critères structurés ; la base sélectionne les formations ; un score transparent les classe ; une explication ne cite que les données récupérées.
 - **Jamais d'invention** : une formation ou un chiffre qui ne vient pas de la base ne s'affiche pas.
-- **Classement personnalisé** : pondération de critères explicites, choisis parmi ceux que les données permettent réellement (à vérifier avec data).
-- **Modèles** : famille Claude 5 (par exemple Sonnet 5.5 pour la qualité, Haiku 5.5 pour le coût et la vitesse). À confirmer avec la skill `claude-api` de Claude Code.
 - **Démo** : mettre en cache les réponses des profils de démo pour ne dépendre ni du réseau ni du quota.
 
 ## Choix techniques locaux
-*(À remplir pendant le cadrage.)*
+| Sujet | Choix | Raison |
+|---|---|---|
+| Matching | Réponses du questionnaire → étiquettes C3 et contraintes → filtres SQL → score pondéré transparent. Recherche sémantique (pgvector) en v2 | Sûr pour J1, explicable au jury |
+| Taxonomie C3 | Maison, 3 niveaux : ~15 domaines `dom.*`, ~60 matières `mat.*`, ~30 familles de métiers `met.*`, plus les 13 spécialités du bac `spe.*`. Identifiants texte stables. Étiquetage des formations par LLM hors ligne ; alignement sur ONISEP ou ROME plus tard | On la contrôle entièrement |
+| Saisie | Questionnaire court en **deux parcours** selon la première question « Où en es-tu ? ». Post-bac (lycée, réorientation bac+1/+2 ; Parcoursup) : type de bac, spécialités, matières préférées, domaines d'intérêt, préférences de format (durée, alternance, public/privé), 1-2 phrases de projet pro. Master (bac+3 et plus ; Mon Master) : formation actuelle, discipline, spécialisation visée, métier visé, pro ou recherche, format, phrase de projet. Questions décrites dans un fichier de config, même moteur pour les deux | Un élève ne remplit pas un long texte ; on ne pose pas les mêmes questions à un lycéen et à un M1 |
+| Public pour J2 | Post-bac et master tous les deux | Dépend de Mon Master côté data (Q-REC-04) |
+| LLM | Qwen3.6-35B-A3B (`qwen3-6-35b-moe`) du SSP Cloud de l'ENSAI. Une clé API par membre, dans `web/.env.local`, appel côté serveur uniquement. Client interchangeable dans `features/reco/llm/`. Format de l'API à vérifier (T-REC-02). Voir D-REC-01 | Clé gratuite fournie par l'école |
+| Robustesse | La reco fonctionne sans LLM (explications par gabarit à partir des sous-scores) ; les profils de démo sont en cache | Pas de dépendance au réseau de l'école le jour J |
+| Hypothèse de travail | Démo en local, pas de déploiement (en attente de Q-REC-01) | Préférence de reco ; la clé SSP Cloud est personnelle |
+| Critères | Adéquation au projet (toujours), **sélectivité (prioritaire)**, puis à parts égales : insertion/réussite, public/privé, alternance, durée. Poids par défaut proposés : 3 / 2 / 1 / 1 / 1 / 1 | Préférence exprimée au cadrage |
+| Reclassement | Curseurs de poids ; recalcul instantané côté client, sans rappeler l'API ni le LLM ; explications générées une seule fois par formation | Étape 3 de la démo fluide |
+| Aucun résultat, donnée manquante | Élargissement automatique (format, puis sélectivité, puis domaine voisin) jusqu'à au moins 5 résultats, avec « critère élargi » à l'écran. Donnée manquante : « non renseigné », critère retiré de la moyenne (poids renormalisés), jamais inventée | Jamais d'écran vide, jamais d'invention |
+| Embeddings (v2) | multilingual-e5-small (384 dimensions) calculé hors ligne en Python, requête encodée par le même modèle côté serveur (transformers.js) ; ou modèle d'embeddings du SSP Cloud s'il existe | Gratuit, comprend le français |
+| Évaluation | 10 profils : 5 écrits à la main, 5 générés par LLM puis relus ; 3 à 5 formations ou types attendus chacun ; mesure = attendus trouvés dans le top 10 ; les profils de démo en font partie | Choix du cadrage |
+| Enrichissement | Script Python écrit par reco dans `data/enrichissement/` (accord de data demandé : Q-REC-05) ; sortie `formation_etiquette` chargée par data | S'intègre au pipeline de data |
+| Exposition à front | Vitrine `web/src/features/reco/index.ts` ; composants d'interface shadcn/ui de `web/src/components/ui/` (convention de front) | Front n'importe que depuis la vitrine |
+| Maquettes | Dans `docs/equipe/reco/maquettes/` tant que `web/` n'existe pas, puis `web/src/features/reco/mocks/` | `create-next-app` exige un dossier `web/` vide |
 
 ## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
-- [ ] Approche du matching : filtres et score, recherche sémantique, ou mélange des deux ?
-- [ ] Taxonomie : quels niveaux (domaines, matières, métiers), quelle granularité, quelle source de référence ?
-- [ ] Embeddings pour la recherche sémantique : quel fournisseur, ou un modèle local calculé hors ligne par le pipeline ?
-- [ ] Clé API LLM de l'application : qui la fournit, quel budget, quels modèles ?
-- [ ] Saisie du projet : texte libre, questions guidées, ou les deux ?
-- [ ] Critères du classement personnalisé : lesquels sont disponibles dans les données ?
-- [ ] Évaluation : quels 10 profils types, et quels résultats attendus ?
-- [ ] Que montrer quand il n'y a pas de résultat ou que des données manquent ?
+- [x] Approche du matching : filtres et score, recherche sémantique, ou mélange des deux ? · Réponse : filtres SQL et score pondéré transparent d'abord, recherche sémantique en v2
+- [x] Taxonomie : quels niveaux (domaines, matières, métiers), quelle granularité, quelle source de référence ? · Réponse : taxonomie maison à 3 niveaux (~15 domaines, ~60 matières, ~30 familles de métiers) plus les spécialités du bac, identifiants stables ; alignement ONISEP/ROME plus tard
+- [x] Embeddings pour la recherche sémantique : quel fournisseur, ou un modèle local calculé hors ligne par le pipeline ? · Réponse : modèle local multilingue (multilingual-e5-small) calculé hors ligne, en v2
+- [x] Clé API LLM de l'application : qui la fournit, quel budget, quels modèles ? · Réponse : LLM du SSP Cloud de l'ENSAI (Qwen3.6-35B-A3B), une clé gratuite par membre, utilisation en local
+- [x] Saisie du projet : texte libre, questions guidées, ou les deux ? · Réponse : questionnaire court guidé en deux parcours (post-bac / master) selon le niveau, puis 1-2 phrases de projet pro
+- [x] Critères du classement personnalisé : lesquels sont disponibles dans les données ? · Réponse : sélectivité en priorité, puis insertion/réussite, public/privé, alternance, durée à parts égales ; disponibilité à confirmer avec data (Q-REC-03)
+- [x] Évaluation : quels 10 profils types, et quels résultats attendus ? · Réponse : 5 profils écrits à la main et 5 générés par LLM puis relus, 3 à 5 attendus chacun, mesure dans le top 10
+- [x] Que montrer quand il n'y a pas de résultat ou que des données manquent ? · Réponse : élargir automatiquement en le signalant ; donnée manquante affichée « non renseigné » et non pénalisée
 
 ## Questions aux autres
 *(Format : `- [ ] Q-REC-01 → data · 27/11 14h · question · Besoin pour : J0`)*
+- [ ] Q-REC-01 → tous · 27/11 14h · Démo en local (chacun lance l'app sur son PC avec sa clé LLM du SSP Cloud) ou application déployée sur Vercel comme prévu pour J0, J1 et J4 ? Préférence de reco : local, car la clé de l'école est personnelle et le pitch est une vidéo pré-enregistrée · Besoin pour : point 0
+- [ ] Q-REC-02 → front · 27/11 14h · Dans `web/.env.example`, remplacer `ANTHROPIC_API_KEY` par `LLM_BASE_URL`, `LLM_API_KEY` et `LLM_MODEL` (serveur uniquement, voir D-REC-01) ? · Besoin pour : J0
+- [ ] Q-REC-03 → data · 27/11 14h · Parmi ces champs de C2, lesquels sont réellement disponibles : niveau d'entrée (post-bac / master), type de diplôme, durée, public/privé, alternance possible, taux d'accès, insertion ou réussite ? · Besoin pour : point 0
+- [ ] Q-REC-04 → data · 27/11 14h · Peux-tu charger Mon Master dès J2, en plus de Parcoursup, pour le parcours master du questionnaire ? · Besoin pour : point 0
+- [ ] Q-REC-05 → data · 27/11 14h · D'accord pour que j'écrive l'étiquetage C3 des formations en Python dans `data/enrichissement/`, avec une sortie `formation_etiquette` (formation_id, etiquette_id, poids, source) que tu charges ? · Besoin pour : J1
+- [ ] Q-REC-06 → front · 27/11 14h · Réponse à Q-FRT-03 : la saisie devient un questionnaire court (page reco `/orientation`), puis `/resultats?profil=<encodé>`, chaque résultat renvoyant vers `/etablissements/[id]` (OK pour ta proposition). L'accueil peut-il mener à `/orientation` (bouton, ou ton champ texte comme pré-remplissage de la phrase de projet via `/orientation?projet=…`) ? L'étape 1 de `00-VISION.md` est à ajuster · Besoin pour : point 0
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 14h30 · Démarrage fait : cadrage terminé (questionnaire à deux parcours post-bac / master, score transparent avec sélectivité prioritaire, LLM Qwen du SSP Cloud, reco utilisable sans LLM), propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, décision D-REC-01, 6 questions posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
