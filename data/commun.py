@@ -199,6 +199,14 @@ def domaine_du_site(url: str | None) -> str | None:
     return hote if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", hote) else None
 
 
+# Sites qui ne sont pas ceux d'un établissement (Q-SOC-08, social) : raccourcisseurs de liens, collectivités
+# (tous leurs agents auraient le badge « étudiant vérifié ») et ministère des Armées (l'armée de Terre, pour
+# Saint-Cyr). Jamais retenus comme domaine e-mail, quelle que soit la source (ministère, ROR, ONISEP).
+DOMAINES_EXCLUS = re.compile(
+    r"(^|\.)(bit\.ly|tinyurl\.com|goo\.gl|linktr\.ee|defense\.gouv\.fr"
+    r"|[a-z0-9-]*(agglo|metropole)[a-z0-9-]*\.fr)$")
+
+
 # --- Construction des tables C1, C2 et C4 ------------------------------------------------
 
 def identifiants_officiels(iid: str, officiel: dict) -> set[tuple[str, str, str]]:
@@ -320,7 +328,7 @@ def construire(formations_psup: Iterable[dict], tout_le_ministere: bool = False)
     domaines: dict[str, dict] = {}
     for inst in institutions.values():
         d = domaine_du_site(inst["website"])
-        if d and d not in domaines:
+        if d and d not in domaines and not DOMAINES_EXCLUS.search(d):
             domaines[d] = {"domain": d, "institution_id": inst["id"], "includes_subdomains": True,
                            "audience": "all", "source": "site-web-mesr"}
 
@@ -349,6 +357,8 @@ def construire(formations_psup: Iterable[dict], tout_le_ministere: bool = False)
         }
         identifiants.add((iid, "ror", ror))
         for d in o.get("domains", []):
+            if DOMAINES_EXCLUS.search(d):
+                continue
             domaines.setdefault(d, {"domain": d, "institution_id": iid, "includes_subdomains": True,
                                     "audience": "all", "source": "ror"})
 

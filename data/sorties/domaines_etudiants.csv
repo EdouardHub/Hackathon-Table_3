@@ -1,0 +1,90 @@
+institution_id,institution_name,kind,general_domain,student_domain,mail_servers,checked_on
+uai-9720670w,Campus caraïbéen des arts,art_school,cca-martinique.com,etudiant.cca-martinique.com,10 mail.etudiant.cca-martinique.com.,2026-11-27
+uai-0690185b,ECOLE NATIONALE SUPERIEURE DES BEAUX-ARTS DE LYON,art_school,ensba-lyon.fr,etu.ensba-lyon.fr,1 ASPMX.L.GOOGLE.COM. 10 ALT3.ASPMX.L.GOOGLE.COM. 10 ALT4.ASPMX.L.GOOGLE.COM. 5 ALT1.ASPMX.L.GOOGLE.COM. 5 ALT2.ASPMX.L.GOOGLE.COM.,2026-11-27
+uai-0690185b,ECOLE NATIONALE SUPERIEURE DES BEAUX-ARTS DE LYON,art_school,ensba-lyon.fr,etudiants.ensba-lyon.fr,1 aspmx.l.google.com. 10 aspmx2.googlemail.com. 10 aspmx3.googlemail.com. 10 aspmx4.googlemail.com. 10 aspmx5.googlemail.com. 5 alt1.aspmx.l.google.com. 5 alt2.aspmx.l.google.com.,2026-11-27
+uai-0133231s,École nationale supérieure de la photographie,art_school,ensp-arles.fr,etu.ensp-arles.fr,10 alt3.aspmx.l.google.com. 10 alt4.aspmx.l.google.com. 5 alt1.aspmx.l.google.com. 5 alt2.aspmx.l.google.com.,2026-11-27
+uai-0693735k,École nationale supérieure des arts et techniques du théâtre,art_school,ensatt.fr,etu.ensatt.fr,10 etu-ensatt-fr.mail.protection.outlook.com.,2026-11-27
+uai-0290127f,Brest Business School,business_school,brest-bs.com,student.brest-bs.com,0 student-brestbs-com03c.mail.protection.outlook.com.,2026-11-27
+uai-0630109b,CLERMONT SCHOOL OF BUSINESS (Ex ESC Clermont),business_school,clermont-sb.fr,student.clermont-sb.fr,0 student-clermontsb-fr04b.mail.protection.outlook.com.,2026-11-27
+uai-0922007g,EDC Paris Business School,business_school,edcparis.edu,etudiant.edcparis.edu,5 etudiant-edcparis-edu.mail.protection.outlook.com.,2026-11-27
+uai-0800080c,ESC Amiens - Bachelor Gestion et Marketing,business_school,esc-amiens.com,student.esc-amiens.com,0 student-escamiens-com02i.mail.protection.outlook.com.,2026-11-27
+uai-0752790a,Ecole supérieure libre des sciences commerciales appliquées,business_school,eslsca.fr,etudiant.eslsca.fr,10 etudiant-eslsca-fr.mail.protection.outlook.com.,2026-11-27
+uai-0352710f,Esccot Groupe - EFIP,business_school,groupe-esccot.fr,student.groupe-esccot.fr,0 student-groupeesccot-fr03e.mail.protection.outlook.com.,2026-11-27
+uai-0292082f,ISUGA - École supérieure internationale - CCI Finistère,business_school,isuga.fr,student.isuga.fr,0 student-isuga-fr.mail.protection.outlook.com.,2026-11-27
+uai-0754535x,Schiller International University - Paris Campus,business_school,schiller.edu,students.schiller.edu,5 students-schiller-edu.mail.protection.outlook.com.,2026-11-27
+uai-0490076s,École supérieure des sciences commerciales d'Angers,business_school,essca.eu,etu.essca.eu,0 etu-essca-eu.mail.protection.outlook.com.,2026-11-27
+uai-0690187d,Centrale Lyon,engineering_school,ec-lyon.fr,etu.ec-lyon.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0310120m,"ENS d'électrotechnique, électronique, informatique, hydraulique, télécommunications - Toulouse INP",engineering_school,enseeiht.fr,etu.enseeiht.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0942340h,ESTP – Grande école d’ingénieurs de la construction,engineering_school,estp.fr,eleves.estp.fr,0 eleves-estp-fr.mail.protection.outlook.com.,2026-11-27
+uai-0597060d,IMT Nord Europe,engineering_school,imt-nord-europe.fr,etu.imt-nord-europe.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0942193y,Institut Sup'Biotech de Paris,engineering_school,supbiotech.fr,student.supbiotech.fr,10 416126855.mail.outlook.com.,2026-11-27
+uai-0841205d,Institut Supérieur d'Agriculture Rhône-Alpes,engineering_school,isema.fr,etu.isema.fr,0 etu-isema-fr.mail.protection.outlook.com.,2026-11-27
+uai-0870997l,Institut d'ingénierie informatique de Limoges,engineering_school,3il-ingenieurs.fr,eleves.3il-ingenieurs.fr,10 mx00.1and1.fr. 10 mx01.1and1.fr.,2026-11-27
+uai-0310152x,Institut national des sciences appliquées de Toulouse,engineering_school,insa-toulouse.fr,etud.insa-toulouse.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0600071b,Institut polytechnique UniLaSalle,engineering_school,unilasalle.fr,etu.unilasalle.fr,10 unilasalle-fr.mail.protection.outlook.com.,2026-11-27
+uai-0692353h,Institut supérieur d'agriculture Rhône-Alpes,engineering_school,isara.fr,etu.isara.fr,0 etu-isara-fr.mail.protection.outlook.com.,2026-11-27
+uai-0753559l,Institut supérieur d'électronique de Paris,engineering_school,isep.fr,eleve.isep.fr,10 g50.altospam.com. 50 h08.altospam.net.,2026-11-27
+uai-0312760g,Institut supérieur de l'aéronautique et de l'espace,engineering_school,isae-supaero.fr,student.isae-supaero.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0601223d,Université de technologie de Compiègne,engineering_school,utc.fr,etu.utc.fr,10 pmg-01.utc.fr. 10 pmg-02.utc.fr.,2026-11-27
+ror-00k206f19,École Nationale de la Statistique et de l'Analyse de l'Information,engineering_school,ensai.fr,eleve.ensai.fr,0 eleve-ensai-fr.mail.protection.outlook.com.,2026-11-27
+uai-0311256x,École nationale de l'aviation civile de Toulouse,engineering_school,enac.fr,eleve.enac.fr,10 rsmtp-1.enac.fr. 5 rsmtp-2.enac.fr.,2026-11-27
+uai-0310105w,École nationale supérieure agronomique de Toulouse - Toulouse INP,engineering_school,ensat.fr,etu.ensat.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0860073m,École nationale supérieure de mécanique et d'aérotechnique de Poitiers,engineering_school,ensma.fr,etu.ensma.fr,40 mx1.relay.renater.fr. 40 mx2.relay.renater.fr.,2026-11-27
+uai-0312589w,École nationale supérieure des ingénieurs en arts chimiques et technologiques - Toulouse INP,engineering_school,ensiacet.fr,etu.ensiacet.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0330203s,École nationale supérieure des sciences agronomiques de Bordeaux Aquitaine,engineering_school,agro-bordeaux.fr,etu.agro-bordeaux.fr,10 france.security-mail.net. 20 europe.security-mail.net.,2026-11-27
+uai-0492246a,École supérieure angevine en informatique et productique,engineering_school,esaip.org,etu.esaip.org,0 etu-esaip-org.mail.protection.outlook.com.,2026-11-27
+uai-0641923t,École supérieure des technologies industrielles avancées,engineering_school,estia.fr,etu.estia.fr,0 etu-estia-fr.mail.protection.outlook.com.,2026-11-27
+uai-0442278m,École supérieure du bois,engineering_school,esb-campus.fr,etu.esb-campus.fr,10 vade-mx-fr01.hornetsecurity.com. 10 vade-mx-fr02.hornetsecurity.com. 20 vade-mx-eu-fallback01.hornetsecurity.com. 20 vade-mx-eu-fallback02.hornetsecurity.com.,2026-11-27
+uai-0134009m,Aix-Marseille Université,university,univ-amu.fr,etu.univ-amu.fr,0 etu-univamu-fr02b.mail.protection.outlook.com.,2026-11-27
+uai-0952259p,CY Cergy Paris Université,university,cyu.fr,etu.cyu.fr,10 mxa.relay.renater.fr. 10 mxb.relay.renater.fr. 10 mxc.relay.renater.fr. 10 mxd.relay.renater.fr.,2026-11-27
+uai-0490811r,Facultés libres de l'Ouest,university,uco.fr,etud.uco.fr,0 etud-uco-fr.mail.protection.outlook.com.,2026-11-27
+uai-0851415b,Institut catholique de Vendée,university,ices.fr,etud.ices.fr,1 smtp.google.com.,2026-11-27
+uai-0811293r,Institut national universitaire Jean-François Champollion,university,univ-jfc.fr,etud.univ-jfc.fr,10 mail-in1.univ-jfc.fr.,2026-11-27
+uai-0691774d,Lyon-I université,university,univ-lyon1.fr,etu.univ-lyon1.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0691774d,Lyon-I université,university,univ-lyon1.fr,etudiant.univ-lyon1.fr,10 cisrelais.univ-lyon1.fr. 20 cismrelais.univ-lyon1.fr.,2026-11-27
+uai-0691774d,Lyon-I université,university,univ-lyon1.fr,etudiants.univ-lyon1.fr,10 cisrelais.univ-lyon1.fr. 20 cismrelais.univ-lyon1.fr.,2026-11-27
+uai-0442953w,Nantes Université,university,univ-nantes.fr,etu.univ-nantes.fr,10 mx1.etu.univ-nantes.fr. 10 mx1.relay.renater.fr. 10 mx2.etu.univ-nantes.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0301911p,Nîmes université,university,unimes.fr,etudiant.unimes.fr,0 etudiant-unimes-fr.mail.protection.outlook.com.,2026-11-27
+uai-0755890v,Sorbonne Université,university,sorbonne-universite.fr,etu.sorbonne-universite.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0212296g,Université Bourgogne Europe,university,ube.fr,etu.ube.fr,0 mx1.relay.renater.fr. 0 mx2.relay.renater.fr.,2026-11-27
+uai-0561718n,Université Bretagne Sud,university,univ-ubs.fr,etud.univ-ubs.fr,5 mx1.relay.renater.fr. 5 mx2.relay.renater.fr.,2026-11-27
+uai-0632084y,Université Clermont Auvergne,university,uca.fr,etu.uca.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0062205p,Université Côte d'Azur,university,univ-cotedazur.fr,etu.univ-cotedazur.fr,10 etu-univcotedazur-fr02b.mail.protection.outlook.com.,2026-11-27
+uai-0383546y,Université Grenoble Alpes,university,univ-grenoble-alpes.fr,etu.univ-grenoble-alpes.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0422388t,Université Jean Monnet - Saint-Etienne,university,univ-st-etienne.fr,etu.univ-st-etienne.fr,0 etu-univstetienne-fr02j.mail.protection.outlook.com.,2026-11-27
+uai-0762762p,Université Le Havre Normandie,university,univ-lehavre.fr,etu.univ-lehavre.fr,10 smtp1.univ-lehavre.fr. 5 a-mx1.relay.syrhano.net. 5 b-mx1.relay.syrhano.net.,2026-11-27
+uai-0691775e,Université Lumière - Lyon 2,university,univ-lyon2.fr,etu.univ-lyon2.fr,10 mx.univ-lyon2.fr.,2026-11-27
+uai-0931827f,Université Paris 8,university,univ-paris8.fr,etud.univ-paris8.fr,10 pmg1.univ-paris8.fr. 10 pmg2.univ-paris8.fr. 10 pmg3.univ-paris8.fr.,2026-11-27
+uai-0755976n,Université Paris Cité,university,u-pariscite.fr,etu.u-pariscite.fr,10 etu-upariscite-fr01c.mail.protection.outlook.com.,2026-11-27
+uai-0921204j,Université Paris Nanterre,university,parisnanterre.fr,etudiant.parisnanterre.fr,10 helios.parisnanterre.fr.,2026-11-27
+uai-0941111x,Université Paris-Est Créteil,university,u-pec.fr,etu.u-pec.fr,10 etu-upec-fr01c.mail.protection.outlook.com.,2026-11-27
+uai-0597132g,Université Polytechnique Hauts-de-France,university,uphf.fr,etu.uphf.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0350937d,Université Rennes 2,university,univ-rennes2.fr,etudiant.univ-rennes2.fr,40 mx1.relay.renater.fr. 40 mx2.relay.renater.fr.,2026-11-27
+uai-0730858l,Université Savoie Mont Blanc,university,univ-smb.fr,etu.univ-smb.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0311383k,Université Toulouse - Jean Jaurès,university,univ-tlse2.fr,etu.univ-tlse2.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0490970n,Université d'Angers,university,univ-angers.fr,etud.univ-angers.fr,100 mx1.relay.renater.fr. 100 mx2.relay.renater.fr.,2026-11-27
+uai-0450855k,Université d'Orléans,university,univ-orleans.fr,etu.univ-orleans.fr,20 univ-orleans.in.tmes.trendmicro.eu.,2026-11-27
+uai-0333298f,Université de Bordeaux,university,u-bordeaux.fr,etu.u-bordeaux.fr,10 mta-in01.u-bordeaux.fr. 10 mta-in02.u-bordeaux.fr. 10 mta-in03.u-bordeaux.fr. 10 mta-in04.u-bordeaux.fr.,2026-11-27
+uai-0292473f,Université de Bretagne Occidentale,university,univ-brest.fr,etudiant.univ-brest.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0141408e,Université de Caen Normandie,university,unicaen.fr,etu.unicaen.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-9730429d,Université de Guyane,university,univ-guyane.fr,etu.univ-guyane.fr,0 etu-univguyane-fr02b.mail.protection.outlook.com.,2026-11-27
+uai-9730429d,Université de Guyane,university,univ-guyane.fr,etudiant.univ-guyane.fr,50 mxa.relay.renater.fr. 50 mxb.relay.renater.fr. 50 mxc.relay.renater.fr. 50 mxd.relay.renater.fr.,2026-11-27
+uai-0870669e,Université de Limoges,university,unilim.fr,etu.unilim.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0542493s,Université de Lorraine,university,univ-lorraine.fr,etu.univ-lorraine.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-9760358k,Université de Mayotte,university,univ-mayotte.fr,etudiant.univ-mayotte.fr,1 smtp.google.com.,2026-11-27
+uai-0342490x,Université de Montpellier,university,umontpellier.fr,etu.umontpellier.fr,10 mx1.umontpellier.fr. 10 mx2.umontpellier.fr. 10 mxcloud1.umontpellier.fr.,2026-11-27
+uai-0342569h,Université de Montpellier Paul-Valéry,university,univ-montp3.fr,etu.univ-montp3.fr,0 teti.univ-montp3.fr.,2026-11-27
+uai-0640251a,Université de Pau et des Pays de l'Adour,university,univ-pau.fr,etud.univ-pau.fr,5 mx1.relay.renater.fr. 5 mx2.relay.renater.fr.,2026-11-27
+uai-0660437s,Université de Perpignan Via Domitia,university,univ-perp.fr,etudiant.univ-perp.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0801344b,Université de Picardie Jules Verne,university,u-picardie.fr,etud.u-picardie.fr,10 mx1.u-picardie.fr. 50 mx2.u-picardie.fr.,2026-11-27
+uai-0860856n,Université de Poitiers,university,univ-poitiers.fr,etu.univ-poitiers.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0511296g,Université de Reims Champagne-Ardenne,university,univ-reims.fr,etudiant.univ-reims.fr,10 mx2.univ-reims.fr. 20 mx1.univ-reims.fr.,2026-11-27
+uai-0353074b,Université de Rennes,university,univ-rennes.fr,etudiant.univ-rennes.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0761904g,Université de Rouen Normandie,university,univ-rouen.fr,etu.univ-rouen.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-0673021v,Université de Strasbourg,university,unistra.fr,etu.unistra.fr,1 mx1.relay.renater.fr. 1 mx2.relay.renater.fr.,2026-11-27
+uai-0830766g,Université de Toulon,university,univ-tln.fr,etud.univ-tln.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0370800u,Université de Tours,university,univ-tours.fr,etu.univ-tours.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0651124u,Université de technologie Tarbes Occitanie Pyrénées,university,uttop.fr,etudiant.uttop.fr,10 mx1.relay.renater.fr. 10 mx2.relay.renater.fr.,2026-11-27
+uai-9710585j,Université des Antilles,university,univ-antilles.fr,etu.univ-antilles.fr,50 mx1.relay.renater.fr. 50 mx2.relay.renater.fr.,2026-11-27
+uai-0595964m,Université du Littoral Côte d'Opale,university,univ-littoral.fr,etu.univ-littoral.fr,0 smtp.google.com.,2026-11-27
+uai-0911975c,Université Évry Paris-Saclay,university,univ-evry.fr,etud.univ-evry.fr,0 etud-univevry-fr02c.mail.protection.outlook.com.,2026-11-27

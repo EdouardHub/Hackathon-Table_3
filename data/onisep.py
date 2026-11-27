@@ -19,7 +19,7 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 
-from commun import AUJOURDHUI, domaine_du_site, propre, telecharger_json
+from commun import AUJOURDHUI, DOMAINES_EXCLUS, domaine_du_site, propre, telecharger_json
 
 LICENCE_ODBL = "ODbL 1.0 (Onisep)"
 JEUX_ONISEP = {
@@ -520,7 +520,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
     sup = {"university", "ufr", "iut", "engineering_school", "business_school", "art_school"}
     for h, ids in sorted(partage.items()):
         iid = porteur(ids)
-        if (iid and h not in domaines and not DOMAINES_PARTAGES.search(h)
+        if (iid and h not in domaines and not DOMAINES_PARTAGES.search(h) and not DOMAINES_EXCLUS.search(h)
                 and institutions[iid]["kind"] in sup):
             domaines[h] = {"domain": h, "institution_id": iid, "includes_subdomains": True,
                            "audience": "all", "source": "site-web-onisep"}
