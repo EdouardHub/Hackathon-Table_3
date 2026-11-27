@@ -1,7 +1,7 @@
 import { ExternalLinkIcon, MapIcon } from "lucide-react";
 import Link from "next/link";
 import { AvisMaquette } from "./avis-maquette";
-import { Monogramme } from "./fiche-entete";
+import { CreditMedia, LogoOuMonogramme, PhotoEtablissement } from "./medias";
 import { formaterNombre, formaterTaux, LIBELLE_PLATEFORME, LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT, libelleNiveauSortie } from "@/lib/data/libelles";
 import { statistiques } from "@/lib/data/statistiques";
 import type { FicheEtablissement } from "@/lib/data/types";
@@ -128,8 +128,22 @@ export function OngletEcole({ fiche }: { fiche: FicheEtablissement }) {
                 </div>
               )}
             </dl>
+            {fiche.photo && (
+              <PhotoEtablissement photo={fiche.photo} nom={nomEtablissement(e.name)} className="mt-6 sm:hidden" />
+            )}
+            {fiche.logo && (fiche.logo.attributionRequired || fiche.logo.trademarked) && (
+              <p className="mt-4">
+                <CreditMedia media={fiche.logo} type="logo" />
+                {fiche.logo.trademarked && <span className="text-xs text-muted-foreground"> · {t.fiche.medias.marque}</span>}
+              </p>
+            )}
           </div>
-          <Monogramme etablissement={e} className="hidden size-24 text-2xl sm:flex" />
+          {/* Schéma : le logo (ou la photo de l'établissement) à droite des spécificités. */}
+          {fiche.photo ? (
+            <PhotoEtablissement photo={fiche.photo} nom={nomEtablissement(e.name)} className="hidden w-72 shrink-0 sm:flex" />
+          ) : (
+            <LogoOuMonogramme etablissement={e} logo={fiche.logo} className="hidden size-24 text-2xl sm:flex" />
+          )}
         </div>
       </section>
 

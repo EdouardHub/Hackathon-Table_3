@@ -95,6 +95,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 21h20 · Logos et photos des établissements (C1 v1.1, `institution_media`) : logo dans l'en-tête de la fiche (monogramme en repli), photo dans « Spécificités » avec crédit « auteur · licence » lié à Commons, domaines Wikimedia autorisés pour `next/image`. Affichés dès que data charge la table (PR #72).
 - 27/11 21h · Nom « What'Sup » partout (D-EQ-06). Intitulés harmonisés à l'affichage (`lib/data/intitules.ts` : majuscule, doublons et catégories Parcoursup retirés, option en précision). « Créer un compte » retiré (redondant avec la première connexion de /connexion), fenêtre de compte à un seul bouton. PR #71 et #72 de data (logos, photos) approuvées.
 - 27/11 20h45 · « Créer un compte » dans l'en-tête (visiteur non connecté) et bouton principal « Créer mon compte » dans la fenêtre de compte, vers `/connexion?mode=inscription&suivant=…` (`routes.inscription`) ; social doit lire `mode=inscription` (petite PR proposée). Avis : `<ReviewsSummary>`/`<ReviewsList>` à brancher dès la fusion de la PR #64 de social (Q-SOC-07).
 - 27/11 20h30 · Recherche : classement par pertinence pondérée et tri visible (D-FRT-05), « Niveau actuel ». « ENS » en prépa : l'ENS de Lyon en tête. À signaler à data : l'ENS Paris, Paris-Saclay et Rennes manquent.

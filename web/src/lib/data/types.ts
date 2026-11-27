@@ -89,10 +89,28 @@ export type Formation = {
   insertion?: Insertion | null;
 };
 
+/** Logo ou photo d'un établissement (C1 v1.1, table `institution_media`, Wikimedia Commons). */
+export type MediaEtablissement = {
+  imageUrl: string;
+  /** Page du fichier sur Commons : lien du crédit et de la licence complète. */
+  filePage: string;
+  author: string | null;
+  license: string;
+  /** Vrai : afficher « auteur · licence » avec un lien vers `filePage`. */
+  attributionRequired: boolean;
+  /** Logo déposé comme marque : à afficher tel quel, sans le modifier. */
+  trademarked: boolean;
+  /** Id de la maison mère dont une composante reprend le logo. */
+  inheritedFrom: string | null;
+};
+
 /** Ce que la fiche établissement affiche. */
 export type FicheEtablissement = {
   etablissement: Etablissement;
   parent: Etablissement | null;
   composantes: Etablissement[];
   formations: Formation[];
+  /** Absents si l'établissement n'en a pas (ou si la table n'existe pas encore). */
+  logo?: MediaEtablissement | null;
+  photo?: MediaEtablissement | null;
 };
