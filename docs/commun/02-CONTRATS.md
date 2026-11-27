@@ -13,7 +13,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | ID | Contrat | Fournisseur | Consommateurs | Statut | Version |
 |---|---|---|---|---|---|
 | C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
-| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.1 proposée : `program_outcomes`) | 1.1 |
+| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
 | C3 | Taxonomie (domaines, matières, débouchés) | reco définit, data remplit | data, front | à définir | 0 |
 | C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
 | C5 | API de recommandation | reco | front | à définir | 0 |
@@ -101,7 +101,7 @@ create table public.institution_media (
   - v1.1 · 27/11 20h30 · Edouard (data) · ajout de `institution_media` (logo et photo libres, Wikidata + Commons), demande d'Edouard pour la fiche ; aucune colonne existante ne change.
 
 ### C2 · Formation
-- Fournisseur : data · Consommateurs : reco, front, social · Statut : implémenté ; v1.1 (`program_outcomes`) proposée, relecture de reco demandée · Version : 1.1
+- Fournisseur : data · Consommateurs : reco, front, social · Statut : v1.1 implémenté ; v1.2 (niveau d'entrée, spécialisations après un bac + 5) proposée, relecture de reco et de front demandée · Version : 1.2
 - **Définition** (même migration) :
 
 ```sql
@@ -109,8 +109,9 @@ create table public.programs (
   id                 text primary key,     -- 'psup-25184' (Parcoursup), 'mm-1701347rrjgm' (Mon Master), 'onisep-af112855' (ONISEP) ; regex ^(psup|mm|onisep|demo)-[a-z0-9_-]+$
   institution_id     text not null references public.institutions (id),
   name               text not null,        -- « BUT - Science des données », « Master Mathématiques appliquées, statistique - Science des Données, … »
-  degree_type        text not null,        -- bts | but | licence | licence_pro | cpge | dn_made | deust | master | engineering_degree | school_degree | rncp_title | other
+  degree_type        text not null,        -- bts | but | licence | licence_pro | cpge | dn_made | deust | master | engineering_degree | school_degree | rncp_title | other | specialized_master | master_of_science | specialized_engineering_degree (v1.2)
   level_after_bac    smallint,             -- niveau atteint à la sortie : 2 (BTS), 3 (licence, BUT), 5 (master, ingénieur)
+  entry_level        smallint,             -- v1.2 : niveau minimal pour entrer, en années après le bac ; null = inconnu
   duration_years     numeric(3, 1),
   admission_platform text not null,        -- parcoursup | monmaster | direct (candidature auprès de l'école : formations ONISEP hors Parcoursup)
   is_selective       boolean,              -- true pour tous les masters ; Parcoursup : « formation sélective »
@@ -153,9 +154,19 @@ create table public.program_outcomes (
   - un `id` de formation n'est **jamais réutilisé** ni modifié ;
   - une formation **peut être retirée** quand le référentiel est reconstruit (formation fermée, doublon ONISEP remplacé par sa fiche Parcoursup ou Mon Master) : les tables qui pointent vers `programs(id)` doivent utiliser `on delete set null` (ou `cascade` si la ligne n'a pas de sens sans la formation), sinon le chargement de data est refusé en entier ;
   - mêmes garanties que C1 pour `source`, `license`, `null`, RLS et migrations.
+- **v1.2 · Niveau d'entrée et spécialisations après un bac + 5 (proposée)** : migration `20261127223000_data_niveau_entree.sql`.
+  - **À adapter avant le chargement (front)** : trois valeurs de `degree_type` en plus. `LIBELLE_DIPLOME[f.degreeType]` est appelé avec `.toLowerCase()` dans `web/src/components/recherche/resultats.tsx` : sans libellé, la page de résultats planterait. Data ne charge les nouvelles formations qu'après l'ajout des libellés par front. Le niveau d'entrée, lui, ne casse rien.
+  - Pourquoi : un ingénieur ou un architecte (bac + 5, « grade de master ») qui veut se spécialiser ne cherche pas un M1, mais un M2 à entrée directe, un mastère spécialisé ou un diplôme d'ingénieur spécialisé. Il faut savoir à quel niveau on **entre** dans une formation, pas seulement à quel niveau on en sort.
+  - `entry_level` : niveau minimal pour entrer, en années d'études après le bac. Rempli seulement quand il est sûr, `null` sinon : 0 pour Parcoursup et les BTS, BUT, DN MADE, DEUST de l'ONISEP ; 2 pour une licence professionnelle et le diplôme d'une ENS (après une prépa) ; 3 pour un M1 de Mon Master ; pour une spécialisation, niveau de sortie moins durée (mastère spécialisé bac + 6 en 1 an → 5). Inconnu pour les licences et masters de l'ONISEP et les diplômes d'ingénieur, parce qu'un M2 peut recruter directement en 2e année. Toujours inférieur à `level_after_bac` (contrainte).
+  - Nouveaux types : `specialized_master` (mastère spécialisé, label de la Conférence des grandes écoles, 313), `master_of_science` (Master of Science, 100), `specialized_engineering_degree` (diplôme d'ingénieur spécialisé, 20, dont ceux de l'IFP School, auparavant en `engineering_degree`). Aucun n'est un diplôme national de master. Tous en `admission_platform = 'direct'`, sans statistiques, avec leurs étiquettes ONISEP.
+  - Libellés proposés pour front : « Mastère spécialisé », « Master of Science (MSc) », « Diplôme d'ingénieur spécialisé ». Pour le filtre de niveau, ils relèvent d'un niveau « bac + 5 et plus ».
+  - Usage pour reco : à un profil master `bac_plus_5`, proposer les formations dont `entry_level >= 4`, plutôt que des M1 (`entry_level = 3`).
+  - Manque connu : les M2 à entrée directe (Master ABC de l'ENSTIB, par exemple) sont absents de Mon Master, et l'ONISEP ne nomme pas toujours leur parcours. Ils restent à ajouter.
+  - Maquette : `data/sorties/programmes_specialisation_exemple.csv` (vraies lignes : un mastère spécialisé, un MSc, un ingénieur spécialisé, un BUT, un M1, le diplôme de l'ENS Rennes).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
   - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
+  - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
 
 ### C3 · Taxonomie
 - Définition : reco · Remplissage : data · Consommateurs : front (filtres) · Statut : à définir · Version : 0
