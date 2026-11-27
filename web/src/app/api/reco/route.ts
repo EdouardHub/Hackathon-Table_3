@@ -1,5 +1,6 @@
 import { createSupabaseProgramRepository } from "@/features/reco/engine/supabase-repository";
 import { recommend } from "@/features/reco/engine/recommend";
+import { interpretProject } from "@/features/reco/llm/interpret-project";
 import { parseRecoRequest } from "@/features/reco/request-validation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,7 +23,7 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const repository = createSupabaseProgramRepository(await createClient());
-    return Response.json(await recommend(recoRequest, repository));
+    return Response.json(await recommend(recoRequest, repository, interpretProject));
   } catch (error: unknown) {
     // Détail dans les journaux du serveur seulement ; le client reçoit un message générique.
     console.error("[api/reco] recommandation impossible :", error);
