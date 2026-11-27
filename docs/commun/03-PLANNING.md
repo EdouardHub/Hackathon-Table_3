@@ -7,11 +7,11 @@
 ## Jalons
 | Jalon | Quand | Critère de sortie (vérifiable) |
 |---|---|---|
-| **J0 · Fondations** | ven. ~14 h | Les 4 ont lancé `demarrage` ; C1 à C7 au moins « proposé », C1, C2 et C5 « validé » ; squelette Next.js déployé ; projet Supabase dev créé et accès partagés ; `main` protégée |
-| **J1 · Bout en bout sur maquettes** | ven. ~18 h | Sur l'URL déployée : la fiche d'un vrai établissement de l'échantillon s'affiche ; la connexion par lien e-mail fonctionne ; la reco renvoie un résultat (même maquette) ; un message s'affiche dans un canal |
+| **J0 · Fondations** | ven. ~14 h | Les 4 ont lancé `demarrage` ; C1 à C7 au moins « proposé », C1, C2 et C5 « validé » ; squelette Next.js sur `main`, qui se lance en local et passe la CI ; projet Supabase dev créé et accès partagés ; `main` protégée |
+| **J1 · Bout en bout sur maquettes** | ven. ~18 h | En local, à partir de `main` (`npm run dev` dans `web/`) : la fiche d'un vrai établissement de l'échantillon s'affiche ; la connexion par lien e-mail fonctionne ; la reco renvoie un résultat (même maquette) ; une question reçoit une réponse dans l'espace Social |
 | **J2 · Parcours de démo jouable** | sam. ~0 h | Données France chargées ; reco v1 sur les vraies données ; canal temps réel ; vérification étudiante ; les 5 étapes du parcours de démo passent |
 | **J3 · Gel des fonctionnalités** | sam. ~11 h | Plus aucune nouvelle fonctionnalité : corrections, finitions, données de démo |
-| **J4 · Gel du code** | sam. ~14 h | Base « demo » propre ; production Vercel figée ; pitch répété au moins deux fois ; vidéo de secours de la démo enregistrée |
+| **J4 · Gel du code** | sam. ~14 h | Base « demo » propre ; `main` figée ; vidéo de la démo enregistrée en local à partir de `main` (c'est le support du pitch) ; pitch répété au moins deux fois |
 | **Rendu** | sam. 17 h | Dépôt propre, README à jour, démo devant le jury |
 
 ## Points d'équipe (10 min, debout, avec la skill `point`)
@@ -26,8 +26,10 @@
 - [ ] Heure exacte du rendu et durée réelle (31 h ou 36 h) ?
 - [ ] Règlement : critères du jury, format du rendu, durée de la démo ?
 - [ ] Nom du projet ?
-- [ ] Clé API LLM pour l'application : qui la fournit, quel budget ? (Les abonnements Claude Pro ne donnent pas de clé API.)
-- [ ] Qui crée le projet Supabase (proposition : data) et qui connecte Vercel (il faut qu'Edouard, propriétaire du dépôt, autorise l'application Vercel) ?
+- [x] Clé API LLM pour l'application : qui la fournit, quel budget ? · Réponse : le LLM du SSP Cloud de l'ENSAI, une clé personnelle par membre (D-REC-01).
+- [x] Démo en local ou déployée sur Vercel ? (Q-REC-01) · Réponse : en local, pas de Vercel (D-FRT-02).
+- [ ] Qui crée le projet Supabase (proposition : data) ?
 
 ## Historique des points
 *(Une ligne par point d'équipe : heure, décisions, changements de planning.)*
+- 27/11 16h · Hors point d'équipe : les jalons passent en local, sans Vercel (D-FRT-02), et le LLM est celui du SSP Cloud (D-REC-01). Les critères « URL déployée » de J0, J1 et J4 sont remplacés par « en local à partir de `main` ».
