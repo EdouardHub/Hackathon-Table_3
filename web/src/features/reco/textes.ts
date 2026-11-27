@@ -17,6 +17,10 @@ export const recoTextes = {
       "Pour voir tes formations, tu vas te connecter avec un lien envoyé par e-mail. Tes réponses sont gardées.",
     plusieursChoix: "Plusieurs choix possibles.",
     jusquA: (max: number) => `Jusqu'à ${max} choix.`,
+    lectureFormation: "Lecture de ta formation…",
+    suggere: "suggéré",
+    suggestionsDapres: (formation: string) =>
+      `En tête de liste : nos suggestions d'après « ${formation} ». Coche celles qui te correspondent.`,
     provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
   },
   questions: {

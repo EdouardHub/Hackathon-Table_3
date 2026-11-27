@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 export interface ChoiceOption<T extends string> {
   value: T;
   label: string;
+  /** Repère court affiché dans le bouton et lu avec le libellé (« suggéré ») */
+  badge?: string;
 }
 
 interface BaseProps<T extends string> {
@@ -107,6 +109,16 @@ export function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>) {
             {...ariaProps}
           >
             {option.label}
+            {option.badge && (
+              <span
+                className={cn(
+                  "ml-2 inline-block rounded-full px-2 py-0.5 align-middle text-xs font-medium",
+                  selected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-accent text-accent-foreground",
+                )}
+              >
+                {option.badge}
+              </span>
+            )}
           </button>
         );
       })}
