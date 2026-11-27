@@ -3,12 +3,13 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 12h (pré-remplissage, à valider avec la skill `demarrage`)
+- **Dernière mise à jour** : 27/11 14h (fin du `demarrage`)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
 ## Mission
 Construire le référentiel le plus complet possible des établissements et des formations, et le charger dans la base pour qu'il serve de socle à reco, social et front. « Aucun établissement oublié » doit se **mesurer** : on affiche un taux de couverture par rapport à une liste officielle.
+Une force voulue de l'application : **ne pas oublier les formations discrètes** (par exemple le cinéma après le bac, l'art, l'artisanat, les écoles privées absentes de Parcoursup), pas seulement les grandes filières.
 
 ## Périmètre
 **Je fais** : téléchargement et nettoyage des sources, dédoublonnage, identifiants internes stables, chargement dans Supabase, remplissage de la taxonomie (avec reco), table des domaines e-mail, mesure de couverture, documentation des sources et licences, données de démo du référentiel.
@@ -17,30 +18,39 @@ Construire le référentiel le plus complet possible des établissements et des 
 ## Je fournis
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
-| C1 Établissement | reco, social, front | proposition au point 0, maquette à J0 | à définir |
-| C2 Formation | reco, front | proposition au point 0, maquette à J0 | à définir |
-| C3 Taxonomie, remplissage | reco, front | après validation de la définition par reco | à définir |
-| C4 Domaines e-mail → établissement | social | maquette à J1 | à définir |
+| C1 Établissement | reco, social, front | proposition au point 0, maquette à J0 | proposé (note : [data/contrats-proposition.md](data/contrats-proposition.md)) |
+| C2 Formation | reco, front | proposition au point 0, maquette à J0 | proposé (même note) |
+| C3 Taxonomie, remplissage | reco, front | après validation de la définition par reco | à définir (Q-DAT-01) |
+| C4 Domaines e-mail → établissement | social | maquette à J1 | proposé (même note) |
+| Projet Supabase « dev » | tous | J0 | créé le 27/11 14h (`hackathon-table3-dev`, Paris) ; invitations à envoyer |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| reco | Définition de la taxonomie (C3) | point 0 | en attente |
-| front | Champs affichés sur la fiche établissement | point 0 | en attente |
-| social | Format attendu pour C4 (sous-domaines, plusieurs domaines) | J0 | en attente |
+| reco | Définition de la taxonomie (C3) | point 0 | en attente (Q-DAT-01) |
+| front | Champs affichés sur la fiche établissement | point 0 | reçu : proposition de front (`docs/equipe/front/contrats-proposition.md`), couverte par C1/C2 |
+| social | Format attendu pour C4 (sous-domaines, plusieurs domaines) | J0 | en attente (Q-DAT-02) |
+| équipe | Un 2e profil de démo « formation discrète » | point 0 | en attente (Q-DAT-03) |
 
 ## État
-**Fait** : —
-**En cours** : —
+**Fait** : cadrage du rôle ; `main` protégée (ruleset « Protection de main » actif, fusion en squash uniquement, branches supprimées après fusion) ; projet Supabase dev créé ; propositions C1, C2 et C4 rédigées.
+**En cours** : préparation du point 0 (réunion contrats).
 **Bloqué** : —
+**Pour reprendre** : après le point 0, reporter C1, C2 et C4 dans `docs/commun/02-CONTRATS.md` (skill `contrat`), puis T-DAT-05 (maquette en vraies données).
 
 ## Prochaines tâches
-- [ ] T-DAT-01 · Lancer `demarrage` (entretien de cadrage)
-- [ ] T-DAT-02 · Lancer `bash scripts/proteger-main.sh` (tu es le seul admin du dépôt)
-- [ ] T-DAT-03 · Créer le projet Supabase dev et partager les accès, si l'équipe le valide (question d'équipe dans 03-PLANNING)
-- [ ] T-DAT-04 · Préparer les propositions C1, C2 et C4 pour la réunion contrats
-- [ ] T-DAT-05 · Maquette : environ 50 établissements et 200 formations au format C1/C2 (avant J0)
-- [ ] T-DAT-06 · Pipeline de la première source réelle
+- [x] T-DAT-01 · Lancer `demarrage` (entretien de cadrage)
+- [x] T-DAT-02 · Lancer `bash scripts/proteger-main.sh` (tu es le seul admin du dépôt)
+- [x] T-DAT-03 · Créer le projet Supabase dev · reste à faire à la main : inviter les 3 autres dans l'organisation Supabase (tableau de bord → Organization → Team) et récupérer le mot de passe de la base pour `DATABASE_URL`
+- [ ] T-DAT-04 · Présenter C1, C2 et C4 au point 0, puis les écrire dans `02-CONTRATS.md` avec la skill `contrat`
+- [ ] T-DAT-05 · Maquette en vraies données : ~50 établissements et ~200 formations tirés de Parcoursup (pôle data/stats de la démo + quelques formations discrètes, par exemple l'audiovisuel), au format C1/C2, dans `supabase/seed/`
+- [ ] T-DAT-06 · Migration `supabase/migrations/<horodatage>_data_referentiel.sql` : tables C1, C2, C4, lecture publique (RLS), écriture par la clé service, fonction `institution_for_email`
+- [ ] T-DAT-07 · Pipeline Parcoursup et Mon Master (`data/sources/`), chargement par `data/load.py`
+- [ ] T-DAT-08 · Import ONISEP : formations hors Parcoursup (écoles privées, art, audiovisuel…), domaines et métiers
+- [ ] T-DAT-09 · C4 : domaines e-mail (liste Hipolabs + saisie à la main des établissements de la démo, dont les adresses ENSAI réelles de l'équipe)
+- [ ] T-DAT-10 · Mesure de la couverture (liste du ministère pour les établissements, catalogue ONISEP par domaine pour les formations)
+- [ ] T-DAT-11 · Enrichissement C3 avec reco : étiquettes ONISEP d'abord, LLM hors ligne pour les trous
+- [ ] T-DAT-12 · Couche mondiale ROR (nom, pays, ville, site web), après J2
 
 ## Pistes de départ (propositions à discuter pendant le cadrage)
 - **Identifiants** : un identifiant interne stable, plus une table de correspondance vers les identifiants externes (UAI, ROR, code Parcoursup…). Social rattache les canaux à cet identifiant : il ne doit jamais changer.
@@ -58,21 +68,39 @@ Construire le référentiel le plus complet possible des établissements et des 
   - À vérifier : Hipolabs university-domains-list (domaines web, utile pour C4), Discover Uni (Royaume-Uni), WHED (conditions de réutilisation inconnues), ONISEP (open data formations et métiers).
 
 ## Choix techniques locaux
-*(À remplir pendant le cadrage : outils, format des fichiers intermédiaires, organisation de `data/`.)*
+| Sujet | Choix | Raison |
+|---|---|---|
+| Périmètre | France détaillée d'abord (formations, statistiques), liste mondiale simple via ROR (CC0) après J2 | Le parcours de démo est sur la France (00-VISION) ; la couche mondiale est un import peu coûteux qui peut attendre |
+| Identifiant d'établissement (C1) | Texte tiré de l'identifiant officiel : `uai-<UAI en minuscules>` en France, `ror-<identifiant ROR>` ailleurs. Figé une fois publié, jamais réutilisé. Les autres identifiants (ROR, SIRET, Wikidata, Paysage, ONISEP) vont dans une table de correspondance | Lisible dans les URL et les journaux, identique à chaque relance du pipeline, et social y rattache les canaux |
+| Granularité | Une ligne par lieu de formation (l'UAI que donnent Parcoursup, Mon Master ou l'ONISEP : IUT, UFR, école, lycée pour les BTS et prépas), avec un `parent_id` facultatif vers la maison mère (université) | Fiches et canaux précis ; social peut regrouper par maison mère ; un domaine e-mail posé sur l'université peut valoir pour ses composantes |
+| Couverture | Établissements : part de la liste du ministère « Principaux établissements d'enseignement supérieur » (nom exact du jeu à vérifier). Formations : part du catalogue ONISEP retrouvée dans la base, détaillée par domaine | Un taux facile à expliquer au jury ; le détail par domaine montre que les filières discrètes sont couvertes elles aussi |
+| Sources des formations | Parcoursup et Mon Master (statistiques d'admission) + ONISEP (catalogue large, y compris hors Parcoursup) | Parcoursup seul oublie les écoles privées et beaucoup de formations artistiques ou techniques |
+| Enrichissement (matières, débouchés) | ONISEP d'abord (liens formation → domaine → métier) ; un LLM hors ligne, avec reco, comble les trous ; chaque étiquette garde sa source (`onisep` ou `llm`) | Données validées en priorité, défendables face à la règle « le LLM n'invente jamais » |
+| Doublons | Identifiants officiels d'abord (UAI ↔ ROR via Wikidata ou Paysage) ; ensuite nom normalisé + même ville (rapidfuzz), seulement signalé pour vérification ; jamais de fusion automatique sur le nom seul ; un id fusionné reste valide comme alias | Une fusion ratée casse un canal ; une fusion manquée est seulement un doublon visible |
+| Pipeline | `data/sources/<source>.py` (téléchargement et nettoyage) → `data/build.py` (fusion, identifiants) → `data/load.py` (upsert en Postgres avec psycopg). Environnement géré par `uv` (`data/pyproject.toml`) | Chaque source se relance seule ; tout le pipeline se rejoue d'une commande |
+| Fichiers | Bruts dans `data/raw/`, intermédiaires dans `data/cache/` (tous deux ignorés par Git). Versionnés : scripts, petites sorties et maquette (`supabase/seed/`) | Les fichiers lourds se retéléchargent ; la maquette doit être disponible pour tous |
+| Secrets | `DATABASE_URL` (chaîne de connexion Postgres du projet dev) dans `data/.env`, ignoré par Git | Le chargement passe par une connexion directe, jamais par une clé dans le code |
+| Démo | Pôle data/stats parfait (ENSAI, ENSAE, BUT Science des données, licences MIASHS et maths, Dauphine…) + au moins une filière discrète soignée (proposition : cinéma et audiovisuel après le bac, Q-DAT-03) | Le profil de démo « maths et data » doit tomber juste, et la filière discrète montre la force de la couverture |
+| Projet Supabase dev | `hackathon-table3-dev`, région eu-west-3 (Paris), organisation d'Edouard. URL et clés publiques transmises dans le canal privé de l'équipe, jamais dans Git | Critère J0 ; une seule base partagée pendant le hackathon |
+| Projet « demo » (J4) | À créer au gel du code. Attention : l'offre gratuite de Supabase autorise 2 projets actifs par organisation (à vérifier) et l'organisation en a déjà 2 ; il faudra mettre en pause un projet personnel ou créer le projet ailleurs | Éviter une mauvaise surprise au moment du gel |
 
 ## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
-- [ ] Périmètre : établissements du monde entier en liste simple et formations détaillées pour la France seulement, ou autre découpage ?
-- [ ] Quelle source fait référence pour la liste des établissements français, et comment mesurer la couverture ?
-- [ ] Format de l'identifiant interne (texte lisible, UUID…) et identifiants externes à conserver ?
-- [ ] Organisation du pipeline : un script par source ? Versionner les fichiers produits ou seulement les scripts ? Comment charger dans Supabase ?
-- [ ] Rapprochement des doublons entre sources (même établissement sous deux noms) : quelle règle ?
-- [ ] Enrichissement en matières et débouchés : quelles données, et quelle part par LLM (avec reco) ?
-- [ ] Quels établissements doivent être parfaits pour le parcours de démo ?
-- [ ] Qui crée le projet Supabase (proposition : toi) ?
+- [x] Périmètre : établissements du monde entier en liste simple et formations détaillées pour la France seulement, ou autre découpage ? · Réponse : oui (00-VISION) ; France d'abord, couche mondiale ROR après J2
+- [x] Quelle source fait référence pour la liste des établissements français, et comment mesurer la couverture ? · Réponse : liste du ministère « Principaux établissements d'ESR » pour les établissements ; catalogue ONISEP par domaine pour les formations
+- [x] Format de l'identifiant interne (texte lisible, UUID…) et identifiants externes à conserver ? · Réponse : `uai-…` / `ror-…`, figé une fois publié ; ROR, SIRET, Wikidata, Paysage, ONISEP dans une table de correspondance
+- [x] Organisation du pipeline : un script par source ? Versionner les fichiers produits ou seulement les scripts ? Comment charger dans Supabase ? · Réponse : un script par source, puis build et load ; uv ; upsert psycopg ; on versionne les scripts et les petites sorties
+- [x] Rapprochement des doublons entre sources (même établissement sous deux noms) : quelle règle ? · Réponse : identifiants officiels d'abord, rapprochement par nom seulement signalé, jamais fusionné automatiquement
+- [x] Enrichissement en matières et débouchés : quelles données, et quelle part par LLM (avec reco) ? · Réponse : ONISEP d'abord, LLM pour les trous, source gardée par étiquette
+- [x] Quels établissements doivent être parfaits pour le parcours de démo ? · Réponse : pôle data/stats autour de l'ENSAI, plus au moins une filière discrète (cinéma après le bac, par exemple)
+- [x] Qui crée le projet Supabase (proposition : toi) ? · Réponse : Edouard, fait le 27/11 14h
 
 ## Questions aux autres
 *(Format : `- [ ] Q-DAT-01 → reco · 27/11 14h · question · Besoin pour : J0`)*
+- [ ] Q-DAT-01 → reco · 27/11 14h · Taxonomie C3 : peut-on partir des domaines et sous-domaines de l'ONISEP (déjà reliés aux formations et aux métiers), avec 2 ou 3 niveaux (domaine, matière, métier) ? Préférence de data : oui, parce que l'essentiel des étiquettes viendrait alors de l'ONISEP et pas du LLM · Besoin pour : point 0
+- [ ] Q-DAT-02 → social · 27/11 14h · C4 : une fonction SQL `institution_for_email(email)` fournie par data (elle renvoie l'établissement du domaine le plus long qui correspond, sous-domaines compris, ou null) te convient-elle ? Et un domaine posé sur une université vaut-il aussi pour ses composantes (IUT, UFR) ? Préférence de data : oui aux deux · Besoin pour : J0
+- [ ] Q-DAT-03 → tous · 27/11 14h · Ajoute-t-on au parcours de démo un 2e profil « formation discrète » (par exemple « j'aime filmer » → BTS audiovisuel, licence cinéma, écoles hors Parcoursup) pour montrer qu'aucune filière n'est oubliée ? Préférence de data : oui, en profil secondaire de la vidéo · Besoin pour : point 0
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 14h · `demarrage` fait : cadrage noté, `main` protégée (ruleset actif), projet Supabase dev `hackathon-table3-dev` créé, propositions C1/C2/C4 dans `docs/equipe/data/contrats-proposition.md`, questions Q-DAT-01 à 03 posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
