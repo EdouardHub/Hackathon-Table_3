@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 18h30 (vérification et Q&R codées, PR ouverte)
+- **Dernière mise à jour** : 27/11 19h15 (migrations social appliquées sur dev, démo master choisie)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -36,7 +36,8 @@ Conception détaillée : [social/conception.md](social/conception.md) · Proposi
 ## État
 **Fait** : cadrage du rôle ; conception de l'espace social ; propositions C6, C7 et C8 ; branche `social/connexion-profil` : migration `profiles` (RLS, 17 ans minimum, vue `public_profiles`), pages `/connexion` et `/profil`, route `/auth/confirm`, `getCurrentUser` et `<LoginButton>` exportés. Lint, typage et build (Webpack) passent en local.
 Branche `social/verification-qr` (empilée sur la précédente) : migration `affiliations` (vérification automatique par le domaine de l'adresse de connexion, maison mère et composantes comprises), fonctions `is_verified_for` et `badges_for` ; migration `questions` + `answers` (RLS : tout membre pose, seul un vérifié répond ; temps réel) ; pages `/social/[institutionId]` et `/social/[institutionId]/questions/[questionId]` (réponses en direct, lecture limitée sans compte) ; `<VerifiedBadge>`, `<SocialLink>`, `getBadge` exportés. Les 3 migrations ont été essayées sur la base dev dans une transaction annulée : 20 scénarios sur 20 passent (âge, pseudo, vérification, droit de réponse, confidentialité).
-**En cours** : PR #20 (connexion et profil) puis PR de `social/verification-qr`, en attente de relecture (migrations = fichiers partagés).
+PR #20 et #27 fusionnées ; les 3 migrations social sont **appliquées sur la base dev** (27/11 19h).
+**En cours** : test du parcours complet avec un vrai e-mail (Nassim, `@eleve.ensai.fr`).
 **À ne pas oublier** : les adresses étudiantes de l'ENSAI sont en `@eleve.ensai.fr`. Déjà couvert : data a enregistré `ensai.fr` avec ses sous-domaines, et `institution_for_email('…@eleve.ensai.fr')` renvoie bien `ror-00k206f19` (testé le 27/11 18h40). À revérifier quand data mettra à jour ses domaines.
 **Bloqué** : test de bout en bout impossible tant que la migration n'est pas appliquée sur la base dev, que `http://localhost:3000/**` n'est pas dans les Redirect URLs de Supabase Auth, et que l'envoi d'e-mails n'est pas réglé (l'envoi par défaut de Supabase est très limité).
 
@@ -50,8 +51,9 @@ P0, avant J1 (ven. 18 h) :
 - [x] T-SOC-05 · Connexion par lien magique (`/connexion`, `/auth/confirm`), profil (`/profil`), `getCurrentUser`, `<LoginButton>` dans la vitrine (à tester de bout en bout une fois la migration appliquée)
 - [x] T-SOC-06 · Vérification par domaine via `institution_for_email`, et `getBadge` / `<VerifiedBadge>`
 - [x] T-SOC-07 · Q&R : migration `questions` + `answers`, page `/social/[institutionId]`, réponse officielle réservée aux vérifiés, `<SocialLink>`, réponses en temps réel (scène Léa et Hugo)
-- [ ] T-SOC-08 · Contenu de démo (`is_demo`) : **la démo porte sur la recherche d'un master** (décision d'équipe, 27/11 18h30). Léa, en licence, est *candidate* pour un master ; Hugo, en M1 de ce master, est *vérifié* dans l'établissement. 5 avis et 3 questions répondues sur l'établissement du scénario (à choisir avec front et reco). Bonne illustration des rôles relatifs : Léa est étudiante de sa licence mais candidate pour le master.
-- [ ] T-SOC-08b · Appliquer les migrations social sur la base dev après fusion des PR, puis tester le parcours complet avec un vrai e-mail
+- [ ] T-SOC-08 · Contenu de démo (`is_demo`) : **la démo porte sur la recherche d'un master** (décision d'équipe, 27/11 18h30). Léa, en licence, est *candidate* pour un master ; Hugo, en M1 de ce master, est *vérifié* dans l'établissement. **Master retenu (proposé par data)** : `mm-1701347rrjgm`, Master mathématiques appliquées, statistique · Science des données (Université de Rennes, `uai-0353074b`, domaine `univ-rennes.fr`, taux d'accès 15,45 %). **Hugo est un compte de démo** (`is_demo`), vérifié à Rennes. 3 questions répondues tout de suite ; 5 avis quand la table `reviews` existera (T-SOC-09). Attention au badge : `short_name = 'UNIVRENNES'` (signalé à data dans la relecture de la PR #34). Bonne illustration des rôles relatifs : Léa est étudiante de sa licence mais candidate pour le master.
+- [x] T-SOC-08b · Migrations social appliquées sur la base dev (27/11 19h)
+- [ ] T-SOC-08c · Tester le parcours complet avec un vrai e-mail (connexion, profil, vérification, question, réponse en direct)
 
 P1, avant J2 (sam. 0 h) :
 - [ ] T-SOC-09 · Avis : migration `reviews`, vue `review_aggregates` (C8), `<ReviewsSummary>`, `<ReviewsList>`
@@ -93,10 +95,11 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 - [x] Q-SOC-02 → reco · 27/11 16h · C8 (`review_aggregates` : 4 moyennes, nombre d'avis, rien sous 3 avis) te sert-il de critère de classement ? Les 4 moyennes (`avg_atmosphere`, `avg_teaching`, `avg_support`, `avg_campus`) sont des ressentis de 1 à 5, où 5 est toujours le meilleur · Besoin pour : J2 · Réponse : C8 affiché sur les résultats, pas utilisé dans le score pour J2, car les avis de démo sont fictifs (de reco, 27/11 16h15)
 - [ ] Q-SOC-03 → tous · 27/11 16h · Accès sans connexion : présentation de l'école, formations, avis (synthèse) et quelques Q&R lisibles ; il faut un compte pour lire la suite, pour le Canal, poser une question, voter, donner un avis. Ça vous va (notamment pour la page `/resultats` de reco, qui reste publique) ? · Besoin pour : point 0
 - [ ] Q-SOC-04 → front · 27/11 17h30 · `<LoginButton />` est prêt dans `@/features/social` (composant serveur) : peux-tu l'utiliser dans `SiteHeader` à la place du lien « Se connecter », et faire pointer la modale « J'ai déjà un compte » vers `/connexion?suivant=<page actuelle>` ? · Besoin pour : J1
-- [ ] Q-SOC-05 → data · 27/11 18h30 · Les composantes (IUT, UFR…) n'ont pas de `parent_id` : un étudiant vérifié par l'adresse de son université ne sera donc pas « vérifié » dans l'espace de sa composante. La démo portant sur un master, l'important est que l'établissement du master de la démo soit celui du domaine e-mail (ou relié par `parent_id`). Peux-tu le vérifier pour cet établissement, et renseigner `parent_id` des composantes si tu as le temps ? · Besoin pour : J2
+- [x] Q-SOC-05 → data · 27/11 18h30 · Les composantes (IUT, UFR…) n'ont pas de `parent_id` : un étudiant vérifié par l'adresse de son université ne sera donc pas « vérifié » dans l'espace de sa composante. La démo portant sur un master, l'important est que l'établissement du master de la démo soit celui du domaine e-mail (ou relié par `parent_id`). Peux-tu le vérifier pour cet établissement, et renseigner `parent_id` des composantes si tu as le temps ? · Besoin pour : J2 · Réponse : réglé, 190/197 IUT et 457/471 UFR rattachés à leur université (de data, 27/11 17h45)
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 19h15 · PR #27 fusionnée après la correction demandée par data (`on delete set null`) ; migrations `affiliations` et `questions` appliquées sur dev. PR #34 (C1, C2, C4 v1) relue et approuvée. Démo : master `mm-1701347rrjgm` (Rennes), Hugo compte de démo. Appli lancée en local pour le test réel.
 - 27/11 18h40 · PR #24 (C9) relue et approuvée ; paramètre de `/connexion` donné à front : `suivant` (chemin interne). Démo : recherche d'un master (T-SOC-08 et Q-SOC-05 mis à jour). Adresses ENSAI `@eleve.ensai.fr` : déjà reconnues.
 - 27/11 18h30 · Code : affiliations et vérification automatique par domaine, badges contextuels, Q&R avec réponses en temps réel. Migrations essayées sur la base dev dans une transaction annulée (20/20). Connexion à la base vérifiée (`supabase/.env.local`), Redirect URLs Supabase vérifiées. Q-SOC-05 posée à data (`parent_id` des IUT).
 - 27/11 17h30 · Code : migration `profiles`, connexion par lien magique, création du profil (pseudo, date de naissance, 17 ans minimum), `getCurrentUser`, `<LoginButton>`. Node installé sur le Mac de Nassim. Réponses reçues à Q-SOC-01 (front) et Q-SOC-02 (reco) ; Q-SOC-04 posée à front.
