@@ -1,5 +1,6 @@
 import { ChevronDownIcon, ExternalLinkIcon } from "lucide-react";
 import { Pastilles } from "@/components/navigation/onglets";
+import { SimilarFormations } from "@/features/reco";
 import Link from "next/link";
 import {
   formaterDuree,
@@ -177,6 +178,8 @@ export function OngletFormations({
           </details>
         );
       })}
+      {/* C5 v1.3 (reco) : formations proches dans d'autres établissements, pour la formation mise en avant. */}
+      {selectionnee && <SimilarFormations programId={selectionnee.id} className="mt-6" />}
     </section>
   );
 }
