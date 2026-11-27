@@ -6,8 +6,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = {
-  /** Table surveillée : « answers » sur la page d'une question, « questions » sur la liste. */
-  table: "answers" | "questions";
+  /** Table surveillée : « answers » sur la page d'une question, « questions » sur la liste, « channel_messages » dans le Canal. */
+  table: "answers" | "questions" | "channel_messages";
   /** Filtre Realtime, ex. `question_id=eq.<uuid>` ou `institution_id=eq.uai-…`. */
   filtre: string;
 };

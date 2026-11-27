@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { FicheOnglets } from "@/components/etablissement/fiche-onglets";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
+import { OngletCanal } from "@/features/social/components/onglet-canal";
 import { QuestionCard } from "@/features/social/components/question-card";
 import { QuestionForm } from "@/features/social/components/question-form";
 import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
@@ -61,7 +62,14 @@ export default async function SocialPage({ params, searchParams }: PageProps<"/s
         <SocialSubTabs institutionId={espace.id} actif={onglet} />
 
         {onglet === "faq" && <p className="text-base text-muted-foreground">{textes.faqBientot}</p>}
-        {onglet === "canal" && <p className="text-base text-muted-foreground">{textes.canalBientot}</p>}
+        {onglet === "canal" && (
+          <OngletCanal
+            institutionId={espace.id}
+            chemin={chemin}
+            utilisateurId={utilisateur?.id ?? null}
+            profilComplet={Boolean(utilisateur?.profileComplete)}
+          />
+        )}
         {onglet === "questions" && (
           <OngletQuestions
             institutionId={espace.id}
