@@ -7,6 +7,8 @@ import { recommend } from "@/features/reco/engine/recommend";
 import { createSupabaseProgramRepository } from "@/features/reco/engine/supabase-repository";
 import { interpretProject } from "@/features/reco/llm/interpret-project";
 import { PROFILE_PARAM, decodeProfile, resultsHref } from "@/features/reco/profile-url";
+import type { ResultReviews } from "@/features/reco/reviews/review-summaries";
+import { readResultReviews } from "@/features/reco/reviews/supabase-reviews";
 import { recoTextes } from "@/features/reco/textes";
 import type { RecoRequest, RecoResponse } from "@/features/reco/types";
 import { getCurrentUser } from "@/features/social";
@@ -28,6 +30,17 @@ async function loadRecommendation(request: RecoRequest): Promise<RecoResponse | 
   } catch (error: unknown) {
     console.error("[resultats] recommandation impossible :", error);
     return null;
+  }
+}
+
+/** Avis vérifiés des résultats (C8, T-REC-16) : affichage seulement ; sans eux, la page s'affiche quand même. */
+async function loadReviews(response: RecoResponse): Promise<Record<string, ResultReviews>> {
+  if (response.meta.isMock || response.results.length === 0) return {};
+  try {
+    return await readResultReviews(await createClient(), response.results);
+  } catch (error: unknown) {
+    console.warn("[resultats] avis vérifiés indisponibles :", error instanceof Error ? error.message : error);
+    return {};
   }
 }
 
@@ -64,13 +77,14 @@ export default async function ResultatsPage({ searchParams }: ResultatsPageProps
   if (!response) {
     return <Message title={t.indisponibleTitre} text={t.indisponible} linkLabel={t.modifier} />;
   }
+  const reviews = await loadReviews(response);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 md:py-16">
       <h1 className="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">{t.titre}</h1>
       <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">{t.intro}</p>
       <div className="mt-10">
-        <RecoResultsView response={response} />
+        <RecoResultsView response={response} reviews={reviews} />
       </div>
       <Link href="/orientation" className={buttonVariants({ variant: "outline", className: "mt-10" })}>
         {t.modifier}

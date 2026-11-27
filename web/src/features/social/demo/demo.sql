@@ -1,0 +1,158 @@
+-- Social · contenu de démo (T-SOC-08). Tout est marqué is_demo : badge « Démo » dans l'interface.
+--
+-- Scénario (décision d'équipe du 27/11) : Léa, en L3 MIASHS à Rennes 2, est candidate pour le
+-- Master Mathématiques appliquées, statistique (Université de Rennes, mm-1701347rrjgm). Dans l'espace
+-- de Rennes, elle est « Candidat » ; Hugo, en M1 de ce master, y est « Étudiant vérifié » et lui répond.
+-- L'espace contient déjà 3 questions répondues et, si la table reviews existe (PR #64), 5 avis.
+--
+-- Relançable : il supprime puis recrée les comptes de démo, avec tout ce qu'ils ont écrit (y compris
+-- la question posée par Léa pendant une démo). Il ne touche à aucun autre compte.
+--
+-- Lancer depuis la racine du dépôt, avec supabase/.env.local (SUPABASE_DB_URL, SOCIAL_DEMO_PASSWORD) :
+--   set -a; . supabase/.env.local; set +a
+--   psql "$SUPABASE_DB_URL" -v mdp="$SOCIAL_DEMO_PASSWORD" -f web/src/features/social/demo/demo.sql
+-- Connexion pendant la démo : lea.demo@example.com ou hugo.demo@example.com, avec ce mot de passe.
+-- Les adresses sont en example.com (domaine réservé) : aucun e-mail ne part, personne de réel n'est visé.
+
+\set ON_ERROR_STOP on
+\if :{?mdp}
+\else
+  \echo 'Mot de passe manquant : ajoute -v mdp="$SOCIAL_DEMO_PASSWORD" (voir l''en-tête du fichier).'
+  \quit
+\endif
+
+begin;
+
+create temp table demo_comptes (
+  id          uuid primary key,
+  email       text not null,
+  pseudo      text not null,
+  naissance   date not null,
+  couleur     text,
+  icone       text
+) on commit drop;
+
+insert into demo_comptes values
+  ('de000000-0000-4000-8000-000000000001', 'lea.demo@example.com',    'Lea.L3',     '2004-03-12', 'violet',    'livre'),
+  ('de000000-0000-4000-8000-000000000002', 'hugo.demo@example.com',   'Hugo_SDSE',  '2002-09-27', 'vert',      'science'),
+  ('de000000-0000-4000-8000-000000000003', 'camille.demo@example.com','Camille.M2', '2001-06-04', 'turquoise', 'code'),
+  ('de000000-0000-4000-8000-000000000004', 'yanis.demo@example.com',  'Yanis_stat', '2002-01-19', 'orange',    null),
+  ('de000000-0000-4000-8000-000000000005', 'ines.demo@example.com',   'Ines.data',  '2001-11-30', 'rose',      'fusee'),
+  ('de000000-0000-4000-8000-000000000006', 'theo.demo@example.com',   'Theo-M1',    '2002-04-08', 'bleu',      'sport'),
+  ('de000000-0000-4000-8000-000000000007', 'sarah.demo@example.com',  'Sarah.L3',   '2004-07-22', 'jaune',     null),
+  ('de000000-0000-4000-8000-000000000008', 'nolan.demo@example.com',  'Nolan_eco',  '2003-02-15', 'gris',      'monde'),
+  ('de000000-0000-4000-8000-000000000009', 'maeva.demo@example.com',  'Maeva.L3',   '2004-10-03', 'rose',      'musique');
+
+-- 1. Remise à zéro. La suppression du compte efface en cascade identité, profil, affiliations,
+--    questions, réponses et avis de démo.
+delete from auth.users where id in (select id from demo_comptes);
+
+-- 2. Comptes avec mot de passe, adresse confirmée (même forme qu'un compte créé par Supabase Auth).
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change, email_change_token_new,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token
+)
+select '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
+       extensions.crypt(:'mdp', extensions.gen_salt('bf')), now(),
+       '{"provider": "email", "providers": ["email"]}',
+       jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true, 'phone_verified', false),
+       now(), now(), '', '', '', '', '', '', '', ''
+from demo_comptes;
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select id::text, id,
+       jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true, 'phone_verified', false),
+       'email', now(), now(), now()
+from demo_comptes;
+
+-- 3. Profils de démo.
+insert into public.profiles (id, pseudo, birth_date, is_demo)
+select id, pseudo, naissance, true from demo_comptes;
+
+-- Avatars (couleur + icône, jamais de photo), si la migration des avatars est appliquée.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'profiles' and column_name = 'avatar_color') then
+    execute 'update public.profiles p set avatar_color = d.couleur, avatar_icon = d.icone
+             from demo_comptes d where p.id = d.id';
+  end if;
+end;
+$$;
+
+-- 4. Affiliations. Léa : vérifiée à Rennes 2 (sa licence), donc « Candidat » dans l'espace du master.
+--    Hugo et 4 autres : vérifiés à l'Université de Rennes, dans le master. Sarah, Nolan, Maëva : aucune.
+insert into public.affiliations
+  (user_id, institution_id, program_id, level_label, verification_status, verified_email_domain, verified_at, is_demo)
+values
+  ('de000000-0000-4000-8000-000000000001', 'uai-0350937d', 'psup-4755',       'L3', 'email_verified', 'univ-rennes2.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000002', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'univ-rennes.fr',  now(), true),
+  ('de000000-0000-4000-8000-000000000003', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'univ-rennes.fr',  now(), true),
+  ('de000000-0000-4000-8000-000000000004', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'univ-rennes.fr',  now(), true),
+  ('de000000-0000-4000-8000-000000000005', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'univ-rennes.fr',  now(), true),
+  ('de000000-0000-4000-8000-000000000006', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'univ-rennes.fr',  now(), true);
+
+-- 5. Trois questions de candidats sur le master, déjà répondues par des étudiants vérifiés.
+with q as (
+  insert into public.questions (institution_id, program_id, author_id, body, is_demo, created_at)
+  values
+    ('uai-0353074b', 'mm-1701347rrjgm', 'de000000-0000-4000-8000-000000000007',
+     'Bonjour ! Je suis en L3 de maths. Est-ce qu''il y a beaucoup de programmation dès le M1, ou on peut se mettre à niveau en cours d''année ?',
+     true, now() - interval '3 days 4 hours'),
+    ('uai-0353074b', 'mm-1701347rrjgm', 'de000000-0000-4000-8000-000000000008',
+     'Le master est-il possible en alternance ? Si oui, dès le M1 ou seulement en M2 ?',
+     true, now() - interval '2 days 6 hours'),
+    ('uai-0353074b', 'mm-1701347rrjgm', 'de000000-0000-4000-8000-000000000009',
+     'Trouver un logement à Rennes pour la rentrée, c''est compliqué ? Vous avez des conseils ?',
+     true, now() - interval '1 day 3 hours')
+  returning id, author_id, created_at
+)
+insert into public.answers (question_id, author_id, body, is_official, is_demo, created_at)
+select q.id, r.auteur::uuid, r.texte, true, true, q.created_at + r.delai::interval
+from q
+join (values
+  ('de000000-0000-4000-8000-000000000007', 'de000000-0000-4000-8000-000000000002', '2 hours',
+   'Salut ! Il y a du R et du Python dès le premier semestre, mais les premières séances reprennent les bases. Si tu as déjà un peu codé en licence, ça passe. Le plus dur, c''est le rythme des projets, pas le code.'),
+  ('de000000-0000-4000-8000-000000000008', 'de000000-0000-4000-8000-000000000003', '5 hours',
+   'Dans ma promo, l''alternance commence en M2. Le M1 se fait en formation initiale avec un stage en fin d''année. Commence à chercher ton entreprise dès l''hiver du M1, ça part vite.'),
+  ('de000000-0000-4000-8000-000000000009', 'de000000-0000-4000-8000-000000000002', '40 minutes',
+   'Fais ta demande de logement au Crous dès le printemps. Sinon, beaucoup d''entre nous sont en colocation, et le métro dessert bien les campus. Évite d''attendre août, c''est là que tout se complique.')
+) as r(auteur_question, auteur, delai, texte) on r.auteur_question::uuid = q.author_id;
+
+-- 6. Cinq avis d'étudiants vérifiés, variés (le ressenti n'est pas toujours bon), si la table existe.
+do $$
+begin
+  if to_regclass('public.reviews') is not null then
+    insert into public.reviews
+      (user_id, institution_id, program_id, atmosphere, teaching, support, campus, comment, is_demo, created_at, updated_at)
+    values
+      ('de000000-0000-4000-8000-000000000002', 'uai-0353074b', 'mm-1701347rrjgm', 5, 4, 3, 4,
+       'Promo soudée, on s''entraide beaucoup sur les projets. Quelques cours très théoriques, mais les profs répondent vite aux mails.',
+       true, now() - interval '9 days', now() - interval '9 days'),
+      ('de000000-0000-4000-8000-000000000003', 'uai-0353074b', 'mm-1701347rrjgm', 4, 5, 4, 3,
+       'Très bon niveau en statistique et en apprentissage automatique. Les démarches pour l''alternance sont lentes, il faut relancer.',
+       true, now() - interval '7 days', now() - interval '7 days'),
+      ('de000000-0000-4000-8000-000000000004', 'uai-0353074b', 'mm-1701347rrjgm', 4, 3, 2, 4,
+       'Bonne ambiance. L''emploi du temps change souvent et l''information arrive tard : on s''organise avec le groupe de la promo.',
+       true, now() - interval '6 days', now() - interval '6 days'),
+      ('de000000-0000-4000-8000-000000000005', 'uai-0353074b', 'mm-1701347rrjgm', 5, 4, 4, 4,
+       'Les projets sur des données réelles m''ont aidée à trouver mon alternance. Grosse charge de travail au premier semestre.',
+       true, now() - interval '4 days', now() - interval '4 days'),
+      ('de000000-0000-4000-8000-000000000006', 'uai-0353074b', 'mm-1701347rrjgm', 3, 4, 3, 3,
+       'Venant d''une licence d''économie, le rattrapage en maths a été dur. Les profs proposent des séances de soutien, ça aide.',
+       true, now() - interval '2 days', now() - interval '2 days');
+    raise notice 'Avis de démo : %', (select count(*) from public.reviews where is_demo and institution_id = 'uai-0353074b');
+  else
+    raise notice 'Avis de démo : table reviews absente (PR #64). Relancer ce script après sa fusion.';
+  end if;
+end;
+$$;
+
+-- Bilan.
+select (select count(*) from public.profiles where id in (select id from demo_comptes)) as comptes,
+       (select count(*) from public.questions where author_id in (select id from demo_comptes)) as questions,
+       (select count(*) from public.answers where author_id in (select id from demo_comptes)) as reponses;
+
+commit;

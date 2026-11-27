@@ -10,6 +10,7 @@ import {
 import { LIBELLE_DIPLOME, LIBELLE_TYPE_ETABLISSEMENT } from "./libelles";
 import type { Etablissement, Formation, TypeDiplome } from "./types";
 import { DOMAINES, groupeDuTag, type IdDomaine } from "./domaines";
+import { MOTS_INTENTION, SYNONYMES } from "./synonymes";
 import { domainesMaquette, etablissementsMaquette, formationsMaquette } from "@/lib/mock/etablissements";
 import type { Niveau } from "@/lib/niveaux";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
@@ -41,6 +42,8 @@ export type ResultatsRecherche = {
   domaineDisponible: boolean;
   /** Vrai si les résultats viennent de la maquette. */
   isDemo: boolean;
+  /** Mots ajoutés à la recherche par les synonymes (affichés à l'élève). */
+  motsAjoutes: string[];
 };
 
 /** Diplômes qu'on vise depuis chaque niveau actuel. */
@@ -48,7 +51,8 @@ const DIPLOMES_VISES: Record<Niveau, TypeDiplome[]> = {
   lycee: ["bts", "but", "licence", "cpge", "dn_made", "deust", "engineering_degree", "school_degree", "other"],
   prepa: ["engineering_degree", "school_degree", "licence"],
   licence: ["licence_pro", "master", "engineering_degree", "school_degree"],
-  master: ["master", "rncp_title", "school_degree"],
+  // Après un master ou un bac + 5 : aussi les spécialisations (C2 v1.2).
+  master: ["master", "rncp_title", "school_degree", "specialized_master", "master_of_science", "specialized_engineering_degree"],
 };
 
 const MOTS_VIDES = new Set(["a", "au", "aux", "de", "des", "du", "en", "et", "la", "le", "les", "l", "d", "un", "une", "sur", "pour", "dans"]);
@@ -57,10 +61,23 @@ function normaliser(texte: string) {
   return texte.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-function motsCles(q: string) {
-  return normaliser(q)
+/**
+ * Mots de la recherche, chacun avec ses variantes (lui-même, puis ses synonymes) :
+ * un groupe compte pour un seul mot, avec sa meilleure correspondance.
+ */
+function motsCles(q: string): string[][] {
+  const mots = normaliser(q)
     .split(/[^a-z0-9]+/)
-    .filter((mot) => mot.length > 1 && !MOTS_VIDES.has(mot));
+    .filter((mot) => mot.length > 1 && !MOTS_VIDES.has(mot) && !MOTS_INTENTION.has(mot));
+  return [...new Set(mots)].map((mot) => [mot, ...(SYNONYMES[mot] ?? []).map(normaliser)]);
+}
+
+/** Mots ajoutés par les synonymes, tels qu'affichés (« filmer » → audiovisuel, cinéma…). */
+function motsAjoutes(q: string): string[] {
+  const ajoutes = normaliser(q)
+    .split(/[^a-z0-9]+/)
+    .flatMap((mot) => SYNONYMES[mot] ?? []);
+  return [...new Set(ajoutes)];
 }
 
 /**
@@ -80,7 +97,7 @@ function qualite(mot: string, mots: string[], texte: string) {
   return 0;
 }
 
-function pertinence(requete: string[], champs: Champ[]) {
+function pertinence(requete: string[][], champs: Champ[]) {
   const prepares = champs
     .filter((c) => c.texte)
     .map((c) => {
@@ -89,8 +106,11 @@ function pertinence(requete: string[], champs: Champ[]) {
     });
   let score = 0;
   let trouves = 0;
-  for (const mot of requete) {
-    const meilleur = Math.max(0, ...prepares.map((c) => qualite(mot, c.mots, c.texte) * c.poids));
+  for (const variantes of requete) {
+    const meilleur = Math.max(
+      0,
+      ...variantes.flatMap((mot) => prepares.map((c) => qualite(mot, c.mots, c.texte) * c.poids)),
+    );
     if (meilleur > 0) trouves += 1;
     score += meilleur;
   }
@@ -291,6 +311,7 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
     totalEtablissements: resultatsEtablissements.length,
     domaineDisponible,
     isDemo,
+    motsAjoutes: motsAjoutes(criteres.q),
   };
 }
 

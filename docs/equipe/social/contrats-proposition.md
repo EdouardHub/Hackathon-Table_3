@@ -44,7 +44,9 @@ create table affiliations (                  -- un utilisateur peut en avoir plu
   unique (user_id, institution_id)
 );
 ```
-Lecture publique par la vue `public_profiles` (id, pseudo, is_demo) ; les affiliations ne sont visibles qu'à travers les badges.
+Lecture publique par la vue `public_profiles` (id, pseudo, is_demo, et depuis C6 v2 avatar_color, avatar_icon, avatar_path) ; les affiliations ne sont visibles qu'à travers les badges.
+
+**C6 v2 · Avatar** (Q-FRT-08, migration `*_social_avatars`) : `profiles.avatar_color` et `avatar_icon` (clés de `web/src/components/profil/avatar.tsx`, null = défaut), `avatar_path` (photo dans le bucket Storage public `avatars`, dossier `<uid>/`, 2 Mo, JPEG/PNG/WebP). Photo réservée aux étudiants vérifiés **et majeurs** (décision de Nassim, 27/11), contrôlée par la base.
 
 **Fonctions exposées** (`@/features/social`, côté serveur) :
 ```ts
@@ -54,6 +56,7 @@ export type CurrentUser = {
   profileComplete: boolean;         // false = renvoyer vers /profil
   isAdult: boolean | null;          // calculé côté serveur, l'âge n'est jamais renvoyé
   affiliations: { institutionId: string; programId: string | null; status: VerificationStatus }[];
+  avatar: ChoixAvatar;              // C6 v2 : à passer tel quel à <Avatar choix={…} /> de front
 } | null;
 
 export async function getCurrentUser(): Promise<CurrentUser>;   // null si non connecté · IMPLÉMENTÉ (affiliations vides pour l'instant)
@@ -95,6 +98,8 @@ Tous sont des composants serveur, sauf mention contraire, et utilisent `@/compon
 Réponse à Q-FRT-04 : `/social/[institutionId]` plutôt que `/canal/[etablissementId]`, parce que l'onglet Social compte trois sous-onglets, dont le Canal. L'identifiant est l'`id` de C1.
 
 ## C8 · Avis agrégés par établissement et par formation
+
+**Implémenté** le 27/11 (migration `20261127210000_social_reviews.sql`, PR des avis). Différences avec la proposition ci-dessous : les deux niveaux sont calculés séparément (pas de `grouping sets`, qui aurait produit deux lignes « tout l'établissement »), une colonne `has_demo` signale la présence d'avis de démo, et la fonction `review_count(institution_id)` donne le nombre d'avis même sous 3.
 Fournisseur : social · Consommateurs : reco (critère de classement), front
 
 ```sql

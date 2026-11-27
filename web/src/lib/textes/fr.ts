@@ -14,6 +14,9 @@ export const fr = {
     chercher: "Chercher une formation",
     accueil: "What'Sup, accueil",
   },
+  navigation: {
+    retour: "Retour",
+  },
   demo: {
     badge: "Exemple",
     titre: "Contenu de démonstration, fictif",
@@ -85,6 +88,13 @@ export const fr = {
       titre: "Établissement introuvable",
       texte: "Cet établissement n’existe pas ou n’est plus référencé. Cherche-le par son nom depuis l’accueil.",
       bouton: "Retour à l’accueil",
+    },
+    medias: {
+      logoDe: (nom: string) => `Logo de ${nom}`,
+      photoDe: (nom: string) => `Photo de ${nom}`,
+      creditLogo: "Logo :",
+      creditPhoto: "Photo :",
+      marque: "marque déposée",
     },
     onglets: { label: "Sections de la fiche", ecole: "École", formations: "Formations", social: "Social" },
     ecole: {
@@ -176,6 +186,7 @@ export const fr = {
     formationsCorrespondantes: (n: number) =>
       n === 0 ? "Aucune formation ne correspond aux filtres" : n === 1 ? "1 formation correspond" : `${n.toLocaleString("fr-FR")} formations correspondent`,
     voirFiche: "Voir la fiche",
+    elargie: (mots: string[]) => `Recherche élargie à : ${mots.join(", ")}.`,
     premiers: (n: number) => `${n} premiers affichés, précise ta recherche pour affiner`,
     vide: {
       titre: "Aucun résultat",

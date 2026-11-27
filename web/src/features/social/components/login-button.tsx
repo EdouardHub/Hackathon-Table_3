@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/profil/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -37,12 +38,7 @@ export async function LoginButton() {
       aria-label={textes.monProfil(utilisateur.pseudo)}
       className={cn(buttonVariants({ variant: "outline" }), classeBouton, "gap-2 pl-1.5")}
     >
-      <span
-        aria-hidden
-        className="flex size-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground uppercase"
-      >
-        {utilisateur.pseudo.slice(0, 1)}
-      </span>
+      <Avatar pseudo={utilisateur.pseudo} choix={utilisateur.avatar} taille="sm" />
       <span className="max-w-32 truncate">{utilisateur.pseudo}</span>
     </Link>
   );

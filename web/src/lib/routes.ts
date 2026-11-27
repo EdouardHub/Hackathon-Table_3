@@ -64,6 +64,9 @@ export const routes = {
     return `/social/${encodeURIComponent(institutionId)}${chaine ? `?${chaine}` : ""}`;
   },
 
+  /** Donner, modifier ou supprimer son avis sur un établissement (social, étudiants vérifiés ; C8). */
+  avisEtablissement: (institutionId: string) => `/social/${encodeURIComponent(institutionId)}/avis`,
+
   /** Une question et ses réponses (social). */
   question: (institutionId: string, questionId: string) =>
     `/social/${encodeURIComponent(institutionId)}/questions/${encodeURIComponent(questionId)}`,
