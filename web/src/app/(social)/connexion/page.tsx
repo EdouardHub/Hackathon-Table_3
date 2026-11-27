@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/features/social";
+import { LoginForm } from "@/features/social/components/login-form";
+import { cheminDeRetour } from "@/features/social/lib/profil";
+import { textesSocial } from "@/features/social/textes";
+
+const textes = textesSocial.connexion;
+
+export const metadata: Metadata = { title: textes.titre };
+
+/** Connexion par lien magique. `?suivant=` : page où revenir ; `?erreur=lien` : lien invalide. */
+export default async function ConnexionPage({ searchParams }: PageProps<"/connexion">) {
+  const { suivant: suivantBrut, erreur } = await searchParams;
+  const suivant = cheminDeRetour(Array.isArray(suivantBrut) ? suivantBrut[0] : suivantBrut);
+
+  const utilisateur = await getCurrentUser();
+  if (utilisateur?.profileComplete) redirect(suivant);
+  if (utilisateur) redirect(`/profil?suivant=${encodeURIComponent(suivant)}`);
+
+  return (
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-12 sm:px-6 md:py-16">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-4xl">{textes.titre}</h1>
+        <p className="text-lg text-muted-foreground">{textes.intro}</p>
+      </div>
+      <LoginForm suivant={suivant} erreurInitiale={erreur === "lien" ? textes.erreurLien : undefined} />
+    </div>
+  );
+}

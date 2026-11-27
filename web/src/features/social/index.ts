@@ -1,7 +1,7 @@
 /**
  * Vitrine de social : front importe uniquement depuis "@/features/social".
- * Social y réexporte ses composants et fonctions publics, par exemple :
- *   export { getCurrentUser } from "./lib/current-user";
- * Social organise librement le reste de ce dossier.
+ * Contrats C6 (utilisateur) et C7 (composants) : docs/equipe/social/contrats-proposition.md
  */
-export {};
+export { getCurrentUser } from "./lib/current-user";
+export type { CurrentUser, Affiliation, VerificationStatus } from "./lib/current-user";
+export { LoginButton } from "./components/login-button";

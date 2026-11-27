@@ -50,12 +50,13 @@ Lecture publique par la vue `public_profiles` (id, pseudo, is_demo) ; les affili
 ```ts
 export type CurrentUser = {
   id: string;
-  pseudo: string;
-  isAdult: boolean;                 // calculé côté serveur, l'âge n'est jamais renvoyé
+  pseudo: string | null;            // null juste après le premier lien, tant que le profil n'est pas créé
+  profileComplete: boolean;         // false = renvoyer vers /profil
+  isAdult: boolean | null;          // calculé côté serveur, l'âge n'est jamais renvoyé
   affiliations: { institutionId: string; programId: string | null; status: VerificationStatus }[];
 } | null;
 
-export async function getCurrentUser(): Promise<CurrentUser>;   // null si non connecté
+export async function getCurrentUser(): Promise<CurrentUser>;   // null si non connecté · IMPLÉMENTÉ (affiliations vides pour l'instant)
 
 export type Badge = {
   kind: "verified" | "declared" | "candidate";
@@ -75,7 +76,7 @@ Fournisseur : social · Consommateur : front
 **Composants** (`import { … } from "@/features/social"`) :
 | Composant | Propriétés | Où front l'affiche | Priorité |
 |---|---|---|---|
-| `<LoginButton />` | aucune | en-tête : « Se connecter », ou le pseudo avec un menu (profil, déconnexion) | P0 |
+| `<LoginButton />` | aucune | en-tête : « Se connecter », « Finir mon profil », ou le pseudo (lien vers `/profil`, où se trouve la déconnexion) · **implémenté** | P0 |
 | `<VerifiedBadge userId institutionId />` | `userId: string`, `institutionId: string` | partout où un auteur est affiché | P0 |
 | `<SocialLink institutionId />` | `institutionId: string` | fiche établissement : lien vers l'onglet Social, avec le nombre de questions | P0 |
 | `<ReviewsSummary institutionId programId? />` | `programId?: string` | onglet École (et fiche formation) : moyenne des 4 critères et nombre d'avis ; rien sous 3 avis | P1 |
