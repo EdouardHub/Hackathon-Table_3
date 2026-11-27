@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 18h (Mon Master chargé sur dev)
+- **Dernière mise à jour** : 27/11 18h10 (fin de session 1, `fin`)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -18,40 +18,64 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 ## Je fournis
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
-| C1 Établissement | reco, social, front | proposition au point 0, maquette à J0 | proposé (note : [data/contrats-proposition.md](data/contrats-proposition.md)) |
-| C2 Formation | reco, front | proposition au point 0, maquette à J0 | proposé (même note) |
-| C3 Taxonomie, remplissage | reco, front | J1 | accord avec reco (27/11 15h) : étiquettes ONISEP d'abord (data), script LLM de reco pour les trous, sortie chargée dans `program_tags` |
+| C1 Établissement | reco, social, front | J0 | implémenté, sur dev ; v1 écrite dans `02-CONTRATS.md` (PR #34, relecture d'un consommateur attendue) |
+| C2 Formation | reco, front, social | J0 | implémenté, sur dev (Parcoursup + Mon Master + ONISEP) ; v1 dans la PR #34 |
+| C4 Domaines e-mail → établissement | social | J1 | implémenté, sur dev (880 domaines, `institution_for_email`) ; v1 dans la PR #34 |
+| C3 Taxonomie, remplissage | reco, front | J2 | brouillon des étiquettes prêt (`data/sorties/tags_brouillon.csv`) et 102 000 liens formation → étiquette prêts ; en attente de la migration `tags` / `program_tags` de reco |
 | Mon Master | reco | J2 | fait : 7 467 masters sur dev, 90 % avec leurs domaines ONISEP |
-| C4 Domaines e-mail → établissement | social | maquette à J1 | proposé (même note) |
-| Projet Supabase « dev » | tous | J0 | créé le 27/11 14h (`hackathon-table3-dev`, Paris) ; invitations à envoyer |
+| Projet Supabase « dev » | tous | J0 | `hackathon-table3-dev` (Paris, id `wtsdmczgzqfrnnatzrbc`) ; invitations des 3 autres à vérifier |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| reco | Définition de la taxonomie (C3) | point 0 | reçu : 3 niveaux `dom.*`, `mat.*`, `met.*` alignés sur l'ONISEP (champ `code_onisep`) + spécialités du bac `spe.*`, voir `docs/equipe/reco.md` |
-| reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | J1 | en attente |
-| front | Champs affichés sur la fiche établissement | point 0 | reçu : proposition de front (`docs/equipe/front/contrats-proposition.md`), couverte par C1/C2 |
-| social | Format attendu pour C4 (sous-domaines, plusieurs domaines) | J0 | reçu : `institution_for_email` et composantes via `parent_id` acceptés (Q-DAT-02) ; C1, C2 et C4 conviennent à social |
-| équipe | Un 2e profil de démo « formation discrète » | point 0 | accepté par reco (Q-DAT-03) ; avis de social et front à confirmer au point 0 |
+| reco | Migration `*_reco_*` créant `tags` et `program_tags` (C3), pour charger les liens | J2 | en attente (aucune migration reco sur aucune branche à 18h07) |
+| reco | Validation du brouillon `data/sorties/tags_brouillon.csv` (20 `dom.*`, 132 `mat.*`) ; ajout de `spe.*` et `met.*` par reco | J2 | en attente |
+| reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | après J2 | facultatif |
+| un consommateur (reco, social ou front) | Relecture de la PR #34 (C1, C2, C4 v1 dans `02-CONTRATS.md`) | J2 | en attente |
+| reco, social, front | Choix de l'établissement et du master du scénario de démo | J2 | proposition de data : `mm-1701347rrjgm` (Université de Rennes) |
 
 ## État
-**Fait** : cadrage du rôle ; `main` protégée (ruleset « Protection de main » actif, fusion en squash uniquement, branches supprimées après fusion) ; projet Supabase dev créé ; propositions C1, C2 et C4 rédigées.
-**En cours** : reporter C1, C2 et C4 dans `docs/commun/02-CONTRATS.md` (skill `contrat`). En attente : migration `tags` / `program_tags` de reco pour charger les 102 000 liens formation → étiquette ; correction `on delete set null` dans la PR #27 de social avant de l'approuver.
-**Bloqué** : —
-**Pour reprendre** : après le point 0, reporter C1, C2 et C4 dans `docs/commun/02-CONTRATS.md` (skill `contrat`), puis T-DAT-05 (maquette en vraies données).
+**Fait** :
+- Cadrage du rôle ; `main` protégée (ruleset « Protection de main » : PR obligatoire, squash, **CI « lint, typage, build » obligatoire**) ; projet Supabase dev créé.
+- Migration `20261127164000_data_referentiel.sql` appliquée sur dev (tables C1, C2, C4, RLS en lecture publique, `institution_for_email`).
+- Référentiel France entière chargé sur dev (27/11 18h) : **5 861 établissements, 30 242 formations** (14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 ONISEP hors Parcoursup), **880 domaines e-mail**, environ 850 composantes (IUT, UFR) rattachées à leur université par `parent_id`.
+- Couverture : liste du ministère 245/245 présents, 222/245 avec des formations (91 %) ; par domaine ONISEP, Parcoursup seul → nous : arts 23 % → 91 %, audiovisuel 23 % → 84 %, santé et social 50 % → 89 % (`data/sorties/couverture_domaines.csv`).
+- Relectures pour social : PR #20 approuvée (fusionnée), PR #27 approuvée après la correction `program_id … on delete set null`.
+
+**En cours** : rien de commencé. Tout est poussé et chargé.
+
+**Bloqué** : chargement des étiquettes C3 (`program_tags`), par l'absence des tables de reco (voir « J'ai besoin de »).
+
+**Pour reprendre** (lire avant toute action) :
+- **Reconstruire et recharger** (depuis la racine du dépôt, environ 1 minute) :
+  ```bash
+  python3 data/referentiel.py                                        # télécharge (cache data/cache/), construit, affiche la couverture
+  uv run --project data data/load.py data/cache/referentiel --sync   # upsert sur dev + retrait des lignes périmées, en une transaction
+  ```
+  `--sync` est refusé avec l'échantillon. Un second `--sync` doit afficher 0 ligne périmée (la construction est reproductible). Si une table d'un autre rôle pointe vers un établissement à retirer, la base refuse et rien n'est modifié.
+- **Secret** : `data/.env` contient `DATABASE_URL` (connexion « Session pooler » ; le mot de passe est gardé par Edouard). Ce fichier n'existe que sur le Mac d'Edouard. **Ne jamais en afficher le contenu** : pour le vérifier, `grep -c '^DATABASE_URL=' data/.env` suffit.
+- **Vérifier la base sans secret** : connecteur Supabase, projet `wtsdmczgzqfrnnatzrbc` (requêtes `select` seulement).
+- **CLI Supabase** : `npx supabase …` (Homebrew refuse de l'installer : Command Line Tools trop anciens) ; `db push` vise la base locale par défaut, il faut `--remote`.
+- **Hook de garde** : depuis `main`, toute commande qui contient un envoi Git est bloquée, même la suppression d'une branche, et même si les mots n'apparaissent que dans un texte ; créer d'abord la branche `data/…` dans une commande séparée.
+- **Questions reçues déjà répondues** (réponses dans le Journal, c'est à leurs auteurs de cocher ; le hook peut encore les afficher) : Q-FRT-01, Q-FRT-02, Q-REC-01, Q-REC-03, Q-REC-04, Q-REC-05, Q-SOC-05. Q-FRT-07 et Q-SOC-03 : tranchées par D-EQ-05, data d'accord.
+- **Prochaine action conseillée** : si reco a créé `tags` / `program_tags`, ajouter ces deux tables à `TABLES` dans `data/load.py` (fichiers `tags_brouillon.csv` et `program_tags_brouillon.csv`, colonnes à aligner sur la migration de reco) et charger. Sinon : T-DAT-13 (insertion professionnelle des masters, pour reco) ou T-DAT-14 (rapprochement des licences).
 
 ## Prochaines tâches
 - [x] T-DAT-01 · Lancer `demarrage` (entretien de cadrage)
-- [x] T-DAT-02 · Lancer `bash scripts/proteger-main.sh` (tu es le seul admin du dépôt)
-- [x] T-DAT-03 · Créer le projet Supabase dev · reste à faire à la main : inviter les 3 autres dans l'organisation Supabase (tableau de bord → Organization → Team) ; réinitialiser le mot de passe de la base (gardé par Edouard) ; `DATABASE_URL` via « Connect » → **Session pooler** (la connexion directe est en IPv6 seulement) ; avec social : URL de redirection `http://localhost:3000` et limites du service d'e-mail par défaut de Supabase (à vérifier)
-- [ ] T-DAT-04 · Présenter C1, C2 et C4 au point 0, puis les écrire dans `02-CONTRATS.md` avec la skill `contrat`
-- [x] T-DAT-05 · Maquette en vraies données : ~50 établissements et ~200 formations tirés de Parcoursup (pôle data/stats de la démo + quelques formations discrètes, par exemple l'audiovisuel), au format C1/C2, dans `supabase/seed/`
-- [x] T-DAT-06 · Migration `supabase/migrations/<horodatage>_data_referentiel.sql` : tables C1, C2, C4, lecture publique (RLS), écriture par la clé service, fonction `institution_for_email`
-- [x] T-DAT-07 · Pipeline Parcoursup et Mon Master, chargement par `data/load.py` · Mon Master 2026 fait (`data/monmaster.py`, 7 467 masters, chargé sur dev le 27/11 18h) ; Parcoursup France entière fait (`data/referentiel.py`, 14 252 formations, chargé sur dev le 27/11 17h20) ; Mon Master promis à reco pour J2
-- [x] T-DAT-08 · Import ONISEP : formations hors Parcoursup (écoles privées, art, audiovisuel…), domaines et métiers · 8 524 formations ajoutées, université de rattachement, chargé sur dev le 27/11 17h45 ; métiers pas encore utilisés
-- [ ] T-DAT-09 · C4 : domaines e-mail (liste Hipolabs + saisie à la main des établissements de la démo, dont les adresses ENSAI réelles de l'équipe)
-- [ ] T-DAT-10 · Mesure de la couverture (liste du ministère pour les établissements, catalogue ONISEP par domaine pour les formations) · premier chiffre : liste du ministère 245/245 présents, 182/245 avec des formations (affiché par `data/referentiel.py`) ; reste la partie ONISEP
-- [ ] T-DAT-11 · Enrichissement C3 (liens prêts : 83 000 dans `data/cache/referentiel/program_tags_brouillon.csv`, en attente des tables de reco) : étiqueter les formations à partir de l'ONISEP (domaines, sous-domaines, métiers → identifiants de reco via `code_onisep`), puis charger aussi les étiquettes LLM produites par le script de reco pour les trous, dans `program_tags`
+- [x] T-DAT-02 · Lancer `bash scripts/proteger-main.sh` ; CI « lint, typage, build » rendue obligatoire sur `main` (demande de front)
+- [x] T-DAT-03 · Créer le projet Supabase dev · à vérifier par Edouard : les 3 autres sont invités dans l'organisation (Organization → Team)
+- [ ] T-DAT-04 · C1, C2 et C4 v1 dans `02-CONTRATS.md` : PR #34 ouverte, relecture d'un consommateur attendue ; après la fusion, passer « Je fournis » à « validé »
+- [x] T-DAT-05 · Échantillon versionné en vraies données (`data/echantillon.py` → `supabase/seed/`, 73 établissements, 121 formations)
+- [x] T-DAT-06 · Migration `20261127164000_data_referentiel.sql` (appliquée sur dev)
+- [x] T-DAT-07 · Parcoursup France entière (`data/referentiel.py`) et Mon Master 2026 (`data/monmaster.py`), chargés sur dev
+- [x] T-DAT-08 · ONISEP (`data/onisep.py`) : formations hors Parcoursup, université de rattachement, types d'établissement, domaines
+- [ ] T-DAT-11 · Charger les étiquettes C3 dans `program_tags` dès que la migration de reco existe (liens prêts : `data/cache/referentiel/program_tags_brouillon.csv`, 102 000 lignes ; étiquettes : `data/sorties/tags_brouillon.csv`)
+- [ ] T-DAT-13 · Insertion professionnelle après le master (`fr-esr-insertion_professionnelle-master`, Licence Ouverte, par établissement et discipline) pour le critère « insertion » de reco : proposer d'abord le format à reco (question)
+- [ ] T-DAT-14 · Mieux relier les licences Parcoursup (portails) aux mentions ONISEP : en sciences, lettres et histoire, la part reliée reste vers 40 %
+- [ ] T-DAT-15 · Métiers ONISEP (`met.*`, jeu Idéo-Métiers) pour reco, si reco les veut
+- [ ] T-DAT-16 · Mentions Mon Master sans accents quand l'ONISEP n'a pas de fiche (« Science des donnees ») : corriger avec le jeu « Trouver mon master », mentions
+- [ ] T-DAT-10 · Couverture : afficher les chiffres dans l'application (avec front) pour le pitch
+- [ ] T-DAT-09 · Domaines e-mail de la démo : vérifier le domaine réel des adresses de l'équipe (`@eleve.ensai.fr` déjà reconnu)
 - [ ] T-DAT-12 · Couche mondiale ROR (nom, pays, ville, site web), après J2
 
 ## Pistes de départ (propositions à discuter pendant le cadrage)
@@ -79,8 +103,8 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | Sources des formations | Parcoursup et Mon Master (statistiques d'admission) + ONISEP (catalogue large, y compris hors Parcoursup ; licence ODbL : « Source : Onisep » à afficher) | Parcoursup seul oublie les écoles privées et beaucoup de formations artistiques ou techniques |
 | Enrichissement (matières, débouchés) | ONISEP d'abord, accepté par reco le 27/11 15h. La taxonomie C3 de reco reprend les domaines, sous-domaines et métiers de l'ONISEP (champ `code_onisep`) ; data pose ces étiquettes sur les formations. Le script LLM de reco (`data/enrichissement/`) ne traite que les formations restées sans étiquette. Sortie commune `program_tags(program_id, tag_id, weight, source)` ; chaque étiquette garde sa source (`onisep`, `llm:<modèle>`, `manuel`) | La plupart des étiquettes viennent d'une source officielle : défendable face à la règle « le LLM n'invente jamais » |
 | Doublons | Identifiants officiels d'abord (UAI ↔ ROR via Wikidata ou Paysage) ; ensuite nom normalisé + même ville (rapidfuzz), seulement signalé pour vérification ; jamais de fusion automatique sur le nom seul ; un id fusionné reste valide comme alias | Une fusion ratée casse un canal ; une fusion manquée est seulement un doublon visible |
-| Pipeline | `data/sources/<source>.py` (téléchargement et nettoyage) → `data/build.py` (fusion, identifiants) → `data/load.py` (upsert en Postgres avec psycopg). Environnement géré par `uv` (`data/pyproject.toml`) | Chaque source se relance seule ; tout le pipeline se rejoue d'une commande |
-| Fichiers | Bruts dans `data/raw/`, intermédiaires dans `data/cache/` (tous deux ignorés par Git). Versionnés : scripts, petites sorties et maquette (`supabase/seed/`) | Les fichiers lourds se retéléchargent ; la maquette doit être disponible pour tous |
+| Pipeline (tel que construit) | `data/commun.py` (téléchargement avec cache, règles C1/C2/C4) ; `data/echantillon.py` (maquette) ; `data/referentiel.py` = Parcoursup + liste du ministère → `monmaster.py` → `onisep.py` ; `data/load.py` (upsert psycopg, `--sync`). Bibliothèque standard sauf `load.py` (psycopg, environnement `uv`) | Une commande reconstruit tout ; reproductible (départage stable) ; chaque étape documentée dans `data/README.md` |
+| Fichiers | Téléchargements et référentiel complet dans `data/cache/` (ignoré par Git). Versionnés : scripts, maquette (`supabase/seed/`) et petites sorties (`data/sorties/`) | Les fichiers lourds se retéléchargent en quelques secondes |
 | Secrets | `DATABASE_URL` (chaîne de connexion Postgres du projet dev) dans `data/.env`, ignoré par Git | Le chargement passe par une connexion directe, jamais par une clé dans le code |
 | Démo | Pôle data/stats parfait (ENSAI, ENSAE, BUT Science des données, licences MIASHS et maths, Dauphine…) + au moins une filière discrète soignée (proposition : cinéma et audiovisuel après le bac, Q-DAT-03) | Le profil de démo « maths et data » doit tomber juste, et la filière discrète montre la force de la couverture |
 | Projet Supabase dev | `hackathon-table3-dev`, région eu-west-3 (Paris), organisation d'Edouard. URL et clés publiques transmises dans le canal privé de l'équipe, jamais dans Git | Critère J0 ; une seule base partagée pendant le hackathon |
@@ -105,6 +129,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 18h10 · Fin de session 1 : C1, C2, C4 v1 écrits dans `02-CONTRATS.md` avec D-DAT-01 (PR #34, relecteurs : reco, social, front) ; PR #27 de social approuvée après correction. Fichier de rôle remis à jour pour reprendre sans contexte (section « Pour reprendre »).
 - 27/11 18h · Mon Master 2026 chargé sur dev : 7 467 masters (capacité, candidats, taux d'accès, alternance), rattachés à l'établissement porteur (dont le domaine e-mail sert à la vérification), 90 % reliés à une fiche master ONISEP. Total : 30 242 formations, 5 861 établissements, 880 domaines. Construction rendue reproductible (départage stable). Candidat pour la démo master : `mm-1701347rrjgm`, Université de Rennes, « Science des données, statistique et économétrie », 20 places, 15 % d'accès, domaine `univ-rennes.fr` reconnu.
 - 27/11 18h · Réponse à Q-SOC-05 (social) : `parent_id` est rempli depuis le chargement ONISEP de 17h45 pour 190/197 IUT et 457/471 UFR ; `is_verified_for` de social s'en sert déjà. Relecture des PR de social : #20 approuvée ; #27 : correction demandée (`program_id … on delete set null` dans `affiliations` et `questions`, sinon `load.py --sync` échoue quand une formation disparaît).
 - 27/11 18h · Pour reco (critère insertion, Q-REC-03) : le ministère publie l'insertion professionnelle après le master par établissement et discipline (`fr-esr-insertion_professionnelle-master`, Licence Ouverte). Pas encore chargé.
