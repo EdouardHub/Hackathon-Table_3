@@ -14,15 +14,16 @@ Lancer depuis la racine du dépôt :  python3 data/referentiel.py
 from commun import (CACHE, CHAMPS_PSUP, JEU_PARCOURSUP, RACINE, construire, ecrire, export_mesr,
                     liste_ministere)
 from insersup import ajouter as ajouter_insertion
+from medias import ajouter as ajouter_medias
 from monmaster import ajouter as ajouter_masters
 from onisep import enrichir
 
 TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "institution_email_domains",
-                   "tags", "program_tags", "program_outcomes"]
+                   "tags", "program_tags", "program_outcomes", "institution_media"]
 
 if __name__ == "__main__":
     formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")
-    tables = ajouter_insertion(enrichir(ajouter_masters(construire(formations, tout_le_ministere=True))))
+    tables = ajouter_medias(ajouter_insertion(enrichir(ajouter_masters(construire(formations, tout_le_ministere=True)))))
 
     ecrire(CACHE / "referentiel", {n: tables[n] for n in TABLES_CHARGEES})
     ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags", "couverture_domaines"]})
@@ -36,6 +37,13 @@ if __name__ == "__main__":
     avec_insertion = {o["program_id"] for o in tables["program_outcomes"] if o["months_after"] == 18}
     print(f"Insertion (InserSup) : {len(avec_insertion)}/{s['mm_total']} masters avec un taux d'emploi à 18 mois "
           f"({100 * len(avec_insertion) / max(1, s['mm_total']):.0f} %)")
+
+    medias = tables["institution_media"]
+    propres = {m["institution_id"] for m in medias if m["kind"] == "logo" and not m["inherited_from"]}
+    herites = {m["institution_id"] for m in medias if m["kind"] == "logo" and m["inherited_from"]}
+    photos = {m["institution_id"] for m in medias if m["kind"] == "photo"}
+    print(f"Logos et photos (Wikidata + Commons) : {tables['_medias_stats'][0]['elements']} établissements reliés à Wikidata ; "
+          f"logo : {len(propres)} (+ {len(herites)} hérités de la maison mère) ; photo : {len(photos)}")
 
     # Couverture de la liste du ministère : établissements présents, et ceux qui ont déjà des formations.
     presents = {i["id"] for i in tables["institutions"]}

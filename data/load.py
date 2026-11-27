@@ -35,6 +35,7 @@ TABLES = [
     ("institution_identifiers", ["scheme", "value"]),
     ("programs", ["id"]),
     ("institution_email_domains", ["domain"]),
+    ("institution_media", ["institution_id", "kind"]),
     ("tags", ["id"]),
     ("program_tags", ["program_id", "tag_id"]),
     ("program_outcomes", ["program_id", "months_after"]),

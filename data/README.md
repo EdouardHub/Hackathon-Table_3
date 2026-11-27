@@ -22,6 +22,7 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | `echantillon.py` | Échantillon versionné (T-DAT-05) : formations du parcours de démo + filière discrète cinéma/audiovisuel |
 | `referentiel.py` | France entière (T-DAT-07, T-DAT-08) : Parcoursup + liste du ministère + ONISEP ; affiche la couverture |
 | `insersup.py` | Insertion après le master (T-DAT-13) : InserSup relié aux masters par l'UAI et la mention ; promotion la plus récente qui a un chiffre ; aucune estimation |
+| `medias.py` | Logos et photos (C1 v1.1) : élément Wikidata par ROR, puis UAI, puis identifiant du ministère ; métadonnées Commons ; logo hérité de la maison mère pour une composante ; fichiers sans auteur alors que l'attribution est exigée écartés |
 | `monmaster.py` | Masters de Mon Master 2026 (capacité, candidats, taux d'accès, alternance), rattachés à l'établissement porteur |
 | `onisep.py` | Enrichissement ONISEP : lien Parcoursup ↔ ONISEP, formations hors Parcoursup, université de rattachement, étiquettes C3 (`tags`, `program_tags`), couverture par domaine |
 | `sorties/tags.csv` | Étiquettes C3 chargées dans `tags` (20 domaines `dom.*`, 132 sous-domaines `mat.*`) tirées de l'ONISEP, à relire par reco ; les liens formation → étiquette (`program_tags`, environ 102 000) sont dans `cache/referentiel/` |
@@ -38,12 +39,13 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | Trouver mon master, mentions de master, `fr-esr-tmm-donnees-du-portail-dinformation-trouver-mon-master-mentions-de-master` (campagnes 2019 à 2021) | Orthographe officielle (accents) des mentions de master sans fiche ONISEP ; les 10 mentions plus récentes (M2E 2026, intelligence artificielle…) sont accentuées à la main dans `monmaster.py` | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
 | ONISEP, [data.onisep.fr](https://opendata.onisep.fr/) : domaines et sous-domaines, actions de formation du supérieur, structures du supérieur | Formations hors Parcoursup, domaines des formations, université de rattachement, type d'établissement, sites web | **ODbL 1.0** : citer « Source : Onisep » sur le site ; une base dérivée diffusée reste sous ODbL | 27/11/2026 |
 | InserSup, `fr-esr-insersup` (édition 2026_S1) | Insertion des diplômés de master (`program_outcomes`) : emploi salarié en France et part d'emplois stables parmi eux, à 12 et 18 mois, par établissement et mention ; 5 261 masters | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
+| Wikidata (logo P154 / P8972, photo P18 ; correspondance par ROR P6782, UAI P3202) et Wikimedia Commons (fichiers, licence, auteur) | Logos (185, + 637 composantes qui reprennent celui de leur université) et photos (535) des établissements, table `institution_media` | Wikidata : CC0 ; chaque fichier Commons garde sa licence (CC BY-SA, CC BY, CC0, domaine public) et son auteur, à afficher | 27/11/2026 |
 | ROR, [api.ror.org](https://ror.org/) | ENSAI et ENSAE, absentes de Parcoursup et de la liste du ministère ; leurs domaines e-mail | CC0 1.0 | 27/11/2026 |
 
-## Chiffres (27/11 19h30, France entière)
-5 861 établissements, 30 242 formations (14 252 Parcoursup + 7 467 masters Mon Master + 8 523 ONISEP hors Parcoursup), 880 domaines e-mail, environ 850 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 222/245 avec des formations (91 %). Reliées à leur fiche ONISEP (domaines connus) : 86 % des formations Parcoursup (dont 98 % des prépas), 90 % des masters.
+## Chiffres (27/11 21h, France entière)
+5 864 établissements, 30 272 formations (14 252 Parcoursup + 7 467 masters Mon Master + 8 553 ONISEP hors Parcoursup), 880 domaines e-mail, environ 850 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 222/245 avec des formations (91 %). Reliées à leur fiche ONISEP (domaines connus) : 86 % des formations Parcoursup (dont 98 % des prépas), 90 % des masters.
 
-Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 28 % → 97 %, audiovisuel 27 % → 88 %, santé et social 50 % → 89 %, sciences 73 % → 83 % ; tous les domaines entre 75 % et 97 % (détail : `sorties/couverture_domaines.csv`). Une classe prépa de 2e année compte comme couverte quand sa filière de 1re année est dans Parcoursup.
+Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 29 % → 98 %, information-communication et audiovisuel 31 % → 93 %, santé et social 52 % → 91 %, sciences 78 % → 89 % ; tous les domaines entre 84 % et 98 % (détail : `sorties/couverture_domaines.csv`). Une classe prépa de 2e année compte comme couverte quand sa filière de 1re année est dans Parcoursup.
 
 ## Limites connues
 - Taux d'accès des masters = propositions / candidats de la phase principale de Mon Master (`n_prop_pp / n_can_pp`).
