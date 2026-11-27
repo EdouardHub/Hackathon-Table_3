@@ -1,4 +1,4 @@
--- Insertion professionnelle après le master (rôle data, T-DAT-13) : contrat C2 v1.2, table program_outcomes.
+-- Insertion professionnelle après le master (rôle data, T-DAT-13) : contrat C2 v1.1, table program_outcomes.
 -- Format accepté par reco (Q-DAT-04 : critère « insertion » = employment_rate à 18 mois) et lu par front (Q-DAT-05).
 -- Source : InserSup (fr-esr-insersup, ministère, Licence Ouverte v2.0), par établissement et mention de master.
 -- Dépend de : 20261127164000_data_referentiel (programs).
