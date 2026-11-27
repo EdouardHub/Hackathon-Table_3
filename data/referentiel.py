@@ -20,7 +20,7 @@ from monmaster import ajouter as ajouter_masters
 from onisep import enrichir
 
 TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "institution_email_domains",
-                   "tags", "program_tags", "program_outcomes", "institution_media"]
+                   "tags", "program_tags", "job_tags", "program_outcomes", "institution_media"]
 
 if __name__ == "__main__":
     formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")

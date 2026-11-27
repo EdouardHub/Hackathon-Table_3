@@ -13,8 +13,9 @@ Lancer depuis la racine du dépôt :
 fusionnés). À n'utiliser qu'avec le référentiel complet, jamais avec l'échantillon. Si une autre table
 (un canal de social, par exemple) pointe encore vers un établissement à supprimer, la base refuse et
 rien n'est modifié. Taxonomie C3 : une étiquette n'est jamais supprimée (garantie de C3) ; une étiquette
-ONISEP absente du CSV passe is_obsolete. Seuls les liens program_tags de source « onisep » sont purgés :
-ceux du LLM ou manuels ne le sont pas. Les tables dont le CSV manque (C3 dans l'échantillon) sont sautées.
+ONISEP absente du CSV (métiers compris) passe is_obsolete. Seuls les liens program_tags et job_tags de source « onisep » sont purgés :
+ceux du LLM ou manuels ne le sont pas. Les tables dont le CSV manque (C3 dans l'échantillon) ou absentes de la base
+(migration pas encore appliquée) sont sautées.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ TABLES = [
     ("institution_media", ["institution_id", "kind"]),
     ("tags", ["id"]),
     ("program_tags", ["program_id", "tag_id"]),
+    ("job_tags", ["job_id", "tag_id"]),
     ("program_outcomes", ["program_id", "months_after"]),
 ]
 # Tables qui pointent vers elles-mêmes : on insère sans parent, puis on pose les liens.
@@ -102,7 +104,7 @@ def purger(cur: psycopg.Cursor, table: str, cles: list[str]) -> None:
         changees = [r[0] for r in cur.fetchall()]
         print(f"tags : {len(changees)} étiquettes passées obsolètes ou réactivées" + (f" ({', '.join(changees[:15])})" if changees else ""))
         return
-    filtre = sql.SQL(" and c.source = 'onisep'") if table == "program_tags" else sql.SQL("")
+    filtre = sql.SQL(" and c.source = 'onisep'") if table in ("program_tags", "job_tags") else sql.SQL("")
     cur.execute(sql.SQL("delete from {} c where {}{} returning {}").format(
         cible, absente, filtre, sql.SQL(", ").join(sql.SQL("c.{}").format(sql.Identifier(k)) for k in cles)))
     supprimees = [" / ".join(x.decode() if isinstance(x, bytes) else str(x) for x in r) for r in cur.fetchall()]
@@ -120,10 +122,15 @@ def main() -> None:
         sys.exit("--sync supprimerait tout ce qui n'est pas dans l'échantillon : à n'utiliser qu'avec le référentiel complet.")
     print(f"Chargement de {dossier.relative_to(RACINE)}/")
     with psycopg.connect(lire_env()) as conn, conn.cursor() as cur:
-        presentes = [(t, c) for t, c in TABLES if (dossier / f"{t}.csv").exists()]
+        # Une table dont le CSV manque (C3 dans l'échantillon) ou dont la migration n'est pas encore appliquée
+        # (job_tags avant la fusion de reco) est sautée, au lieu de faire échouer tout le chargement.
+        cur.execute("select table_name from information_schema.tables where table_schema = 'public'")
+        en_base = {r[0] for r in cur.fetchall()}
+        presentes = [(t, c) for t, c in TABLES if (dossier / f"{t}.csv").exists() and t in en_base]
         for table, cles in TABLES:
             if (table, cles) not in presentes:
-                print(f"{table} : pas de {table}.csv, table sautée")
+                raison = f"pas de {table}.csv" if not (dossier / f"{table}.csv").exists() else "table absente de la base (migration pas encore appliquée)"
+                print(f"{table} : {raison}, table sautée")
                 continue
             print(f"{table} : {charger(cur, dossier, table, cles)} lignes")
         if sync:
