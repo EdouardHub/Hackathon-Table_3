@@ -47,11 +47,30 @@ export interface TagLinkQuery {
   tagIds: readonly string[];
 }
 
+/**
+ * Insertion des diplômés d'un master (C2 v1.1, `program_outcomes`, source InserSup), 18 mois après
+ * le diplôme (Q-DAT-04). Absente quand le ministère masque un petit effectif : jamais estimée.
+ */
+export interface ProgramOutcome {
+  /** % des diplômés sortis des études en emploi salarié en France */
+  employmentRate: number;
+  /** % d'emplois stables PARMI les diplômés en emploi salarié (« dont X % en emploi stable ») */
+  stableEmploymentRate: number | null;
+  graduates: number | null;
+  cohortYear: number | null;
+  /** `mention` : chiffre de la mention dans l'établissement, tous parcours confondus */
+  scope: "program" | "mention";
+  source: string;
+  license: string;
+}
+
 /** Accès aux formations (Supabase en vrai, liste en mémoire dans les tests). */
 export interface ProgramRepository {
   findCandidates(query: CandidateQuery): Promise<Candidate[]>;
   /** Liens des formations du parcours qui portent au moins une de ces étiquettes */
   findTagLinks(query: TagLinkQuery): Promise<TagLink[]>;
+  /** Insertion à 18 mois par formation ; vide si la table manque ou ne répond pas */
+  findOutcomes(): Promise<ReadonlyMap<string, ProgramOutcome>>;
 }
 
 const PLATFORMS = ["parcoursup", "monmaster", "direct"] as const;
@@ -67,6 +86,27 @@ function stringOrNull(value: unknown): string | null {
 function numberOrNull(value: unknown): number | null {
   const number = typeof value === "string" ? Number(value) : value;
   return typeof number === "number" && Number.isFinite(number) ? number : null;
+}
+
+/** Ligne `program_outcomes` → [identifiant de la formation, insertion] ; `null` si la ligne est inexploitable. */
+export function parseOutcomeRow(row: unknown): [string, ProgramOutcome] | null {
+  if (!isRecord(row)) return null;
+  const programId = stringOrNull(row.program_id);
+  const employmentRate = numberOrNull(row.employment_rate);
+  const scope = row.scope === "program" || row.scope === "mention" ? row.scope : null;
+  if (!programId || employmentRate === null || !scope) return null;
+  return [
+    programId,
+    {
+      employmentRate,
+      stableEmploymentRate: numberOrNull(row.stable_employment_rate),
+      graduates: numberOrNull(row.graduates),
+      cohortYear: numberOrNull(row.cohort_year),
+      scope,
+      source: stringOrNull(row.source) ?? "InserSup",
+      license: stringOrNull(row.license) ?? "inconnue",
+    },
+  ];
 }
 
 /** Ligne Supabase (`programs` + `institutions(...)`) → `Candidate` ; `null` si la ligne est inexploitable. */

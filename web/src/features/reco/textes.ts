@@ -136,6 +136,10 @@ export const recoTextes = {
     intituleViseBacs: (bacs: string) => `Son intitulé vise les ${bacs} : moins accessible pour toi.`,
     bacs: { general: "bacs généraux", technological: "bacs technologiques", vocational: "bacs professionnels" },
     ou: " ou ",
+    emploiSalarie: (valeur: string) => `${valeur} % en emploi salarié en France 18 mois après le diplôme`,
+    dontStable: (valeur: string) => `, dont ${valeur} % en emploi stable`,
+    toutesParcours: " (chiffre de la mention, tous parcours)",
+    promotion: (annee: number) => `, promotion ${annee}`,
     public: "Établissement public.",
     prive: "Établissement privé.",
     secteurPublic: "public",
@@ -155,5 +159,6 @@ export const recoTextes = {
     apprenticeship: "Alternance",
     admission_platform: "Admission",
     onisep_tags: "Domaines (ONISEP)",
+    employment_rate: "Insertion",
   } as Record<string, string>,
 } as const;
