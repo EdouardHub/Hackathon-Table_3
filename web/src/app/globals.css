@@ -50,7 +50,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Tokens de VVSUP (voir web/DESIGN.md). --primary : bleu ENSAI foncé (#1f72b8) pour atteindre le contraste AA (5:1) avec du texte blanc. Neutres inspirés de la fiche Meta de design-md. */
+/* Tokens de What'Sup (voir web/DESIGN.md). --primary : bleu ENSAI foncé (#1f72b8) pour atteindre le contraste AA (5:1) avec du texte blanc. Neutres inspirés de la fiche Meta de design-md. */
 :root {
   /* Bleu ENSAI officiel, réservé au décor (anneaux des stories, filets) : contraste 3,9:1, trop faible pour du texte. */
   --brand: #2d87cc;

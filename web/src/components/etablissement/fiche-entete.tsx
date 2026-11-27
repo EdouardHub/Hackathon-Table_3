@@ -8,6 +8,7 @@ import { getFicheEtablissement } from "@/lib/data/etablissements";
 import { LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT } from "@/lib/data/libelles";
 import { monogramme } from "@/lib/data/statistiques";
 import type { Etablissement, FicheEtablissement } from "@/lib/data/types";
+import { nomEtablissement } from "@/lib/data/intitules";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,7 @@ export function FicheEntete({ fiche }: { fiche: FicheEtablissement }) {
               {e.isDemo && <DemoBadge />}
             </p>
             <h1 className="mt-1.5 max-w-[30ch] text-2xl leading-tight font-extrabold tracking-tight text-pretty text-foreground sm:text-3xl md:text-4xl">
-              {e.name}
+              {nomEtablissement(e.name)}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-muted-foreground">
               {lieu && (

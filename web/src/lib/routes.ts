@@ -74,12 +74,4 @@ export const routes = {
 
   /** Connexion, puis retour sur `suivant` (chemin interne commençant par « / », sinon social renvoie à l'accueil). */
   connexionPuis: (suivant: string) => `/connexion?suivant=${encodeURIComponent(suivant)}`,
-
-  /**
-   * Création de compte (social) : /connexion ouvert en mode « première connexion »
-   * (lien par e-mail), puis retour sur `suivant`. Sans `mode` lu par social, on
-   * arrive sur /connexion, qui propose aussi ce lien.
-   */
-  inscription: (suivant?: string) =>
-    `/connexion?mode=inscription${suivant ? `&suivant=${encodeURIComponent(suivant)}` : ""}`,
 };

@@ -1,5 +1,5 @@
 ---
-name: VVSUP
+name: What'Sup
 description: Application d'orientation. Fond blanc, gris très clairs pour les surfaces, un seul bleu (ENSAI) pour l'action. Sobre et rassurant, inspiré de la clarté des produits Meta, sans en reprendre l'identité.
 colors:
   primary: "#1f72b8"        # bleu ENSAI foncé : boutons, liens, états actifs (5:1 avec du blanc)
@@ -25,7 +25,7 @@ shadow:
   pop: "--pop-shadow" (classe shadow-pop) : uniquement pour ce qui flotte (suggestions, modales, pastille cadenas)
 ---
 
-# DESIGN.md de VVSUP
+# DESIGN.md de What'Sup
 
 Les tokens vivent dans `web/src/app/globals.css` ; ce fichier dit **comment s'en servir**. Lis-le avant de construire un écran. Références d'inspiration : fiche Meta de `awesome-design-md` (neutres, pilules, sobriété).
 

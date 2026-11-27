@@ -4,16 +4,15 @@
  */
 export const fr = {
   site: {
-    // Nom provisoire : le nom définitif est une question d'équipe ouverte.
-    nom: "VVSUP",
+    // Nom de l'application (décision d'équipe D-EQ-06).
+    nom: "What'Sup",
     description:
       "Cherche ta prochaine formation, puis pose tes questions à des étudiants vérifiés qui y sont.",
   },
   entete: {
     seConnecter: "Se connecter",
-    creerCompte: "Créer un compte",
     chercher: "Chercher une formation",
-    accueil: "VVSUP, accueil",
+    accueil: "What'Sup, accueil",
   },
   demo: {
     badge: "Exemple",
@@ -23,8 +22,8 @@ export const fr = {
     titre: "Crée ton compte pour continuer",
     description:
       "Les échanges avec les étudiants sont réservés aux membres. C’est gratuit, et ton compte sert aussi à enregistrer ton questionnaire.",
-    creer: "Créer mon compte",
-    dejaInscrit: "J’ai déjà un compte",
+    seConnecter: "Se connecter",
+    premiereFois: "Première connexion ? Le lien reçu par e-mail crée ton compte.",
     verrou: "Réservé aux membres",
   },
   accueil: {

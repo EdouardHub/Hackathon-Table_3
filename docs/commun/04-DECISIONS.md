@@ -78,3 +78,8 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : la recherche classe par pertinence, et le dit. Pour chaque mot cherché, on garde sa meilleure correspondance : mot exact (3), début de mot (2), bout de mot (1, seulement pour les mots de 5 lettres ou plus), multipliée par le poids du champ (sigle de l'établissement 3, intitulé de la formation 2, nom de l'établissement 1,5, type de diplôme et ville 1). Un bonus va aux résultats qui contiennent tous les mots, et s'il y en a, on ne garde qu'eux. L'élève peut aussi trier par sélectivité ou par nom (`?tri=`), et une phrase sous le tri explique l'ordre affiché.
 **Pourquoi** : « ENS » en prépa donnait 387 formations triées par ordre alphabétique, avec « enseignement » et « ENSA » avant l'ENS de Lyon. Le niveau s'appelle désormais « Niveau actuel » : il filtre les diplômes visés depuis là où l'élève en est.
 **Impact** : front (`web/src/lib/data/recherche.ts`) ; C9 : nouveau paramètre `tri` de `/recherche`. Data : l'ENS Paris, l'ENS Paris-Saclay et l'ENS Rennes manquent dans la base.
+
+### D-EQ-06 · 27/11 21h · Milyan, pour l'équipe
+**Décision** : l'application s'appelle **What'Sup** (au lieu du nom provisoire « VVSUP »). Le nom est remplacé partout dans le dépôt (interface, README, DESIGN.md, scénario de démo).
+**Pourquoi** : choix de l'équipe ; répond à la question d'équipe ouverte « Nom du projet ? » de `03-PLANNING.md`.
+**Impact** : tous. Nassim coche la question d'équipe dans le planning. Les textes de reco et de social qui citeraient le nom passent par `t.site.nom` (front).
