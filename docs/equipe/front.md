@@ -34,13 +34,13 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## État
 **Fait** : démarrage, entretien de cadrage, proposition de contrats côté front, squelette `web/` (Next 16, shadcn, Supabase, thème bleu ENSAI, accueil).
-**En cours** : PR du squelette, puis CI (T-FRT-03).
+**En cours** : CI (T-FRT-03), PR à relire (elle touche `.github/`).
 **Bloqué** : —
 
 ## Prochaines tâches
 - [x] T-FRT-01 · Lancer `demarrage` (entretien de cadrage)
 - [x] T-FRT-02 · Squelette Next.js dans `web/` (`create-next-app` : TypeScript, Tailwind, ESLint, App Router, `src/`, alias `@/*`, npm), `npx shadcn init`, dossiers `app/(reco)/`, `app/(social)/`, fichiers vitrines vides `features/reco/index.ts` et `features/social/index.ts`, `web/.env.example`, pousser
-- [ ] T-FRT-03 · CI GitHub Actions (lint, `tsc --noEmit`, build), puis demander à Edouard de la rendre obligatoire sur `main`
+- [x] T-FRT-03 · CI GitHub Actions (lint, `tsc --noEmit`, build), puis demander à Edouard de la rendre obligatoire sur `main`
 - [x] T-FRT-04 · ~~Connecter Vercel~~ abandonné : pas de déploiement, démo en local (D-FRT-02)
 - [ ] T-FRT-05 · Maquette du parcours : pages vides reliées entre elles (Accueil → Résultats → Fiche établissement → lien vers la page canal)
 - [ ] T-FRT-06 · Scénario de la vidéo de démo (pitch de ~3 min commenté en direct)
@@ -81,6 +81,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 16h · PR #4 (squelette) fusionnée. CI `.github/workflows/ci.yml` : lint, `npm run typecheck` (`next typegen` puis `tsc`), build, sur chaque PR et sur `main`. À faire ensuite : demander à Edouard de rendre la vérification « lint, typage, build » obligatoire.
 - 27/11 15h30 · Réponses à reco : Q-REC-06 oui (l'accueil mène à `/orientation`, la phrase facultative pré-remplit `?projet=`), Q-REC-02 oui (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` dans `web/.env.example`), Q-REC-01 : démo en local. Vercel abandonné (D-FRT-02). Couleur `--primary` = #2d87cc (bleu ENSAI).
 - 27/11 15h · Squelette `web/` : Next 16.4, shadcn (base-nova), clients Supabase (`@supabase/ssr`, `src/proxy.ts`), thème bleu ENSAI, accueil avec formulaire vers `/resultats?q=` et exemples (dont « j'aime filmer », pour Q-DAT-03), vitrines `features/reco` et `features/social`, D-FRT-01 (Cache Components désactivé). Réponse à Q-DAT-03 donnée : oui, en profil secondaire de la vidéo si J2 passe.
 - 27/11 14h · Démarrage fait : cadrage terminé (shadcn/ui, CI lint + typage + build, npm, canal sur une page séparée, pitch en vidéo commentée), proposition de contrats dans `docs/equipe/front/contrats-proposition.md`, 4 questions posées.
