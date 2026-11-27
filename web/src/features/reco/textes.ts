@@ -79,7 +79,7 @@ export const recoTextes = {
     score: (pourcentage: number) => `${pourcentage} % de correspondance`,
     annees: (nombre: number) => (nombre > 1 ? `${nombre} ans` : `${nombre} an`),
     rang: (numero: number) => `n° ${numero}`,
-    nonRenseigne: "Non renseigné :",
+    nonRenseigne: "Non renseigné (ni bonus ni pénalité) :",
     voirEtablissement: "Voir l'établissement",
     modifier: "Modifier mes réponses",
     profilInvalideTitre: "On n'a pas retrouvé tes réponses",

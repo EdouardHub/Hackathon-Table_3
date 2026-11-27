@@ -1,0 +1,126 @@
+{
+  "description": "Profils d'évaluation de la reco (T-REC-11). Chaque attendu est une expression régulière cherchée dans « type de diplôme | intitulé », en minuscules et sans accents. Mesure : part des attendus trouvés dans les 10 premières formations distinctes.",
+  "profiles": [
+    {
+      "id": "lycee-data",
+      "label": "Lycéen, maths et informatique, veut travailler dans la data (profil de démo)",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": ["spe.maths", "spe.nsi"],
+          "favoriteSubjects": ["mat.mathematiques", "mat.informatique-generalites", "mat.bases-de-donnees"],
+          "interestDomains": ["dom.sciences", "dom.informatique-internet"],
+          "format": { "duration": "long", "apprenticeship": "any", "sector": "public" }
+        },
+        "project": "J'aime les maths et je voudrais travailler dans la data."
+      },
+      "expected": [
+        { "label": "BUT Science des données", "pattern": "science des donnees" },
+        { "label": "Licence MIASHS ou maths appliquées", "pattern": "miashs|mathematiques et informatique appliquees|mathematiques appliquees" },
+        { "label": "Prépa MPSI ou MP2I", "pattern": "mpsi|mp2i" },
+        { "label": "Formation en statistique", "pattern": "statisti" },
+        { "label": "Licence ou BUT informatique", "pattern": "(licence|but).*\\| .*informatique" }
+      ]
+    },
+    {
+      "id": "lycee-cinema",
+      "label": "Lycéenne, aime filmer et monter (profil de démo « filière discrète »)",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": ["spe.arts", "spe.hlp"],
+          "favoriteSubjects": ["mat.audiovisuel", "mat.arts-du-spectacle", "mat.multimedia"],
+          "interestDomains": ["dom.information-communication-audiovisuel", "dom.arts-culture-artisanat"],
+          "format": { "duration": "short", "apprenticeship": "yes", "sector": "any" }
+        },
+        "project": "J'aime filmer et monter des vidéos, je voudrais travailler dans le cinéma."
+      },
+      "expected": [
+        { "label": "BTS audiovisuel", "pattern": "^bts .*audiovisuel" },
+        { "label": "Licence cinéma ou arts du spectacle", "pattern": "^licence .*(cinema|arts du spectacle)" },
+        { "label": "DN MADE image ou animation", "pattern": "dn made.*(animation|image|cinema)" },
+        { "label": "BUT Métiers du multimédia et de l'internet", "pattern": "multimedia et de l'internet|mmi" },
+        { "label": "École ou formation de cinéma", "pattern": "cinema" }
+      ]
+    },
+    {
+      "id": "master-ensai",
+      "label": "Élève ingénieur en statistique (bac+4), vise la data dans la finance (profil de démo)",
+      "origin": "manuel",
+      "request": {
+        "track": "master",
+        "profile": {
+          "currentLevel": "bac_plus_4",
+          "currentProgram": "Diplôme d'ingénieur ENSAI, 2e année",
+          "disciplines": ["dom.sciences", "mat.mathematiques"],
+          "specialization": ["mat.mathematiques", "mat.informatique-generalites", "mat.finances"],
+          "targetJobs": ["met.data-ia", "met.finance-actuariat"],
+          "orientation": "professional",
+          "format": { "duration": "any", "apprenticeship": "yes", "sector": "any" }
+        },
+        "project": "Je veux devenir data scientist dans la finance, idéalement en alternance."
+      },
+      "expected": [
+        { "label": "Master de statistique", "pattern": "statisti" },
+        { "label": "Master d'actuariat", "pattern": "actuar" },
+        { "label": "Master de science des données", "pattern": "science des donnees|data science|donnees" },
+        { "label": "Master de finance quantitative ou d'économétrie", "pattern": "finance|econometrie" },
+        { "label": "Master de maths appliquées", "pattern": "mathematiques appliquees|miashs|ingenierie mathematique" }
+      ]
+    },
+    {
+      "id": "lycee-sante",
+      "label": "Lycéen SVT et physique-chimie, veut soigner",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": ["spe.svt", "spe.physique-chimie"],
+          "favoriteSubjects": ["mat.medical", "mat.paramedical", "mat.biologie"],
+          "interestDomains": ["dom.sante-social-sport", "dom.sciences"],
+          "format": { "duration": "long", "apprenticeship": "any", "sector": "public" }
+        },
+        "project": "Je veux soigner les gens, peut-être devenir médecin ou kiné."
+      },
+      "expected": [
+        { "label": "PASS (accès santé)", "pattern": "pass\\b|parcours d'acces specifique sante|parcours specifique acces sante" },
+        { "label": "L.AS (licence accès santé)", "pattern": "acces sante|l\\.as\\b" },
+        { "label": "Formation en soins infirmiers", "pattern": "infirmier|soins infirmiers" },
+        { "label": "Masso-kinésithérapie", "pattern": "kinesitherap" },
+        { "label": "Licence de biologie ou sciences de la vie", "pattern": "^licence .*(biologie|sciences de la vie)" }
+      ]
+    },
+    {
+      "id": "bac-pro-auto",
+      "label": "Bac pro, répare des voitures et des motos",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "vocational",
+          "specialties": [],
+          "favoriteSubjects": ["mat.automobile", "mat.cycle-moto", "mat.mecanique-generalites"],
+          "interestDomains": ["dom.mecanique"],
+          "format": { "duration": "short", "apprenticeship": "yes", "sector": "any" }
+        },
+        "project": "Je répare des voitures et des motos, je veux continuer dans l'entretien des véhicules."
+      },
+      "expected": [
+        { "label": "BTS Maintenance des véhicules", "pattern": "maintenance des vehicules" },
+        { "label": "BTS Maintenance des matériels", "pattern": "maintenance des materiels" },
+        { "label": "Formation moto ou motocycles", "pattern": "moto" },
+        { "label": "Carrosserie", "pattern": "carrosserie" },
+        { "label": "Après-vente automobile", "pattern": "apres-vente|apres vente" }
+      ]
+    }
+  ]
+}

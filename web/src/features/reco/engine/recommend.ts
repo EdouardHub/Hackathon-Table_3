@@ -126,7 +126,8 @@ export async function recommend(
     interpretedProfile: interpretedProfile(profile, llm !== null),
     weights,
     relaxations,
-    results: groups.slice(0, MAX_RESULTS),
+    // Reclassée seule, comme le fera le navigateur (médianes calculées sur cette liste) : même ordre des deux côtés.
+    results: rankResults(groups.slice(0, MAX_RESULTS), weights),
     meta: { model: llm?.model ?? null, durationMs: Date.now() - startedAt, version: 1, isMock: false },
   };
 }
