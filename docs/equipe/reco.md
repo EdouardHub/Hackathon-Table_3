@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 17h (pages de reco alignées sur `web/DESIGN.md`)
+- **Dernière mise à jour** : 27/11 17h20 (curseurs sur `/resultats` : étape 3 de la démo)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -47,7 +47,8 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [x] T-REC-05 · Questionnaire `/orientation` : une question par écran, deux parcours (post-bac : 7 écrans, master : 8), options tirées d'une liste provisoire d'étiquettes C3 (`taxonomy-draft.ts`), envoi vers `/resultats?profil=…`
 - [ ] T-REC-06 · Moteur de score : calcul des sous-scores de 0 à 1 à partir de C2, élargissement automatique, données manquantes. À trancher : retirer un critère inconnu de la moyenne **avantage** les formations mal renseignées (dans la maquette, l'école hors Parcoursup passe 2e) ; option : sous-score neutre (0,5) pour la sélectivité inconnue. Tests unitaires à ajouter (demander à front un outil de test, par exemple Vitest)
 - [ ] T-REC-07 · Route `POST /api/reco` sur la maquette C1/C2 de data, explications par gabarit (J1)
-- [ ] T-REC-08 · Résultats : page `/resultats` minimale faite (liste, explications, sources, « non renseigné », critères élargis, maquette choisie par `pickMockResponse`). Reste : curseurs de poids avec recalcul côté client (`rankResults`) et `<SimilarFormations>` pour la fiche de front (J1)
+- [x] T-REC-08 · Résultats : page `/resultats` (liste, explications, sources, « non renseigné », critères élargis) avec **curseurs d'importance** (0 à 5) et classement recalculé dans le navigateur (`rankResults`) ; un curseur n'apparaît que si le critère a des données (`criteriaWithData`)
+- [ ] T-REC-18 · `<SimilarFormations>` pour la fiche établissement de front (après J2, demandé dans la note de front)
 - [ ] T-REC-14 · Remplacer `taxonomy-draft.ts` par la vraie liste C3 quand T-REC-03 est fait
 - [ ] T-REC-15 · Réserver `/resultats` aux comptes (questionnaire public) dès que la fonction C6 de social existe ; si l'élève n'est pas connecté, le renvoyer vers la connexion puis vers ses résultats. À valider au point de 18h (Q-FRT-07, Q-SOC-03)
 - [ ] T-REC-16 · Afficher la synthèse des avis C8 sur chaque résultat (sans l'utiliser dans le score), quand C8 est disponible (J2)
@@ -82,6 +83,8 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | Nommage | Identifiants du contrat C5 et des tables C3 en anglais (`track`, `results`, `relaxations`, `program_tags`…), textes en français | Règle de `CLAUDE.md`, alignement sur la proposition de data |
 | Insertion / réussite | Aucune source prévue par data : `success` reste `null` (« non renseigné ») pour l'instant | Jamais de chiffre inventé |
 | Reclassement | Curseurs de poids ; recalcul instantané côté client, sans rappeler l'API ni le LLM ; explications générées une seule fois par formation | Étape 3 de la démo fluide |
+| Curseurs (27/11 17h20) | `<input type="range">` natif (0 à 5, libellés « Ignoré » à « Prioritaire »), sans composant ajouté à `components/ui/` ; état dans `RecoResultsView`, liste purement présentationnelle ; bouton « Revenir aux réglages de départ » ; annonce du nouveau premier pour les lecteurs d'écran (`aria-live`) | Aucun fichier de front modifié ; accessible au clavier |
+| Effet des curseurs sur la maquette | Maquette data : sélectivité 2 → 5 fait passer la prépa MPSI en tête (bon moment de démo). Maquette cinéma : la sélectivité ne change rien, car l'école hors Parcoursup n'a pas de taux d'accès (critère retiré de sa moyenne) : illustration du point à trancher dans T-REC-06 | Choisir le profil data pour montrer l'étape 3 |
 | Aucun résultat, donnée manquante | Élargissement automatique (format, puis sélectivité, puis domaine voisin) jusqu'à au moins 5 résultats, avec « critère élargi » à l'écran. Donnée manquante : « non renseigné », critère retiré de la moyenne (poids renormalisés), jamais inventée | Jamais d'écran vide, jamais d'invention |
 | Embeddings (v2) | multilingual-e5-small (384 dimensions) calculé hors ligne en Python, requête encodée par le même modèle côté serveur (transformers.js). Option découverte au test, à trancher en v2 : `qwen3-embedding-8b` du SSP Cloud, qui renvoie 4096 dimensions sans permettre de les réduire (`dimensions` refusé). Il faudrait alors tronquer à 1024 et renormaliser, ou faire une recherche exacte sans index, car les index pgvector sont limités à 2000 dimensions | Gratuit, comprend le français |
 | Évaluation | 10 profils : 5 écrits à la main, 5 générés par LLM puis relus ; 3 à 5 formations ou types attendus chacun ; mesure = attendus trouvés dans le top 10 ; les profils de démo en font partie, y compris le 2e profil « filière discrète » (Q-DAT-03, accepté) | Choix du cadrage |
@@ -118,6 +121,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 17h20 · T-REC-08 fait : curseurs d'importance sur `/resultats`, classement recalculé dans le navigateur. Vérifié : typage, lint, logique sur les 3 maquettes, rendu (4 curseurs pour le profil cinéma). La migration du référentiel de data (C1, C2) est sur `main` : la route `POST /api/reco` (T-REC-07) devient possible dès que des données sont chargées.
 - 27/11 17h · Pages de reco alignées sur `web/DESIGN.md` (badge « Exemple », flèches du clavier, cibles de 40 px, 16 px, ponctuation). Signalement de Milyan sur `?niveau=` vérifié : déjà réglé par la PR #14 (testé de bout en bout avec le nouvel accueil). Q-REC-07 posée à front.
 - 27/11 16h15 · `/orientation` lit `?niveau=` (Q-FRT-06 : oui, fait). Réponses données dans le chat : Q-FRT-07 et Q-SOC-03, reco souhaite `/resultats` réservé aux comptes avec un questionnaire public ; Q-SOC-02, C8 affiché seulement, pas dans le score pour J2. Q-REC-01 réglée par D-FRT-02 (local, pas de Vercel).
 - 27/11 16h · T-REC-05 fait : questionnaire `/orientation` (une question par écran, deux parcours, liste provisoire d'étiquettes) et page `/resultats` minimale sur la maquette. Profil transmis dans l'URL (base64url) et validé côté serveur. Le parcours accueil → orientation → résultats fonctionne de bout en bout sur `npm run dev`.

@@ -1,4 +1,4 @@
-import { CRITERIA, type CriterionScores, type FormatPreferences, type Weights } from "./types";
+import { CRITERIA, type Criterion, type CriterionScores, type FormatPreferences, type Weights } from "./types";
 
 /**
  * Poids par défaut (cadrage du 27/11) : l'adéquation au projet d'abord, la sélectivité
@@ -42,6 +42,14 @@ export function computeTotalScore(scores: CriterionScores, weights: Weights): nu
   }
   if (weightTotal === 0) return 0;
   return Math.round((weightedSum / weightTotal) * SCORE_PRECISION) / SCORE_PRECISION;
+}
+
+/**
+ * Critères qui ont au moins une donnée parmi les résultats : seuls ceux-là ont un curseur
+ * (un curseur sans effet, comme « insertion » sans source, serait trompeur).
+ */
+export function criteriaWithData(results: readonly { scores: CriterionScores }[]): Criterion[] {
+  return CRITERIA.filter((criterion) => results.some((result) => result.scores[criterion] !== null));
 }
 
 /**

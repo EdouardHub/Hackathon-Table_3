@@ -92,6 +92,23 @@ export const recoTextes = {
     apprenticeship: "alternance",
     duration: "durée",
   },
+  /** Libellés des curseurs (une majuscule, contrairement à `criteres`, utilisé dans une phrase) */
+  criteresTitre: {
+    fit: "Adéquation à ton projet",
+    selectivity: "Sélectivité",
+    success: "Insertion et réussite",
+    sector: "Public ou privé",
+    apprenticeship: "Alternance",
+    duration: "Durée des études",
+  },
+  curseurs: {
+    titre: "Ce qui compte pour toi",
+    aide: "Bouge les curseurs : le classement se met à jour tout de suite.",
+    /** Libellé de chaque valeur de curseur, de 0 à 5 */
+    importance: ["Ignoré", "Un peu", "Important", "Très important", "Essentiel", "Prioritaire"],
+    reinitialiser: "Revenir aux réglages de départ",
+    annonce: (premiere: string) => `Classement mis à jour. En tête : ${premiere}.`,
+  },
   champs: {
     access_rate: "Taux d'accès",
     sector: "Statut",
