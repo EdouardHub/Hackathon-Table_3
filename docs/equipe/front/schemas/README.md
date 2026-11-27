@@ -23,3 +23,10 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
 | [logo-d-bulle-mortier.png](logo-d-bulle-mortier.png) | Logo D | Bulle avec un chapeau de diplômé |
 | [logo-e-deux-bulles.png](logo-e-deux-bulles.png) | Logo E | Deux bulles : l'élève (clair) et l'étudiant (bleu) |
 | [logo-f-cercle-ws.png](logo-f-cercle-ws.png) | Logo F | Pastille ronde « W'S » |
+| [bouton-reco-planche.png](bouton-reco-planche.png) | Accès à la reco | Les 6 formes possibles du bouton « Chercher une formation » (vers le questionnaire de reco), côte à côte (28/11, à choisir, T-FRT-20) |
+| [bouton-reco-a.png](bouton-reco-a.png) | Reco A | « Trouver ma formation » avec un menu : chercher par mot-clé ou être guidé |
+| [bouton-reco-b.png](bouton-reco-b.png) | Reco B | Bouton « Être guidé » avec une étincelle, la recherche reste sur l'accueil |
+| [bouton-reco-c.png](bouton-reco-c.png) | Reco C | Interrupteur « Chercher / Être guidé » dans l'en-tête |
+| [bouton-reco-d.png](bouton-reco-d.png) | Reco D | Pas de bouton dans l'en-tête : carte « Pas d'idée ? Laisse-toi guider » sous la recherche |
+| [bouton-reco-e.png](bouton-reco-e.png) | Reco E | « Me guider » dans la barre de recherche, à côté de « Rechercher » |
+| [bouton-reco-f.png](bouton-reco-f.png) | Reco F | Bouton flottant « Être guidé » en bas à droite, sur toutes les pages |
