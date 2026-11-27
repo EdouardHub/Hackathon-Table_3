@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/` sauf les dossiers de reco et de social (voir CLAUDE.md), `.github/workflows/`, `README.md`
 - **Autre responsabilité** : garde `main` (intégration, gel du code, vidéo de démo)
 - **Renfort de** : social
-- **Dernière mise à jour** : 27/11 14h (démarrage et cadrage terminés)
+- **Dernière mise à jour** : 27/11 15h (squelette `web/` poussé)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ front`.*
 
@@ -18,8 +18,8 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 ## Je fournis
 | Quoi | À qui | Pour quand | Statut |
 |---|---|---|---|
-| Squelette `web/` déployé, conventions de code | tous | J0 (le plus tôt possible : tout le monde en dépend) | à faire |
-| `web/src/components/ui/` (shadcn/ui), `web/src/lib/supabase/`, layout | tous | J0 | à faire |
+| Squelette `web/` déployé, conventions de code | tous | J0 (le plus tôt possible : tout le monde en dépend) | squelette fait (conventions dans `web/README.md`), déploiement Vercel à faire |
+| `web/src/components/ui/` (shadcn/ui), `web/src/lib/supabase/`, layout | tous | J0 | fait |
 | Champs affichés sur la fiche établissement | data | point 0 | proposé ([front/contrats-proposition.md](front/contrats-proposition.md)) |
 | Place de la reco dans le parcours de démo | reco | point 0 | proposé (idem) |
 | Système de design, emplacement du canal | social | J0 | proposé (idem) |
@@ -28,19 +28,19 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| data | C1, C2 et l'échantillon | J0 | en attente (Q-FRT-01) |
+| data | C1, C2 et l'échantillon | J0 | champs couverts par C1/C2 ; heure de l'échantillon en attente (Q-FRT-01) |
 | reco | C5, URL de la page résultats, vitrine `features/reco/index.ts` | J1 | en attente (Q-FRT-03) |
 | social | C6 (utilisateur connecté), C7 : URL de la page canal, vitrine `features/social/index.ts` | J1 | en attente (Q-FRT-04) |
 | Edouard | Autoriser l'application Vercel sur le dépôt (il en est le propriétaire) | J0 | en attente (Q-FRT-02) |
 
 ## État
-**Fait** : démarrage, entretien de cadrage, proposition de contrats côté front.
-**En cours** : —
+**Fait** : démarrage, entretien de cadrage, proposition de contrats côté front, squelette `web/` (Next 16, shadcn, Supabase, thème bleu ENSAI, accueil).
+**En cours** : PR du squelette, puis CI (T-FRT-03).
 **Bloqué** : —
 
 ## Prochaines tâches
 - [x] T-FRT-01 · Lancer `demarrage` (entretien de cadrage)
-- [ ] T-FRT-02 · Squelette Next.js dans `web/` (`create-next-app` : TypeScript, Tailwind, ESLint, App Router, `src/`, alias `@/*`, npm), `npx shadcn init`, dossiers `app/(reco)/`, `app/(social)/`, fichiers vitrines vides `features/reco/index.ts` et `features/social/index.ts`, `web/.env.example`, pousser
+- [x] T-FRT-02 · Squelette Next.js dans `web/` (`create-next-app` : TypeScript, Tailwind, ESLint, App Router, `src/`, alias `@/*`, npm), `npx shadcn init`, dossiers `app/(reco)/`, `app/(social)/`, fichiers vitrines vides `features/reco/index.ts` et `features/social/index.ts`, `web/.env.example`, pousser
 - [ ] T-FRT-03 · CI GitHub Actions (lint, `tsc --noEmit`, build), puis demander à Edouard de la rendre obligatoire sur `main`
 - [ ] T-FRT-04 · Connecter Vercel (prévisualisation par PR)
 - [ ] T-FRT-05 · Maquette du parcours : pages vides reliées entre elles (Accueil → Résultats → Fiche établissement → lien vers la page canal)
@@ -51,7 +51,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 | Choix | Décision | Raison |
 |---|---|---|
 | Composants | shadcn/ui sur Tailwind, dans `web/src/components/ui/` | Rendu propre tout de suite, composants copiés dans le dépôt donc modifiables, même look pour les 4 rôles |
-| Identité visuelle | Sobre et rassurant : fond clair, une seule couleur forte, ton simple | Colle à l'argument « avis indépendants et vérifiés » |
+| Identité visuelle | Sobre et rassurant : fond clair, une seule couleur forte (bleu ENSAI, `--primary` dans `globals.css`), ton simple ; titres en Bricolage Grotesque, texte en Atkinson Hyperlegible Next ; nom provisoire « VVSUP » | Colle à l'argument « avis indépendants et vérifiés » ; police très lisible pour un public international |
 | Écran | Ordinateur d'abord, mise en page adaptable au téléphone | La démo est une vidéo sur grand écran ; le mobile est peaufiné en dernier |
 | Parcours | Accueil (front) → Résultats (page reco) → Fiche établissement (front) → bouton « Parler aux étudiants » → page canal (social) | Canal sur une page séparée : chacun garde sa page, frontière simple entre front et social |
 | Langue | Français d'abord ; menu de choix de langue prévu après J2 | Le jury est francophone, mais le projet vise les étudiants du monde entier : garder les textes de l'interface regroupés pour faciliter la traduction |
@@ -59,6 +59,8 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 | Paquets | npm (un seul `package-lock.json`) | Déjà installé chez tous, géré par Vercel sans configuration |
 | Composants des autres rôles | Un fichier vitrine par rôle : `@/features/reco` et `@/features/social` ; front n'importe que depuis là | Reco et social réorganisent leur dossier sans casser les pages de front |
 | Supabase | Clients navigateur et serveur via `@supabase/ssr` dans `web/src/lib/supabase/` | Méthode recommandée pour Next.js App Router |
+| Cache Components | Désactivé (D-FRT-01) | Sinon `cookies()` hors `<Suspense>` casse la build : piège pour l'auth Supabase |
+| Textes de l'interface | Regroupés dans `web/src/lib/textes/fr.ts`, lus via `t` | Prépare le sélecteur de langue (T-FRT-07) |
 | Pitch | ~3 min, vidéo pré-enregistrée de l'application, commentée en direct | Aucun risque technique devant le jury ; le parcours doit être enregistrable proprement à J4 |
 
 ## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
@@ -72,12 +74,13 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Questions aux autres
 *(Format : `- [ ] Q-FRT-01 → data · 27/11 14h · question · Besoin pour : J0`)*
-- [ ] Q-FRT-01 → data · 27/11 14h · Les champs de la fiche établissement proposés dans `docs/equipe/front/contrats-proposition.md` (section data) te conviennent-ils, et à quelle heure l'échantillon C1/C2 sera-t-il disponible ? · Besoin pour : J0
+- [ ] Q-FRT-01 → data · 27/11 14h · Les champs de la fiche établissement proposés dans `docs/equipe/front/contrats-proposition.md` (section data) te conviennent-ils, et à quelle heure l'échantillon C1/C2 sera-t-il disponible ? · Besoin pour : J0 · Réponse partielle (27/11 15h, fichier de data) : champs couverts par C1/C2 ; heure de l'échantillon encore inconnue
 - [ ] Q-FRT-02 → data · 27/11 14h · Edouard, peux-tu installer l'application Vercel sur le dépôt (tu en es le propriétaire) ? Sur quel compte Vercel vit le projet ? Le dépôt est-il public ou privé ? · Besoin pour : J0
 - [ ] Q-FRT-03 → reco · 27/11 14h · Quelle URL pour la page résultats, et comment l'accueil lui passe le texte de l'élève ? Proposition : `/resultats?q=<texte>`, et chaque résultat renvoie vers `/etablissements/[id]` · Besoin pour : point 0
 - [ ] Q-FRT-04 → social · 27/11 14h · Quelle URL pour la page canal (proposition : `/canal/[etablissementId]`) ? Quelle fonction pour lire l'utilisateur connecté (C6), pour le bouton « Se connecter » de l'en-tête ? · Besoin pour : point 0
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 15h · Squelette `web/` : Next 16.4, shadcn (base-nova), clients Supabase (`@supabase/ssr`, `src/proxy.ts`), thème bleu ENSAI, accueil avec formulaire vers `/resultats?q=` et exemples (dont « j'aime filmer », pour Q-DAT-03), vitrines `features/reco` et `features/social`, D-FRT-01 (Cache Components désactivé). Réponse à Q-DAT-03 donnée : oui, en profil secondaire de la vidéo si J2 passe.
 - 27/11 14h · Démarrage fait : cadrage terminé (shadcn/ui, CI lint + typage + build, npm, canal sur une page séparée, pitch en vidéo commentée), proposition de contrats dans `docs/equipe/front/contrats-proposition.md`, 4 questions posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
