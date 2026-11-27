@@ -5,8 +5,8 @@
   2. ajoute les formations post-bac de l'ONISEP absentes de Parcoursup (hors masters, qui viendront
      de Mon Master) et leurs établissements ;
   3. complète les établissements : université de rattachement (parent_id), type, site web ;
-  4. prépare le brouillon de la taxonomie C3 pour reco (domaines et sous-domaines ONISEP) et les liens
-     formation → sous-domaine ;
+  4. construit la taxonomie C3 (domaines et sous-domaines ONISEP → tags) et les liens
+     formation → étiquette (program_tags) ;
   5. mesure la couverture par domaine : part des formations ONISEP présentes dans Parcoursup seul,
      puis dans notre référentiel.
 
@@ -158,7 +158,7 @@ def filieres_cpge(libelle: str | None) -> set[str]:
 # --- Enrichissement -----------------------------------------------------------------------
 
 def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
-    """Complète les tables C1/C2/C4 et ajoute tags_brouillon, program_tags_brouillon, couverture_domaines."""
+    """Complète les tables C1/C2/C4 et ajoute tags, program_tags (C3) et couverture_domaines."""
     institutions = {i["id"]: i for i in tables["institutions"]}
     programmes = {p["id"]: p for p in tables["programs"]}
     identifiants = {(r["scheme"], r["value"]): r["institution_id"] for r in tables["institution_identifiers"]}
@@ -369,7 +369,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             domaines[h] = {"domain": h, "institution_id": iid, "includes_subdomains": True,
                            "audience": "all", "source": "site-web-onisep"}
 
-    # 4. Taxonomie C3 (brouillon pour reco) et liens formation → sous-domaine.
+    # 4. Taxonomie C3 (étiquettes ONISEP, définies avec reco) et liens formation → sous-domaine.
     nomenclature = [(r["domaine_onisep"].strip(), r["sous-domaine_onisep"].strip()) for r in charger_onisep("domaines")]
     vus_dans_actions = {ds for a in actions for ds in sous_domaines(a.get("for_indexation_domaine_web_onisep"))}
     couples = sorted(set(nomenclature) | vus_dans_actions)
@@ -378,14 +378,15 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
     for d, _ in couples:
         tid = f"dom.{slug(d)}"
         tags.setdefault(tid, {"id": tid, "level": "domain", "label": d[:1].upper() + d[1:], "parent_id": "",
-                              "onisep_code": d, "source": "onisep"})
+                              "onisep_code": d, "source": "onisep", "license": LICENCE_ODBL})
     compte_slug = Counter(slug(s) for _, s in couples)
     for d, s in couples:
         base = slug(s) if compte_slug[slug(s)] == 1 else f"{slug(s)}-{slug(d)}"
         tid = f"mat.{base}"
         id_sous_domaine[(d, s)] = tid
         tags.setdefault(tid, {"id": tid, "level": "subject", "label": s[:1].upper() + s[1:],
-                              "parent_id": f"dom.{slug(d)}", "onisep_code": f"{d}/{s}", "source": "onisep"})
+                              "parent_id": f"dom.{slug(d)}", "onisep_code": f"{d}/{s}", "source": "onisep",
+                              "license": LICENCE_ODBL})
 
     liens: dict[tuple[str, str], dict] = {}
     for pid, siennes in lien_action.items():
@@ -419,8 +420,8 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                                     for (s, v), i in sorted(identifiants.items(), key=lambda x: (x[1], x[0]))],
         "programs": list(programmes.values()),
         "institution_email_domains": sorted(domaines.values(), key=lambda d: d["domain"]),
-        "tags_brouillon": sorted(tags.values(), key=lambda t: t["id"]),
-        "program_tags_brouillon": sorted(liens.values(), key=lambda l: (l["program_id"], l["tag_id"])),
+        "tags": sorted(tags.values(), key=lambda t: t["id"]),
+        "program_tags": sorted(liens.values(), key=lambda l: (l["program_id"], l["tag_id"])),
         "couverture_domaines": couverture,
         "_ecartees": ecartees,  # pour l'analyse de la couverture (T-DAT-14), jamais écrit
         "_stats": [{"psup_relies": sum(1 for pid in lien_action if pid.startswith("psup-")),

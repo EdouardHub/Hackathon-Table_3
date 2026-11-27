@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 18h10 (fin de session 1, `fin`)
+- **Dernière mise à jour** : 27/11 18h30 (session 2 : migration C3 écrite pour reco, sigles lisibles)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -21,17 +21,17 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | C1 Établissement | reco, social, front | J0 | implémenté, sur dev ; v1 écrite dans `02-CONTRATS.md` (PR #34, relecture d'un consommateur attendue) |
 | C2 Formation | reco, front, social | J0 | implémenté, sur dev (Parcoursup + Mon Master + ONISEP) ; v1 dans la PR #34 |
 | C4 Domaines e-mail → établissement | social | J1 | implémenté, sur dev (880 domaines, `institution_for_email`) ; v1 dans la PR #34 |
-| C3 Taxonomie, remplissage | reco, front | J2 | brouillon des étiquettes prêt (`data/sorties/tags_brouillon.csv`) et 102 000 liens formation → étiquette prêts ; en attente de la migration `tags` / `program_tags` de reco |
+| C3 Taxonomie, remplissage | reco, front | J2 | migration `20261127183000_reco_taxonomie.sql` écrite par data d'après la proposition de reco (PR `data/taxonomie-c3`, relecture de reco attendue) ; 152 étiquettes (`data/sorties/tags.csv`) et 102 217 liens testés sur un Postgres local ; chargement sur dev après la fusion |
 | Mon Master | reco | J2 | fait : 7 467 masters sur dev, 90 % avec leurs domaines ONISEP |
 | Projet Supabase « dev » | tous | J0 | `hackathon-table3-dev` (Paris, id `wtsdmczgzqfrnnatzrbc`) ; invitations des 3 autres à vérifier |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| reco | Migration `*_reco_*` créant `tags` et `program_tags` (C3), pour charger les liens | J2 | en attente (aucune migration reco sur aucune branche à 18h07) |
-| reco | Validation du brouillon `data/sorties/tags_brouillon.csv` (20 `dom.*`, 132 `mat.*`) ; ajout de `spe.*` et `met.*` par reco | J2 | en attente |
+| reco | Relecture de la migration C3 (`tags`, `program_tags`) écrite par data d'après sa proposition ; écarts : colonnes `source` et `license` sur `tags`, contraintes de format | J2 | PR ouverte le 27/11 18h30 ; accord oral de reco demandé par Edouard |
+| reco | Validation des étiquettes `data/sorties/tags.csv` (20 `dom.*`, 132 `mat.*`) ; ajout de `spe.*` et `met.*` par reco | J2 | en attente (reco croyait encore attendre la liste : Edouard le prévient à l'oral, 27/11 18h20) |
 | reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | après J2 | facultatif |
-| un consommateur (reco, social ou front) | Relecture de la PR #34 (C1, C2, C4 v1 dans `02-CONTRATS.md`) | J2 | en attente |
+| un consommateur (reco, social ou front) | Relecture de la PR #34 (C1, C2, C4 v1 dans `02-CONTRATS.md`) | J2 | fait : approuvée par social (27/11) ; fusion à faire par Edouard (refusée à Claude par le contrôle des permissions) |
 | reco, social, front | Choix de l'établissement et du master du scénario de démo | J2 | proposition de data : `mm-1701347rrjgm` (Université de Rennes) |
 
 ## État
@@ -42,9 +42,9 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - Couverture : liste du ministère 245/245 présents, 222/245 avec des formations (91 %) ; par domaine ONISEP, Parcoursup seul → nous : arts 28 % → 97 %, audiovisuel 27 % → 88 %, santé et social 50 % → 89 %, sciences 73 % → 83 % ; tous les domaines entre 75 % et 97 % (`data/sorties/couverture_domaines.csv`, T-DAT-14).
 - Relectures pour social : PR #20 approuvée (fusionnée), PR #27 approuvée après la correction `program_id … on delete set null`.
 
-**En cours** : rien de commencé. Tout est poussé et chargé.
+**En cours** : T-DAT-11, migration C3 + chargement (branche `data/taxonomie-c3`) ; sigles illisibles corrigés (UNIVRENNES, UNIROUEN, UNILEHAVRE → « Université Rennes »…, remarque de social sur la PR #34), à recharger sur dev.
 
-**Bloqué** : chargement des étiquettes C3 (`program_tags`), par l'absence des tables de reco (voir « J'ai besoin de »).
+**Bloqué** : chargement de C3 sur dev, jusqu'à la relecture de reco et la fusion de la migration.
 
 **Pour reprendre** (lire avant toute action) :
 - **Reconstruire et recharger** (depuis la racine du dépôt, environ 1 minute) :
@@ -58,7 +58,8 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - **CLI Supabase** : `npx supabase …` (Homebrew refuse de l'installer : Command Line Tools trop anciens) ; `db push` vise la base locale par défaut, il faut `--remote`.
 - **Hook de garde** : depuis `main`, toute commande qui contient un envoi Git est bloquée, même la suppression d'une branche, et même si les mots n'apparaissent que dans un texte ; créer d'abord la branche `data/…` dans une commande séparée.
 - **Questions reçues déjà répondues** (réponses dans le Journal, c'est à leurs auteurs de cocher ; le hook peut encore les afficher) : Q-FRT-01, Q-FRT-02, Q-REC-01, Q-REC-03, Q-REC-04, Q-REC-05, Q-SOC-05. Q-FRT-07 et Q-SOC-03 : tranchées par D-EQ-05, data d'accord.
-- **Prochaine action conseillée** : si reco a créé `tags` / `program_tags`, ajouter ces deux tables à `TABLES` dans `data/load.py` (fichiers `tags_brouillon.csv` et `program_tags_brouillon.csv`, colonnes à aligner sur la migration de reco) et charger. Sinon : T-DAT-13 (insertion professionnelle des masters, pour reco) ou T-DAT-14 (rapprochement des licences).
+- **Prochaine action conseillée** : dès que la PR C3 est fusionnée, appliquer la migration sur dev, puis `python3 data/referentiel.py` et `load.py … --sync` (charge `tags`, `program_tags` et les sigles corrigés). Ensuite : T-DAT-13 (insertion professionnelle des masters, pour reco) ou T-DAT-14 (rapprochement des licences).
+- **Tester sans toucher à dev** : Postgres 17 de Homebrew (`/opt/homebrew/opt/postgresql@17/bin`) ; `initdb` dans le dossier temporaire, démarrage avec `LC_ALL=fr_FR.UTF-8` et `-c listen_addresses=localhost -c unix_socket_directories=''` (le chemin du dossier temporaire est trop long pour une socket) ; créer les rôles `anon` et `authenticated`, appliquer les migrations, puis `DATABASE_URL=postgresql://postgres@localhost:<port>/postgres uv run --project data data/load.py …` (la variable d'environnement passe avant `data/.env`). Le dossier chargé doit être dans le dépôt (`data/cache/…`).
 
 ## Prochaines tâches
 - [x] T-DAT-01 · Lancer `demarrage` (entretien de cadrage)
@@ -69,7 +70,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [x] T-DAT-06 · Migration `20261127164000_data_referentiel.sql` (appliquée sur dev)
 - [x] T-DAT-07 · Parcoursup France entière (`data/referentiel.py`) et Mon Master 2026 (`data/monmaster.py`), chargés sur dev
 - [x] T-DAT-08 · ONISEP (`data/onisep.py`) : formations hors Parcoursup, université de rattachement, types d'établissement, domaines
-- [ ] T-DAT-11 · Charger les étiquettes C3 dans `program_tags` dès que la migration de reco existe (liens prêts : `data/cache/referentiel/program_tags_brouillon.csv`, 102 000 lignes ; étiquettes : `data/sorties/tags_brouillon.csv`)
+- [ ] T-DAT-11 · Charger les étiquettes C3 : migration écrite (avec l'accord de reco) et testée en local ; `load.py` charge `tags` et `program_tags` (une étiquette n'est jamais supprimée : obsolète ; seuls les liens `onisep` sont purgés). Reste : relecture de reco, fusion, application et chargement sur dev
 - [ ] T-DAT-13 · Insertion professionnelle après le master (`fr-esr-insertion_professionnelle-master`, Licence Ouverte, par établissement et discipline) pour le critère « insertion » de reco : proposer d'abord le format à reco (question)
 - [x] T-DAT-14 · Rapprochement Parcoursup ↔ ONISEP : le vrai trou était les prépas (16 % étiquetées, l'ONISEP décrit chaque classe de 1re et 2e année) → 98 % par la filière dans le même lycée ; BUT reliés à toutes leurs fiches de parcours. Couverture par domaine : 75 % à 97 % partout (sciences 40 → 83 %, histoire-psycho-socio 35 → 93 %, lettres 45 → 87 %). Aucune formation ajoutée ni retirée ; liens 102 217 → 110 848
 - [ ] T-DAT-17 · Diplômes d'ingénieur (18 % reliés à l'ONISEP) et diplômes d'école (52 %) : intitulés Parcoursup trop génériques (« Formation d'ingénieur Bac + 5 »), à relier par l'établissement plutôt que par les mots
@@ -133,6 +134,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 18h30 · Blocage croisé repéré avec reco : reco attendait la liste ONISEP (déjà sur `main`), data attendait la migration de reco. Choix d'Edouard : data écrit la migration C3 d'après la proposition de reco, et reco la relit. `tags.csv` et `program_tags.csv` remplacent les fichiers « brouillon ». Testé sur un Postgres local : deux `--sync` de suite sans ligne périmée ; une étiquette retirée passe obsolète puis redevient active ; un lien `llm:` survit au `--sync` ; contraintes de format, RLS et cascade vérifiées. Pour reco : les étiquettes ONISEP sont larges (23 pour le diplôme de l'ENSAI ; le master de démo reçoit aussi « Matières premières, fabrication, industries ») et toutes ont le poids 1.0. Sigles : UNIVRENNES, UNIROUEN, UNILEHAVRE remplacés par « Université Rennes », « Université Rouen », « Université Le Havre » (remarque de social sur la PR #34). PR #34 approuvée par social.
 - 27/11 18h10 · Fin de session 1 : C1, C2, C4 v1 écrits dans `02-CONTRATS.md` avec D-DAT-01 (PR #34, relecteurs : reco, social, front) ; PR #27 de social approuvée après correction. Fichier de rôle remis à jour pour reprendre sans contexte (section « Pour reprendre »).
 - 27/11 18h · Mon Master 2026 chargé sur dev : 7 467 masters (capacité, candidats, taux d'accès, alternance), rattachés à l'établissement porteur (dont le domaine e-mail sert à la vérification), 90 % reliés à une fiche master ONISEP. Total : 30 242 formations, 5 861 établissements, 880 domaines. Construction rendue reproductible (départage stable). Candidat pour la démo master : `mm-1701347rrjgm`, Université de Rennes, « Science des données, statistique et économétrie », 20 places, 15 % d'accès, domaine `univ-rennes.fr` reconnu.
 - 27/11 18h · Réponse à Q-SOC-05 (social) : `parent_id` est rempli depuis le chargement ONISEP de 17h45 pour 190/197 IUT et 457/471 UFR ; `is_verified_for` de social s'en sert déjà. Relecture des PR de social : #20 approuvée ; #27 : correction demandée (`program_id … on delete set null` dans `affiliations` et `questions`, sinon `load.py --sync` échoue quand une formation disparaît).

@@ -12,7 +12,9 @@ Lancer depuis la racine du dépôt :
 --sync supprime, dans la même transaction, les lignes absentes des CSV (formations retirées, doublons
 fusionnés). À n'utiliser qu'avec le référentiel complet, jamais avec l'échantillon. Si une autre table
 (un canal de social, par exemple) pointe encore vers un établissement à supprimer, la base refuse et
-rien n'est modifié.
+rien n'est modifié. Taxonomie C3 : une étiquette n'est jamais supprimée (garantie de C3) ; une étiquette
+ONISEP absente du CSV passe is_obsolete. Seuls les liens program_tags de source « onisep » sont purgés :
+ceux du LLM ou manuels ne le sont pas. Les tables dont le CSV manque (C3 dans l'échantillon) sont sautées.
 """
 
 from __future__ import annotations
@@ -33,7 +35,11 @@ TABLES = [
     ("institution_identifiers", ["scheme", "value"]),
     ("programs", ["id"]),
     ("institution_email_domains", ["domain"]),
+    ("tags", ["id"]),
+    ("program_tags", ["program_id", "tag_id"]),
 ]
+# Tables qui pointent vers elles-mêmes : on insère sans parent, puis on pose les liens.
+AUTO_REFERENCE = {"institutions": "parent_id", "tags": "parent_id"}
 
 
 def lire_env() -> str:
@@ -63,11 +69,9 @@ def charger(cur: psycopg.Cursor, dossier: Path, table: str, cles: list[str]) -> 
         while bloc := fichier.read(1 << 16):
             copie.write(bloc)
 
-    # Les établissements peuvent pointer les uns vers les autres (parent_id) :
-    # on les insère d'abord sans parent, puis on pose les liens.
-    selection = [sql.SQL("null") if (table == "institutions" and c == "parent_id") else sql.Identifier(c)
-                 for c in colonnes]
-    maj = [c for c in colonnes if c not in cles and not (table == "institutions" and c == "parent_id")]
+    parent = AUTO_REFERENCE.get(table)
+    selection = [sql.SQL("null") if c == parent else sql.Identifier(c) for c in colonnes]
+    maj = [c for c in colonnes if c not in cles and c != parent]
     conflit = sql.SQL("do nothing") if not maj else sql.SQL("do update set {}").format(
         sql.SQL(", ").join(sql.SQL("{0} = excluded.{0}").format(sql.Identifier(c)) for c in maj))
     cur.execute(sql.SQL("insert into {} ({}) select {} from {} on conflict ({}) {}").format(
@@ -75,17 +79,30 @@ def charger(cur: psycopg.Cursor, dossier: Path, table: str, cles: list[str]) -> 
         sql.SQL(", ").join(map(sql.Identifier, cles)), conflit))
     n = cur.rowcount
 
-    if table == "institutions":
-        cur.execute(sql.SQL("update {} i set parent_id = t.parent_id from {} t where i.id = t.id").format(cible, tmp))
+    if parent:
+        cur.execute(sql.SQL("update {} i set {p} = t.{p} from {} t where i.id = t.id").format(
+            cible, tmp, p=sql.Identifier(parent)))
     return n
 
 
 def purger(cur: psycopg.Cursor, table: str, cles: list[str]) -> None:
-    """Supprime les lignes de la table absentes du CSV chargé (table temporaire tmp_<table>)."""
+    """Supprime les lignes de la table absentes du CSV chargé (table temporaire tmp_<table>).
+
+    tags : rien n'est supprimé, les étiquettes ONISEP absentes passent is_obsolete (et redeviennent
+    actives si elles reviennent). program_tags : seuls les liens de source « onisep » sont purgés.
+    """
     egal = sql.SQL(" and ").join(sql.SQL("t.{0} = c.{0}").format(sql.Identifier(k)) for k in cles)
-    cur.execute(sql.SQL("delete from {} c where not exists (select 1 from {} t where {}) returning {}").format(
-        sql.Identifier("public", table), sql.Identifier(f"tmp_{table}"), egal,
-        sql.SQL(", ").join(map(sql.Identifier, cles))))
+    absente = sql.SQL("not exists (select 1 from {} t where {})").format(sql.Identifier(f"tmp_{table}"), egal)
+    cible = sql.Identifier("public", table)
+    if table == "tags":
+        cur.execute(sql.SQL("update {} c set is_obsolete = {} where c.source = 'onisep' "
+                            "and c.is_obsolete is distinct from {} returning c.id").format(cible, absente, absente))
+        changees = [r[0] for r in cur.fetchall()]
+        print(f"tags : {len(changees)} étiquettes passées obsolètes ou réactivées" + (f" ({', '.join(changees[:15])})" if changees else ""))
+        return
+    filtre = sql.SQL(" and c.source = 'onisep'") if table == "program_tags" else sql.SQL("")
+    cur.execute(sql.SQL("delete from {} c where {}{} returning {}").format(
+        cible, absente, filtre, sql.SQL(", ").join(sql.SQL("c.{}").format(sql.Identifier(k)) for k in cles)))
     supprimees = [" / ".join(x.decode() if isinstance(x, bytes) else str(x) for x in r) for r in cur.fetchall()]
     apercu = ", ".join(supprimees[:15]) + (" …" if len(supprimees) > 15 else "")
     print(f"{table} : {len(supprimees)} lignes périmées supprimées" + (f" ({apercu})" if supprimees else ""))
@@ -101,10 +118,14 @@ def main() -> None:
         sys.exit("--sync supprimerait tout ce qui n'est pas dans l'échantillon : à n'utiliser qu'avec le référentiel complet.")
     print(f"Chargement de {dossier.relative_to(RACINE)}/")
     with psycopg.connect(lire_env()) as conn, conn.cursor() as cur:
+        presentes = [(t, c) for t, c in TABLES if (dossier / f"{t}.csv").exists()]
         for table, cles in TABLES:
+            if (table, cles) not in presentes:
+                print(f"{table} : pas de {table}.csv, table sautée")
+                continue
             print(f"{table} : {charger(cur, dossier, table, cles)} lignes")
         if sync:
-            for table, cles in reversed(TABLES):  # les tables qui pointent vers institutions d'abord
+            for table, cles in reversed(presentes):  # les tables qui pointent vers les autres d'abord
                 purger(cur, table, cles)
         conn.commit()
     print("Chargement terminé.")

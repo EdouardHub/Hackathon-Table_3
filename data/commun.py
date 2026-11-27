@@ -39,6 +39,17 @@ CHAMPS_PSUP = [
 # l'UAI et l'id « uai-… » correspondant sont enregistrés comme identifiant et comme alias.
 ROR_HORS_PARCOURSUP = {"00k206f19": "0352480F", "01fz7mn40": "0912381U"}  # ENSAI, ENSAE Paris
 
+# Sigles de la liste du ministère qui ressemblent à un code et s'afficheraient tels quels dans les badges
+# (remarque de social, PR #34). Remplacés dans le style que la liste emploie ailleurs (« Université Tours »).
+# Unicaen, Unistra ou Unilim sont de vrais noms d'usage : on les garde.
+SIGLES_LISIBLES = {"UNIVRENNES": "Université Rennes", "UNIROUEN": "Université Rouen",
+                   "UNILEHAVRE": "Université Le Havre"}
+
+
+def sigle_officiel(officiel: dict) -> str | None:
+    sigle = officiel.get("sigle") or officiel.get("nom_court")
+    return SIGLES_LISIBLES.get(sigle, sigle)
+
 
 # --- Téléchargement (avec cache local, ignoré par Git) ---------------------------------
 
@@ -225,7 +236,7 @@ def construire(formations_psup: Iterable[dict], tout_le_ministere: bool = False)
             institutions[iid] = {
                 "id": iid,
                 "name": propre(officiel.get("uo_lib") or f["g_ea_lib_vx"]),
-                "short_name": officiel.get("sigle") or officiel.get("nom_court"),
+                "short_name": sigle_officiel(officiel),
                 "country_code": "FR",
                 "city": propre(f.get("ville_etab")),
                 "region": f.get("region_etab_aff"),
@@ -288,7 +299,7 @@ def construire(formations_psup: Iterable[dict], tout_le_ministere: bool = False)
             institutions[iid] = {
                 "id": iid,
                 "name": nom,
-                "short_name": officiel.get("sigle") or officiel.get("nom_court"),
+                "short_name": sigle_officiel(officiel),
                 "country_code": "FR",
                 "city": propre(officiel.get("com_nom")),
                 "region": officiel.get("reg_nom"),
