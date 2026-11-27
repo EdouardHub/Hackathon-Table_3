@@ -9,6 +9,8 @@ export interface Candidate {
   durationYears: number | null;
   admissionPlatform: "parcoursup" | "monmaster" | "direct";
   accessRate: number | null;
+  /** Candidats en phase principale : avec le taux d'accès, donne le nombre de propositions */
+  applicants: number | null;
   apprenticeship: boolean | null;
   description: string | null;
   source: string;
@@ -17,6 +19,8 @@ export interface Candidate {
   institutionName: string;
   city: string | null;
   sector: "public" | "private" | null;
+  /** Étiquettes C3 de la formation (`program_tags`, posées par data d'après l'ONISEP) */
+  tagIds: readonly string[];
 }
 
 export interface CandidateQuery {
@@ -25,13 +29,29 @@ export interface CandidateQuery {
   keywords: readonly string[];
   /** Intitulés exacts à lire (tous les établissements des formations affichées) */
   names?: readonly string[];
-  /** Toujours borné : la base contient toute la France (plus de 14 000 formations) */
+  /** Identifiants exacts à lire (formations retenues par leurs étiquettes) */
+  ids?: readonly string[];
+  /** Toujours borné : la base contient toute la France (plus de 30 000 formations) */
   limit: number;
+}
+
+/** Lien formation ↔ étiquette (C3), avec l'intitulé pour pré-classer sans tout charger. */
+export interface TagLink {
+  programId: string;
+  programName: string;
+  tagId: string;
+}
+
+export interface TagLinkQuery {
+  track: Track;
+  tagIds: readonly string[];
 }
 
 /** Accès aux formations (Supabase en vrai, liste en mémoire dans les tests). */
 export interface ProgramRepository {
   findCandidates(query: CandidateQuery): Promise<Candidate[]>;
+  /** Liens des formations du parcours qui portent au moins une de ces étiquettes */
+  findTagLinks(query: TagLinkQuery): Promise<TagLink[]>;
 }
 
 const PLATFORMS = ["parcoursup", "monmaster", "direct"] as const;
@@ -60,6 +80,9 @@ export function parseCandidateRow(row: unknown): Candidate | null {
   const platform = PLATFORMS.find((value) => value === row.admission_platform);
   if (!id || !institutionId || !name || !degreeType || !institutionName || !platform) return null;
   const sector = row.institutions.sector;
+  const tagIds = Array.isArray(row.program_tags)
+    ? row.program_tags.map((link: unknown) => (isRecord(link) ? stringOrNull(link.tag_id) : null)).filter((id): id is string => id !== null)
+    : [];
   return {
     id,
     institutionId,
@@ -68,6 +91,7 @@ export function parseCandidateRow(row: unknown): Candidate | null {
     durationYears: numberOrNull(row.duration_years),
     admissionPlatform: platform,
     accessRate: numberOrNull(row.access_rate),
+    applicants: numberOrNull(row.applicants),
     apprenticeship: typeof row.apprenticeship === "boolean" ? row.apprenticeship : null,
     description: stringOrNull(row.description),
     source: stringOrNull(row.source) ?? "inconnue",
@@ -76,5 +100,6 @@ export function parseCandidateRow(row: unknown): Candidate | null {
     institutionName,
     city: stringOrNull(row.institutions.city),
     sector: sector === "public" || sector === "private" ? sector : null,
+    tagIds,
   };
 }

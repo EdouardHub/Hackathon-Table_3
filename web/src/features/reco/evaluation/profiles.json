@@ -1,0 +1,244 @@
+{
+  "description": "Profils d'évaluation de la reco (T-REC-11). Chaque attendu est une expression régulière cherchée dans « type de diplôme | intitulé », en minuscules et sans accents. Mesure : part des attendus trouvés dans les 10 premières formations distinctes.",
+  "profiles": [
+    {
+      "id": "lycee-data",
+      "label": "Lycéen, maths et informatique, veut travailler dans la data (profil de démo)",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": ["spe.maths", "spe.nsi"],
+          "favoriteSubjects": ["mat.mathematiques", "mat.informatique-generalites", "mat.bases-de-donnees"],
+          "interestDomains": ["dom.sciences", "dom.informatique-internet"],
+          "format": { "duration": "long", "apprenticeship": "any", "sector": "public" }
+        },
+        "project": "J'aime les maths et je voudrais travailler dans la data."
+      },
+      "expected": [
+        { "label": "BUT Science des données", "pattern": "science des donnees" },
+        { "label": "Licence MIASHS ou maths appliquées", "pattern": "miashs|mathematiques et informatique appliquees|mathematiques appliquees" },
+        { "label": "Prépa MPSI ou MP2I", "pattern": "mpsi|mp2i" },
+        { "label": "Formation en statistique", "pattern": "statisti" },
+        { "label": "Licence ou BUT informatique", "pattern": "(licence|but).*\\| .*informatique" }
+      ]
+    },
+    {
+      "id": "lycee-cinema",
+      "label": "Lycéenne, aime filmer et monter (profil de démo « filière discrète »)",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": ["spe.arts", "spe.hlp"],
+          "favoriteSubjects": ["mat.audiovisuel", "mat.arts-du-spectacle", "mat.multimedia"],
+          "interestDomains": ["dom.information-communication-audiovisuel", "dom.arts-culture-artisanat"],
+          "format": { "duration": "short", "apprenticeship": "yes", "sector": "any" }
+        },
+        "project": "J'aime filmer et monter des vidéos, je voudrais travailler dans le cinéma."
+      },
+      "expected": [
+        { "label": "BTS audiovisuel", "pattern": "^bts .*audio-?visuel" },
+        { "label": "Licence cinéma ou arts du spectacle", "pattern": "^licence .*(cinema|arts du spectacle)" },
+        { "label": "DN MADE image ou animation", "pattern": "dn made.*(animation|image|cinema)" },
+        { "label": "BUT Métiers du multimédia et de l'internet", "pattern": "multimedia et de l'internet|mmi" },
+        { "label": "École ou formation de cinéma", "pattern": "cinema" }
+      ]
+    },
+    {
+      "id": "master-ensai",
+      "label": "Élève ingénieur en statistique (bac+4), vise la data dans la finance (profil de démo)",
+      "origin": "manuel",
+      "request": {
+        "track": "master",
+        "profile": {
+          "currentLevel": "bac_plus_4",
+          "currentProgram": "Diplôme d'ingénieur ENSAI, 2e année",
+          "disciplines": ["dom.sciences", "mat.mathematiques"],
+          "specialization": ["mat.mathematiques", "mat.informatique-generalites", "mat.finances"],
+          "targetJobs": ["met.data-ia", "met.finance-actuariat"],
+          "orientation": "professional",
+          "format": { "duration": "any", "apprenticeship": "yes", "sector": "any" }
+        },
+        "project": "Je veux devenir data scientist dans la finance, idéalement en alternance."
+      },
+      "expected": [
+        { "label": "Master de statistique", "pattern": "statisti" },
+        { "label": "Master d'actuariat", "pattern": "actuar" },
+        { "label": "Master de science des données", "pattern": "science des donnees|data science|donnees" },
+        { "label": "Master de finance quantitative ou d'économétrie", "pattern": "finance|econometrie" },
+        { "label": "Master de maths appliquées", "pattern": "mathematiques appliquees|miashs|ingenierie mathematique" }
+      ]
+    },
+    {
+      "id": "lycee-sante",
+      "label": "Lycéen SVT et physique-chimie, veut soigner",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": ["spe.svt", "spe.physique-chimie"],
+          "favoriteSubjects": ["mat.medical", "mat.paramedical", "mat.biologie"],
+          "interestDomains": ["dom.sante-social-sport", "dom.sciences"],
+          "format": { "duration": "long", "apprenticeship": "any", "sector": "public" }
+        },
+        "project": "Je veux soigner les gens, peut-être devenir médecin ou kiné."
+      },
+      "expected": [
+        { "label": "PASS (accès santé)", "pattern": "pass\\b|parcours d'acces specifique sante|parcours specifique acces sante" },
+        { "label": "L.AS (licence accès santé)", "pattern": "acces sante|l\\.as\\b" },
+        { "label": "Formation en soins infirmiers", "pattern": "infirmier|soins infirmiers" },
+        { "label": "Masso-kinésithérapie", "pattern": "kinesitherap" },
+        { "label": "Licence de biologie ou sciences de la vie", "pattern": "^licence .*(biologie|sciences de la vie)" }
+      ]
+    },
+    {
+      "id": "bac-pro-auto",
+      "label": "Bac pro, répare des voitures et des motos",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "vocational",
+          "specialties": [],
+          "favoriteSubjects": ["mat.automobile", "mat.cycle-moto", "mat.mecanique-generalites"],
+          "interestDomains": ["dom.mecanique"],
+          "format": { "duration": "short", "apprenticeship": "yes", "sector": "any" }
+        },
+        "project": "Je répare des voitures et des motos, je veux continuer dans l'entretien des véhicules."
+      },
+      "expected": [
+        { "label": "BTS Maintenance des véhicules", "pattern": "maintenance des vehicules" },
+        { "label": "BTS Maintenance des matériels", "pattern": "maintenance des materiels" },
+        { "label": "Formation moto ou motocycles", "pattern": "moto" },
+        { "label": "Carrosserie", "pattern": "carrosserie" },
+        { "label": "Après-vente automobile", "pattern": "apres-vente|apres vente" }
+      ]
+    },
+    {
+      "id": "lycee-applis",
+      "label": "Terminale générale maths et NSI, veut créer des applications mobiles",
+      "origin": "llm:qwen3-6-35b-moe (relu)",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": ["spe.maths", "spe.nsi"],
+          "favoriteSubjects": ["mat.informatique-generalites", "mat.developpement-programmation-logiciel"],
+          "interestDomains": ["dom.informatique-internet"],
+          "format": { "duration": "any", "apprenticeship": "any", "sector": "any" }
+        },
+        "project": "Je rêve de créer des applications mobiles innovantes qui simplifient la vie quotidienne. Je veux allier logique et créativité dans un secteur en pleine expansion."
+      },
+      "expected": [
+        { "label": "BUT Informatique", "pattern": "^but .*informatique" },
+        { "label": "Licence Informatique", "pattern": "^licence .*informatique" },
+        { "label": "BTS Services informatiques aux organisations", "pattern": "services informatiques aux organisations|\\bsio\\b" },
+        { "label": "Prépa MP2I ou MPSI", "pattern": "mp2i|mpsi" }
+      ]
+    },
+    {
+      "id": "reorientation-social",
+      "label": "Réorientation à bac+1, veut aider les personnes vulnérables (médico-social)",
+      "origin": "llm:qwen3-6-35b-moe (relu)",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "bac_plus_1",
+          "bacType": "general",
+          "specialties": [],
+          "favoriteSubjects": ["mat.sciences-humaines-et-sociales-generalites", "mat.travail-social"],
+          "interestDomains": ["dom.sante-social-sport"],
+          "format": { "duration": "any", "apprenticeship": "any", "sector": "any" }
+        },
+        "project": "J'ai réalisé que mon ancienne voie ne me plaisait pas. Je veux maintenant aider les personnes vulnérables et travailler dans le secteur médico-social avec empathie."
+      },
+      "expected": [
+        { "label": "BUT Carrières sociales", "pattern": "carrieres sociales" },
+        { "label": "Licence de sociologie", "pattern": "^licence .*sociologie" },
+        { "label": "Licence de sciences de l'éducation", "pattern": "sciences de l'education" },
+        { "label": "Licence de psychologie", "pattern": "^licence .*psychologie" },
+        { "label": "Diplôme d'État du travail social (éducateur, assistant de service social)", "pattern": "educat.*specialis|service social|travail social" }
+      ]
+    },
+    {
+      "id": "bac-techno-environnement",
+      "label": "Terminale technologique STAV, veut protéger la biodiversité",
+      "origin": "llm:qwen3-6-35b-moe (relu)",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "technological",
+          "specialties": [],
+          "favoriteSubjects": ["mat.biologie", "mat.protection-des-espaces-naturels"],
+          "interestDomains": ["dom.environnement-energies-proprete", "dom.agriculture-animaux"],
+          "format": { "duration": "any", "apprenticeship": "any", "sector": "any" }
+        },
+        "project": "Je veux protéger la biodiversité et comprendre les enjeux écologiques. Mon but est de travailler dans une ONG ou une administration publique dédiée à l'environnement."
+      },
+      "expected": [
+        { "label": "BTSA Gestion et protection de la nature", "pattern": "gestion et protection de la nature" },
+        { "label": "Licence de biologie ou d'écologie", "pattern": "^licence .*(biologie|sciences de la vie|ecologie)" },
+        { "label": "BUT Génie biologique", "pattern": "genie biologique" },
+        { "label": "Licence de géographie", "pattern": "^licence .*geographie" },
+        { "label": "BTSA Aménagements paysagers", "pattern": "amenagements? paysagers?" }
+      ]
+    },
+    {
+      "id": "master-droit",
+      "label": "Licence de droit (bac+3), veut le conseil juridique des entreprises ou le notariat",
+      "origin": "llm:qwen3-6-35b-moe (relu)",
+      "request": {
+        "track": "master",
+        "profile": {
+          "currentLevel": "bac_plus_3",
+          "currentProgram": "Licence de droit",
+          "disciplines": ["mat.droit-generalites"],
+          "specialization": ["mat.droit-prive", "mat.droit-public"],
+          "targetJobs": ["met.justice-droit"],
+          "orientation": "any",
+          "format": { "duration": "any", "apprenticeship": "any", "sector": "any" }
+        },
+        "project": "Après trois ans de droit général, je souhaite me spécialiser pour exercer dans le conseil juridique des entreprises ou devenir notaire."
+      },
+      "expected": [
+        { "label": "Master Droit des affaires", "pattern": "droit des affaires" },
+        { "label": "Master Droit public", "pattern": "^master .*droit public" },
+        { "label": "Master Droit notarial", "pattern": "notari" },
+        { "label": "Master Droit international", "pattern": "droit international" }
+      ]
+    },
+    {
+      "id": "bts-hotellerie",
+      "label": "En BTS hôtellerie-restauration (bac+1, bac techno), vise la direction d'hôtel",
+      "origin": "llm:qwen3-6-35b-moe (relu)",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "bac_plus_1",
+          "bacType": "technological",
+          "specialties": [],
+          "favoriteSubjects": ["mat.hotellerie", "mat.tourisme"],
+          "interestDomains": ["dom.hotellerie-restauration-tourisme"],
+          "format": { "duration": "any", "apprenticeship": "any", "sector": "any" }
+        },
+        "project": "Je suis passionné par le service client et la gestion d'établissement. Je vise une formation d'excellence pour diriger un grand hôtel ou un groupe touristique."
+      },
+      "expected": [
+        { "label": "BTS Tourisme", "pattern": "^bts .*tourisme" },
+        { "label": "Bachelor en management hôtelier", "pattern": "bachelor.*(hotel|hospitality)|management hotelier|management de l'hotellerie" },
+        { "label": "Licence professionnelle hôtellerie-tourisme", "pattern": "^licence_pro .*(hotel|restauration|tourisme)" },
+        { "label": "Licence Économie et gestion", "pattern": "^licence .*economie et gestion" }
+      ]
+    }
+  ]
+}

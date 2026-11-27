@@ -27,18 +27,49 @@ function clamp01(value: number): number {
 /** En dessous de cette force, une étiquette compte dans le score mais n'est pas citée dans l'explication. */
 const CITED_MATCH_STRENGTH = 0.5;
 
+/** Nombre d'étiquettes « ordinaire » d'une formation : au-delà, chacune compte moins (dilution). */
+const TYPICAL_TAG_COUNT = 4;
+/** Force d'une étiquette ONISEP portée par la formation, selon que l'intitulé la confirme ou non. */
+const TAG_CONFIRMED_STRENGTH = 1;
+const TAG_UNCONFIRMED_STRENGTH = 0.5;
+
+/**
+ * Force d'une étiquette posée par l'ONISEP (`program_tags`, T-REC-19) : entière si l'intitulé la
+ * confirme, à moitié sinon, divisée par √(nombre d'étiquettes ÷ 4) quand la formation en porte
+ * beaucoup (23 pour l'ENSAI : chacune dit moins sur la formation).
+ */
+export function tagLinkStrength(tagCount: number, confirmedByName: boolean): number {
+  const dilution = Math.max(1, Math.sqrt(tagCount / TYPICAL_TAG_COUNT));
+  return (confirmedByName ? TAG_CONFIRMED_STRENGTH : TAG_UNCONFIRMED_STRENGTH) / dilution;
+}
+
+/** Force d'une étiquette du profil pour une formation : la meilleure preuve, mots-clés ou ONISEP. */
+function profileTagStrength(tagId: string, normalizedName: string, normalizedDescription: string, tagIds: readonly string[]): number {
+  const keywordStrength = tagMatchStrength(normalizedName, normalizedDescription, tagId);
+  if (!tagIds.includes(tagId)) return keywordStrength;
+  const confirmedByName = tagMatchStrength(normalizedName, "", tagId) > 0;
+  return Math.max(keywordStrength, tagLinkStrength(tagIds.length, confirmedByName));
+}
+
 /**
  * Adéquation = part pondérée du profil retrouvée dans la formation, chaque étiquette comptant
- * selon la force de sa correspondance (mot fort ou faible, intitulé ou description seule).
+ * selon la force de sa correspondance (mot fort ou faible, intitulé ou description seule,
+ * étiquette ONISEP confirmée ou non par l'intitulé). Essayé le 27/11 : donner 70 % à la
+ * meilleure correspondance par type d'étiquette fait chuter l'évaluation (23 → 18 attendus
+ * sur 47) : l'adéquation ne départage plus et la sélectivité décide seule.
  */
 export function fitScore(
   profile: readonly ProfileTag[],
   normalizedName: string,
   normalizedDescription: string,
+  tagIds: readonly string[] = [],
 ): { score: number | null; matchedTagIds: string[] } {
   const totalWeight = profile.reduce((sum, tag) => sum + tag.weight, 0);
   if (totalWeight === 0) return { score: null, matchedTagIds: [] };
-  const strengths = profile.map((tag) => ({ tag, strength: tagMatchStrength(normalizedName, normalizedDescription, tag.id) }));
+  const strengths = profile.map((tag) => ({
+    tag,
+    strength: profileTagStrength(tag.id, normalizedName, normalizedDescription, tagIds),
+  }));
   const matchedWeight = strengths.reduce((sum, { tag, strength }) => sum + tag.weight * strength, 0);
   return {
     score: round(matchedWeight / totalWeight),
@@ -46,9 +77,24 @@ export function fitScore(
   };
 }
 
-/** Plus la formation est sélective, plus le score est haut (décision du 27/11). */
-export function selectivityScore(accessRate: number | null): number | null {
-  return accessRate === null ? null : round(1 - clamp01(accessRate / 100));
+/** Sous ce nombre de propositions (taux d'accès × candidats ÷ 100), le taux est fragile (Q-REC-08). */
+export const MIN_RELIABLE_OFFERS = 5;
+
+/** Vrai si le taux d'accès repose sur moins de 5 propositions (510 masters, dont les 159 à 0 %). */
+export function isFragileAccessRate(accessRate: number | null, applicants: number | null): boolean {
+  if (accessRate === null) return false;
+  // 0 % = aucune proposition : toujours fragile, même sans nombre de candidats.
+  if (accessRate === 0) return true;
+  return applicants !== null && (accessRate * applicants) / 100 < MIN_RELIABLE_OFFERS;
+}
+
+/**
+ * Plus la formation est sélective, plus le score est haut (décision du 27/11).
+ * Un taux fragile compte comme inconnu (médiane de la liste au classement) ; il reste affiché.
+ */
+export function selectivityScore(accessRate: number | null, applicants: number | null = null): number | null {
+  if (accessRate === null || isFragileAccessRate(accessRate, applicants)) return null;
+  return round(1 - clamp01(accessRate / 100));
 }
 
 export function sectorScore(preference: FormatPreferences["sector"], sector: Candidate["sector"]): number | null {
@@ -73,12 +119,12 @@ export function scoreCandidate(
   profile: readonly ProfileTag[],
   format: FormatPreferences,
 ): { scores: CriterionScores; matchedTagIds: string[] } {
-  const fit = fitScore(profile, normalizeText(candidate.name), normalizeText(candidate.description ?? ""));
+  const fit = fitScore(profile, normalizeText(candidate.name), normalizeText(candidate.description ?? ""), candidate.tagIds);
   return {
     matchedTagIds: fit.matchedTagIds,
     scores: {
       fit: fit.score,
-      selectivity: selectivityScore(candidate.accessRate),
+      selectivity: selectivityScore(candidate.accessRate, candidate.applicants),
       success: null,
       sector: sectorScore(format.sector, candidate.sector),
       apprenticeship: apprenticeshipScore(format.apprenticeship, candidate.apprenticeship),

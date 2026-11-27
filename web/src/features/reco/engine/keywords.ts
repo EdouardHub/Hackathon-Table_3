@@ -49,7 +49,10 @@ const SYNONYMS: Readonly<Record<string, Partial<TagKeywords>>> = {
 /** Familles de métiers de reco (pas d'équivalent ONISEP dans la taxonomie chargée). */
 const JOB_KEYWORDS: Readonly<Record<string, TagKeywords>> = {
   "met.data-ia": { strong: ["data", "données", "intelligence artificielle", "machine learning"], weak: ["statistique"] },
-  "met.developpement-logiciel": { strong: ["développement", "logiciel", "programmation", "développeur"], weak: ["informatique"] },
+  "met.developpement-logiciel": {
+    strong: ["logiciel", "programmation", "développeur", "développement web", "développement logiciel", "applications"],
+    weak: ["développement", "informatique"],
+  },
   "met.finance-actuariat": { strong: ["finance", "actuariat", "banque", "assurance"], weak: ["comptabilité"] },
   "met.soin-sante": { strong: ["infirmier", "soins", "médecine", "paramédical"], weak: ["santé"] },
   "met.recherche": { strong: ["recherche"], weak: [] },
@@ -80,15 +83,22 @@ function unique(values: readonly string[]): string[] {
   return [...new Set(values)];
 }
 
+/**
+ * Mots de libellés ONISEP trop ambigus pour être forts : « développement » se lit aussi dans
+ * « développement de marque » ou « recherche et développement ».
+ */
+const AMBIGUOUS_LABEL_WORDS: ReadonlySet<string> = new Set(["développement", "études"]);
+
 function buildKeywords(): Map<string, TagKeywords> {
   const map = new Map<string, TagKeywords>();
   for (const subject of ONISEP_SUBJECTS) {
     const fromLabel = labelKeywords(subject.label);
     const isGeneral = subject.label.includes("généralités");
+    const isStrong = (word: string) => !isGeneral && !AMBIGUOUS_LABEL_WORDS.has(word);
     const extra = SYNONYMS[subject.id] ?? {};
     map.set(subject.id, {
-      strong: unique([...(isGeneral ? [] : fromLabel), ...(extra.strong ?? [])]),
-      weak: unique([...(isGeneral ? fromLabel : []), ...(extra.weak ?? [])]),
+      strong: unique([...fromLabel.filter(isStrong), ...(extra.strong ?? [])]),
+      weak: unique([...fromLabel.filter((word) => !isStrong(word)), ...(extra.weak ?? [])]),
     });
   }
   for (const domain of ONISEP_DOMAINS) {

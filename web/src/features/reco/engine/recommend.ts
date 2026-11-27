@@ -7,6 +7,7 @@ import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
 import { buildProfile, type ProfileTag } from "./profile";
 import { scoreCandidate } from "./subscores";
+import { retrievalTags, topTaggedPrograms } from "./tag-candidates";
 
 /** Nombre maximal de formations distinctes renvoyées (contrat C5). */
 export const MAX_RESULTS = 50;
@@ -14,6 +15,8 @@ export const MAX_RESULTS = 50;
 export const MIN_RESULTS = 5;
 /** Formations lues dans la base quand on filtre par mots-clés (borne de sécurité). */
 const CANDIDATE_LIMIT = 800;
+/** Formations lues par leurs étiquettes ONISEP, les mieux pré-classées (4 requêtes de 150). */
+const TAG_CANDIDATE_LIMIT = 600;
 /** Formations lues sans filtre de contenu, pour élargir. */
 const RELAXATION_LIMIT = 50;
 /** Établissements lus au plus pour compléter les formations affichées (même intitulé). */
@@ -67,6 +70,31 @@ function rankAndGroup(scored: readonly Scored[], weights: Weights): RecoResult[]
   return groupByProgramName(rankResults(scored.map(({ result }) => result), weights), candidatesById);
 }
 
+/**
+ * Candidats du profil, lus de deux façons complémentaires : par mots-clés (intitulé, description ;
+ * seule voie pour les métiers et les formations sans étiquette) et par étiquettes ONISEP
+ * (`program_tags`), pré-classées sur leurs liens puis chargées par identifiant.
+ */
+async function findProfileCandidates(
+  repository: ProgramRepository,
+  track: RecoRequest["track"],
+  profile: readonly ProfileTag[],
+  keywords: readonly string[],
+): Promise<Candidate[]> {
+  const [byKeywords, links] = await Promise.all([
+    keywords.length > 0 ? repository.findCandidates({ track, keywords, limit: CANDIDATE_LIMIT }) : Promise.resolve([]),
+    // Les étiquettes enrichissent la liste ; si leur lecture échoue, les mots-clés suffisent.
+    repository.findTagLinks({ track, tagIds: retrievalTags(profile) }).catch((error: unknown) => {
+      console.error("[reco] lecture des étiquettes impossible, mots-clés seuls :", error instanceof Error ? error.message : error);
+      return [];
+    }),
+  ]);
+  const known = new Set(byKeywords.map((candidate) => candidate.id));
+  const ids = topTaggedPrograms(links, profile, TAG_CANDIDATE_LIMIT).filter((id) => !known.has(id));
+  const byTags = ids.length > 0 ? await repository.findCandidates({ track, keywords: [], ids, limit: ids.length }) : [];
+  return [...byKeywords, ...byTags];
+}
+
 function interpretedProfile(profile: readonly ProfileTag[], viaLlm: boolean): RecoResponse["interpretedProfile"] {
   const byType = (prefix: string) => profile.filter((tag) => tag.id.startsWith(`${prefix}.`)).map((tag) => tag.id);
   return { domains: byType("dom"), subjects: byType("mat"), jobs: byType("met"), viaLlm };
@@ -91,11 +119,8 @@ export async function recommend(
   const relaxations: Relaxation[] = [];
   const keywords = keywordsForTags(profile.map((tag) => tag.id));
 
-  let scored =
-    keywords.length > 0
-      ? scoreAll(await repository.findCandidates({ track: request.track, keywords, limit: CANDIDATE_LIMIT }), profile, request)
-          .filter(({ result }) => (result.scores.fit ?? 0) > 0)
-      : [];
+  let scored = scoreAll(await findProfileCandidates(repository, request.track, profile, keywords), profile, request)
+    .filter(({ result }) => (result.scores.fit ?? 0) > 0);
   let groups = rankAndGroup(scored, weights);
 
   if (groups.length < MIN_RESULTS) {
@@ -126,7 +151,9 @@ export async function recommend(
     interpretedProfile: interpretedProfile(profile, llm !== null),
     weights,
     relaxations,
-    results: groups.slice(0, MAX_RESULTS),
+    // Reclassée seule, comme le fera le navigateur (médianes calculées sur cette liste) : même ordre des deux côtés.
+    // Les 50 ont été choisies avec les médianes de tous les candidats : écart possible près du 50e, sans effet visible.
+    results: rankResults(groups.slice(0, MAX_RESULTS), weights),
     meta: { model: llm?.model ?? null, durationMs: Date.now() - startedAt, version: 1, isMock: false },
   };
 }
