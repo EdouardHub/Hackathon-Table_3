@@ -43,11 +43,16 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] T-FRT-03 · CI GitHub Actions (lint, `tsc --noEmit`, build), puis demander à Edouard de la rendre obligatoire sur `main`
 - [x] T-FRT-04 · ~~Connecter Vercel~~ abandonné : pas de déploiement, démo en local (D-FRT-02)
 - [x] T-FRT-05 · Fiche établissement `/etablissements/[id]` à 3 onglets (Q-SOC-01) : École (en bref, composantes, avis en maquette C8), Formations (groupées par diplôme, C2), Social (lien vers `/social/[id]`) ; lit Supabase si les tables de data existent, sinon la maquette (mêmes identifiants que la maquette de reco)
-- [ ] T-FRT-06 · Scénario de la vidéo de démo (pitch de ~3 min commenté en direct)
+- [ ] T-FRT-06 · Scénario de la vidéo de démo : v1 écrite dans `docs/equipe/front/scenario-demo.md` (à valider au point de 18h), puis répétition à J3 et tournage à J4
 - [ ] T-FRT-07 · Sélecteur de langue (après J2)
 - [x] T-FRT-08 · Page `/recherche` : filtres niveau et domaine, vues Formations et Établissements, état vide ; Supabase si les tables existent, sinon la maquette (domaines fictifs en attendant C3)
 - [x] T-FRT-09 · Accueil visiteur « recherche d'abord » : niveaux, recherche avec suggestions, stories, domaines, questions, parcours, modale de compte (données fictives dans `web/src/lib/mock/accueil.ts`)
 - [x] T-FRT-10 · `web/DESIGN.md` (système de design commun)
+- [x] T-FRT-11 · Pages d'erreur globales (404, erreur inattendue) et README à jour (lancement local, pages)
+- [ ] T-FRT-12 · Brancher `<LoginButton />` et `getCurrentUser()` de social dans l'en-tête (dès qu'ils sont dans `@/features/social`)
+- [ ] T-FRT-13 · Remplacer `AvisMaquette` par `<ReviewsSummary>` et `<ReviewsList>`, ajouter `<SocialLink>` sur la fiche
+- [ ] T-FRT-14 · Vérifier fiche et recherche sur l'échantillon réel de data dès qu'il est chargé (T-DAT-05)
+- [ ] T-FRT-15 · Passe de finition du parcours de démo avant J3 (mobile, accessibilité, textes)
 
 ## Choix techniques locaux
 | Choix | Décision | Raison |
@@ -88,6 +93,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 17h10 · Pages d'erreur globales, README à jour, scénario de démo v1 (`docs/equipe/front/scenario-demo.md`).
 - 27/11 16h40 · Page `/recherche` (T-FRT-08) : `src/lib/data/recherche.ts` (catalogue Supabase ou maquette, mots-clés sans accents, niveau → diplômes visés), filtres en liens, vues Formations/Établissements. Fiche établissement (PR #16) fusionnée.
 - 27/11 16h25 · Fiche établissement (T-FRT-05) : `src/lib/data/` (types C1/C2, lecture Supabase avec repli sur la maquette `src/lib/mock/etablissements.ts`), avis en maquette C8 (`AvisMaquette`, à remplacer par `<ReviewsSummary>`/`<ReviewsList>` de social). Accueil : 1re réponse lisible sans compte (Q-SOC-03). PR #10 (accueil) fusionnée.
 - 27/11 16h10 · Réponse de social à Q-FRT-04 notée : `/social/[institutionId]` (FAQ, Q&R, Canal), `getCurrentUser()` et `<LoginButton />` à J1. `routes.social()` ajouté ; l'en-tête garde un lien « Se connecter » provisoire jusqu'à `<LoginButton />`.
