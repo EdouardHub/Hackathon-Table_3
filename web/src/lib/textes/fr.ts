@@ -184,6 +184,15 @@ export const fr = {
       accueil: "Retour à l’accueil",
     },
   },
+  profil: {
+    avatar: {
+      titre: "Ton avatar",
+      aide: "Il s’affiche à côté de ton pseudo. Les étudiants vérifiés peuvent aussi mettre une photo.",
+      couleur: "Couleur",
+      icone: "Icône",
+      initiales: "Initiale de ton pseudo",
+    },
+  },
   pied: {
     projet: "Projet réalisé pendant le hackathon de l’ENSAI, novembre 2026.",
   },
