@@ -1,5 +1,7 @@
 import { ExternalLinkIcon, MapPinIcon, MessagesSquareIcon } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { SocialLink } from "@/features/social";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT } from "@/lib/data/libelles";
@@ -49,13 +51,17 @@ export function FicheEntete({ fiche }: { fiche: FicheEtablissement }) {
           )}
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link
-            href={routes.social(e.id)}
-            className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base font-semibold")}
+          {/* C7 : lien vers l'onglet Social avec le nombre de questions (social). */}
+          <Suspense
+            fallback={
+              <Link href={routes.social(e.id)} className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base font-semibold")}>
+                <MessagesSquareIcon aria-hidden />
+                {textes.parler}
+              </Link>
+            }
           >
-            <MessagesSquareIcon aria-hidden />
-            {textes.parler}
-          </Link>
+            <SocialLink institutionId={e.id} />
+          </Suspense>
           {e.website && (
             <a
               href={e.website}
