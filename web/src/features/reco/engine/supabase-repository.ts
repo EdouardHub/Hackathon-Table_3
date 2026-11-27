@@ -7,6 +7,7 @@ import {
   type Candidate,
   type ProgramOutcome,
   type ProgramRepository,
+  type ProgramScope,
   type TagLink,
 } from "./candidates";
 import { checked, chunks, IDS_PER_REQUEST, PAGE_SIZE, readPages, type Page, type RowsResult } from "./supabase-pages";
@@ -30,14 +31,24 @@ export const PLATFORMS: Record<Track, readonly string[]> = {
  */
 export const SPECIALIZATION_TYPES: readonly string[] = ["specialized_master", "master_of_science", "specialized_engineering_degree"];
 
-const EXCLUDED_TYPES: Record<Track, readonly string[]> = {
+/** Plateformes de chaque périmètre ; `null` après un bac + 5 : filtré par niveau d'entrée, toutes plateformes. */
+const SCOPE_PLATFORMS: Record<ProgramScope, readonly string[] | null> = {
+  post_bac: PLATFORMS.post_bac,
+  master: PLATFORMS.master,
+  post_master: null,
+};
+const SCOPE_EXCLUDED_TYPES: Record<ProgramScope, readonly string[]> = {
   post_bac: SPECIALIZATION_TYPES,
   master: [],
+  post_master: [],
 };
+/** C2 v1.2 : niveau d'entrée minimal après un bac + 5 (4 = MSc, 5 = mastère ou ingénieur spécialisé ; 3 = M1). */
+const POST_MASTER_MIN_ENTRY_LEVEL = 4;
 
-/** Valeur PostgREST `in.(…)` des types exclus du parcours ; `null` s'il n'y en a aucun. */
-function excludedTypes(track: Track): string | null {
-  return EXCLUDED_TYPES[track].length > 0 ? `(${EXCLUDED_TYPES[track].join(",")})` : null;
+/** Valeur PostgREST `in.(…)` des types exclus du périmètre ; `null` s'il n'y en a aucun. */
+function excludedTypes(scope: ProgramScope): string | null {
+  const types = SCOPE_EXCLUDED_TYPES[scope];
+  return types.length > 0 ? `(${types.join(",")})` : null;
 }
 
 /**
@@ -82,7 +93,7 @@ let outcomesCache: { outcomes: ReadonlyMap<string, ProgramOutcome>; expiresAt: n
 /** Lecture des formations dans Supabase (lecture publique, RLS de data). Toujours avec une limite. */
 export function createSupabaseProgramRepository(client: ServerClient): ProgramRepository {
   return {
-    async findCandidates({ track, keywords, names, ids, limit }): Promise<Candidate[]> {
+    async findCandidates({ scope, keywords, names, ids, limit }): Promise<Candidate[]> {
       if (ids) {
         const results = await Promise.all(
           chunks(ids.slice(0, limit), IDS_PER_REQUEST).map((group) => client.from("programs").select(COLUMNS).in("id", group)),
@@ -90,8 +101,10 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
         return results.flatMap(toCandidates);
       }
       const baseQuery = () => {
-        let query = client.from("programs").select(COLUMNS).in("admission_platform", [...PLATFORMS[track]]);
-        const excluded = excludedTypes(track);
+        const platforms = SCOPE_PLATFORMS[scope];
+        let query = client.from("programs").select(COLUMNS);
+        query = platforms === null ? query.gte("entry_level", POST_MASTER_MIN_ENTRY_LEVEL) : query.in("admission_platform", [...platforms]);
+        const excluded = excludedTypes(scope);
         if (excluded) query = query.not("degree_type", "in", excluded);
         if (keywords.length > 0) query = query.or(keywordFilter(keywords));
         if (names && names.length > 0) query = query.in("name", [...names]);
@@ -107,16 +120,23 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
       return [...toCandidates(rated), ...toCandidates(unrated)];
     },
 
-    async findTagLinks({ track, tagIds }): Promise<TagLink[]> {
+    async findTagLinks({ scope, tagIds }): Promise<TagLink[]> {
       if (tagIds.length === 0) return [];
       // Tri sur la clé primaire : des pages stables, lues en parallèle après la première.
-      const excluded = excludedTypes(track);
+      const platforms = SCOPE_PLATFORMS[scope];
+      const excluded = excludedTypes(scope);
       const page = (from: number, withCount: boolean) => {
         let query = client
           .from("program_tags")
-          .select("program_id,tag_id,programs!inner(name,admission_platform,degree_type)", withCount ? { count: "exact" } : undefined)
-          .in("tag_id", [...tagIds])
-          .in("programs.admission_platform", [...PLATFORMS[track]]);
+          .select(
+            "program_id,tag_id,programs!inner(name,admission_platform,degree_type,entry_level)",
+            withCount ? { count: "exact" } : undefined,
+          )
+          .in("tag_id", [...tagIds]);
+        query =
+          platforms === null
+            ? query.gte("programs.entry_level", POST_MASTER_MIN_ENTRY_LEVEL)
+            : query.in("programs.admission_platform", [...platforms]);
         if (excluded) query = query.not("programs.degree_type", "in", excluded);
         return query.order("program_id").order("tag_id").range(from, from + PAGE_SIZE - 1);
       };
