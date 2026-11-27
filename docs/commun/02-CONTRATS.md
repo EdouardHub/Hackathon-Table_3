@@ -341,7 +341,7 @@ Pages de `web/src/app/(social)/` (URL tenues dans C9) :
 - **Maquette** : pas de fausses données à part : les composants lisent la base dev, où `demo.sql` remplit l'espace du master de la démo (`uai-0353074b`).
 - **Garanties** : les propriétés ci-dessus ne changent pas sans nouvelle version ; un composant sans données (Supabase non configuré, aucun avis) s'affiche vide, sans erreur ; aucun ne demande à front de lire une table de social.
 - **Historique** :
-  - v1 · 27/11 23h30 · Nassim (social) · composants et pages réellement en place (proposition du 27/11 16h dans `docs/equipe/social/contrats-proposition.md`, `<ChannelPreview>` abandonné : l'onglet Social est une page de social).
+  - v1 · 27/11 22h50 · Nassim (social) · composants et pages réellement en place (proposition du 27/11 16h dans `docs/equipe/social/contrats-proposition.md`, `<ChannelPreview>` abandonné : l'onglet Social est une page de social).
 
 ### C8 · Avis agrégés par établissement et par formation
 - Fournisseur : social · Consommateurs : reco (affichage sur les résultats, Q-SOC-02), front (onglet École) · Statut : proposé, implémenté dans la PR #64 · Version : 1
@@ -364,7 +364,7 @@ public.review_count(p_institution text) returns integer   -- nombre d'avis visib
 - **Maquette** : 5 avis de démo sur le Master Mathématiques appliquées, statistique de l'Université de Rennes (`demo.sql`, à relancer après la PR #64).
 - **Garanties** : jamais de moyenne sous 3 avis ; les noms de colonnes ne changent pas sans nouvelle version.
 - **Historique** :
-  - v1 · 27/11 23h30 · Nassim (social) · critères du 27/11 16h30 ; par rapport à la proposition, les deux niveaux sont calculés séparément, et `has_demo` et `review_count()` sont ajoutés.
+  - v1 · 27/11 22h50 · Nassim (social) · critères du 27/11 16h30 ; par rapport à la proposition, les deux niveaux sont calculés séparément, et `has_demo` et `review_count()` sont ajoutés.
 
 ### C9 · Pages, URL et paramètres
 - Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : validé (relu par social) · Version : 1
