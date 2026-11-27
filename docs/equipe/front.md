@@ -23,7 +23,8 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 | Champs affichés sur la fiche établissement | data | point 0 | proposé ([front/contrats-proposition.md](front/contrats-proposition.md)) |
 | Place de la reco dans le parcours de démo | reco | point 0 | proposé (idem) |
 | Système de design, emplacement du canal | social | J0 | proposé (idem) |
-| Pages qui accueillent les composants des autres | reco, social | J1 | à faire |
+| Pages qui accueillent les composants des autres | reco, social | J1 | fait : accueil, recherche, fiche (slots prêts pour les composants de social) |
+| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | validé (relu par social), implémenté |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
@@ -89,12 +90,13 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] Q-FRT-04 → social · 27/11 14h · Quelle URL pour la page canal (proposition : `/canal/[etablissementId]`) ? Quelle fonction pour lire l'utilisateur connecté (C6), pour le bouton « Se connecter » de l'en-tête ? · Besoin pour : point 0 · Réponse (Nassim, 27/11 16h10) : URL `/social/[institutionId]`, avec 3 sous-onglets FAQ, Q&R et Canal (au lieu de `/canal/…`) ; pour l'en-tête, `getCurrentUser()` et `<LoginButton />` exportés par `@/features/social`, prévus pour J1
 - [ ] Q-FRT-05 → social · 27/11 16h · L'accueil verrouille pour les visiteurs sans compte : canaux, messages privés, contact des ambassadeurs (visibles mais floutés, modale « Crée ton compte pour continuer »). D'accord ? Quelles URL pour la connexion et l'inscription (proposition : `/connexion`, et l'inscription enchaîne sur le questionnaire) ? Plus tard, pourras-tu fournir stories, questions de canaux et parcours d'ambassadeurs au format de `web/src/lib/mock/accueil.ts` ? · Besoin pour : J1
 - [x] Q-FRT-06 → reco · 27/11 16h · L'accueil devient « recherche d'abord » : le questionnaire s'ouvre par `/orientation?niveau=lycee|prepa|licence|master` (au lieu de `?projet=`). Peux-tu lire `niveau` pour pré-choisir le parcours (lycee/prepa/licence → post-bac, master → master) ? · Besoin pour : J1 · Réponse (reco, 27/11 16h15) : oui, fait ; lycee/prepa/licence → parcours post-bac, master → parcours master, `?projet=` reste accepté
-- [ ] Q-FRT-07 → tous · 27/11 16h · Règle d'accès proposée : sans compte, on explore, on cherche et on voit le résumé d'une formation ; avec compte seulement, le détail complet, les canaux, les messages privés et le contact des ambassadeurs. On valide au prochain point ? · Besoin pour : point de 18h
+- [x] Q-FRT-07 → tous · 27/11 16h · Règle d'accès proposée : sans compte, on explore, on cherche et on voit le résumé d'une formation ; avec compte seulement, le détail complet, les canaux, les messages privés et le contact des ambassadeurs. On valide au prochain point ? · Besoin pour : point de 18h · Réponse (équipe, 27/11 17h) : oui, et `/resultats` réservé aux comptes comme le souhaite reco (D-EQ-05)
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
 - 27/11 17h45 · Base réelle branchée (clés dans `.env.local`) : la recherche ne voyait que 1 000 lignes (limite de Supabase), corrigé par une lecture paginée en cache ; « ENSAI », « BTS audiovisuel », « Licence de psycho à Lyon » donnent des résultats justes. Pas de trace écrite de la réunion contrats (02-CONTRATS inchangé, T-SOC-02 et T-DAT-04 non cochés).
 - 27/11 17h10 · Pages d'erreur globales, README à jour, scénario de démo v1 (`docs/equipe/front/scenario-demo.md`).
+- 27/11 17h · Contrat C9 « Pages, URL et paramètres » proposé (D-FRT-04) ; règle d'accès actée, `/resultats` réservé aux comptes (D-EQ-05) ; PR #18 de data relue et approuvée.
 - 27/11 16h40 · Page `/recherche` (T-FRT-08) : `src/lib/data/recherche.ts` (catalogue Supabase ou maquette, mots-clés sans accents, niveau → diplômes visés), filtres en liens, vues Formations/Établissements. Fiche établissement (PR #16) fusionnée.
 - 27/11 16h25 · Fiche établissement (T-FRT-05) : `src/lib/data/` (types C1/C2, lecture Supabase avec repli sur la maquette `src/lib/mock/etablissements.ts`), avis en maquette C8 (`AvisMaquette`, à remplacer par `<ReviewsSummary>`/`<ReviewsList>` de social). Accueil : 1re réponse lisible sans compte (Q-SOC-03). PR #10 (accueil) fusionnée.
 - 27/11 16h10 · Réponse de social à Q-FRT-04 notée : `/social/[institutionId]` (FAQ, Q&R, Canal), `getCurrentUser()` et `<LoginButton />` à J1. `routes.social()` ajouté ; l'en-tête garde un lien « Se connecter » provisoire jusqu'à `<LoginButton />`.

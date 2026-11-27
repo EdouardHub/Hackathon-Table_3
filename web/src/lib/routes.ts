@@ -1,24 +1,26 @@
 import type { Niveau } from "@/lib/niveaux";
 
 export type OngletFiche = "ecole" | "formations" | "social";
+export type OngletSocial = "faq" | "questions" | "canal";
 
 /**
- * URL des pages, au même endroit pour que tout le site suive un changement.
- * Pages des autres rôles : /orientation et /resultats (reco) ;
- * /social/[institutionId] avec ses onglets FAQ, Q&R et Canal (social, Q-FRT-04).
- * /connexion est provisoire : l'en-tête utilisera <LoginButton /> de social (J1).
+ * Contrat C9 (docs/commun/02-CONTRATS.md) : URL des pages et leurs paramètres.
+ * Construis toujours un lien avec ces fonctions plutôt qu'en écrivant l'URL
+ * à la main : un changement d'URL se fait ici, une seule fois.
+ * Pages de reco : /orientation, /resultats. Pages de social : /connexion,
+ * /profil, /social/[institutionId]. Pages de front : le reste.
  */
 export const routes = {
   accueil: "/",
+
+  /** Questionnaire de reco ; `niveau` pré-choisit le parcours (lycee, prepa, licence → post-bac ; master → master). */
   orientation: (niveau?: Niveau) => (niveau ? `/orientation?niveau=${niveau}` : "/orientation"),
-  connexion: "/connexion",
-  /** Fiche établissement (front) ; l'onglet École est la page par défaut. */
-  etablissement: (id: string, onglet?: Exclude<OngletFiche, "social" | "ecole">) =>
-    `/etablissements/${encodeURIComponent(id)}${onglet ? `?onglet=${onglet}` : ""}`,
-  /** Onglet Social (page de social) ; `formation` filtre les questions sur une formation. */
-  social: (institutionId: string, options?: { formation?: string }) =>
-    `/social/${encodeURIComponent(institutionId)}${options?.formation ? `?formation=${encodeURIComponent(options.formation)}` : ""}`,
-  recherche: (params: { q?: string; type?: string; domaine?: string; niveau?: Niveau }) => {
+
+  /** Résultats de reco (réservés aux comptes, D-EQ-05) ; le profil encodé est produit par reco (`resultsHref`). */
+  resultats: "/resultats",
+
+  /** Recherche (front). Tous les paramètres sont facultatifs ; une valeur inconnue est ignorée. */
+  recherche: (params: { q?: string; type?: "formation" | "ecole" | "ville"; domaine?: string; niveau?: Niveau }) => {
     const query = new URLSearchParams();
     for (const [cle, valeur] of Object.entries(params)) {
       if (valeur) query.set(cle, valeur);
@@ -26,4 +28,28 @@ export const routes = {
     const chaine = query.toString();
     return chaine ? `/recherche?${chaine}` : "/recherche";
   },
+
+  /** Fiche établissement (front) ; l'onglet École est la page par défaut. `id` = C1 `institutions.id`. */
+  etablissement: (id: string, onglet?: Exclude<OngletFiche, "social" | "ecole">) =>
+    `/etablissements/${encodeURIComponent(id)}${onglet ? `?onglet=${onglet}` : ""}`,
+
+  /** Onglet Social de l'établissement (social) ; `formation` = C2 `programs.id`. */
+  social: (institutionId: string, options?: { onglet?: OngletSocial; formation?: string }) => {
+    const query = new URLSearchParams();
+    if (options?.onglet) query.set("onglet", options.onglet);
+    if (options?.formation) query.set("formation", options.formation);
+    const chaine = query.toString();
+    return `/social/${encodeURIComponent(institutionId)}${chaine ? `?${chaine}` : ""}`;
+  },
+
+  /** Une question et ses réponses (social). */
+  question: (institutionId: string, questionId: string) =>
+    `/social/${encodeURIComponent(institutionId)}/questions/${encodeURIComponent(questionId)}`,
+
+  /** Connexion par lien magique et profil (social). */
+  connexion: "/connexion",
+  profil: "/profil",
+
+  /** Connexion, puis retour sur `suivant` (chemin interne commençant par « / », sinon social renvoie à l'accueil). */
+  connexionPuis: (suivant: string) => `/connexion?suivant=${encodeURIComponent(suivant)}`,
 };

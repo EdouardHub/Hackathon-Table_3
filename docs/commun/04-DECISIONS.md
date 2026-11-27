@@ -53,3 +53,13 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : l'accueil d'un visiteur non connecté est « recherche d'abord ». Une grande barre de recherche avec suggestions (formations, écoles, villes) et un choix de niveau (Lycée, Prépa, Licence, Master) qui adapte toute la page. Dessous : stories d'étudiants, domaines, questions des canaux, parcours d'ambassadeurs, appel au questionnaire. Le lien « Je ne sais pas quoi chercher » et le bouton « Chercher une formation » mènent à `/orientation?niveau=…`. Ce qui demande un compte (canaux, messages privés, contact des ambassadeurs) reste visible mais flouté, avec une modale « Crée ton compte pour continuer ». Système de design commun dans `web/DESIGN.md`.
 **Pourquoi** : un élève qui sait ce qu'il cherche doit y arriver en une saisie ; celui qui ne sait pas a le questionnaire à un clic. Montrer les échanges d'étudiants, même verrouillés, rend visible notre valeur ajoutée.
 **Impact** : reco (`/orientation` lit `niveau`, Q-FRT-06) ; social (règles d'accès, URL de connexion, contenu des stories, questions et parcours, Q-FRT-05) ; tous (règle d'accès à valider, Q-FRT-07). Remplace l'accueil à champ libre de D-FRT-01/Q-REC-06.
+
+### D-FRT-04 · 27/11 17h · Milyan (front)
+**Décision** : nouveau contrat C9 « Pages, URL et paramètres », coordonné par front. Il liste chaque page, son propriétaire, ses paramètres et son niveau d'accès. Tous les liens du site passent par `web/src/lib/routes.ts`.
+**Pourquoi** : les URL entre les rôles ont changé trois fois depuis midi ; un lien cassé ne se voit qu'en jouant tout le parcours de démo.
+**Impact** : tous. Reco et social vérifient leurs lignes dans la PR du contrat et utilisent `routes` pour leurs liens vers les pages des autres.
+
+### D-EQ-05 · 27/11 17h · Milyan, pour l'équipe
+**Décision** : règle d'accès. Sans compte : accueil, recherche, fiche établissement (présentation, formations, synthèse des avis), questionnaire `/orientation` et quelques questions-réponses lisibles. Avec un compte seulement : **`/resultats` (choix de reco, accepté par l'équipe)**, la suite des questions-réponses, le canal, poser une question, voter, donner un avis, les messages et le contact des ambassadeurs.
+**Pourquoi** : on montre assez de valeur pour donner envie de s'inscrire (Q-SOC-03), et le compte permet de garder les résultats du questionnaire de l'élève.
+**Impact** : reco (T-REC-15 : renvoyer vers la connexion puis vers les résultats), social (contrôle d'accès des pages de `(social)`), front (modale « Crée ton compte pour continuer » sur les contenus verrouillés). Répond à Q-FRT-07 et Q-SOC-03. Voir aussi C9.
