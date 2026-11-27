@@ -50,8 +50,8 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] T-FRT-09 · Accueil visiteur « recherche d'abord » : niveaux, recherche avec suggestions, stories, domaines, questions, parcours, modale de compte (données fictives dans `web/src/lib/mock/accueil.ts`)
 - [x] T-FRT-10 · `web/DESIGN.md` (système de design commun)
 - [x] T-FRT-11 · Pages d'erreur globales (404, erreur inattendue) et README à jour (lancement local, pages)
-- [ ] T-FRT-12 · Brancher `<LoginButton />` et `getCurrentUser()` de social dans l'en-tête (dès qu'ils sont dans `@/features/social`)
-- [ ] T-FRT-13 · Remplacer `AvisMaquette` par `<ReviewsSummary>` et `<ReviewsList>`, ajouter `<SocialLink>` sur la fiche
+- [x] T-FRT-12 · Brancher `<LoginButton />` et `getCurrentUser()` de social dans l'en-tête (dès qu'ils sont dans `@/features/social`)
+- [ ] T-FRT-13 · `<SocialLink>` branché sur la fiche (fait) ; reste à remplacer `AvisMaquette` par `<ReviewsSummary>` et `<ReviewsList>` quand social les livre (C8, J2)
 - [x] T-FRT-14 · Fiche et recherche vérifiées sur la base réelle (4 123 établissements, 14 252 formations) : la recherche lit tout le catalogue par pages de 1 000 (limite de Supabase) avec un cache de 10 min, et ne garde que les meilleurs résultats
 - [ ] T-FRT-15 · Passe de finition du parcours de démo avant J3 (mobile, accessibilité, textes)
 
@@ -94,6 +94,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 18h30 · `<LoginButton />` dans l'en-tête et `<SocialLink>` sur la fiche (C7), après la fusion des PR #20 et #27 de social ; tables de social présentes sur dev.
 - 27/11 18h · Attribution des sources sur la fiche et la recherche (« Source : Onisep (licence ODbL 1.0) », Parcoursup et ministère en Licence Ouverte, ROR en CC0), demandée par data. Les id fusionnés par data (alias C1, ex. ENSAI `uai-0352480f` → `ror-00k206f19`) redirigent vers la fiche actuelle. PR #20 et #27 de social relues (OK) ; branche `front/integration-social` prête (`<LoginButton />`, `<SocialLink>`).
 - 27/11 17h45 · Base réelle branchée (clés dans `.env.local`) : la recherche ne voyait que 1 000 lignes (limite de Supabase), corrigé par une lecture paginée en cache ; « ENSAI », « BTS audiovisuel », « Licence de psycho à Lyon » donnent des résultats justes. Pas de trace écrite de la réunion contrats (02-CONTRATS inchangé, T-SOC-02 et T-DAT-04 non cochés).
 - 27/11 17h10 · Pages d'erreur globales, README à jour, scénario de démo v1 (`docs/equipe/front/scenario-demo.md`).
