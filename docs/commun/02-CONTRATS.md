@@ -14,9 +14,9 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 |---|---|---|---|---|---|
 | C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
 | C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
-| C3 | Taxonomie (domaines, matières, débouchés) | reco définit, data remplit | data, front | à définir | 0 |
+| C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
-| C5 | API de recommandation | reco | front | à définir | 0 |
+| C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | à définir | 0 |
 | C7 | Composants et canaux exposés par social | social | front | à définir | 0 |
 | C8 | Avis agrégés par établissement (facultatif) | social | reco, front | à définir | 0 |
@@ -169,10 +169,50 @@ create table public.program_outcomes (
   - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
 
 ### C3 · Taxonomie
-- Définition : reco · Remplissage : data · Consommateurs : front (filtres) · Statut : à définir · Version : 0
-- À décider : niveaux (domaines, matières, débouchés ou métiers), granularité, source de référence, format des étiquettes.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Définition : reco · Remplissage : data · Consommateurs : data, front (filtres), reco (score, questionnaire) · Statut : v1 implémenté ; v1.1 (métiers ONISEP) proposée, relecture de data demandée · Version : 1.1
+- **Définition v1** (migration `20261127183000_reco_taxonomie.sql`, écrite par data d'après la proposition de reco, PR #40) :
+
+```sql
+create table public.tags (
+  id           text primary key,  -- 'dom.sciences', 'mat.mathematiques', 'met.onisep-123', 'spe.maths' ; ^(dom|mat|met|spe)\.[a-z0-9]+(-[a-z0-9]+)*$
+  level        text not null,     -- domain | subject | job | specialty (préfixe dom | mat | met | spe)
+  label        text not null,     -- affiché tel quel
+  parent_id    text references public.tags (id),  -- sous-domaine → son domaine ; null sinon
+  onisep_code  text,              -- libellé ou identifiant ONISEP ; null pour ce qu'ajoute reco
+  synonyms     text[] not null default '{}',
+  is_obsolete  boolean not null default false,
+  source       text not null,     -- 'onisep' | 'manual'
+  license      text               -- 'ODbL 1.0 (Onisep)' pour les étiquettes ONISEP
+);
+create table public.program_tags (
+  program_id  text not null references public.programs (id) on delete cascade,  -- C2
+  tag_id      text not null references public.tags (id),
+  weight      real not null,      -- 0 à 1 : 1 = lien ONISEP direct, 0,8 = déduit de la même mention ailleurs (Q-REC-09)
+  source      text not null,      -- 'onisep' | 'manual' | 'llm:<modèle>'
+  created_at  timestamptz not null default now(),
+  primary key (program_id, tag_id)
+);
+```
+  - Contenu sur dev : 20 domaines `dom.*` et 132 sous-domaines `mat.*` de l'ONISEP, plus de 110 000 liens formation → étiquette. Reco ajoute dans son code, pas en base, 13 spécialités du bac `spe.*` et 17 familles de métiers `met.<famille>` (source `manual`), utilisées pour lire la phrase de projet.
+- **v1.1 · Métiers ONISEP (proposée)** :
+  - Les métiers du jeu [Idéo-Métiers de l'ONISEP](https://www.data.gouv.fr/datasets/ideo-metiers-onisep) (environ 1 000) entrent dans `tags` : `id = 'met.onisep-<numéro>'` (numéro de l'identifiant ONISEP `MET.<numéro>`), `level = 'job'`, `label` = libellé ONISEP tel quel, `parent_id = null`, `onisep_code = 'MET.<numéro>'`, `source = 'onisep'`, `license = 'ODbL 1.0 (Onisep)'`.
+  - Nouvelle table `job_tags` (migration `20261127203000_reco_metiers.sql`, reco) : l'indexation ONISEP de chaque métier par domaine et sous-domaine, dans la même nomenclature que les formations.
+
+```sql
+create table public.job_tags (
+  job_id  text not null references public.tags (id) on delete cascade,  -- métier ONISEP 'met.onisep-*'
+  tag_id  text not null references public.tags (id),                     -- 'dom.*' ou 'mat.*'
+  source  text not null default 'onisep',
+  primary key (job_id, tag_id)
+);
+```
+  - Lecture publique (RLS), écriture par data seulement. Un métier sans aucune indexation n'est pas chargé.
+  - Usage : écran « Quels métiers t'intéressent ? » du questionnaire de reco, dans les deux parcours. On y montre les métiers reliés aux sous-domaines choisis, triés par le LLM dans cette liste fermée ; un métier choisi apporte ses étiquettes au profil (C5 v1.2).
+- **Maquette** : `web/src/features/reco/mocks/onisep-jobs.ts` (8 métiers, reliés à de vrais `mat.*`, marqués maquette).
+- **Garanties** : identifiants stables (un métier retiré par l'ONISEP passe `is_obsolete`, il n'est jamais supprimé) ; libellés ONISEP non modifiés ; chaque ligne garde sa source et sa licence.
+- **Historique** :
+  - v1 · 27/11 19h30 · reco (définition), data (migration et remplissage, PR #40) · domaines et sous-domaines ONISEP, liens avec les formations.
+  - v1.1 · 27/11 20h40 · reco · métiers ONISEP (Idéo-Métiers) et table `job_tags` ; aucune colonne existante ne change.
 
 ### C4 · Domaines e-mail → établissement
 - Fournisseur : data · Consommateur : social · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
@@ -201,10 +241,31 @@ public.institution_for_email(email text) returns text   -- id C1
   - v1 · 27/11 18h · Edouard (data) · fonction proposée en Q-DAT-02 et acceptée par social ; règles d'exclusion des domaines ajoutées après vérification d'un échantillon.
 
 ### C5 · API de recommandation
-- Fournisseur : reco · Consommateur : front · Statut : à définir · Version : 0
-- À décider : route (`POST /api/reco/...`), entrée (texte libre, critères structurés, pondérations), sortie (liste de formations C2 avec score, explication et sources), délai de réponse attendu, comportement si aucun résultat.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Fournisseur : reco · Consommateurs : front, pages de reco · Statut : v1.1 implémenté ; v1.2 proposée · Version : 1.2
+- **Route** : `POST /api/reco` (serveur ; le LLM n'est jamais appelé depuis le navigateur). 400 si l'entrée est invalide, 503 si la base ne répond pas ; un résultat vide n'est jamais une erreur (élargissement automatique, signalé dans `relaxations`).
+- **Définition de référence** : `web/src/features/reco/types.ts`, importable par `import type { RecoRequest, RecoResponse } from "@/features/reco"`. Résumé :
+
+```ts
+type RecoRequest =
+  | { track: "post_bac"; profile: { currentLevel: "seconde" | "premiere" | "terminale" | "bac_plus_1" | "bac_plus_2";
+        bacType: "general" | "technological" | "vocational"; specialties: string[]; favoriteSubjects: string[];
+        interestDomains: string[]; targetJobs?: string[] /* v1.2 */; format: FormatPreferences };
+      project?: string; weights?: Partial<Weights> }
+  | { track: "master"; profile: { currentLevel: "bac_plus_3" | "bac_plus_4" | "bac_plus_5"; currentProgram: string;
+        disciplines: string[]; specialization: string[]; targetJobs: string[];
+        orientation: "professional" | "research" | "any"; format: FormatPreferences };
+      project?: string; weights?: Partial<Weights> };
+// RecoResponse : interpretedProfile, weights, relaxations, results (50 au plus : programId, institutionId, summary,
+// scores, totalScore, explanation { text, source, facts }, otherLocations?, locationCount?), meta { model, durationMs, version, isMock }
+```
+  - Critères : `fit`, `selectivity` (plus sélective = mieux ; taux fragile, sous 5 propositions, compté comme inconnu), `success` (insertion à 18 mois des masters, C2 v1.1), `sector`, `apprenticeship`, `duration`. Donnée manquante : affichée « non renseignée », comptée à la médiane de la liste au classement.
+- **v1.2 (proposée)** : `targetJobs` devient facultatif dans le profil post-bac (absent = aucun métier). Dans les deux parcours, il peut contenir des métiers ONISEP `met.onisep-*` (C3 v1.1) en plus des familles `met.*` de reco ; le moteur remplace chaque métier ONISEP par ses étiquettes (`job_tags`), avec le poids d'un métier visé. Ajout facultatif : rien ne casse.
+- **Maquette** : `web/src/features/reco/mocks/reco-responses.ts` (3 profils, `meta.isMock = true`).
+- **Garanties** : jamais d'invention (toute formation, tout établissement et tout chiffre viennent de C1 et C2) ; chaque chiffre cité dans `facts` avec sa source ; la route répond sans LLM (explications par gabarit).
+- **Historique** :
+  - v1 · 27/11 18h · reco · route sur les vraies données (T-REC-07).
+  - v1.1 · 27/11 18h30 · reco · `otherLocations` et `locationCount` (formations identiques regroupées).
+  - v1.2 · 27/11 20h40 · reco · `targetJobs` facultatif en post-bac, métiers ONISEP acceptés.
 
 ### C6 · Utilisateur, profil, statut vérifié
 - Fournisseur : social · Consommateurs : front, reco · Statut : à définir · Version : 0
