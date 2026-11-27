@@ -34,7 +34,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## État
 **Fait** : démarrage, entretien de cadrage, proposition de contrats côté front, squelette `web/` (Next 16, shadcn, Supabase, thème bleu ENSAI, accueil).
-**En cours** : CI (T-FRT-03), PR à relire (elle touche `.github/`).
+**En cours** : accueil « recherche d'abord » (T-FRT-09), branche `front/accueil`.
 **Bloqué** : —
 
 ## Prochaines tâches
@@ -45,13 +45,17 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [ ] T-FRT-05 · Maquette du parcours : pages vides reliées entre elles (Accueil → Résultats → Fiche établissement → lien vers la page canal)
 - [ ] T-FRT-06 · Scénario de la vidéo de démo (pitch de ~3 min commenté en direct)
 - [ ] T-FRT-07 · Sélecteur de langue (après J2)
+- [ ] T-FRT-08 · Page `/recherche` (résultats filtrés par `q`, `type`, `domaine`, `niveau`), sur maquette puis sur C2 : l'accueil y renvoie déjà
+- [x] T-FRT-09 · Accueil visiteur « recherche d'abord » : niveaux, recherche avec suggestions, stories, domaines, questions, parcours, modale de compte (données fictives dans `web/src/lib/mock/accueil.ts`)
+- [x] T-FRT-10 · `web/DESIGN.md` (système de design commun)
 
 ## Choix techniques locaux
 | Choix | Décision | Raison |
 |---|---|---|
 | Composants | shadcn/ui sur Tailwind, dans `web/src/components/ui/` | Rendu propre tout de suite, composants copiés dans le dépôt donc modifiables, même look pour les 4 rôles |
-| Identité visuelle | Sobre et rassurant : fond clair, une seule couleur forte (bleu ENSAI, `--primary` dans `globals.css`), ton simple ; titres en Bricolage Grotesque, texte en Atkinson Hyperlegible Next ; nom provisoire « VVSUP » | Colle à l'argument « avis indépendants et vérifiés » ; police très lisible pour un public international |
+| Identité visuelle | Sobre et rassurant, neutres inspirés de la fiche Meta (design-md) ; une seule couleur forte : bleu ENSAI foncé `#1f72b8` pour le contraste AA, `#2d87cc` officiel en décor seulement ; boutons en pilule ; détails dans `web/DESIGN.md` ; ton simple ; titres en Bricolage Grotesque, texte en Atkinson Hyperlegible Next ; nom provisoire « VVSUP » | Colle à l'argument « avis indépendants et vérifiés » ; police très lisible pour un public international |
 | Écran | Ordinateur d'abord, mise en page adaptable au téléphone | La démo est une vidéo sur grand écran ; le mobile est peaufiné en dernier |
+| Accueil | « Recherche d'abord » (D-FRT-03) : barre de recherche dominante, niveau Lycée/Prépa/Licence/Master qui adapte toute la page, lien « Je ne sais pas quoi chercher » vers `/orientation?niveau=` | Brief de Milyan du 27/11 16h |
 | Parcours | Accueil (front) → Questionnaire `/orientation` (reco) → Résultats (page reco) → Fiche établissement (front) → bouton « Parler aux étudiants » → page canal (social) | Canal sur une page séparée : chacun garde sa page, frontière simple entre front et social |
 | Langue | Français d'abord ; menu de choix de langue prévu après J2 | Le jury est francophone, mais le projet vise les étudiants du monde entier : garder les textes de l'interface regroupés pour faciliter la traduction |
 | CI | lint + typage (`tsc --noEmit`) + build sur chaque PR | `main` reste déployable : une PR qui casse le site est refusée avant la fusion |
@@ -78,9 +82,13 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] Q-FRT-02 → data · 27/11 14h · Edouard, peux-tu installer l'application Vercel sur le dépôt (tu en es le propriétaire) ? Sur quel compte Vercel vit le projet ? Le dépôt est-il public ou privé ? · Besoin pour : J0 · Sans objet (27/11 15h) : pas de déploiement, D-FRT-02
 - [x] Q-FRT-03 → reco · 27/11 14h · Quelle URL pour la page résultats, et comment l'accueil lui passe le texte de l'élève ? Proposition : `/resultats?q=<texte>`, et chaque résultat renvoie vers `/etablissements/[id]` · Besoin pour : point 0 · Réponse (Q-REC-06) : l'accueil mène au questionnaire `/orientation?projet=…`, puis `/resultats?profil=<encodé>`, chaque résultat renvoie vers `/etablissements/[id]`
 - [ ] Q-FRT-04 → social · 27/11 14h · Quelle URL pour la page canal (proposition : `/canal/[etablissementId]`) ? Quelle fonction pour lire l'utilisateur connecté (C6), pour le bouton « Se connecter » de l'en-tête ? · Besoin pour : point 0
+- [ ] Q-FRT-05 → social · 27/11 17h · L'accueil verrouille pour les visiteurs sans compte : canaux, messages privés, contact des ambassadeurs (visibles mais floutés, modale « Crée ton compte pour continuer »). D'accord ? Quelles URL pour la connexion et l'inscription (proposition : `/connexion`, et l'inscription enchaîne sur le questionnaire) ? Plus tard, pourras-tu fournir stories, questions de canaux et parcours d'ambassadeurs au format de `web/src/lib/mock/accueil.ts` ? · Besoin pour : J1
+- [ ] Q-FRT-06 → reco · 27/11 17h · L'accueil devient « recherche d'abord » : le questionnaire s'ouvre par `/orientation?niveau=lycee|prepa|licence|master` (au lieu de `?projet=`). Peux-tu lire `niveau` pour pré-choisir le parcours (lycee/prepa/licence → post-bac, master → master) ? · Besoin pour : J1
+- [ ] Q-FRT-07 → tous · 27/11 17h · Règle d'accès proposée : sans compte, on explore, on cherche et on voit le résumé d'une formation ; avec compte seulement, le détail complet, les canaux, les messages privés et le contact des ambassadeurs. On valide au prochain point ? · Besoin pour : point de 18h
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 17h · Accueil « recherche d'abord » (D-FRT-03) sur données fictives : SearchHero, LevelChips, StoriesBar, StoryViewer, DomainGrid, QuestionCard, PathCard, LockedOverlay, AuthModal ; `web/DESIGN.md` ; relu avec web-design-guidelines. Skills perso de Milyan : web-design-guidelines, design-md-library (taste-skill écartée : faite pour des sites vitrines statiques).
 - 27/11 16h · PR #4 (squelette) fusionnée. CI `.github/workflows/ci.yml` : lint, `npm run typecheck` (`next typegen` puis `tsc`), build, sur chaque PR et sur `main`. À faire ensuite : demander à Edouard de rendre la vérification « lint, typage, build » obligatoire.
 - 27/11 15h30 · Réponses à reco : Q-REC-06 oui (l'accueil mène à `/orientation`, la phrase facultative pré-remplit `?projet=`), Q-REC-02 oui (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` dans `web/.env.example`), Q-REC-01 : démo en local. Vercel abandonné (D-FRT-02). Couleur `--primary` = #2d87cc (bleu ENSAI).
 - 27/11 15h · Squelette `web/` : Next 16.4, shadcn (base-nova), clients Supabase (`@supabase/ssr`, `src/proxy.ts`), thème bleu ENSAI, accueil avec formulaire vers `/resultats?q=` et exemples (dont « j'aime filmer », pour Q-DAT-03), vitrines `features/reco` et `features/social`, D-FRT-01 (Cache Components désactivé). Réponse à Q-DAT-03 donnée : oui, en profil secondaire de la vidéo si J2 passe.
