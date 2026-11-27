@@ -1,0 +1,150 @@
+"use client";
+
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { LEVELS, MAX_SPECIALTIES, type OrientationAnswers, type StepId } from "../questionnaire";
+import { MAX_PROJECT_LENGTH } from "../request-validation";
+import { DRAFT_DOMAINS, DRAFT_JOBS, DRAFT_SPECIALTIES, DRAFT_SUBJECTS, type TagOption } from "../taxonomy-draft";
+import { recoTextes } from "../textes";
+import type { FormatPreferences } from "../types";
+import { ChoiceGroup, type ChoiceOption } from "./choice-group";
+
+const MAX_PROGRAM_LENGTH = 200;
+const q = recoTextes.questions;
+const o = recoTextes.options;
+
+function labelled<T extends string>(labels: Record<T, string>, values: readonly T[]): ChoiceOption<T>[] {
+  return values.map((value) => ({ value, label: labels[value] }));
+}
+
+function tagOptions(tags: readonly TagOption[]): ChoiceOption<string>[] {
+  return tags.map((tag) => ({ value: tag.id, label: tag.label }));
+}
+
+function Hint({ children }: { children: React.ReactNode }) {
+  return <p className="mb-4 text-sm text-muted-foreground">{children}</p>;
+}
+
+interface StepContentProps {
+  step: StepId;
+  answers: OrientationAnswers;
+  onChange: (patch: Partial<OrientationAnswers>) => void;
+  /** id du titre de la question, qui sert de libellé aux champs */
+  headingId: string;
+}
+
+type TagStep = "favoriteSubjects" | "interestDomains" | "disciplines" | "specialization" | "targetJobs";
+
+const TAG_STEPS: Record<TagStep, readonly TagOption[]> = {
+  favoriteSubjects: DRAFT_SUBJECTS,
+  interestDomains: DRAFT_DOMAINS,
+  disciplines: DRAFT_SUBJECTS,
+  specialization: DRAFT_SUBJECTS,
+  targetJobs: DRAFT_JOBS,
+};
+
+function isTagStep(step: StepId): step is TagStep {
+  return step in TAG_STEPS;
+}
+
+/** Contenu d'un écran du questionnaire (le titre est affiché par l'assistant). */
+export function StepContent({ step, answers, onChange, headingId }: StepContentProps) {
+  if (isTagStep(step)) {
+    return (
+      <>
+        <Hint>{recoTextes.orientation.plusieursChoix}</Hint>
+        <ChoiceGroup
+          multiple
+          labelledBy={headingId}
+          options={tagOptions(TAG_STEPS[step])}
+          value={answers[step]}
+          onChange={(value) => onChange({ [step]: value })}
+        />
+        <p className="mt-4 text-xs text-muted-foreground">{recoTextes.orientation.provisoire}</p>
+      </>
+    );
+  }
+
+  switch (step) {
+    case "level":
+      return (
+        <>
+          <Hint>{q.level.aide}</Hint>
+          <ChoiceGroup layout="list" labelledBy={headingId} options={labelled(o.level, LEVELS)} value={answers.level} onChange={(level) => onChange({ level })} />
+        </>
+      );
+    case "bacType":
+      return (
+        <ChoiceGroup
+          labelledBy={headingId}
+          options={labelled(o.bacType, ["general", "technological", "vocational"] as const)}
+          value={answers.bacType}
+          onChange={(bacType) => onChange({ bacType })}
+        />
+      );
+    case "specialties":
+      return (
+        <>
+          <Hint>{recoTextes.orientation.jusquA(MAX_SPECIALTIES)}</Hint>
+          <ChoiceGroup multiple max={MAX_SPECIALTIES} labelledBy={headingId} options={tagOptions(DRAFT_SPECIALTIES)} value={answers.specialties} onChange={(specialties) => onChange({ specialties })} />
+        </>
+      );
+    case "currentProgram":
+      return (
+        <Input
+          aria-labelledby={headingId}
+          value={answers.currentProgram}
+          maxLength={MAX_PROGRAM_LENGTH}
+          placeholder={q.currentProgram.exemple}
+          onChange={(event) => onChange({ currentProgram: event.target.value })}
+          className="h-11 bg-card px-4 text-base"
+        />
+      );
+    case "orientation":
+      return (
+        <ChoiceGroup
+          layout="list"
+          labelledBy={headingId}
+          options={labelled(o.orientation, ["professional", "research", "any"] as const)}
+          value={answers.orientation}
+          onChange={(orientation) => onChange({ orientation })}
+        />
+      );
+    case "format":
+      return <FormatStep format={answers.format} onChange={(format) => onChange({ format })} />;
+    case "project":
+      return (
+        <>
+          <Hint>{q.project.aide}</Hint>
+          <Textarea
+            aria-labelledby={headingId}
+            value={answers.project}
+            rows={3}
+            maxLength={MAX_PROJECT_LENGTH}
+            placeholder={q.project.exemple}
+            onChange={(event) => onChange({ project: event.target.value })}
+            className="min-h-24 resize-y bg-card px-4 py-3 text-base leading-relaxed"
+          />
+        </>
+      );
+  }
+}
+
+function FormatStep({ format, onChange }: { format: FormatPreferences; onChange: (format: FormatPreferences) => void }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <section>
+        <h2 id="format-duree" className="mb-2 text-sm font-medium">{q.format.duree}</h2>
+        <ChoiceGroup labelledBy="format-duree" options={labelled(o.duration, ["short", "long", "any"] as const)} value={format.duration} onChange={(duration) => onChange({ ...format, duration })} />
+      </section>
+      <section>
+        <h2 id="format-alternance" className="mb-2 text-sm font-medium">{q.format.alternance}</h2>
+        <ChoiceGroup labelledBy="format-alternance" options={labelled(o.apprenticeship, ["yes", "no", "any"] as const)} value={format.apprenticeship} onChange={(apprenticeship) => onChange({ ...format, apprenticeship })} />
+      </section>
+      <section>
+        <h2 id="format-statut" className="mb-2 text-sm font-medium">{q.format.statut}</h2>
+        <ChoiceGroup labelledBy="format-statut" options={labelled(o.sector, ["public", "private", "any"] as const)} value={format.sector} onChange={(sector) => onChange({ ...format, sector })} />
+      </section>
+    </div>
+  );
+}

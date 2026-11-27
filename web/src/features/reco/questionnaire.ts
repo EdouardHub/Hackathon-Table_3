@@ -1,0 +1,156 @@
+import { MAX_PROJECT_LENGTH, parseRecoRequest } from "./request-validation";
+import type { FormatPreferences, MasterProfile, PostBacProfile, RecoRequest } from "./types";
+
+/**
+ * Modèle du questionnaire `/orientation` : une question par écran, deux parcours
+ * selon la réponse à « Où en es-tu ? ». Fonctions pures, sans interface.
+ */
+
+export type Level = PostBacProfile["currentLevel"] | MasterProfile["currentLevel"];
+export type Track = RecoRequest["track"];
+
+export type StepId =
+  | "level"
+  | "bacType"
+  | "specialties"
+  | "favoriteSubjects"
+  | "interestDomains"
+  | "currentProgram"
+  | "disciplines"
+  | "specialization"
+  | "targetJobs"
+  | "orientation"
+  | "format"
+  | "project";
+
+export const LEVELS = [
+  "seconde",
+  "premiere",
+  "terminale",
+  "bac_plus_1",
+  "bac_plus_2",
+  "bac_plus_3",
+  "bac_plus_4",
+  "bac_plus_5",
+] as const satisfies readonly Level[];
+
+export const MAX_SPECIALTIES = 3;
+
+export interface OrientationAnswers {
+  level: Level | null;
+  bacType: PostBacProfile["bacType"] | null;
+  specialties: string[];
+  favoriteSubjects: string[];
+  interestDomains: string[];
+  currentProgram: string;
+  disciplines: string[];
+  specialization: string[];
+  targetJobs: string[];
+  orientation: MasterProfile["orientation"];
+  format: FormatPreferences;
+  project: string;
+}
+
+const MASTER_LEVELS: readonly Level[] = ["bac_plus_3", "bac_plus_4", "bac_plus_5"];
+
+const POST_BAC_STEPS: readonly StepId[] = [
+  "level",
+  "bacType",
+  "specialties",
+  "favoriteSubjects",
+  "interestDomains",
+  "format",
+  "project",
+];
+
+const MASTER_STEPS: readonly StepId[] = [
+  "level",
+  "currentProgram",
+  "disciplines",
+  "specialization",
+  "targetJobs",
+  "orientation",
+  "format",
+  "project",
+];
+
+export function initialAnswers(project: string): OrientationAnswers {
+  return {
+    level: null,
+    bacType: null,
+    specialties: [],
+    favoriteSubjects: [],
+    interestDomains: [],
+    currentProgram: "",
+    disciplines: [],
+    specialization: [],
+    targetJobs: [],
+    orientation: "any",
+    format: { duration: "any", apprenticeship: "any", sector: "any" },
+    project: project.slice(0, MAX_PROJECT_LENGTH),
+  };
+}
+
+/** Parcours déduit du niveau ; `null` tant que le niveau n'est pas choisi. */
+export function trackOf(level: Level | null): Track | null {
+  if (level === null) return null;
+  return MASTER_LEVELS.includes(level) ? "master" : "post_bac";
+}
+
+/** Écrans à parcourir. Les spécialités ne concernent que le bac général. */
+export function stepsFor(answers: OrientationAnswers): readonly StepId[] {
+  if (trackOf(answers.level) === "master") return MASTER_STEPS;
+  if (answers.bacType !== null && answers.bacType !== "general") {
+    return POST_BAC_STEPS.filter((step) => step !== "specialties");
+  }
+  return POST_BAC_STEPS;
+}
+
+/** Les questions à choix multiples sont facultatives ; le niveau, le bac et la formation actuelle non. */
+export function canContinue(step: StepId, answers: OrientationAnswers): boolean {
+  switch (step) {
+    case "level":
+      return answers.level !== null;
+    case "bacType":
+      return answers.bacType !== null;
+    case "currentProgram":
+      return answers.currentProgram.trim() !== "";
+    default:
+      return true;
+  }
+}
+
+/** Construit la requête C5 à partir des réponses ; `null` si une réponse obligatoire manque. */
+export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | null {
+  const track = trackOf(answers.level);
+  const project = answers.project.trim() || undefined;
+  const draft =
+    track === "master"
+      ? {
+          track,
+          profile: {
+            currentLevel: answers.level,
+            currentProgram: answers.currentProgram,
+            disciplines: answers.disciplines,
+            specialization: answers.specialization,
+            targetJobs: answers.targetJobs,
+            orientation: answers.orientation,
+            format: answers.format,
+          },
+          project,
+        }
+      : {
+          track,
+          profile: {
+            currentLevel: answers.level,
+            bacType: answers.bacType,
+            specialties: answers.bacType === "general" ? answers.specialties : [],
+            favoriteSubjects: answers.favoriteSubjects,
+            interestDomains: answers.interestDomains,
+            format: answers.format,
+          },
+          project,
+        };
+  // La même validation que pour une requête venue de l'extérieur garantit un résultat conforme à C5.
+  return parseRecoRequest(draft);
+}

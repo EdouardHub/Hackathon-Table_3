@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 15h45 (maquette C5 disponible : T-REC-04 fait)
+- **Dernière mise à jour** : 27/11 16h (pages `/orientation` et `/resultats` sur la maquette : T-REC-05 fait)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -19,7 +19,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 |---|---|---|---|
 | C3 Taxonomie, définition | data, front | point 0 | proposé ([reco/contrats-proposition.md](reco/contrats-proposition.md)) |
 | C5 API de recommandation | front | proposition au point 0, maquette à J0 | proposé ; **maquette dispo** (`web/src/features/reco/mocks/reco-responses.ts`, types dans `types.ts`) |
-| Pages `/orientation` (questionnaire) et `/resultats` dans `app/(reco)/` | front | J1 | proposé ; l'accueil de front envoie déjà vers `/orientation?projet=…` |
+| Pages `/orientation` (questionnaire) et `/resultats` dans `app/(reco)/` | front | J1 | **fait sur la maquette** : accueil → `/orientation?projet=…` → `/resultats?profil=…` ; curseurs et vraie API à venir |
 | Vitrine `features/reco/index.ts` | front | J1 (fiche après J2) | types C5, score (`computeTotalScore`, `rankResults`) et maquette exportés ; composants à faire |
 
 ## J'ai besoin de
@@ -34,8 +34,8 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | social | Avis agrégés (C8), seulement si utile au classement | après J2 | facultatif |
 
 ## État
-**Fait** : démarrage, entretien de cadrage, propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, test de l'API LLM du SSP Cloud (résultats dans « Choix techniques locaux », ligne LLM), maquette C5 avec types et fonction de score dans `web/src/features/reco/` (typage et lint OK, comportement vérifié par un script d'assertions).
-**En cours** : T-REC-03 (taxonomie C3 v1), qui attend le jeu ONISEP de data.
+**Fait** : démarrage, entretien de cadrage, propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, test de l'API LLM du SSP Cloud (résultats dans « Choix techniques locaux », ligne LLM), maquette C5 avec types et fonction de score dans `web/src/features/reco/` (typage et lint OK, comportement vérifié par un script d'assertions), questionnaire `/orientation` (une question par écran, deux parcours) et page `/resultats` minimale branchée sur la maquette (typage, lint et 33 assertions de logique OK ; pages vérifiées en rendu serveur sur `npm run dev`).
+**En cours** : T-REC-03 (taxonomie C3 v1), qui attend le jeu ONISEP de data. Prochaines options : curseurs sur `/resultats` (T-REC-08) ou route `POST /api/reco` (T-REC-07) dès que l'échantillon C1/C2 de data est chargé.
 **Bloqué** : —
 
 ## Prochaines tâches
@@ -43,10 +43,11 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [x] T-REC-02 · Tester l'API LLM du SSP Cloud depuis le PC : format compatible OpenAI, sortie JSON imposée, latence, parallélisme, thinking désactivable, embeddings disponibles (détails dans « Choix techniques locaux »)
 - [ ] T-REC-03 · Taxonomie C3 v1 pour le point 0 : structure et identifiants alignés sur les domaines, sous-domaines et métiers de l'ONISEP (avec data, qui connaît le jeu), plus les 13 spécialités du bac ajoutées par reco
 - [x] T-REC-04 · Maquette de C5 (3 profils : lycéen data, lycéen « filière discrète » cinéma, M1 ENSAI) dans `web/src/features/reco/mocks/reco-responses.ts`, avec les types (`types.ts`) et le score (`scoring.ts`)
-- [ ] T-REC-05 · Config déclarative du questionnaire à deux parcours, avec la correspondance de chaque réponse vers C3
+- [x] T-REC-05 · Questionnaire `/orientation` : une question par écran, deux parcours (post-bac : 7 écrans, master : 8), options tirées d'une liste provisoire d'étiquettes C3 (`taxonomy-draft.ts`), envoi vers `/resultats?profil=…`
 - [ ] T-REC-06 · Moteur de score : calcul des sous-scores de 0 à 1 à partir de C2, élargissement automatique, données manquantes. À trancher : retirer un critère inconnu de la moyenne **avantage** les formations mal renseignées (dans la maquette, l'école hors Parcoursup passe 2e) ; option : sous-score neutre (0,5) pour la sélectivité inconnue. Tests unitaires à ajouter (demander à front un outil de test, par exemple Vitest)
 - [ ] T-REC-07 · Route `POST /api/reco` sur la maquette C1/C2 de data, explications par gabarit (J1)
-- [ ] T-REC-08 · Composants `<RecoQuestionnaire>`, `<RecoResults>` (curseurs, recalcul côté client), `<SimilarFormations>` (J1)
+- [ ] T-REC-08 · Résultats : page `/resultats` minimale faite (liste, explications, sources, « non renseigné », critères élargis, maquette choisie par `pickMockResponse`). Reste : curseurs de poids avec recalcul côté client (`rankResults`) et `<SimilarFormations>` pour la fiche de front (J1)
+- [ ] T-REC-14 · Remplacer `taxonomy-draft.ts` par la vraie liste C3 quand T-REC-03 est fait
 - [ ] T-REC-09 · Script d'étiquetage C3 par LLM dans `data/enrichissement/`, seulement pour les formations sans étiquette ONISEP (binôme avec T-DAT-11), avec l'accord de data (J1 → J2)
 - [ ] T-REC-10 · Interprétation LLM de la phrase de projet, explications LLM, cache (J2)
 - [ ] T-REC-11 · Évaluation : 5 profils écrits à la main (dont le profil « filière discrète », par exemple « j'aime filmer »), 5 générés par LLM puis relus, script « attendus trouvés dans le top 10 » (J2)
@@ -79,6 +80,11 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | Évaluation | 10 profils : 5 écrits à la main, 5 générés par LLM puis relus ; 3 à 5 formations ou types attendus chacun ; mesure = attendus trouvés dans le top 10 ; les profils de démo en font partie, y compris le 2e profil « filière discrète » (Q-DAT-03, accepté) | Choix du cadrage |
 | Enrichissement | Étiquettes ONISEP d'abord (data, T-DAT-11), puis script Python écrit par reco dans `data/enrichissement/` pour les formations restées sans étiquette (accord de data demandé : Q-REC-05) ; sortie `formation_etiquette` chargée par data | S'intègre au pipeline de data ; le LLM n'intervient que là où l'ONISEP manque |
 | Exposition à front | Vitrine `web/src/features/reco/index.ts` ; composants d'interface shadcn/ui de `web/src/components/ui/` (convention de front) | Front n'importe que depuis la vitrine |
+| Questionnaire (27/11 16h) | **Une question par écran**, barre de progression, focus déplacé sur chaque nouvelle question. Obligatoires : niveau, type de bac, formation actuelle (master) ; les choix multiples peuvent être passés. Spécialités seulement pour le bac général (3 au plus). Choix en boutons (`choice-group.tsx`, rôles radio et `aria-pressed`), sans composant ajouté à `components/ui/` | Choix de ton humain ; aucun fichier de front modifié |
+| Transmission vers `/resultats` | Requête C5 encodée en base64url dans `?profil=` (`profile-url.ts`), décodée côté serveur et **validée** par `parseRecoRequest` (`request-validation.ts`), qui servira aussi à la route API. URL abîmée → message et lien vers le questionnaire | Page rechargeable et partageable ; aucune donnée non vérifiée n'entre dans le moteur |
+| Validation des entrées | Validateur écrit à la main (identifiants C3 `^(dom\|mat\|met\|spe)\.[a-z0-9-]+$`, énumérations, 300 caractères pour le projet, poids de 0 à 10), car zod n'est pas installé et `package.json` appartient à front | Pas de dépendance ajoutée ; à remplacer par zod si front l'ajoute |
+| Textes de reco | `web/src/features/reco/textes.ts`, et non `src/lib/textes/fr.ts` (fichier de front) ; à fusionner au moment de la traduction (T-FRT-07) | Un seul rédacteur par fichier |
+| Liste d'options provisoire | `taxonomy-draft.ts` : 16 domaines, 24 matières, 16 familles de métiers, 13 spécialités, mêmes identifiants que la proposition C3 ; mention « liste provisoire » à l'écran | La page fonctionne avant la vraie C3 (T-REC-14) |
 | Maquettes | Dans `web/src/features/reco/mocks/`, en TypeScript typé (`RecoResponse`), exportées par la vitrine ; tout est fictif et marqué `meta.isMock = true` | Le compilateur vérifie que la maquette respecte le contrat |
 
 ## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
@@ -102,6 +108,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 16h · T-REC-05 fait : questionnaire `/orientation` (une question par écran, deux parcours, liste provisoire d'étiquettes) et page `/resultats` minimale sur la maquette. Profil transmis dans l'URL (base64url) et validé côté serveur. Le parcours accueil → orientation → résultats fonctionne de bout en bout sur `npm run dev`.
 - 27/11 15h45 · T-REC-04 fait : types C5 (`types.ts`, noms anglais), score (`scoring.ts` : moyenne pondérée des sous-scores connus, tri sans mutation) et maquette à 3 profils (`mocks/reco-responses.ts`), exportés par la vitrine. Sélectivité : plus sélective = meilleur score. Q-REC-02 et Q-REC-06 réglées par le squelette de front. Environnement local prêt (`web/.env.local` : LLM et Supabase ; `npm run dev` OK).
 - 27/11 15h05 · T-REC-02 fait : l'API LLM du SSP Cloud (Open WebUI, format OpenAI, `https://llm.lab.sspcloud.fr/api`) fonctionne avec la clé personnelle. Thinking coupable (0,5 s par réponse courte), JSON imposé avec enum respecté, 5 requêtes parallèles OK, embeddings `qwen3-embedding-8b` en 4096 dimensions.
 - 27/11 15h · Réponses données à data dans le chat : Q-DAT-01 oui (C3 part de l'ONISEP, avec nos identifiants stables et `code_onisep` ; LLM pour les trous) ; Q-DAT-03 oui (2e profil « filière discrète » dans la démo et l'évaluation). Q-FRT-03 traitée par Q-REC-06. Proposition C3 mise à jour.
