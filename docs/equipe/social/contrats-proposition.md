@@ -1,0 +1,122 @@
+# Social · propositions pour la réunion contrats (point 0)
+
+*Note de travail de social (Nassim). Rien ici n'est validé : à discuter au point 0, puis social reporte ce qui est retenu dans `docs/commun/02-CONTRATS.md` avec la skill `contrat`.*
+*S'appuie sur les propositions de data (`institutions`, `programs`, `institution_for_email`) et sur les conventions de front (fichier vitrine `@/features/social`). Conception d'ensemble : [conception.md](conception.md).*
+
+## Ce que social garantit
+- **Pas de rôle global** : le statut « vérifié » vaut toujours *pour un établissement donné*. Utilise `getBadge` ou `<VerifiedBadge>` plutôt que de recalculer.
+- **Données personnelles** : ni l'adresse e-mail ni la date de naissance ne sont lisibles par un autre utilisateur (RLS). Les autres rôles lisent les vues publiques.
+- **Démo** : tout contenu pré-rempli a `is_demo = true`, et les composants affichent le marqueur « Démo ».
+- **Imports** : tout passe par `web/src/features/social/index.ts`.
+
+---
+
+## C6 · Utilisateur, profil, statut vérifié
+Fournisseur : social · Consommateurs : front (en-tête), reco (personnalisation éventuelle)
+
+```sql
+create table profiles (
+  id          uuid primary key references auth.users(id) on delete cascade,
+  pseudo      text not null unique check (char_length(pseudo) between 3 and 30),
+  birth_date  date not null,                 -- privée ; inscription refusée sous 17 ans
+  created_at  timestamptz not null default now(),
+  is_demo     boolean not null default false
+);
+
+create type verification_status as enum
+  ('declared', 'email_verified', 'sponsored', 'manual_pending', 'manual_verified');
+
+create table affiliations (                  -- un utilisateur peut en avoir plusieurs (licence puis master)
+  id                    uuid primary key default gen_random_uuid(),
+  user_id               uuid not null references profiles(id) on delete cascade,
+  institution_id        text not null references institutions(id),   -- C1
+  program_id            text references programs(id),                -- C2, formation déclarée (null si inconnue)
+  level_label           text,                  -- déclaré : « 2A », « L3 », « M1 »
+  promo_year            smallint,              -- déclaré : année de diplôme prévue
+  verification_status   verification_status not null default 'declared',
+  verified_email_domain text,                  -- domaine utilisé, jamais l'adresse
+  verified_at           timestamptz,
+  sponsor_id            uuid references profiles(id),
+  show_program          boolean not null default true,   -- réglages du badge
+  show_level            boolean not null default true,
+  show_promo            boolean not null default false,
+  is_demo               boolean not null default false,
+  unique (user_id, institution_id)
+);
+```
+Lecture publique par la vue `public_profiles` (id, pseudo, is_demo) ; les affiliations ne sont visibles qu'à travers les badges.
+
+**Fonctions exposées** (`@/features/social`, côté serveur) :
+```ts
+export type CurrentUser = {
+  id: string;
+  pseudo: string;
+  isAdult: boolean;                 // calculé côté serveur, l'âge n'est jamais renvoyé
+  affiliations: { institutionId: string; programId: string | null; status: VerificationStatus }[];
+} | null;
+
+export async function getCurrentUser(): Promise<CurrentUser>;   // null si non connecté
+
+export type Badge = {
+  kind: "verified" | "declared" | "candidate";
+  institutionName?: string;         // toujours présent si kind = "verified"
+  programName?: string;             // selon les réglages de l'utilisateur
+  level?: string;
+  promoYear?: number;
+  isDemo: boolean;
+};
+export async function getBadge(userId: string, institutionId: string): Promise<Badge>;
+```
+Règle de `getBadge` : `verified` si l'utilisateur a une affiliation `email_verified`, `sponsored` ou `manual_verified` à cet établissement, à sa maison mère (`parent_id`) ou à l'une de ses composantes ; `declared` s'il n'a qu'une affiliation `declared` ; sinon `candidate`.
+
+## C7 · Composants et pages de social
+Fournisseur : social · Consommateur : front
+
+**Composants** (`import { … } from "@/features/social"`) :
+| Composant | Propriétés | Où front l'affiche | Priorité |
+|---|---|---|---|
+| `<LoginButton />` | aucune | en-tête : « Se connecter », ou le pseudo avec un menu (profil, déconnexion) | P0 |
+| `<VerifiedBadge userId institutionId />` | `userId: string`, `institutionId: string` | partout où un auteur est affiché | P0 |
+| `<SocialLink institutionId />` | `institutionId: string` | fiche établissement : lien vers l'onglet Social, avec le nombre de questions | P0 |
+| `<ReviewsSummary institutionId programId? />` | `programId?: string` | onglet École (et fiche formation) : moyenne des 4 critères et nombre d'avis ; rien sous 3 avis | P1 |
+| `<ReviewsList institutionId programId? limit? />` | `limit?: number` (5 par défaut) | onglet École : détail des avis | P1 |
+
+Tous sont des composants serveur, sauf mention contraire, et utilisent `@/components/ui`.
+
+**Pages de `web/src/app/(social)/`** :
+| URL | Contenu |
+|---|---|
+| `/connexion` | connexion par lien magique |
+| `/profil` | pseudo, affiliations, réglages du badge, vérification |
+| `/social/[institutionId]` | onglet Social : `?onglet=faq\|questions\|canal` (`questions` par défaut), `?formation=<programId>` pour filtrer |
+| `/social/[institutionId]/questions/[questionId]` | une question et ses réponses |
+
+Réponse à Q-FRT-04 : `/social/[institutionId]` plutôt que `/canal/[etablissementId]`, parce que l'onglet Social compte trois sous-onglets, dont le Canal. L'identifiant est l'`id` de C1.
+
+## C8 · Avis agrégés par établissement et par formation
+Fournisseur : social · Consommateurs : reco (critère de classement), front
+
+```sql
+create view review_aggregates as      -- lecture publique
+select institution_id,
+       program_id,                    -- null = tout l'établissement
+       count(*)                       as review_count,
+       round(avg(atmosphere), 1)      as avg_atmosphere,        -- Ambiance, 1 à 5
+       round(avg(workload), 1)        as avg_workload,          -- Charge de travail : 1 = très légère, 5 = très lourde
+       round(avg(teaching_quality),1) as avg_teaching_quality,  -- Qualité des cours
+       round(avg(career_network), 1)  as avg_career_network     -- Débouchés et réseau
+from reviews
+where not is_hidden                   -- avis masqués par la modération exclus
+group by grouping sets ((institution_id), (institution_id, program_id))
+having count(*) >= 3;                 -- moins de 3 avis : aucune ligne
+```
+- Seuls les avis d'étudiants vérifiés de l'établissement existent dans `reviews` (contrôle à l'écriture).
+- **Attention pour reco** : `avg_workload` décrit, il ne juge pas. Une charge lourde n'est ni bonne ni mauvaise en soi ; c'est à l'élève de dire ce qu'il préfère.
+- Absence de ligne = pas assez d'avis, et non pas « mauvais établissement ».
+- Les avis `is_demo` sont comptés, et marqués « Démo » à l'affichage.
+
+---
+
+## Annexe : tables internes de social (à titre indicatif, pas un contrat)
+`questions` (institution_id, program_id?, theme?, author_id, body, vote_count, is_hidden, is_demo) · `answers` (question_id, author_id, body, is_official, faq_theme : non nul = épinglée en FAQ) · `question_votes` · `reviews` (user_id, institution_id, program_id?, les 4 notes, comment, unique (user_id, institution_id)) · `channel_messages` (institution_id, program_id?, author_id, body, is_demo) · `reports` (target_type, target_id, reporter_id, reason, status) · `moderators` (user_id).
+Migrations prévues : `supabase/migrations/<horodatage>_social_*.sql`, avec les politiques RLS dans la même migration que chaque table.

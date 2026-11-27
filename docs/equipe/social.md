@@ -1,10 +1,10 @@
-# Rôle : social (comptes, vérification, canaux, modération)
+# Rôle : social (comptes, vérification, espace social, modération)
 
 - **Responsable** : Nassim (@NassimTahri) · **Préfixe** : SOC
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 12h (pré-remplissage, à valider avec la skill `demarrage`)
+- **Dernière mise à jour** : 27/11 16h (cadrage fait)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -12,59 +12,83 @@
 Construire la partie sociale qui fait la valeur ajoutée de l'application : des échanges et des retours d'étudiants **vérifiés**, indépendants des établissements, et sûrs pour des lycéens.
 
 ## Périmètre
-**Je fais** : comptes (Supabase Auth), profils, vérification du statut étudiant, canaux par établissement, messages en temps réel, signalement et modération, règles d'accès (RLS), protection des mineurs et RGPD, interface de la partie sociale, contenu de démo marqué comme tel.
-**Je ne fais pas** : le référentiel des établissements (data), la recommandation (reco), les pages communes et le design (front).
+**Je fais** : comptes (Supabase Auth), profils et affiliations, vérification du statut étudiant, avis structurés, onglet Social (FAQ, Questions-Réponses, Canal), signalement et modération, règles d'accès (RLS), âge minimum et RGPD, interface de la partie sociale, contenu de démo marqué comme tel.
+**Je ne fais pas** : le référentiel des établissements (data), la recommandation (reco), les pages communes et le design (front). La page établissement est à front ; j'y fournis des composants.
+
+Conception détaillée : [social/conception.md](social/conception.md) · Propositions de contrats : [social/contrats-proposition.md](social/contrats-proposition.md)
 
 ## Je fournis
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
-| C6 Utilisateur, profil, statut vérifié | front, reco | proposition au point 0 | à définir |
-| C7 Composants et canaux (`<ChannelPreview>`, `<VerifiedBadge>`…) | front | proposition au point 0, maquette à J1 | à définir |
-| C8 Avis agrégés (facultatif) | reco, front | après J2 | à définir |
+| C6 Utilisateur, profil, statut vérifié (`getCurrentUser`, `getBadge`) | front, reco | point 0, puis code à J1 | proposition prête |
+| C7 Composants et pages (`<LoginButton>`, `<VerifiedBadge>`, `<SocialLink>`, `<ReviewsSummary>`, `<ReviewsList>`, `/social/[institutionId]`) | front | point 0, puis maquette à J1 | proposition prête |
+| C8 Avis agrégés (`review_aggregates`) | reco, front | point 0, puis code à J2 | proposition prête |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| data | C1 : identifiant stable de l'établissement | point 0 | en attente |
-| data | C4 : domaines e-mail → établissement | J1 | en attente |
-| front | Layout, système de design, emplacement du canal sur la fiche | J0 | en attente |
+| data | C1 et C2 : identifiants stables des établissements et des formations, `parent_id` | point 0 | proposé par data, me convient |
+| data | C4 : `institution_for_email(email)` et domaines de la démo, dont celui des adresses ENSAI de l'équipe | J1 | proposé par data, me convient |
+| front | Onglets École, Formations et Social sur la fiche établissement (Q-SOC-01) | point 0 | en attente |
+| équipe | Accès sans connexion (Q-SOC-03) | point 0 | en attente |
 
 ## État
-**Fait** : —
+**Fait** : cadrage du rôle ; conception de l'espace social ; propositions C6, C7 et C8.
 **En cours** : —
 **Bloqué** : —
 
 ## Prochaines tâches
-- [ ] T-SOC-01 · Lancer `demarrage` (entretien de cadrage)
-- [ ] T-SOC-02 · Animer le point 0 (réunion contrats) dès que les 4 sont prêts
-- [ ] T-SOC-03 · Proposer C6 et C7 pour la réunion contrats
-- [ ] T-SOC-04 · Migrations social (profils, canaux, messages, signalements) et politiques RLS
-- [ ] T-SOC-05 · Connexion par lien e-mail et vérification par domaine
-- [ ] T-SOC-06 · Canal temps réel minimal sur les établissements de la maquette
+P0, avant J1 (ven. 18 h) :
+- [x] T-SOC-01 · Lancer `demarrage` (entretien de cadrage)
+- [ ] T-SOC-02 · Animer le point 0 (réunion contrats) dès que les 4 sont prêts ; reporter dans 03-PLANNING le passage au local (D-FRT-02)
+- [ ] T-SOC-03 · Après le point 0 : reporter C6, C7 et C8 dans 02-CONTRATS avec la skill `contrat`
+- [ ] T-SOC-04 · Migration `profiles` + `affiliations` + RLS, avec un contrôle d'âge à l'inscription (17 ans minimum)
+- [ ] T-SOC-05 · Connexion par lien magique (`/connexion`), `getCurrentUser`, `<LoginButton>` dans la vitrine
+- [ ] T-SOC-06 · Vérification par domaine via `institution_for_email`, et `getBadge` / `<VerifiedBadge>`
+- [ ] T-SOC-07 · Q&R : migration `questions` + `answers`, page `/social/[institutionId]`, réponse officielle réservée aux vérifiés, `<SocialLink>`
+- [ ] T-SOC-08 · Contenu de démo (`is_demo`) sur les établissements du parcours de démo
 
-## Pistes de départ (propositions à discuter pendant le cadrage)
-- **Vérification** : l'étudiant se connecte avec son e-mail universitaire (lien magique) ; si le domaine correspond à un établissement de C4, il obtient le badge « étudiant vérifié » de cet établissement.
-- **Niveaux de confiance** : vérifié par e-mail, déclaré non vérifié, et éventuellement une solution de repli pour les établissements sans domaine (justificatif, parrainage par un étudiant vérifié).
-- **Canaux** : un canal par établissement, créé automatiquement à partir du référentiel (C1), en temps réel avec Supabase Realtime.
-- **Modération** : signalement, masquage automatique après plusieurs signalements, filtrage éventuel par LLM.
-- **Mineurs et RGPD** : données minimales, pas de messages privés non sollicités vers un lycéen, l'e-mail n'est jamais affiché.
+P1, avant J2 (sam. 0 h) :
+- [ ] T-SOC-09 · Avis : migration `reviews`, vue `review_aggregates` (C8), `<ReviewsSummary>`, `<ReviewsList>`
+- [ ] T-SOC-10 · Votes sur les questions
+- [ ] T-SOC-11 · Signalements avec motifs (dont « hors périmètre »), masquage automatique après 3 signalements, table `moderators`
+
+P2, avant J3 (sam. 11 h) :
+- [ ] T-SOC-12 · Canal temps réel (Supabase Realtime) avec badges
+- [ ] T-SOC-13 · FAQ par épinglage des réponses, classée par thème
+- [ ] T-SOC-14 · Filtre par formation dans l'onglet Social
+- [ ] T-SOC-15 · Parrainage et demande de vérification manuelle
+
+Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, quota, interdits sous 18 ans).
 
 ## Choix techniques locaux
-*(À remplir pendant le cadrage.)*
+- **Affiliations plutôt que rôles** : le statut « vérifié » dépend de l'établissement consulté ; « candidat » = non affilié à cet espace.
+- **Vérification** : `declared` → `email_verified` (domaine C4, composantes comprises via `parent_id`) → `sponsored` (P2) → `manual_pending` / `manual_verified` (P2, sans envoi de fichier). Seul le domaine est stocké, jamais l'adresse.
+- **Un seul espace Social par établissement**, chaque contenu étant rattaché à une formation (ou à tout l'établissement), avec un filtre.
+- **Onglet Social** : FAQ (réponses épinglées, 5 thèmes, aucun LLM), Questions-Réponses (votes, réponse officielle réservée aux vérifiés), Canal temps réel.
+- **Avis** : 4 critères sur 5 (Ambiance, Charge de travail, Qualité des cours, Débouchés et réseau) et un commentaire court ; un avis par vérifié et par établissement ; pas de moyenne sous 3 avis ; la charge de travail décrit, elle ne juge pas.
+- **Non vérifié** (dont les lycéens) : il peut lire, poser des questions, voter et écrire dans le Canal, mais pas répondre officiellement ni donner d'avis.
+- **Identité** : pseudonyme ; badge réglable (établissement toujours affiché, formation et niveau oui par défaut, promo non par défaut).
+- **Âge** : date de naissance privée, 17 ans minimum, rien de privé sous 18 ans.
+- **Modération** : motifs de signalement, masquage automatique à 3 signalements, modérateurs = l'équipe, via le tableau de bord Supabase jusqu'à P2.
+- **Contenu de démo** : `is_demo = true` et marqueur « Démo » partout.
 
-## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
-- [ ] Vérification : e-mail universitaire seulement, ou aussi un autre moyen pour les établissements sans domaine dédié ?
-- [ ] Que peut faire un utilisateur non vérifié : lire, poser des questions, répondre ?
-- [ ] Forme des échanges : discussion libre, questions-réponses façon forum, avis structurés et notés, ou un mélange ?
-- [ ] Messages privés : oui, non, ou seulement à l'initiative du futur étudiant ?
-- [ ] Mineurs : âge minimum, ce qu'on bloque, comment on le présente au jury ?
-- [ ] Modération : signalement manuel, filtre automatique par LLM, rôle de modérateur ?
-- [ ] Un canal par établissement seulement, ou aussi par formation ?
-- [ ] Identité affichée : pseudonyme ou vrai nom ?
+## Questions de cadrage (traitées par `demarrage`)
+- [x] Vérification : e-mail universitaire seulement, ou un autre moyen ? · Réponse : e-mail, sinon statut déclaré ; parrainage ; vérification manuelle pour les rares cas sans parrain.
+- [x] Que peut faire un non-vérifié ? · Réponse : un lycéen est considéré comme de confiance ; il accède à l'espace et pose des questions, mais ne répond pas.
+- [x] Forme des échanges ? · Réponse : onglet École avec les avis (4 critères) ; onglet Social avec FAQ, Questions-Réponses et Canal (voir conception).
+- [x] Messages privés ? · Réponse : dans un second temps ; le candidat initie, avec un sas et un quota.
+- [x] Mineurs ? · Réponse : âge stocké, 17 ans minimum, restrictions sous 18 ans.
+- [x] Modération ? · Réponse : valeurs par défaut retenues (motifs, masquage à 3 signalements, modérateurs = l'équipe).
+- [x] Un canal par établissement ou par formation ? · Réponse : un espace par établissement, contenu rattaché à la formation.
+- [x] Identité affichée ? · Réponse : pseudonyme, badge réglable.
 
 ## Questions aux autres
-*(Format : `- [ ] Q-SOC-01 → data · 27/11 14h · question · Besoin pour : J0`)*
+- [ ] Q-SOC-01 → front · 27/11 16h · Fiche établissement : peux-tu prévoir trois onglets, École (présentation et `<ReviewsSummary>` + `<ReviewsList>`), Formations (menus déroulants par niveau pour les universités, C2) et Social (via `<SocialLink>` vers `/social/[institutionId]`), à la place du seul bouton « Parler aux étudiants » ? · Besoin pour : point 0
+- [ ] Q-SOC-02 → reco · 27/11 16h · C8 (`review_aggregates` : 4 moyennes, nombre d'avis, rien sous 3 avis) te sert-il de critère de classement ? Attention, `avg_workload` est descriptif, pas une note de qualité · Besoin pour : J2
+- [ ] Q-SOC-03 → tous · 27/11 16h · Accès sans connexion : présentation de l'école, formations, avis (synthèse) et quelques Q&R lisibles ; il faut un compte pour lire la suite, pour le Canal, poser une question, voter, donner un avis. Ça vous va (notamment pour la page `/resultats` de reco, qui reste publique) ? · Besoin pour : point 0
 
 ## Journal
-*(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+*(Le plus récent en haut.)*
+- 27/11 16h · Cadrage du rôle avec Nassim : conception de l'espace social, propositions C6, C7 et C8, alignées sur les propositions C1, C2 et C4 de data et sur les conventions de `web/`. Réponses proposées à Q-DAT-02 (oui aux deux) et à Q-FRT-04 (`/social/[institutionId]`, `getCurrentUser`).
 - 27/11 12h · Mise en place du dépôt : CLAUDE.md, docs communes, fichiers de rôle, skills et hooks.
