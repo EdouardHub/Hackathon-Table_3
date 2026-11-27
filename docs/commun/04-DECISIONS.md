@@ -107,3 +107,7 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Pourquoi** : front et reco utilisent déjà ces interfaces sans trace commune ; le personnel d'un établissement ne doit pas pouvoir se présenter en étudiant vérifié (argument d'indépendance) ; la démo est une vidéo tournée avec des comptes de démo.
 **Impact** : front (avatar dans `CurrentUser`, composants d'avis), reco (C8, colonnes `avg_*`), data (Q-SOC-08 : domaines étudiants et domaines à retirer).
 
+### D-SOC-02 · 28/11 00h55 · Nassim (social)
+**Décision** : les messages privés passent du pitch à l'appli. Seul un candidat majeur demande le contact d'un étudiant vérifié de l'établissement, jamais l'inverse ; l'étudiant lit un premier message avant d'accepter ou de refuser ; 2 demandes en attente au plus ; rien sous 18 ans, dans un sens comme dans l'autre. La conversation n'est lisible que par ses deux participants ; un message signalé arrive dans la file de modération.
+**Pourquoi** : échanger en tête-à-tête avec un étudiant vérifié est le prolongement naturel des questions-réponses, et le sas, le quota et l'âge minimum gardent la sécurité des lycéens. Annule la réponse donnée à Q-FRT-05 le 27/11 (« pas de messages privés montrés comme disponibles »).
+**Impact** : front (l'accueil peut mener vers la vraie page `/messages` pour un compte majeur ; icône « Messages » dans `<LoginButton />`), social (PR #111). Data et reco : aucun.
