@@ -1,6 +1,6 @@
 import { ExternalLinkIcon, MapIcon } from "lucide-react";
 import Link from "next/link";
-import { AvisMaquette } from "./avis-maquette";
+import { ReviewsList, ReviewsSummary } from "@/features/social";
 import { CreditMedia, LogoOuMonogramme, PhotoEtablissement } from "./medias";
 import { formaterNombre, formaterTaux, LIBELLE_PLATEFORME, LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT, libelleNiveauSortie } from "@/lib/data/libelles";
 import { statistiques } from "@/lib/data/statistiques";
@@ -183,8 +183,10 @@ export function OngletEcole({ fiche }: { fiche: FicheEtablissement }) {
           {textes.avisTitre}
         </h2>
         <p className="mt-2 max-w-[62ch] text-muted-foreground">{textes.avisIntro}</p>
-        <div className="mt-6 max-w-4xl">
-          <AvisMaquette institutionId={e.id} />
+        {/* C7, C8 (social) : synthèse à partir de 3 avis vérifiés, puis les derniers avis et « Donner mon avis ». */}
+        <div className="mt-6 flex max-w-4xl flex-col gap-4">
+          <ReviewsSummary institutionId={e.id} />
+          <ReviewsList institutionId={e.id} />
         </div>
       </section>
     </div>
