@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 15h (C3 alignée sur l'ONISEP, réponses à Q-DAT-01 et Q-DAT-03)
+- **Dernière mise à jour** : 27/11 15h05 (API LLM du SSP Cloud testée : T-REC-02 fait)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -34,13 +34,13 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | social | Avis agrégés (C8), seulement si utile au classement | après J2 | facultatif |
 
 ## État
-**Fait** : démarrage, entretien de cadrage, propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`.
-**En cours** : T-REC-02 (test de l'API du SSP Cloud), puis T-REC-03 et T-REC-04 avant le point 0.
+**Fait** : démarrage, entretien de cadrage, propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, test de l'API LLM du SSP Cloud (résultats dans « Choix techniques locaux », ligne LLM).
+**En cours** : T-REC-03 (taxonomie C3 v1) et T-REC-04 (maquette JSON de C5) avant le point 0.
 **Bloqué** : —
 
 ## Prochaines tâches
 - [x] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
-- [ ] T-REC-02 · Tester l'API LLM du SSP Cloud depuis le PC : URL, format (compatible OpenAI ?), sortie JSON forcée, latence, débit, mode « thinking » de Qwen désactivable, modèle d'embeddings disponible. Noter le résultat dans « Choix techniques locaux ». Maintenant, 15 min.
+- [x] T-REC-02 · Tester l'API LLM du SSP Cloud depuis le PC : format compatible OpenAI, sortie JSON imposée, latence, parallélisme, thinking désactivable, embeddings disponibles (détails dans « Choix techniques locaux »)
 - [ ] T-REC-03 · Taxonomie C3 v1 pour le point 0 : structure et identifiants alignés sur les domaines, sous-domaines et métiers de l'ONISEP (avec data, qui connaît le jeu), plus les 13 spécialités du bac ajoutées par reco
 - [ ] T-REC-04 · Maquette JSON de C5 (3 profils : lycéen data, lycéen santé, M1 ENSAI) dans `docs/equipe/reco/maquettes/`, avant J0
 - [ ] T-REC-05 · Config déclarative du questionnaire à deux parcours, avec la correspondance de chaque réponse vers C3
@@ -65,13 +65,14 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | Taxonomie C3 | Partir de l'**ONISEP** (domaines, sous-domaines, métiers, déjà reliés aux formations), comme le propose data (Q-DAT-01, accepté le 27/11 15h). On garde notre format : identifiants stables `dom.*`, `mat.*`, `met.*` avec un champ `code_onisep`. Reco ajoute ce que l'ONISEP n'a pas (les 13 spécialités du bac `spe.*`). Le LLM ne fait que combler les trous, et chaque étiquette garde sa source (`onisep`, `llm:<modèle>` ou `manuel`) | La plupart des étiquettes viennent d'une source officielle et non du LLM : défendable devant le jury |
 | Saisie | Questionnaire court en **deux parcours** selon la première question « Où en es-tu ? ». Post-bac (lycée, réorientation bac+1/+2 ; Parcoursup) : type de bac, spécialités, matières préférées, domaines d'intérêt, préférences de format (durée, alternance, public/privé), 1-2 phrases de projet pro. Master (bac+3 et plus ; Mon Master) : formation actuelle, discipline, spécialisation visée, métier visé, pro ou recherche, format, phrase de projet. Questions décrites dans un fichier de config, même moteur pour les deux | Un élève ne remplit pas un long texte ; on ne pose pas les mêmes questions à un lycéen et à un M1 |
 | Public pour J2 | Post-bac et master tous les deux | Dépend de Mon Master côté data (Q-REC-04) |
-| LLM | Qwen3.6-35B-A3B (`qwen3-6-35b-moe`) du SSP Cloud de l'ENSAI. Une clé API par membre, dans `web/.env.local`, appel côté serveur uniquement. Client interchangeable dans `features/reco/llm/`. Format de l'API à vérifier (T-REC-02). Voir D-REC-01 | Clé gratuite fournie par l'école |
+| LLM | Qwen3.6-35B-A3B (`qwen3-6-35b-moe`) du SSP Cloud de l'ENSAI. Une clé API par membre, dans `web/.env.local` (à la racine du dépôt tant que `web/` n'existe pas), appel côté serveur uniquement. Client interchangeable dans `features/reco/llm/`. Voir D-REC-01 | Clé gratuite fournie par l'école |
+| API du SSP Cloud (testée le 27/11 15h) | Open WebUI au format OpenAI : `LLM_BASE_URL=https://llm.lab.sspcloud.fr/api`, puis `/chat/completions`, `/embeddings`, `/models`, clé en `Authorization: Bearer`. Utilisable avec le SDK `openai` (TypeScript et Python) en passant cette `baseURL`. **Thinking à couper** avec `chat_template_kwargs: {"enable_thinking": false}` : 0,5 s au lieu de 2,4 s pour une phrase. **Sortie JSON imposée** par `response_format: {type: "json_schema", strict: true}`, et un `enum` d'identifiants C3 est respecté (doublons possibles : dédupliquer). 5 requêtes en parallèle passent sans refus, environ 2 s chacune. Sous Windows, envoyer les corps avec accents depuis un fichier UTF-8 (`curl --data-binary @fichier`). Autres modèles disponibles : `qwen3-8-27b`, `gemma4-26b-moe`, `qwen3-vl`, `chandra-ocr-2`, `qwen3-embedding-8b` | Format standard, donc pas de code propre à l'école ; le JSON imposé garantit des identifiants C3 valides |
 | Robustesse | La reco fonctionne sans LLM (explications par gabarit à partir des sous-scores) ; les profils de démo sont en cache | Pas de dépendance au réseau de l'école le jour J |
 | Hypothèse de travail | Démo en local, pas de déploiement (en attente de Q-REC-01) | Préférence de reco ; la clé SSP Cloud est personnelle |
 | Critères | Adéquation au projet (toujours), **sélectivité (prioritaire)**, puis à parts égales : insertion/réussite, public/privé, alternance, durée. Poids par défaut proposés : 3 / 2 / 1 / 1 / 1 / 1 | Préférence exprimée au cadrage |
 | Reclassement | Curseurs de poids ; recalcul instantané côté client, sans rappeler l'API ni le LLM ; explications générées une seule fois par formation | Étape 3 de la démo fluide |
 | Aucun résultat, donnée manquante | Élargissement automatique (format, puis sélectivité, puis domaine voisin) jusqu'à au moins 5 résultats, avec « critère élargi » à l'écran. Donnée manquante : « non renseigné », critère retiré de la moyenne (poids renormalisés), jamais inventée | Jamais d'écran vide, jamais d'invention |
-| Embeddings (v2) | multilingual-e5-small (384 dimensions) calculé hors ligne en Python, requête encodée par le même modèle côté serveur (transformers.js) ; ou modèle d'embeddings du SSP Cloud s'il existe | Gratuit, comprend le français |
+| Embeddings (v2) | multilingual-e5-small (384 dimensions) calculé hors ligne en Python, requête encodée par le même modèle côté serveur (transformers.js). Option découverte au test, à trancher en v2 : `qwen3-embedding-8b` du SSP Cloud, qui renvoie 4096 dimensions sans permettre de les réduire (`dimensions` refusé). Il faudrait alors tronquer à 1024 et renormaliser, ou faire une recherche exacte sans index, car les index pgvector sont limités à 2000 dimensions | Gratuit, comprend le français |
 | Évaluation | 10 profils : 5 écrits à la main, 5 générés par LLM puis relus ; 3 à 5 formations ou types attendus chacun ; mesure = attendus trouvés dans le top 10 ; les profils de démo en font partie, y compris le 2e profil « filière discrète » (Q-DAT-03, accepté) | Choix du cadrage |
 | Enrichissement | Étiquettes ONISEP d'abord (data, T-DAT-11), puis script Python écrit par reco dans `data/enrichissement/` pour les formations restées sans étiquette (accord de data demandé : Q-REC-05) ; sortie `formation_etiquette` chargée par data | S'intègre au pipeline de data ; le LLM n'intervient que là où l'ONISEP manque |
 | Exposition à front | Vitrine `web/src/features/reco/index.ts` ; composants d'interface shadcn/ui de `web/src/components/ui/` (convention de front) | Front n'importe que depuis la vitrine |
@@ -98,6 +99,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 15h05 · T-REC-02 fait : l'API LLM du SSP Cloud (Open WebUI, format OpenAI, `https://llm.lab.sspcloud.fr/api`) fonctionne avec la clé personnelle. Thinking coupable (0,5 s par réponse courte), JSON imposé avec enum respecté, 5 requêtes parallèles OK, embeddings `qwen3-embedding-8b` en 4096 dimensions.
 - 27/11 15h · Réponses données à data dans le chat : Q-DAT-01 oui (C3 part de l'ONISEP, avec nos identifiants stables et `code_onisep` ; LLM pour les trous) ; Q-DAT-03 oui (2e profil « filière discrète » dans la démo et l'évaluation). Q-FRT-03 traitée par Q-REC-06. Proposition C3 mise à jour.
 - 27/11 14h30 · Démarrage fait : cadrage terminé (questionnaire à deux parcours post-bac / master, score transparent avec sélectivité prioritaire, LLM Qwen du SSP Cloud, reco utilisable sans LLM), propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, décision D-REC-01, 6 questions posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
