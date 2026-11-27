@@ -42,6 +42,8 @@ const SYNONYMS: Readonly<Record<string, Partial<TagKeywords>>> = {
   "mat.enseignement": { strong: ["professorat"] },
   "mat.sciences-sociales": { strong: ["sociologie"] },
   "mat.travail-social": { strong: ["carrières sociales", "éducateur"] },
+  "mat.soins-aux-animaux": { strong: ["vétérinaire", "animaux", "animalier", "soigneur", "équin"] },
+  "mat.elevage-aquaculture": { strong: ["élevage", "aquaculture", "productions animales"] },
 };
 
 /** Familles de métiers de reco (pas d'équivalent ONISEP dans la taxonomie chargée). */
@@ -62,6 +64,7 @@ const JOB_KEYWORDS: Readonly<Record<string, TagKeywords>> = {
   "met.environnement-agriculture": { strong: ["environnement", "agriculture", "agronomie", "écologie"], weak: [] },
   "met.batiment-architecture": { strong: ["bâtiment", "architecture", "génie civil", "travaux publics"], weak: [] },
   "met.sport-animation": { strong: ["staps", "sport"], weak: ["animation"] },
+  "met.animaux": { strong: ["vétérinaire", "animaux", "animalier", "soigneur", "élevage", "équin"], weak: ["agricole"] },
 };
 
 /** « Développement, programmation, logiciel » → ["développement", "programmation", "logiciel"]. */

@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { RecoResultsView } from "@/features/reco/components/reco-results-view";
 import { recommend } from "@/features/reco/engine/recommend";
 import { createSupabaseProgramRepository } from "@/features/reco/engine/supabase-repository";
+import { interpretProject } from "@/features/reco/llm/interpret-project";
 import { PROFILE_PARAM, decodeProfile, resultsHref } from "@/features/reco/profile-url";
 import { recoTextes } from "@/features/reco/textes";
 import type { RecoRequest, RecoResponse } from "@/features/reco/types";
@@ -23,7 +24,7 @@ interface ResultatsPageProps {
 /** Même moteur que `POST /api/reco`, appelé directement côté serveur (pas d'appel HTTP à soi-même). */
 async function loadRecommendation(request: RecoRequest): Promise<RecoResponse | null> {
   try {
-    return await recommend(request, createSupabaseProgramRepository(await createClient()));
+    return await recommend(request, createSupabaseProgramRepository(await createClient()), interpretProject);
   } catch (error: unknown) {
     console.error("[resultats] recommandation impossible :", error);
     return null;

@@ -41,6 +41,7 @@ export const JOBS: readonly TagOption[] = [
   { id: "met.environnement-agriculture", label: "Environnement et agriculture", parentId: null },
   { id: "met.batiment-architecture", label: "Bâtiment et architecture", parentId: null },
   { id: "met.sport-animation", label: "Sport et animation", parentId: null },
+  { id: "met.animaux", label: "Soin et élevage des animaux", parentId: null },
 ];
 
 /** Libellé de toute étiquette C3 connue de reco. */

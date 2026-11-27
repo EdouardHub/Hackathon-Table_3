@@ -21,6 +21,18 @@ const LOCATION_LIMIT = 2000;
 
 const messages = recoTextes.elargissements;
 
+/** Étiquettes tirées de la phrase de projet par le LLM, avec le modèle utilisé. */
+export interface ProjectInterpretation {
+  tags: string[];
+  model: string;
+}
+
+/**
+ * Interprète la phrase de projet ; `null` si le LLM est indisponible.
+ * Injecté par la route et la page : le moteur reste testable sans réseau.
+ */
+export type ProjectInterpreter = (project: string) => Promise<ProjectInterpretation | null>;
+
 interface Scored {
   candidate: Candidate;
   result: RecoResult;
@@ -65,9 +77,15 @@ function interpretedProfile(profile: readonly ProfileTag[], viaLlm: boolean): Re
  * sous-scores → classement pondéré → regroupement par intitulé → élargissement si moins
  * de 5 formations distinctes.
  */
-export async function recommend(request: RecoRequest, repository: ProgramRepository): Promise<RecoResponse> {
+export async function recommend(
+  request: RecoRequest,
+  repository: ProgramRepository,
+  interpreter?: ProjectInterpreter,
+): Promise<RecoResponse> {
   const startedAt = Date.now();
-  const projectTags = request.project ? tagsInText(request.project) : [];
+  const llm = request.project && interpreter ? await interpreter(request.project) : null;
+  // Les mots-clés forts restent ajoutés : un mot explicite (« data ») est repéré même si le LLM l'omet.
+  const projectTags = request.project ? [...new Set([...(llm?.tags ?? []), ...tagsInText(request.project)])] : [];
   const profile = buildProfile(request, projectTags);
   const weights: Weights = { ...weightsForFormat(request.profile.format), ...request.weights };
   const relaxations: Relaxation[] = [];
@@ -105,10 +123,10 @@ export async function recommend(request: RecoRequest, repository: ProgramReposit
   }
 
   return {
-    interpretedProfile: interpretedProfile(profile, false),
+    interpretedProfile: interpretedProfile(profile, llm !== null),
     weights,
     relaxations,
     results: groups.slice(0, MAX_RESULTS),
-    meta: { model: null, durationMs: Date.now() - startedAt, version: 1, isMock: false },
+    meta: { model: llm?.model ?? null, durationMs: Date.now() - startedAt, version: 1, isMock: false },
   };
 }
