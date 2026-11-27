@@ -1,6 +1,6 @@
 # Évaluation de la reco (T-REC-11)
 
-*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 27/11/2026 19:36:45, sur la base dev. Ne pas modifier à la main : relancer le script.*
+*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 27/11/2026 19:45:05, sur la base dev. Ne pas modifier à la main : relancer le script.*
 
 **Score global : 23 attendus sur 47 trouvés dans les 10 premières formations (49 %).**
 Dans toute la liste renvoyée (50 formations au plus) : 35 sur 47 (74 %).
@@ -13,7 +13,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 | `lycee-cinema` | manuel | 2 / 5 | 4 / 5 | 1 | 5 / 10 | oui |
 | `master-ensai` | manuel | 5 / 5 | 5 / 5 | 1 | 3 / 10 | oui |
 | `lycee-sante` | manuel | 4 / 5 | 5 / 5 | 2 | 4 / 10 | oui |
-| `bac-pro-auto` | manuel | 2 / 5 | 2 / 5 | 2 | 7 / 10 | oui |
+| `bac-pro-auto` | manuel | 2 / 5 | 2 / 5 | 1 | 6 / 10 | oui |
 | `lycee-applis` | llm:qwen3-6-35b-moe (relu) | 1 / 4 | 2 / 4 | 4 | 10 / 10 | oui |
 | `reorientation-social` | llm:qwen3-6-35b-moe (relu) | 2 / 5 | 3 / 5 | 1 | 1 / 10 | oui |
 | `bac-techno-environnement` | llm:qwen3-6-35b-moe (relu) | 1 / 5 | 3 / 5 | 7 | 6 / 10 | oui |
@@ -43,12 +43,12 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'aime filmer et monter des vidéos, je voudrais travailler dans le cinéma. »
 - Attendus (2 / 5) : BTS audiovisuel : rang 48 · Licence cinéma ou arts du spectacle : rang 23 · DN MADE image ou animation : rang 1 · BUT Métiers du multimédia et de l'internet : absent · École ou formation de cinéma : rang 1
-- 50 formations renvoyées en 1.6 s
+- 50 formations renvoyées en 1.8 s
 
-1. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'animation 3D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement · adéquation 89 %, sélectivité 99 % · parcoursup
-2. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'Animation 2D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement, 2 établissements · adéquation 89 %, sélectivité 99 % · parcoursup
-3. **88 %** · DN MADE - Animation - Spécialité : Cinéma d'animation au service de la fiction (dn_made) · Institut Sainte-Genevieve, Paris 6e Arrondissement · adéquation 89 %, sélectivité 92 % · parcoursup
-4. **88 %** · DN MADE - Animation - Spécialité : Cinéma d'animation et matériaux graphiques. (dn_made) · Lycée René Descartes, Cournon-d'Auvergne · adéquation 89 %, sélectivité 92 % · parcoursup
+1. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'Animation 2D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement, 2 établissements · adéquation 89 %, sélectivité 99 % · parcoursup
+2. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'animation 3D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement · adéquation 89 %, sélectivité 99 % · parcoursup
+3. **88 %** · DN MADE - Animation - Spécialité : Cinéma d'animation et matériaux graphiques. (dn_made) · Lycée René Descartes, Cournon-d'Auvergne · adéquation 89 %, sélectivité 92 % · parcoursup
+4. **88 %** · DN MADE - Animation - Spécialité : Cinéma d'animation au service de la fiction (dn_made) · Institut Sainte-Genevieve, Paris 6e Arrondissement · adéquation 89 %, sélectivité 92 % · parcoursup
 5. **88 %** · concepteur-réalisateur en cinéma d'animation (school_degree) · École des métiers du cinéma d'animation, Angoulême · adéquation 82 %, sélectivité n. r. · direct
 6. **88 %** · concepteur artistique - réalisateur en cinéma d'animation (school_degree) · ECOLE EMILE COHL, Lyon 3e Arrondissement · adéquation 82 %, sélectivité n. r. · direct
 7. **87 %** · artiste concepteur de cinéma d'animation et de jeux vidéo (school_degree) · Objectif 3D, Angoulême · adéquation 89 %, sélectivité n. r. · direct
@@ -60,7 +60,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je veux devenir data scientist dans la finance, idéalement en alternance. »
 - Attendus (5 / 5) : Master de statistique : rang 1 · Master d'actuariat : rang 1 · Master de science des données : rang 1 · Master de finance quantitative ou d'économétrie : rang 2 · Master de maths appliquées : rang 2
-- 50 formations renvoyées en 1.1 s
+- 50 formations renvoyées en 1.4 s
 
 1. **85 %** · Master Statistique et économie du risque - Data Science et Actuariat (DSA) (master) · Université Paris Nanterre, Nanterre, 2 établissements · adéquation 71 %, sélectivité 99 % · monmaster
 2. **85 %** · Master Mathématiques et informatique appliquées aux sciences humaines et sociales - miashs - Ingénierie de la donnée et actuariat-finance en alternance (master) · Facultés libres de l'Ouest, Angers · adéquation 71 %, sélectivité n. r. · monmaster
@@ -77,7 +77,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je veux soigner les gens, peut-être devenir médecin ou kiné. »
 - Attendus (4 / 5) : PASS (accès santé) : rang 33 · L.AS (licence accès santé) : rang 6 · Formation en soins infirmiers : rang 2 · Masso-kinésithérapie : rang 3 · Licence de biologie ou sciences de la vie : rang 7
-- 50 formations renvoyées en 1.9 s
+- 50 formations renvoyées en 1.8 s
 
 1. **76 %** · C.M.I - Cursus Master en Ingénierie - Biologie-Santé (other) · Université de Poitiers, Poitiers · adéquation 50 %, sélectivité 91 % · parcoursup
 2. **72 %** · diplôme d'État infirmier en pratique avancée mention psychiatrie et santé mentale (other) · UFR de sciences médicales Faculté de médecine Hyacinthe Bastaraud, Pointe-à-Pitre, 12 établissements · adéquation 62 %, sélectivité n. r. · direct
@@ -93,25 +93,25 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 ### `bac-pro-auto` · Bac pro, répare des voitures et des motos
 
 - Phrase de projet : « Je répare des voitures et des motos, je veux continuer dans l'entretien des véhicules. »
-- Attendus (2 / 5) : BTS Maintenance des véhicules : rang 6 · BTS Maintenance des matériels : absent · Formation moto ou motocycles : rang 2 · Carrosserie : absent · Après-vente automobile : absent
-- 50 formations renvoyées en 1.1 s
+- Attendus (2 / 5) : BTS Maintenance des véhicules : rang 2 · BTS Maintenance des matériels : absent · Formation moto ou motocycles : rang 1 · Carrosserie : absent · Après-vente automobile : absent
+- 50 formations renvoyées en 1.2 s
 
-1. **84 %** · cycle préparatoire intégré CY Tech / ISAE-Supméca - Cycle pré-ingénieur mécanique (engineering_degree) · ISAE-Supméca, Saint-Ouen-sur-Seine · adéquation 80 %, sélectivité n. r. · direct
-2. **79 %** · BTS - Production - Motorisations toutes énergies - parcours Marine Nationale/Maistrance-Défense (bts) · Lycée Vauban, Brest · adéquation 65 %, sélectivité 90 % · parcoursup
-3. **76 %** · cycle préparatoire intégré de l'École spéciale de mécanique et d'électricité (engineering_degree) · ESME - campus de Paris, Paris, 3 établissements · adéquation 65 %, sélectivité n. r. · direct
-4. **76 %** · cycle préparatoire intégré de l'École spéciale de mécanique et d'électricité - cycle anglophone (engineering_degree) · ESME - campus de Lille, Lille, 3 établissements · adéquation 65 %, sélectivité n. r. · direct
-5. **75 %** · premier cycle INSA post bac général - STPI sciences et technologies pour l'ingénieur de l'INSA Centre Val de Loire (engineering_degree) · Institut national des sciences appliquées Centre Val de Loire · adéquation 62 %, sélectivité n. r. · direct
-6. **74 %** · BTS - Production - Maintenance des véhicules option motocycles (bts) · Lycée François de Mahy, Saint-Pierre, 5 établissements · adéquation 61 %, sélectivité 81 % · parcoursup
-7. **74 %** · cycle préparatoire ingénieur de l'École supérieure des technologies industrielles avancées (engineering_degree) · Lycée privé Saint-Louis Villa Pia, Bayonne · adéquation 60 %, sélectivité n. r. · direct
-8. **73 %** · BTS - Production - Motorisations toutes énergies (bts) · Lycée professionnel Pierre Bérégovoy, Fourchambault, 10 établissements · adéquation 65 %, sélectivité 71 % · parcoursup
-9. **73 %** · BTS motorisations toutes énergies (bts) · Lycée polyvalent privé La Joliverie - Site La Baugerie, Saint-Sébastien-sur-Loire · adéquation 57 %, sélectivité n. r. · direct
-10. **71 %** · cycle pluridisciplinaire d'études supérieures - Sciences pour l'ingénieur, économie (school_degree) · Lycée Lislet Geoffroy, Saint-Denis · adéquation 63 %, sélectivité n. r. · direct
+1. **79 %** · BTS - Production - Motorisations toutes énergies - parcours Marine Nationale/Maistrance-Défense (bts) · Lycée Vauban, Brest · adéquation 65 %, sélectivité 90 % · parcoursup
+2. **74 %** · BTS - Production - Maintenance des véhicules option motocycles (bts) · Lycée François de Mahy, Saint-Pierre, 5 établissements · adéquation 61 %, sélectivité 81 % · parcoursup
+3. **73 %** · BTS - Production - Motorisations toutes énergies (bts) · Lycée professionnel Pierre Bérégovoy, Fourchambault, 10 établissements · adéquation 65 %, sélectivité 71 % · parcoursup
+4. **72 %** · BTS motorisations toutes énergies (bts) · Lycée polyvalent privé La Joliverie - Site La Baugerie, Saint-Sébastien-sur-Loire · adéquation 57 %, sélectivité n. r. · direct
+5. **71 %** · FCIL mécanicien moto racing et accessoires (other) · Lycée des Métiers Pierre Mendès France, Montpellier · adéquation 54 %, sélectivité n. r. · direct
+6. **71 %** · FCIL mécanicien moto de compétition (other) · Lycée Polyvalent Le Mans Sud, Le Mans · adéquation 54 %, sélectivité n. r. · direct
+7. **70 %** · FCIL - Mécanicien en compétition automobile - Option monoplace (other) · Centre scolaire Notre-Dame, Nevers · adéquation 53 %, sélectivité 81 % · parcoursup
+8. **70 %** · diplôme d'expert en automobile (other) · Lycée Gaspard Monge, Savigny-sur-Orge, 5 établissements · adéquation 53 %, sélectivité n. r. · direct
+9. **70 %** · FCIL préparation moteurs option mécanique de compétition (other) · Lycée Marcel Callo, Redon · adéquation 52 %, sélectivité n. r. · direct
+10. **70 %** · bachelor en sciences et ingénierie - génie mécanique et production (ENSAM) (school_degree) · ENSAM - campus de Bordeaux, Bordeaux, 2 établissements · adéquation 60 %, sélectivité n. r. · direct
 
 ### `lycee-applis` · Terminale générale maths et NSI, veut créer des applications mobiles
 
 - Phrase de projet : « Je rêve de créer des applications mobiles innovantes qui simplifient la vie quotidienne. Je veux allier logique et créativité dans un secteur en pleine expansion. »
 - Attendus (1 / 4) : BUT Informatique : absent · Licence Informatique : rang 41 · BTS Services informatiques aux organisations : rang 4 · Prépa MP2I ou MPSI : absent
-- 50 formations renvoyées en 2.1 s
+- 50 formations renvoyées en 1.6 s
 
 1. **82 %** · bachelor développeur informatique - jeu vidéo (school_degree) · Gaming Campus Paris, Puteaux · adéquation 79 %, sélectivité n. r. · direct
 2. **76 %** · concepteur développeur de solutions informatiques (school_degree) · 42 - Campus de Paris, Paris, 2 établissements · adéquation 69 %, sélectivité n. r. · direct
@@ -130,7 +130,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 - Attendus (2 / 5) : BUT Carrières sociales : rang 1 · Licence de sociologie : absent · Licence de sciences de l'éducation : absent · Licence de psychologie : rang 42 · Diplôme d'État du travail social (éducateur, assistant de service social) : rang 1
 - 50 formations renvoyées en 1.5 s
 
-1. **68 %** · BUT - Carrières sociales Parcours éducation spécialisée (but) · I.U.T. 2 de Grenoble, Grenoble, 7 établissements · adéquation 54 %, sélectivité 90 % · parcoursup
+1. **68 %** · BUT - Carrières sociales Parcours éducation spécialisée (but) · I.U.T de la Réunion, Saint-Pierre, 7 établissements · adéquation 54 %, sélectivité 90 % · parcoursup
 2. **66 %** · BUT - Carrières sociales Parcours assistance sociale (but) · I.U.T de la Réunion, Saint-Pierre, 6 établissements · adéquation 54 %, sélectivité 85 % · parcoursup
 3. **66 %** · Licence - Portail Sciences sanitaires et sociales (licence) · Université Sorbonne Paris Nord - Antenne de Bobigny, Bobigny, 6 établissements · adéquation 48 %, sélectivité 93 % · parcoursup
 4. **66 %** · BUT - Carrières sociales Parcours animation sociale et socioculturelle (but) · I.U.T. de Bobigny - Université Sorbonne Paris Nord, Paris XIII (93), Bobigny, 18 établissements · adéquation 54 %, sélectivité 84 % · parcoursup
@@ -145,7 +145,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je veux protéger la biodiversité et comprendre les enjeux écologiques. Mon but est de travailler dans une ONG ou une administration publique dédiée à l'environnement. »
 - Attendus (1 / 5) : BTSA Gestion et protection de la nature : rang 41 · Licence de biologie ou d'écologie : rang 7 · BUT Génie biologique : rang 39 · Licence de géographie : absent · BTSA Aménagements paysagers : absent
-- 50 formations renvoyées en 2.1 s
+- 50 formations renvoyées en 2.0 s
 
 1. **71 %** · Diplôme d'Etablissement - Cadre technique génie de l'environnement marin (school_degree) · CNAM-INTECHMER, Cherbourg-en-Cotentin · adéquation 56 %, sélectivité 93 % · parcoursup
 2. **64 %** · diplôme d'ingénieur de l'Institut Agro Rennes-Angers de l'institut national d'enseignement supérieur pour l'agriculture, l'alimentation et l'environnement (Institut Agro) spécialité agronomie (engineering_degree) · Institut Agro Rennes-Angers - campus de Rennes, Rennes · adéquation 53 %, sélectivité n. r. · direct
@@ -162,7 +162,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Après trois ans de droit général, je souhaite me spécialiser pour exercer dans le conseil juridique des entreprises ou devenir notaire. »
 - Attendus (2 / 4) : Master Droit des affaires : rang 10 · Master Droit public : rang 1 · Master Droit notarial : rang 18 · Master Droit international : absent
-- 50 formations renvoyées en 0.6 s
+- 50 formations renvoyées en 0.7 s
 
 1. **82 %** · Master Droit public - Droit du sport/Professions juridiques du sport (master) · Université Bourgogne Europe, Dijon · adéquation 78 %, sélectivité 89 % · monmaster
 2. **82 %** · Master Droit privé - Justice, procès et procédures (master) · Université de Strasbourg, Strasbourg · adéquation 78 %, sélectivité 89 % · monmaster
@@ -179,7 +179,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je suis passionné par le service client et la gestion d'établissement. Je vise une formation d'excellence pour diriger un grand hôtel ou un groupe touristique. »
 - Attendus (1 / 4) : BTS Tourisme : rang 36 · Bachelor en management hôtelier : rang 27 · Licence professionnelle hôtellerie-tourisme : rang 1 · Licence Économie et gestion : rang 28
-- 50 formations renvoyées en 1.2 s
+- 50 formations renvoyées en 1.4 s
 
 1. **65 %** · licence pro mention métiers du tourisme : commercialisation des produits touristiques (licence_pro) · I.U.T. de Lens, Lens, 5 établissements · adéquation 46 %, sélectivité n. r. · direct
 2. **63 %** · Licence professionnelle - Métier du commerce international - Parcours Trilingue Tourisme international (other) · CY Cergy Paris Université, Cergy · adéquation 42 %, sélectivité 95 % · parcoursup
@@ -190,4 +190,4 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 7. **60 %** · manager des entreprises de l'hôtellerie, du tourisme et de la restauration (school_degree) · École de Savignac, Savignac-les-Églises · adéquation 39 %, sélectivité n. r. · direct
 8. **58 %** · vendeur conseil en voyages d'affaires et tourisme (school_degree) · École internationale Tunon, Bordeaux, 16 établissements · adéquation 35 %, sélectivité n. r. · direct
 9. **58 %** · bachelor tourisme (school_degree) · École de diététique et nutrition humaine, Lille, 8 établissements · adéquation 35 %, sélectivité n. r. · direct
-10. **57 %** · Formation des écoles de commerce et de management (school_degree) · ESCE Courbevoie, Courbevoie, 53 établissements · adéquation 31 %, sélectivité 96 % · parcoursup
+10. **57 %** · Formation des écoles de commerce et de management (school_degree) · ESCE Courbevoie, Courbevoie, 60 établissements · adéquation 31 %, sélectivité 96 % · parcoursup

@@ -1,6 +1,7 @@
 import type { CriterionScores, FormatPreferences } from "../types";
 import type { Candidate } from "./candidates";
 import { tagMatchStrength } from "./keywords";
+import { PREREQUISITE_FIT_FACTOR, prerequisiteGap, type BacType, type PrerequisiteGap } from "./prerequisites";
 import type { ProfileTag } from "./profile";
 import { normalizeText } from "./text-match";
 
@@ -113,17 +114,24 @@ export function durationScore(preference: FormatPreferences["duration"], years: 
   return round(clamp01(1 - (years - SHORT_STUDIES_YEARS) / SHORT_STUDIES_SPAN));
 }
 
-/** Tous les sous-scores d'une formation, et les étiquettes du profil qu'elle reprend. */
+/**
+ * Tous les sous-scores d'une formation, les étiquettes du profil qu'elle reprend et l'éventuel
+ * écart avec le bac de l'élève (`bacType` : `null` pour le parcours master), qui divise l'adéquation.
+ */
 export function scoreCandidate(
   candidate: Candidate,
   profile: readonly ProfileTag[],
   format: FormatPreferences,
-): { scores: CriterionScores; matchedTagIds: string[] } {
-  const fit = fitScore(profile, normalizeText(candidate.name), normalizeText(candidate.description ?? ""), candidate.tagIds);
+  bacType: BacType | null = null,
+): { scores: CriterionScores; matchedTagIds: string[]; gap: PrerequisiteGap | null } {
+  const normalizedName = normalizeText(candidate.name);
+  const fit = fitScore(profile, normalizedName, normalizeText(candidate.description ?? ""), candidate.tagIds);
+  const gap = bacType === null ? null : prerequisiteGap(bacType, candidate.degreeType, normalizedName);
   return {
     matchedTagIds: fit.matchedTagIds,
+    gap,
     scores: {
-      fit: fit.score,
+      fit: fit.score !== null && gap !== null ? round(fit.score * PREREQUISITE_FIT_FACTOR) : fit.score,
       selectivity: selectivityScore(candidate.accessRate, candidate.applicants),
       success: null,
       sector: sectorScore(format.sector, candidate.sector),

@@ -42,7 +42,8 @@ interface Scored {
 }
 
 function toResult(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest): RecoResult {
-  const { scores, matchedTagIds } = scoreCandidate(candidate, profile, request.profile.format);
+  const bacType = request.track === "post_bac" ? request.profile.bacType : null;
+  const { scores, matchedTagIds, gap } = scoreCandidate(candidate, profile, request.profile.format, bacType);
   return {
     programId: candidate.id,
     institutionId: candidate.institutionId,
@@ -56,7 +57,7 @@ function toResult(candidate: Candidate, profile: readonly ProfileTag[], request:
     },
     scores,
     totalScore: 0, // calculé par rankResults avec les poids de la réponse
-    explanation: buildExplanation(candidate, matchedTagIds),
+    explanation: buildExplanation(candidate, matchedTagIds, gap),
   };
 }
 
