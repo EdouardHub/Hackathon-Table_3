@@ -13,7 +13,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | ID | Contrat | Fournisseur | Consommateurs | Statut | Version |
 |---|---|---|---|---|---|
 | C1 | Établissement | data | reco, social, front | implémenté | 1 |
-| C2 | Formation | data | reco, front, social | implémenté | 1 |
+| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.1 proposée : `program_outcomes`) | 1.1 |
 | C3 | Taxonomie (domaines, matières, débouchés) | reco définit, data remplit | data, front | à définir | 0 |
 | C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
 | C5 | API de recommandation | reco | front | à définir | 0 |
@@ -79,14 +79,14 @@ create table public.institution_identifiers (
   - v1 · 27/11 18h · Edouard (data) · reprend la proposition de `docs/equipe/data/contrats-proposition.md`, acceptée par front et social (Q-DAT-02), telle qu'implémentée par la migration du 27/11 16h40 et chargée sur dev.
 
 ### C2 · Formation
-- Fournisseur : data · Consommateurs : reco, front, social · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- Fournisseur : data · Consommateurs : reco, front, social · Statut : implémenté ; v1.1 (`program_outcomes`) proposée, relecture de reco demandée · Version : 1.1
 - **Définition** (même migration) :
 
 ```sql
 create table public.programs (
   id                 text primary key,     -- 'psup-25184' (Parcoursup), 'mm-1701347rrjgm' (Mon Master), 'onisep-af112855' (ONISEP) ; regex ^(psup|mm|onisep|demo)-[a-z0-9_-]+$
   institution_id     text not null references public.institutions (id),
-  name               text not null,        -- « BUT - Science des données », « Master mathématiques appliquées, statistique - Science des Données, … »
+  name               text not null,        -- « BUT - Science des données », « Master Mathématiques appliquées, statistique - Science des Données, … »
   degree_type        text not null,        -- bts | but | licence | licence_pro | cpge | dn_made | deust | master | engineering_degree | school_degree | rncp_title | other
   level_after_bac    smallint,             -- niveau atteint à la sortie : 2 (BTS), 3 (licence, BUT), 5 (master, ingénieur)
   duration_years     numeric(3, 1),
@@ -105,14 +105,35 @@ create table public.programs (
 );
 ```
 - **Contenu** (27/11 18h, base dev) : 30 242 formations = 14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 formations ONISEP post-bac absentes de Parcoursup (écoles d'art, de cinéma, privées, santé… ; masters exclus pour éviter les doublons). Statistiques d'admission nulles pour les formations ONISEP.
-- **Liens vers C3** : 102 000 liens formation → étiquette (`dom.*`, `mat.*`) prêts dans `data/cache/referentiel/program_tags_brouillon.csv`, à charger dans `program_tags` dès que la migration de reco existe ; brouillon des étiquettes : `data/sorties/tags_brouillon.csv`.
+- **Liens vers C3** : chargés sur dev dans `program_tags` (110 848 liens formation → étiquette `dom.*`, `mat.*`, sur 27 512 formations ; migration `20261127183000_reco_taxonomie.sql`) ; étiquettes : `data/sorties/tags.csv`.
 - **Maquette** : `supabase/seed/programs.csv` (121 vraies formations Parcoursup du parcours de démo : data/stats, maths, cinéma et audiovisuel).
+- **Insertion des diplômés (v1.1)** : table `program_outcomes`, migration `20261127194000_data_outcomes.sql`. Source InserSup (`fr-esr-insersup`, ministère, édition 2026_S1, Licence Ouverte v2.0), qui suit les diplômés sortis des études à partir de données administratives.
+
+```sql
+create table public.program_outcomes (
+  program_id             text not null references public.programs (id) on delete cascade,
+  months_after           smallint not null,     -- 12 | 18 (le schéma accepte 6, 12, 18, 24, 30)
+  employment_rate        numeric(5, 2) not null, -- % des diplômés sortis des études en emploi salarié en France
+  stable_employment_rate numeric(5, 2),         -- % d'emplois stables (CDI, fonctionnaire…) PARMI les diplômés en emploi salarié, pas parmi tous
+  graduates              integer,               -- diplômés sortis des études, base du calcul (20 au moins)
+  cohort_year            smallint,              -- promotion : la plus récente qui a un chiffre (2024 pour 96 % des lignes)
+  scope                  text not null,         -- program : le master lui-même ; mention : la mention dans l'établissement, tous parcours
+  source                 text not null,         -- 'insersup-2026_s1'
+  license                text not null,         -- 'Licence Ouverte v2.0 (Etalab)'
+  primary key (program_id, months_after)
+);
+```
+  - Contenu (27/11 19h45, construit, chargé sur dev après la fusion) : masters de Mon Master seulement, 5 261 sur 7 467 (70 %), une ligne à 12 mois et une à 18 mois. Rapprochement par l'UAI de l'établissement et la mention du master. Exemple : `mm-1701347rrjgm` (Rennes, mathématiques appliquées, statistique) → 18 mois, 72,41 % en emploi salarié, dont 66,67 % en emploi stable, 29 diplômés, promotion 2024, `scope = mention`.
+  - Usage convenu : reco prend `employment_rate` à `months_after = 18` pour le critère « insertion » (`success`, Q-DAT-04) ; front affiche la ligne sur la carte du master (PR #56, Q-DAT-05). Libellé exact : « en emploi salarié en France », et pour `scope = mention`, « chiffre de la mention, tous parcours ». `stable_employment_rate` se lit « dont X % en emploi stable » : il peut dépasser `employment_rate`.
+  - Garanties : **aucun chiffre estimé** ; pas de ligne quand le ministère masque un petit effectif (moins de 20 sortants) ; lecture publique (RLS), écriture par data seulement ; les lignes d'une formation retirée disparaissent avec elle (`on delete cascade`).
+  - Maquette : `data/sorties/program_outcomes_exemple.csv` (extrait réel : le master de démo et un master sans parcours, `scope = program`).
 - **Garanties** :
   - un `id` de formation n'est **jamais réutilisé** ni modifié ;
   - une formation **peut être retirée** quand le référentiel est reconstruit (formation fermée, doublon ONISEP remplacé par sa fiche Parcoursup ou Mon Master) : les tables qui pointent vers `programs(id)` doivent utiliser `on delete set null` (ou `cascade` si la ligne n'a pas de sens sans la formation), sinon le chargement de data est refusé en entier ;
   - mêmes garanties que C1 pour `source`, `license`, `null`, RLS et migrations.
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
+  - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
 
 ### C3 · Taxonomie
 - Définition : reco · Remplissage : data · Consommateurs : front (filtres) · Statut : à définir · Version : 0
