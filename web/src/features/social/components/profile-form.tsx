@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { enregistrerProfil, type EtatProfil } from "../actions";
@@ -22,6 +22,14 @@ type Props = {
 export function ProfileForm({ pseudo, existe, suivant }: Props) {
   const [etat, enregistrer, enCours] = useActionState(enregistrerProfil, ETAT_INITIAL);
   const erreur = etat.statut === "erreur" ? etat : null;
+  // Champ contrôlé : on sait si le pseudo a changé, et il n'est pas vidé après l'envoi.
+  const [valeurPseudo, setValeurPseudo] = useState(pseudo ?? "");
+  const pseudoModifie = valeurPseudo.trim() !== (pseudo ?? "");
+  // Profil existant : le bouton ne sert qu'à changer de pseudo, il reste grisé tant qu'il n'y a rien à modifier.
+  const desactive = enCours || (existe && !pseudoModifie);
+  const libelle = existe
+    ? enCours ? textes.modificationEnCours : textes.modifierPseudo
+    : enCours ? textes.enregistrementEnCours : textes.enregistrer;
 
   return (
     <form action={enregistrer} className="flex flex-col gap-6" noValidate>
@@ -38,7 +46,8 @@ export function ProfileForm({ pseudo, existe, suivant }: Props) {
           minLength={3}
           maxLength={30}
           autoComplete="nickname"
-          defaultValue={pseudo}
+          value={valeurPseudo}
+          onChange={(evenement) => setValeurPseudo(evenement.target.value)}
           aria-invalid={erreur?.champ === "pseudo" ? true : undefined}
           aria-describedby="pseudo-aide"
           className="h-11 rounded-xl px-3 text-base md:text-base"
@@ -76,14 +85,14 @@ export function ProfileForm({ pseudo, existe, suivant }: Props) {
           {erreur.message}
         </p>
       )}
-      {etat.statut === "enregistre" && (
+      {etat.statut === "enregistre" && !pseudoModifie && (
         <p role="status" className="text-base text-muted-foreground">
-          {textes.enregistre}
+          {existe ? textes.pseudoModifie : textes.enregistre}
         </p>
       )}
 
-      <Button type="submit" disabled={enCours} className="h-11 self-start px-5 text-base font-semibold">
-        {enCours ? textes.enregistrementEnCours : textes.enregistrer}
+      <Button type="submit" disabled={desactive} className="h-11 self-start px-5 text-base font-semibold">
+        {libelle}
       </Button>
     </form>
   );
