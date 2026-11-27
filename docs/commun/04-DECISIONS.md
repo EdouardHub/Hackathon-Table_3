@@ -87,3 +87,8 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : contrat C1 en v1.1, avec la table `institution_media` : logo et photo des établissements, pris uniquement sur Wikimedia Commons (via Wikidata), avec licence, auteur et mention « marque déposée ». Aucun logo récupéré sur le site d'une école. Une composante sans logo reprend celui de sa maison mère.
 **Pourquoi** : une fiche avec le logo de l'établissement se reconnaît tout de suite (Université de Rennes, l'établissement de la démo, en a un). Commons est la seule source dont la licence est connue pour chaque fichier ; la correspondance passe par le ROR d'abord, parce que l'identifiant Wikidata de la liste du ministère est parfois périmé.
 **Impact** : front (affichage, crédit sous l'image, domaines Wikimedia autorisés pour les images). Reco et social : aucun.
+
+### D-FRT-06 · 27/11 22h · Milyan (front)
+**Décision** : le logo de What'Sup est la proposition B (`docs/equipe/front/schemas/logo-b-bulle-w.png`) : une bulle de discussion bleue avec un « W » blanc tracé comme une ligne qui monte et redescend. Il est utilisé dans l'en-tête, comme icône d'onglet et d'écran d'accueil, et sur les slides du pitch (`web/public/marque/`).
+**Pourquoi** : choix de Milyan parmi six propositions ; la bulle dit « on parle à des étudiants », et le « W » reste lisible jusqu'à 16 px.
+**Impact** : tous. Pour afficher le logo dans une page : `<MarqueLogo />` ou `<Logo />` de `@/components/marque/logo` ; règles d'usage dans `web/DESIGN.md`.
