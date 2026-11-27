@@ -33,13 +33,13 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | social | C6 : fonction « utilisateur connecté », pour réserver `/resultats` aux comptes | J1 | **reçu** : `getCurrentUser` exporté par `@/features/social`, utilisé par `/resultats` et `/orientation` |
 | front | Variables `LLM_*` dans `web/.env.example` | J0 | fait (Q-REC-02) |
 | front | Accueil → `/orientation` au lieu du champ texte libre ; liens vers `/etablissements/[id]` | point 0 | fait (Q-REC-06) |
-| data | `program_outcomes` (InserSup) pour le critère insertion | J2 | format accepté (réponse à Q-DAT-04 : emploi salarié à 18 mois) ; pas encore sur dev à 19h40 |
+| data | `program_outcomes` (InserSup) pour le critère insertion | J2 | **prêt** : contrat C2 v1.1 (PR #60) et migration + données (PR #61), approuvées par reco le 27/11 19h48 ; 5 261 masters sur 7 467 ; en attente de fusion et de chargement par data |
 | social | Avis agrégés (C8) : **affichage seulement** sur les résultats pour J2, pas dans le score (réponse à Q-SOC-02) | J2 | facultatif |
 
 ## État
 **Fait** : démarrage, cadrage, propositions C3 et C5, test du LLM du SSP Cloud, questionnaire `/orientation` (deux parcours) et page `/resultats` avec curseurs, **route `POST /api/reco` et `/resultats` sur les vraies données** (30 242 formations), phrase de projet lue par le LLM, **évaluation sur 10 profils** (T-REC-11, rapport [reco/evaluation.md](reco/evaluation.md)), **candidats lus par leurs étiquettes ONISEP** (T-REC-19), donnée manquante comptée à la médiane de la liste, taux d'accès fragiles (Q-REC-08).
 **En cours** : rien d'entamé. Pour reprendre : relancer l'évaluation après chaque changement du moteur (`node src/features/reco/evaluation/run-evaluation.mjs` dans `web/`, serveur de dev lancé) ; pistes classées dans « Prochaines tâches » (T-REC-22, T-REC-23).
-**Bloqué** : T-REC-20 attend `program_outcomes` sur dev (data, T-DAT-13).
+**Bloqué** : T-REC-20 est codée ; la vérification sur les vraies lignes attend la fusion des PR #60 et #61 et le chargement par data.
 
 ## Prochaines tâches
 - [x] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
@@ -55,7 +55,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [x] T-REC-19 · Étiquettes ONISEP dans le moteur : candidats lus aussi par `program_tags` (`engine/tag-candidates.ts`), adéquation par preuve croisée avec l'intitulé et dilution √(n ÷ 4). Évaluation : les attendus jamais lus apparaissent (PASS, licence cinéma, écoles de cinéma hors Parcoursup)
 - [x] T-REC-15 · `/resultats` réservé aux comptes (D-EQ-05, C9) : sans connexion, renvoi vers `routes.connexionPuis(<lien des résultats>)`, qui ramène aux mêmes résultats ; avertissement à la dernière question du questionnaire. Le retour après connexion reste à tester à la main (lien par e-mail)
 - [ ] T-REC-16 · Afficher la synthèse des avis C8 sur chaque résultat (sans l'utiliser dans le score), quand C8 est disponible (J2)
-- [ ] T-REC-20 · Critère `success` (insertion) : lire `program_outcomes` de data (Q-DAT-04 : emploi salarié à 18 mois, `employment_rate` avec `months_after = 18`) ; signaler dans l'explication quand le chiffre porte sur la discipline (`scope`) ; `null` si masqué
+- [ ] T-REC-20 · Critère `success` (insertion) : **codé** (branche `reco/insertion`) : `employment_rate` à 18 mois de `program_outcomes` (C2 v1.1, PR #60 et #61 de data, approuvées par reco), table gardée 15 min en mémoire, critère « non renseigné » tant qu'elle manque ; carte : « X % en emploi salarié en France 18 mois après le diplôme, dont Y % en emploi stable », « (chiffre de la mention, tous parcours) » si `scope = mention`, source InserSup et promotion. Reste : vérifier sur les vraies lignes après le chargement, puis fusionner
 - [ ] T-REC-21 · Aligner les boutons de choix sur les nouvelles valeurs de `web/DESIGN.md` (options de liste arrondies à 12 px)
 - [x] T-REC-17 · `/orientation?niveau=lycee|prepa|licence|master` pré-choisit le parcours : seuls les niveaux correspondants sont proposés, avec un lien « Je suis dans une autre situation » (Q-FRT-06)
 - [ ] T-REC-09 · Script d'étiquetage C3 par LLM dans `data/enrichissement/`, seulement pour les formations sans étiquette ONISEP (binôme avec T-DAT-11), avec l'accord de data (J1 → J2)
@@ -148,6 +148,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
 - 27/11 20h17 · T-REC-24 fait : suggestions d'étiquettes d'après la formation actuelle (parcours master), en tête de liste et non cochées. Évaluation inchangée (22/47, 36/47 : le moteur ne change pas). `program_outcomes` chargé sur dev par data vers 20h15 : T-REC-20 vérifiable.
 - 27/11 19h57 · T-REC-12 fait : cache commité des phrases de projet (10 phrases), testé (variante de casse et de ponctuation servie par le cache, sans appel au LLM). Q-REC-09 réglée par data : nouvelle évaluation 22/47 dans le top 10, 36/47 dans la liste (BUT Informatique au 38e rang pour le profil applications).
+- 27/11 19h52 · T-REC-22 fusionnée (PR #63). PR #60 et #61 de data (insertion des masters) relues et approuvées par reco (seul écart : « C2 v1.2 » dans l'en-tête de la migration au lieu de v1.1). T-REC-20 codée sur `reco/insertion`, sans casse tant que la table manque.
 - 27/11 19h45 · T-REC-22 fait : prérequis du bac (intitulé, prépas générales et CPES, cycles d'ingénieurs après un bac pro). Vérifié sur 15 intitulés réels ; évaluation inchangée (23/47) mais top 10 bac pro entièrement pertinent. Insertion des masters prête chez data (PR #60 et #61) : relecture par reco, puis T-REC-20.
 - 27/11 19h45 · Session 2. T-REC-11 fait : évaluation sur 10 profils (5 manuels, 5 du LLM relus), rapport `reco/evaluation.md` (23/47 dans le top 10, 35/47 dans la liste). T-REC-19 fait : candidats lus par leurs étiquettes ONISEP (PR #40 de data fusionnée et chargée). Donnée manquante à la médiane de la liste, taux fragiles comptés comme inconnus (Q-REC-08). Liens des résultats vers la formation dans la fiche (PR #55, demande de Milyan). Essai d'adéquation « meilleure correspondance » rejeté par l'évaluation. Q-REC-07 et Q-REC-08 réglées ; Q-REC-09 posée à data.
 - 27/11 20h15 · Fin de session 1. Tout est fusionné (dernière PR : #48). Réponse donnée à Q-DAT-04 dans le chat : table `program_outcomes` à part acceptée, `success` = emploi salarié à 18 mois. En attente : PR #40 de data (approuvée par reco), Q-REC-07 (front), Q-REC-08 (data).
