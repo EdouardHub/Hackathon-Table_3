@@ -42,7 +42,7 @@
         "project": "J'aime filmer et monter des vidéos, je voudrais travailler dans le cinéma."
       },
       "expected": [
-        { "label": "BTS audiovisuel", "pattern": "^bts .*audiovisuel" },
+        { "label": "BTS audiovisuel", "pattern": "^bts .*audio-?visuel" },
         { "label": "Licence cinéma ou arts du spectacle", "pattern": "^licence .*(cinema|arts du spectacle)" },
         { "label": "DN MADE image ou animation", "pattern": "dn made.*(animation|image|cinema)" },
         { "label": "BUT Métiers du multimédia et de l'internet", "pattern": "multimedia et de l'internet|mmi" },

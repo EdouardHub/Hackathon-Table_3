@@ -2,6 +2,7 @@ import { ONISEP_ATTRIBUTION, ONISEP_SUBJECTS, TAG_LABELS } from "../taxonomy";
 import { recoTextes } from "../textes";
 import type { Fact, RecoResult } from "../types";
 import type { Candidate } from "./candidates";
+import { isFragileAccessRate } from "./subscores";
 
 /**
  * Explication par gabarit : elle ne cite que des données de la base (C1, C2) et les
@@ -52,8 +53,11 @@ export function buildExplanation(candidate: Candidate, matchedTagIds: readonly s
   }
 
   if (candidate.accessRate !== null) {
-    parts.push(selectivityPhrase(candidate.accessRate));
-    facts.push({ field: "access_rate", value: t.pourcentage(percentFormat.format(candidate.accessRate)), source });
+    // Taux fragile (moins de 5 propositions, Q-REC-08) : affiché, mais ni qualifié ni compté.
+    const fragile = isFragileAccessRate(candidate.accessRate, candidate.applicants);
+    parts.push(fragile ? t.tauxFragile : selectivityPhrase(candidate.accessRate));
+    const value = candidate.accessRate === 0 ? t.aucuneProposition : t.pourcentage(percentFormat.format(candidate.accessRate));
+    facts.push({ field: "access_rate", value, source });
   }
   if (candidate.sector !== null) {
     parts.push(candidate.sector === "public" ? t.public : t.prive);

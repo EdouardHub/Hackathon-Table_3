@@ -61,6 +61,7 @@ async function evaluateProfile(profile) {
     top,
     expected,
     found: expected.filter(({ rank }) => rank !== null).length,
+    foundInAll: expected.filter(({ fullRank }) => fullRank !== null).length,
     resultCount: response.results.length,
     withoutAccessRate: top.filter((result) => result.scores.selectivity === null).length,
     viaLlm: response.interpretedProfile.viaLlm,
@@ -76,14 +77,15 @@ function summaryTable(evaluations) {
       `\`${evaluation.profile.id}\``,
       evaluation.profile.origin,
       `${evaluation.found} / ${evaluation.expected.length}`,
+      `${evaluation.foundInAll} / ${evaluation.expected.length}`,
       Number.isFinite(firstRank) ? String(firstRank) : "aucun",
       `${evaluation.withoutAccessRate} / ${evaluation.top.length}`,
       evaluation.viaLlm ? "oui" : "non",
     ].join(" | ");
   });
   return [
-    "| Profil | Origine | Attendus dans le top 10 | Rang du 1er attendu | Top 10 sans taux d'accès | Phrase lue par le LLM |",
-    "|---|---|---|---|---|---|",
+    "| Profil | Origine | Attendus dans le top 10 | Attendus dans la liste | Rang du 1er attendu | Top 10 sans taux d'accès | Phrase lue par le LLM |",
+    "|---|---|---|---|---|---|---|",
     ...rows.map((row) => `| ${row} |`),
   ].join("\n");
 }
@@ -116,6 +118,7 @@ function profileSection(evaluation) {
 
 function buildReport(evaluations, startedAt) {
   const found = evaluations.reduce((sum, evaluation) => sum + evaluation.found, 0);
+  const foundInAll = evaluations.reduce((sum, evaluation) => sum + evaluation.foundInAll, 0);
   const total = evaluations.reduce((sum, evaluation) => sum + evaluation.expected.length, 0);
   return [
     "# Évaluation de la reco (T-REC-11)",
@@ -124,6 +127,7 @@ function buildReport(evaluations, startedAt) {
       "sur la base dev. Ne pas modifier à la main : relancer le script.*",
     "",
     `**Score global : ${found} attendus sur ${total} trouvés dans les ${TOP_N} premières formations (${percent(found / total)}).**`,
+    `Dans toute la liste renvoyée (50 formations au plus) : ${foundInAll} sur ${total} (${percent(foundInAll / total)}).`,
     "",
     "Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par défaut. Un attendu est un type de formation " +
       `qu'un conseiller d'orientation proposerait ; il compte s'il apparaît dans les ${TOP_N} premières formations distinctes ` +

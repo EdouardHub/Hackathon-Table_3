@@ -125,6 +125,8 @@ export const recoTextes = {
     tresSelective: "Très sélective.",
     selective: "Sélective.",
     accessible: "Plutôt accessible.",
+    tauxFragile: "Moins de 5 propositions en phase principale : la sélectivité ne compte pas dans le classement.",
+    aucuneProposition: "aucune proposition en phase principale",
     public: "Établissement public.",
     prive: "Établissement privé.",
     secteurPublic: "public",
