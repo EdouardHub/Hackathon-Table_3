@@ -35,7 +35,10 @@ TYPES_EXCLUS = {
 }
 NIVEAU_MAX = 5  # au-delà (bac + 6 et plus : médecine, mastères…), hors périmètre post-bac
 
+TYPES_MASTER = {"master", "Master of Science"}
+
 TYPES_DIPLOME_ONISEP = {
+    "master": "master", "Master of Science": "master",
     "brevet de technicien supérieur": "bts", "brevet de technicien supérieur agricole": "bts",
     "bachelor universitaire de technologie": "but",
     "licence": "licence", "licence pro": "licence_pro",
@@ -140,9 +143,12 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
     def iid_de(uai: str) -> str:
         return canon.get(uai.upper(), f"uai-{uai.lower()}")
 
-    actions = [a for a in charger_onisep("actions-sup")
-               if a.get("ens_code_uai") and a.get("for_type", "").strip() not in TYPES_EXCLUS
+    toutes = [a for a in charger_onisep("actions-sup") if a.get("ens_code_uai")]
+    # Périmètre ajouté et mesuré : post-bac jusqu'à bac + 5, hors masters.
+    actions = [a for a in toutes if a.get("for_type", "").strip() not in TYPES_EXCLUS
                and (niveau_onisep(a.get("for_niveau_de_sortie")) or 0) <= NIVEAU_MAX]
+    # Fiches master de l'ONISEP : servent seulement à relier les masters de Mon Master (domaines), jamais ajoutées.
+    masters_onisep = [a for a in toutes if a.get("for_type", "").strip() in TYPES_MASTER]
 
     # Familles d'établissements : une université, ses UFR et ses IUT. Parcoursup et l'ONISEP ne rangent
     # pas toujours une même formation sous la même UAI (université d'un côté, UFR de l'autre).
@@ -158,10 +164,10 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
     # 1. Rapprochement Parcoursup ↔ ONISEP, dans la famille de l'établissement.
     psup_par_uai: dict[str, list[dict]] = defaultdict(list)
     for p in programmes.values():
-        if p["id"].startswith("psup-"):
+        if p["id"].startswith(("psup-", "mm-")):
             psup_par_uai[p["institution_id"]].append(p)
     actions_par_uai: dict[str, list[dict]] = defaultdict(list)
-    for a in actions:
+    for a in actions + masters_onisep:
         actions_par_uai[iid_de(a['ens_code_uai'])].append(a)
 
     def type_action(a: dict) -> str:
@@ -169,13 +175,15 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
 
     def compatibles(p: dict, a: dict) -> bool:
         tp, ta = p["degree_type"], type_action(a)
+        if "master" in (tp, ta):  # un master ne se relie qu'à un master
+            return tp == ta
         return tp == ta or "other" in (tp, ta) or "school_degree" in (tp, ta)
 
     lien_action: dict[str, list[dict]] = defaultdict(list)  # program_id → actions ONISEP
     actions_reliees: set[str] = set()
     for iid, siens in psup_par_uai.items():
         meme_lieu = actions_par_uai.get(iid, [])
-        voisines = [a for j in proches(iid) - {iid} for a in actions_par_uai.get(j, [])]
+        voisines = [a for j in sorted(proches(iid) - {iid}) for a in actions_par_uai.get(j, [])]
         for p in siens:
             mp = mots(p["name"])
             notes = []
@@ -187,7 +195,8 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                 notes.append((score, a))
             if not notes:
                 continue
-            notes.sort(key=lambda x: -x[0])
+            # Départage stable à score égal (identifiant ONISEP) : la construction doit être reproductible.
+            notes.sort(key=lambda x: (-x[0], x[1]["action_de_formation_af_identifiant_onisep"]))
             meilleur, a = notes[0]
             seul_du_type = sum(type_action(x) == p["degree_type"] for _, x in notes) == 1
             if meilleur >= 0.3 or (seul_du_type and type_action(a) == p["degree_type"] and meilleur >= 0.1):
@@ -287,12 +296,28 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
     # (université, UFR, IUT, école). Pas les lycées, ni les IFSI, MFR, CFA ou associations dont le site est
     # souvent celui d'un hôpital, d'une fédération ou d'un réseau : un faux « étudiant vérifié » coûterait
     # plus cher qu'un domaine manquant (repli : vérification manuelle de social).
-    hote = {iid: domaine_du_site(i["website"]) for iid, i in institutions.items()}
-    nb = Counter(h for h in hote.values() if h)
+    partage: dict[str, list[str]] = defaultdict(list)
+    for iid, i in sorted(institutions.items()):
+        h = domaine_du_site(i["website"])
+        if h:
+            partage[h].append(iid)
+
+    def porteur(ids: list[str]) -> str | None:
+        """Établissement qui reçoit un site partagé : le seul, sinon la seule fiche officielle (liste du
+        ministère, Mon Master) parmi ses antennes, sinon la maison mère de tous les autres ; à défaut, personne."""
+        if len(ids) == 1:
+            return ids[0]
+        officiels = [i for i in ids if re.search(r"mesr|monmaster", institutions[i]["source"])]
+        if len(officiels) == 1:
+            return officiels[0]
+        meres = [i for i in ids if all(institutions[j]["parent_id"] == i for j in ids if j != i)]
+        return meres[0] if len(meres) == 1 else None
+
     domaines = {d["domain"]: d for d in tables["institution_email_domains"]}
     sup = {"university", "ufr", "iut", "engineering_school", "business_school", "art_school"}
-    for iid, h in sorted(hote.items()):
-        if (h and nb[h] == 1 and h not in domaines and not DOMAINES_PARTAGES.search(h)
+    for h, ids in sorted(partage.items()):
+        iid = porteur(ids)
+        if (iid and h not in domaines and not DOMAINES_PARTAGES.search(h)
                 and institutions[iid]["kind"] in sup):
             domaines[h] = {"domain": h, "institution_id": iid, "includes_subdomains": True,
                            "audience": "all", "source": "site-web-onisep"}
@@ -352,5 +377,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         "couverture_domaines": couverture,
         "_stats": [{"psup_relies": sum(1 for pid in lien_action if pid.startswith("psup-")),
                     "psup_total": sum(1 for pid in programmes if pid.startswith("psup-")),
+                    "mm_relies": sum(1 for pid in lien_action if pid.startswith("mm-")),
+                    "mm_total": sum(1 for pid in programmes if pid.startswith("mm-")),
                     "onisep_ajoutees": len(nouvelles), "actions_perimetre": len(actions)}],
     }

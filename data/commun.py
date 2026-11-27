@@ -76,11 +76,13 @@ def enregistrements_mesr(jeu: str, where: str | None, cle_cache: str) -> list[di
             return resultats
 
 
-def export_mesr(jeu: str, champs: list[str] | None, cle_cache: str) -> list[dict]:
-    """Jeu complet du ministère en un seul appel."""
+def export_mesr(jeu: str, champs: list[str] | None, cle_cache: str, where: str | None = None) -> list[dict]:
+    """Jeu complet (ou filtré par where) du ministère en un seul appel."""
     params = {"limit": -1}
     if champs:
         params["select"] = ",".join(champs)
+    if where:
+        params["where"] = where
     return telecharger_json(f"{API_MESR}/{jeu}/exports/json?{urllib.parse.urlencode(params)}", cle_cache)
 
 

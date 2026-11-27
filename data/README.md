@@ -21,6 +21,7 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | `commun.py` | Règles communes : téléchargement (avec cache), conversion vers C1, C2 et C4, écriture des CSV |
 | `echantillon.py` | Échantillon versionné (T-DAT-05) : formations du parcours de démo + filière discrète cinéma/audiovisuel |
 | `referentiel.py` | France entière (T-DAT-07, T-DAT-08) : Parcoursup + liste du ministère + ONISEP ; affiche la couverture |
+| `monmaster.py` | Masters de Mon Master 2026 (capacité, candidats, taux d'accès, alternance), rattachés à l'établissement porteur |
 | `onisep.py` | Enrichissement ONISEP : lien Parcoursup ↔ ONISEP, formations hors Parcoursup, université de rattachement, brouillon C3 pour reco, couverture par domaine |
 | `sorties/tags_brouillon.csv` | Brouillon de la taxonomie C3 (20 domaines `dom.*`, 132 sous-domaines `mat.*`) tiré de l'ONISEP, à valider par reco |
 | `sorties/couverture_domaines.csv` | Par domaine ONISEP : part des formations présentes dans Parcoursup seul, puis dans notre référentiel |
@@ -32,15 +33,19 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 |---|---|---|---|
 | Parcoursup 2025, `fr-esr-parcoursup` ([portail du ministère](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup/)) | Formations, établissements d'accueil (UAI, ville, GPS, public ou privé), places, candidats, taux d'accès | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
 | Principaux établissements d'enseignement supérieur, `fr-esr-principaux-etablissements-enseignement-superieur` (245 établissements) | Nom officiel, sigle, site web, ROR, SIRET, Wikidata, Paysage ; future mesure de la couverture | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
+| Mon Master 2026, `fr-esr-mon_master` ([portail du ministère](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-mon_master/)) | 7 467 parcours de master : établissement porteur, mention, parcours, capacité, candidats, propositions, alternance | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
 | ONISEP, [data.onisep.fr](https://opendata.onisep.fr/) : domaines et sous-domaines, actions de formation du supérieur, structures du supérieur | Formations hors Parcoursup, domaines des formations, université de rattachement, type d'établissement, sites web | **ODbL 1.0** : citer « Source : Onisep » sur le site ; une base dérivée diffusée reste sous ODbL | 27/11/2026 |
 | ROR, [api.ror.org](https://ror.org/) | ENSAI et ENSAE, absentes de Parcoursup et de la liste du ministère ; leurs domaines e-mail | CC0 1.0 | 27/11/2026 |
 
-## Chiffres (27/11 17h45, France entière)
-5 857 établissements, 22 776 formations (14 252 Parcoursup + 8 524 ONISEP hors Parcoursup), 879 domaines e-mail, 854 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 208/245 avec des formations (85 %). 80 % des formations Parcoursup sont reliées à leur fiche ONISEP (domaines connus).
+## Chiffres (27/11 18h, France entière)
+5 861 établissements, 30 242 formations (14 252 Parcoursup + 7 467 masters Mon Master + 8 523 ONISEP hors Parcoursup), 880 domaines e-mail, environ 850 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 222/245 avec des formations (91 %). Reliées à leur fiche ONISEP (domaines connus) : 80 % des formations Parcoursup, 90 % des masters.
 
 Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 23 % → 91 %, audiovisuel 23 % → 84 %, santé et social 50 % → 89 % (détail : `sorties/couverture_domaines.csv`).
 
 ## Limites connues
+- Taux d'accès des masters = propositions / candidats de la phase principale de Mon Master (`n_prop_pp / n_can_pp`).
+- Quand l'ONISEP n'a pas de fiche master correspondante, la mention garde l'écriture sans accents de Mon Master (« Science des donnees »).
+- La construction est reproductible (départage stable à score égal) : deux lancements donnent les mêmes fichiers.
 - En sciences, lettres et histoire, « notre » part reste vers 40 % : l'ONISEP liste chaque mention de licence, Parcoursup les regroupe en portails. Ces formations sont présentes, mais pas reliées à coup sûr : elles ne sont pas comptées.
 - Domaines e-mail tirés des sites ONISEP : seulement pour les universités, UFR, IUT et écoles (pas les lycées, IFSI, MFR, CFA, associations), et jamais un domaine partagé ou académique.
 - Le type d'établissement vient de l'ONISEP quand il est connu, sinon il est déduit du nom.
