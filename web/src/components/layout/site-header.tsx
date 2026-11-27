@@ -5,8 +5,9 @@ import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
 
 /**
- * En-tête d'un visiteur non connecté. Quand social fournira l'utilisateur
- * connecté (C6, Q-FRT-04), « Se connecter » laissera place au profil.
+ * En-tête d'un visiteur non connecté. À J1, social exporte getCurrentUser()
+ * et <LoginButton /> depuis "@/features/social" (Q-FRT-04) : ils remplaceront
+ * le lien provisoire « Se connecter » ci-dessous.
  */
 export function SiteHeader() {
   return (
