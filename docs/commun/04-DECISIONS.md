@@ -34,3 +34,8 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : branches courtes `<rôle>/<sujet>`, PR obligatoires, fusion en squash. L'auteur fusionne seul ce qui ne touche que ses dossiers ; une relecture est obligatoire sur les fichiers partagés (CODEOWNERS). Les hooks Claude bloquent le push direct sur `main` et le force-push.
 **Pourquoi** : `main` doit rester déployable sans ralentir le travail de chacun.
 **Impact** : tous, voir 05-GIT.md.
+
+### D-REC-01 · 27/11 14h · theauclt (reco)
+**Décision** : le LLM de la reco est Qwen3.6-35B-A3B (`qwen3-6-35b-moe`), fourni par le SSP Cloud de l'ENSAI, à la place de l'API Claude prévue dans `01-ARCHITECTURE.md`. Chaque membre utilise sa propre clé, générée par l'école, dans `web/.env.local`, et le LLM n'est appelé que côté serveur. Variables proposées : `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (au lieu de `ANTHROPIC_API_KEY`). La reco fonctionne aussi sans LLM (explications par gabarit, profils de démo en cache).
+**Pourquoi** : clé gratuite pour tous les membres, alors que l'API Claude demandait un budget ; le cœur de la reco (questionnaire, score transparent) ne dépend pas du LLM, ce qui limite le risque le jour J.
+**Impact** : front (`web/.env.example`, Q-REC-02) ; `01-ARCHITECTURE.md` (ligne LLM et variables d'environnement) à corriger par une PR relue ; data (l'enrichissement hors ligne utilise le même LLM). Si l'équipe choisit de déployer (Q-REC-01), il faudra vérifier qu'une clé SSP Cloud peut servir depuis Vercel.
