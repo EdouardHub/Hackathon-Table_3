@@ -10,7 +10,9 @@ create table public.affiliations (
   id                    uuid primary key default gen_random_uuid(),
   user_id               uuid not null references public.profiles (id) on delete cascade,
   institution_id        text not null references public.institutions (id),
-  program_id            text references public.programs (id),          -- formation déclarée
+  -- Formation déclarée. « on delete set null » : une formation retirée lors d'une reconstruction du
+  -- référentiel par data ne doit ni bloquer son chargement ni supprimer l'affiliation (revue de data, PR #27).
+  program_id            text references public.programs (id) on delete set null,
   level_label           text check (char_length(level_label) between 1 and 20),  -- déclaré : « 2A », « L3 »
   promo_year            smallint check (promo_year between 1950 and 2040),       -- déclaré
   verification_status   public.verification_status not null default 'declared',

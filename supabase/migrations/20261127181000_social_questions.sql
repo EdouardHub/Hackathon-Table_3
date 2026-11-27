@@ -7,7 +7,9 @@
 create table public.questions (
   id             uuid primary key default gen_random_uuid(),
   institution_id text not null references public.institutions (id),
-  program_id     text references public.programs (id),    -- null = question sur tout l'établissement
+  -- null = question sur tout l'établissement. « on delete set null » : si data retire la formation,
+  -- la question reste, rattachée à l'établissement (revue de data, PR #27).
+  program_id     text references public.programs (id) on delete set null,
   author_id      uuid not null references public.profiles (id) on delete cascade,
   body           text not null check (char_length(body) between 10 and 1000),
   vote_count     integer not null default 0 check (vote_count >= 0),
