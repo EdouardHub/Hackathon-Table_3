@@ -46,7 +46,12 @@ export default async function EtablissementPage({ params, searchParams }: PagePr
       <FicheOnglets id={fiche.etablissement.id} actif={actif} nombreFormations={fiche.formations.length} />
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 md:py-12">
         {actif === "formations" ? <OngletFormations fiche={fiche} bac={niveauBac} formationId={formationId} /> : <OngletEcole fiche={fiche} />}
-        <SourceDonnees lignes={[fiche.etablissement, ...fiche.formations]} className="mt-10 border-t border-border pt-4" />
+        <SourceDonnees
+          lignes={[
+            fiche.etablissement,
+            ...fiche.formations,
+            ...fiche.formations.flatMap((f) => (f.insertion ? [{ ...f.insertion, isDemo: false }] : [])),
+          ]} className="mt-10 border-t border-border pt-4" />
       </div>
     </>
   );

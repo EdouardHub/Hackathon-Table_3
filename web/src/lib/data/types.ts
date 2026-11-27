@@ -48,6 +48,19 @@ export type TypeDiplome =
   | "rncp_title"
   | "other";
 
+/**
+ * Insertion après le diplôme (table `program_outcomes` de data, source InserSup ;
+ * Q-DAT-04, Q-DAT-05). `portee` = « discipline » quand le chiffre ne porte pas
+ * sur la formation seule.
+ */
+export type Insertion = {
+  tauxEmploi: number;
+  moisApres: number;
+  portee: "formation" | "discipline";
+  source: string;
+  license: string;
+};
+
 /** C2 · table `programs`. */
 export type Formation = {
   id: string;
@@ -67,6 +80,8 @@ export type Formation = {
   license: string;
   importedAt: string;
   isDemo: boolean;
+  /** Seulement sur la fiche (masters) ; absent ou null si inconnu. */
+  insertion?: Insertion | null;
 };
 
 /** Ce que la fiche établissement affiche. */

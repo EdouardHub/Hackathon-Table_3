@@ -126,6 +126,8 @@ export const fr = {
       tous: "Tous les niveaux",
       autresNiveaux: "Niveau non renseigné",
       selectionnee: "La formation que tu as choisie",
+      insertion: (mois: number) => `en emploi salarié ${mois} mois après le diplôme`,
+      insertionDiscipline: "(chiffre de la discipline dans l’établissement)",
       duree: "Durée",
       niveau: "Niveau à la sortie",
       admission: "Admission",

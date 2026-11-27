@@ -1,5 +1,5 @@
 import "server-only";
-import type { Etablissement, FicheEtablissement, Formation } from "./types";
+import type { Etablissement, FicheEtablissement, Formation, Insertion } from "./types";
 import { etablissementsMaquette, formationsMaquette } from "@/lib/mock/etablissements";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -41,6 +41,39 @@ export function versFormation(l: LigneProgramme): Formation {
   };
 }
 
+
+type LigneInsertion = {
+  program_id: string; months_after: number; employment_rate: number | null; scope: string | null; source: string; license: string;
+};
+
+/**
+ * Insertion à 18 mois des masters (table `program_outcomes`, Q-DAT-05).
+ * Tant que la table n'existe pas, renvoie une table vide sans erreur.
+ */
+async function lireInsertions(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]): Promise<Map<string, Insertion>> {
+  const resultat = new Map<string, Insertion>();
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data, error } = await supabase
+      .from("program_outcomes")
+      .select("program_id, months_after, employment_rate, scope, source, license")
+      .in("program_id", ids.slice(i, i + 150))
+      .eq("months_after", 18)
+      .returns<LigneInsertion[]>();
+    if (error) return resultat;
+    for (const l of data ?? []) {
+      if (l.employment_rate === null) continue;
+      resultat.set(l.program_id, {
+        tauxEmploi: Number(l.employment_rate),
+        moisApres: l.months_after,
+        portee: l.scope && l.scope !== "program" ? "discipline" : "formation",
+        source: l.source,
+        license: l.license,
+      });
+    }
+  }
+  return resultat;
+}
+
 /** Lecture dans Supabase. Renvoie undefined si la base n'est pas prête (pas de clés, pas encore de tables). */
 async function depuisSupabase(id: string): Promise<FicheEtablissement | null | undefined> {
   if (!isSupabaseConfigured) return undefined;
@@ -61,11 +94,15 @@ async function depuisSupabase(id: string): Promise<FicheEtablissement | null | u
     supabase.from("programs").select(COLONNES_PROGRAMME).eq("institution_id", id).order("name").returns<LigneProgramme[]>(),
   ]);
 
+  const listeFormations = (formations.data ?? []).map(versFormation);
+  const masters = listeFormations.filter((f) => f.degreeType === "master").map((f) => f.id);
+  const insertions = masters.length > 0 ? await lireInsertions(supabase, masters) : new Map<string, Insertion>();
+
   return {
     etablissement: versEtablissement(ligne),
     parent: parent.data ? versEtablissement(parent.data) : null,
     composantes: (composantes.data ?? []).map(versEtablissement),
-    formations: (formations.data ?? []).map(versFormation),
+    formations: listeFormations.map((f) => ({ ...f, insertion: insertions.get(f.id) ?? null })),
   };
 }
 

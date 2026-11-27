@@ -48,7 +48,7 @@ Les tokens vivent dans `web/src/app/globals.css` ; ce fichier dit **comment s'en
 | Chargement | `<Skeleton>` | Même silhouette que le contenu final. |
 
 ## Ton
-Tutoiement, phrases courtes, voix active. Les erreurs disent quoi faire, sans s'excuser. Pas d'emoji décoratif. Ponctuation française : espace insécable avant `? ! :` et à l'intérieur des guillemets `« »`. Textes dans `src/lib/textes/fr.ts`.
+Tutoiement, phrases courtes, voix active. Les erreurs disent quoi faire, sans s'excuser. Pas d'emoji décoratif. Ponctuation française : espace insécable avant `? ! :` et à l'intérieur des guillemets `« »`. Textes : ceux de front dans `src/lib/textes/fr.ts`, ceux de reco et de social dans `src/features/<rôle>/textes.ts` (même format, un seul rédacteur par fichier, Q-REC-07).
 
 ## Accessibilité (vérifiée avec la skill web-design-guidelines)
 Focus visible partout (`focus-visible:outline-ring`), cibles d'au moins 40 px, `prefers-reduced-motion` respecté (pas d'avance automatique ni d'animation de texte), `aria-label` sur tout bouton sans texte, contenus flous en `aria-hidden` et `inert`.
