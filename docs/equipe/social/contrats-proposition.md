@@ -66,7 +66,7 @@ export type Badge = {
   promoYear?: number;
   isDemo: boolean;
 };
-export async function getBadge(userId: string, institutionId: string): Promise<Badge>;
+export async function getBadge(userId: string, institutionId: string): Promise<Badge>;   // IMPLÉMENTÉ (fonction SQL badges_for, un appel pour une liste)
 ```
 Règle de `getBadge` : `verified` si l'utilisateur a une affiliation `email_verified`, `sponsored` ou `manual_verified` à cet établissement, à sa maison mère (`parent_id`) ou à l'une de ses composantes ; `declared` s'il n'a qu'une affiliation `declared` ; sinon `candidate`.
 
@@ -77,8 +77,8 @@ Fournisseur : social · Consommateur : front
 | Composant | Propriétés | Où front l'affiche | Priorité |
 |---|---|---|---|
 | `<LoginButton />` | aucune | en-tête : « Se connecter », « Finir mon profil », ou le pseudo (lien vers `/profil`, où se trouve la déconnexion) · **implémenté** | P0 |
-| `<VerifiedBadge userId institutionId />` | `userId: string`, `institutionId: string` | partout où un auteur est affiché | P0 |
-| `<SocialLink institutionId />` | `institutionId: string` | fiche établissement : lien vers l'onglet Social, avec le nombre de questions | P0 |
+| `<VerifiedBadge userId institutionId />` | `userId: string`, `institutionId: string` | partout où un auteur est affiché · **implémenté** | P0 |
+| `<SocialLink institutionId />` | `institutionId: string` | fiche établissement : lien vers l'onglet Social, avec le nombre de questions · **implémenté** | P0 |
 | `<ReviewsSummary institutionId programId? />` | `programId?: string` | onglet École (et fiche formation) : moyenne des 4 critères et nombre d'avis ; rien sous 3 avis | P1 |
 | `<ReviewsList institutionId programId? limit? />` | `limit?: number` (5 par défaut) | onglet École : détail des avis | P1 |
 

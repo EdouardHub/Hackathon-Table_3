@@ -42,25 +42,48 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const userId = data?.claims?.sub;
   if (error || !userId) return null;
 
-  const { data: profil } = await supabase
-    .from("profiles")
-    .select("pseudo, birth_date")
-    .eq("id", userId)
-    .maybeSingle<{ pseudo: string; birth_date: string }>();
+  const [{ data: profil }, { data: lignesAffiliations }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("pseudo, birth_date")
+      .eq("id", userId)
+      .maybeSingle<{ pseudo: string; birth_date: string }>(),
+    supabase.from("affiliations").select("institution_id, program_id, verification_status").eq("user_id", userId),
+  ]);
 
   if (!profil) {
     return { id: userId, pseudo: null, profileComplete: false, isAdult: null, affiliations: [] };
   }
 
   const age = calculerAge(profil.birth_date);
+  const affiliations = ((lignesAffiliations ?? []) as {
+    institution_id: string; program_id: string | null; verification_status: VerificationStatus;
+  }[]).map((a) => ({ institutionId: a.institution_id, programId: a.program_id, status: a.verification_status }));
+
   return {
     id: userId,
     pseudo: profil.pseudo,
     profileComplete: true,
     isAdult: age === null ? null : age >= AGE_MAJORITE,
-    affiliations: [],
+    affiliations,
   };
 });
+
+const STATUTS_VERIFIES: VerificationStatus[] = ["email_verified", "sponsored", "manual_verified"];
+
+/** Nom de l'établissement où l'utilisateur connecté est vérifié (le premier), ou null. Pour sa page de profil. */
+export async function getOwnVerifiedInstitutionName(): Promise<string | null> {
+  const utilisateur = await getCurrentUser();
+  const affiliation = utilisateur?.affiliations.find((a) => STATUTS_VERIFIES.includes(a.status));
+  if (!affiliation) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("institutions")
+    .select("name, short_name")
+    .eq("id", affiliation.institutionId)
+    .maybeSingle<{ name: string; short_name: string | null }>();
+  return data ? (data.short_name ? `${data.short_name} (${data.name})` : data.name) : null;
+}
 
 /**
  * Adresse e-mail de l'utilisateur connecté, pour sa seule page de profil.

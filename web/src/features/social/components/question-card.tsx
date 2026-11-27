@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { DemoBadge } from "@/components/accueil/demo-badge";
+import type { Badge } from "../lib/badges";
+import type { Question, Reponse } from "../lib/questions";
+import { textesSocial } from "../textes";
+import { BadgeLabel } from "./badge-label";
+
+const textes = textesSocial.espace;
+
+const formatDate = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Paris",
+});
+
+export function dateCourte(iso: string): string {
+  return formatDate.format(new Date(iso));
+}
+
+/** Auteur, badge et date d'un message. */
+export function Signature({ pseudo, badge, date }: { pseudo: string; badge: Badge; date: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <span className="font-semibold text-foreground">{pseudo}</span>
+      <BadgeLabel badge={badge} />
+      <time dateTime={date} className="text-muted-foreground">
+        {dateCourte(date)}
+      </time>
+    </div>
+  );
+}
+
+/** Carte d'une question dans la liste de l'onglet Social. */
+export function QuestionCard({ question, badge, href }: { question: Question; badge: Badge; href: string }) {
+  return (
+    <li className="flex flex-col gap-3 rounded-2xl bg-muted p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        {question.programName && (
+          <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+            {question.programName}
+          </span>
+        )}
+        {question.isDemo && <DemoBadge />}
+      </div>
+      <Link
+        href={href}
+        className="rounded-sm text-lg font-semibold text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+      >
+        {question.body}
+      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Signature pseudo={question.authorPseudo} badge={badge} date={question.createdAt} />
+        <span className="text-sm font-medium text-muted-foreground">{textes.nombreReponses(question.answerCount)}</span>
+      </div>
+    </li>
+  );
+}
+
+/** Une réponse d'étudiant vérifié. */
+export function ReponseCard({ reponse, badge }: { reponse: Reponse; badge: Badge }) {
+  return (
+    <li className="flex flex-col gap-3 rounded-2xl border border-border p-5">
+      <Signature pseudo={reponse.authorPseudo} badge={badge} date={reponse.createdAt} />
+      <p className="text-base whitespace-pre-line">{reponse.body}</p>
+      {reponse.isDemo && <DemoBadge className="self-start" />}
+    </li>
+  );
+}

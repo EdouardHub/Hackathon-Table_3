@@ -1,0 +1,170 @@
+import "server-only";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+
+/** Nombre de questions et de réponses lisibles sans compte (D-EQ-05 : « quelques questions-réponses »). */
+export const QUESTIONS_SANS_COMPTE = 3;
+export const REPONSES_SANS_COMPTE = 1;
+
+export type EspaceEtablissement = {
+  id: string;
+  name: string;
+  shortName: string | null;
+  programCount: number;
+  /** Formations de l'établissement, pour rattacher une question et filtrer la liste. */
+  formations: { id: string; name: string }[];
+};
+
+export type Question = {
+  id: string;
+  institutionId: string;
+  programId: string | null;
+  programName: string | null;
+  authorId: string;
+  authorPseudo: string;
+  body: string;
+  answerCount: number;
+  isDemo: boolean;
+  createdAt: string;
+};
+
+export type Reponse = {
+  id: string;
+  authorId: string;
+  authorPseudo: string;
+  body: string;
+  isDemo: boolean;
+  createdAt: string;
+};
+
+/** Établissement de l'espace social (nom et nombre de formations pour les onglets de la fiche). */
+export async function getEspace(institutionId: string): Promise<EspaceEtablissement | null> {
+  if (!isSupabaseConfigured) return null;
+  const supabase = await createClient();
+  const [{ data: etablissement }, { data: formations, count }] = await Promise.all([
+    supabase
+      .from("institutions")
+      .select("id, name, short_name")
+      .eq("id", institutionId)
+      .maybeSingle<{ id: string; name: string; short_name: string | null }>(),
+    supabase
+      .from("programs")
+      .select("id, name", { count: "exact" })
+      .eq("institution_id", institutionId)
+      .order("name")
+      .limit(200),
+  ]);
+  if (!etablissement) return null;
+  return {
+    id: etablissement.id,
+    name: etablissement.name,
+    shortName: etablissement.short_name,
+    programCount: count ?? 0,
+    formations: (formations ?? []) as { id: string; name: string }[],
+  };
+}
+
+type LigneQuestion = {
+  id: string;
+  institution_id: string;
+  program_id: string | null;
+  author_id: string;
+  body: string;
+  is_demo: boolean;
+  created_at: string;
+  programs: { name: string } | null;
+  answers: { count: number }[];
+};
+
+const COLONNES_QUESTION =
+  "id, institution_id, program_id, author_id, body, is_demo, created_at, programs(name), answers(count)";
+
+/** Pseudos publics (vue public_profiles, jamais la date de naissance). */
+async function lirePseudos(ids: string[]): Promise<Map<string, string>> {
+  const pseudos = new Map<string, string>();
+  if (ids.length === 0) return pseudos;
+  const supabase = await createClient();
+  const { data } = await supabase.from("public_profiles").select("id, pseudo").in("id", [...new Set(ids)]);
+  for (const ligne of (data ?? []) as { id: string; pseudo: string }[]) pseudos.set(ligne.id, ligne.pseudo);
+  return pseudos;
+}
+
+function versQuestion(ligne: LigneQuestion, pseudos: Map<string, string>): Question {
+  return {
+    id: ligne.id,
+    institutionId: ligne.institution_id,
+    programId: ligne.program_id,
+    programName: ligne.programs?.name ?? null,
+    authorId: ligne.author_id,
+    authorPseudo: pseudos.get(ligne.author_id) ?? "?",
+    body: ligne.body,
+    answerCount: ligne.answers?.[0]?.count ?? 0,
+    isDemo: ligne.is_demo,
+    createdAt: ligne.created_at,
+  };
+}
+
+/** Questions d'un établissement, les plus récentes d'abord, avec le nombre total. */
+export async function listQuestions(
+  institutionId: string,
+  options: { programId?: string; limit?: number } = {},
+): Promise<{ questions: Question[]; total: number }> {
+  if (!isSupabaseConfigured) return { questions: [], total: 0 };
+  const supabase = await createClient();
+  let requete = supabase
+    .from("questions")
+    .select(COLONNES_QUESTION, { count: "exact" })
+    .eq("institution_id", institutionId)
+    .order("created_at", { ascending: false });
+  if (options.programId) requete = requete.eq("program_id", options.programId);
+  if (options.limit) requete = requete.limit(options.limit);
+
+  const { data, count } = await requete;
+  const lignes = (data ?? []) as unknown as LigneQuestion[];
+  const pseudos = await lirePseudos(lignes.map((l) => l.author_id));
+  return { questions: lignes.map((l) => versQuestion(l, pseudos)), total: count ?? lignes.length };
+}
+
+/** Nombre de questions d'un établissement (pour <SocialLink>). */
+export async function countQuestions(institutionId: string): Promise<number> {
+  if (!isSupabaseConfigured) return 0;
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("questions")
+    .select("id", { count: "exact", head: true })
+    .eq("institution_id", institutionId);
+  return count ?? 0;
+}
+
+/** Une question et ses réponses (les plus anciennes d'abord), ou null. */
+export async function getQuestion(questionId: string): Promise<{ question: Question; reponses: Reponse[] } | null> {
+  if (!isSupabaseConfigured || !/^[0-9a-f-]{36}$/i.test(questionId)) return null;
+  const supabase = await createClient();
+  const [{ data: ligne }, { data: lignesReponses }] = await Promise.all([
+    supabase.from("questions").select(COLONNES_QUESTION).eq("id", questionId).maybeSingle(),
+    supabase
+      .from("answers")
+      .select("id, author_id, body, is_demo, created_at")
+      .eq("question_id", questionId)
+      .order("created_at", { ascending: true }),
+  ]);
+  if (!ligne) return null;
+
+  const question = ligne as unknown as LigneQuestion;
+  const reponsesBrutes = (lignesReponses ?? []) as {
+    id: string; author_id: string; body: string; is_demo: boolean; created_at: string;
+  }[];
+  const pseudos = await lirePseudos([question.author_id, ...reponsesBrutes.map((r) => r.author_id)]);
+
+  return {
+    question: versQuestion(question, pseudos),
+    reponses: reponsesBrutes.map((r) => ({
+      id: r.id,
+      authorId: r.author_id,
+      authorPseudo: pseudos.get(r.author_id) ?? "?",
+      body: r.body,
+      isDemo: r.is_demo,
+      createdAt: r.created_at,
+    })),
+  };
+}
