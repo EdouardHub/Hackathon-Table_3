@@ -1,4 +1,16 @@
-import type { Track } from "../questionnaire";
+import type { RecoRequest } from "../types";
+
+/**
+ * Formations proposées au profil (C2 v1.2, Q-DAT-07) : post-bac (Parcoursup et ONISEP, sans
+ * spécialisation après un bac + 5) ; master (Mon Master, entrée en M1) ; après un bac + 5
+ * (`entry_level` ≥ 4 : MSc, mastères spécialisés, ingénieurs spécialisés ; plus aucun M1).
+ */
+export type ProgramScope = "post_bac" | "master" | "post_master";
+
+export function scopeFor(request: RecoRequest): ProgramScope {
+  if (request.track === "post_bac") return "post_bac";
+  return request.profile.currentLevel === "bac_plus_5" ? "post_master" : "master";
+}
 
 /** Une formation candidate, avec les champs de C1 et C2 utiles au score et à l'affichage. */
 export interface Candidate {
@@ -24,7 +36,7 @@ export interface Candidate {
 }
 
 export interface CandidateQuery {
-  track: Track;
+  scope: ProgramScope;
   /** Mots-clés cherchés dans l'intitulé et la description ; vide = sans filtre de contenu */
   keywords: readonly string[];
   /** Intitulés exacts à lire (tous les établissements des formations affichées) */
@@ -43,7 +55,7 @@ export interface TagLink {
 }
 
 export interface TagLinkQuery {
-  track: Track;
+  scope: ProgramScope;
   tagIds: readonly string[];
 }
 

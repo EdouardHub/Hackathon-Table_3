@@ -1,7 +1,7 @@
 import { rankResults, weightsForFormat } from "../scoring";
 import { recoTextes } from "../textes";
 import type { RecoRequest, RecoResponse, RecoResult, Relaxation, Weights } from "../types";
-import type { Candidate, ProgramOutcome, ProgramRepository } from "./candidates";
+import { scopeFor, type Candidate, type ProgramOutcome, type ProgramRepository, type ProgramScope } from "./candidates";
 import { buildExplanation } from "./explain";
 import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
@@ -90,21 +90,21 @@ function rankAndGroup(scored: readonly Scored[], weights: Weights): RecoResult[]
  */
 async function findProfileCandidates(
   repository: ProgramRepository,
-  track: RecoRequest["track"],
+  scope: ProgramScope,
   profile: readonly ProfileTag[],
   keywords: readonly string[],
 ): Promise<Candidate[]> {
   const [byKeywords, links] = await Promise.all([
-    keywords.length > 0 ? repository.findCandidates({ track, keywords, limit: CANDIDATE_LIMIT }) : Promise.resolve([]),
+    keywords.length > 0 ? repository.findCandidates({ scope, keywords, limit: CANDIDATE_LIMIT }) : Promise.resolve([]),
     // Les étiquettes enrichissent la liste ; si leur lecture échoue, les mots-clés suffisent.
-    repository.findTagLinks({ track, tagIds: retrievalTags(profile) }).catch((error: unknown) => {
+    repository.findTagLinks({ scope, tagIds: retrievalTags(profile) }).catch((error: unknown) => {
       console.error("[reco] lecture des étiquettes impossible, mots-clés seuls :", error instanceof Error ? error.message : error);
       return [];
     }),
   ]);
   const known = new Set(byKeywords.map((candidate) => candidate.id));
   const ids = topTaggedPrograms(links, profile, TAG_CANDIDATE_LIMIT).filter((id) => !known.has(id));
-  const byTags = ids.length > 0 ? await repository.findCandidates({ track, keywords: [], ids, limit: ids.length }) : [];
+  const byTags = ids.length > 0 ? await repository.findCandidates({ scope, keywords: [], ids, limit: ids.length }) : [];
   return [...byKeywords, ...byTags];
 }
 
@@ -131,10 +131,11 @@ export async function recommend(
   const weights: Weights = { ...weightsForFormat(request.profile.format), ...request.weights };
   const relaxations: Relaxation[] = [];
   const keywords = keywordsForTags(profile.map((tag) => tag.id));
+  const scope = scopeFor(request);
 
   // L'insertion ne concerne que les masters : pas de lecture pour le parcours post-bac.
   const [candidates, outcomes] = await Promise.all([
-    findProfileCandidates(repository, request.track, profile, keywords),
+    findProfileCandidates(repository, scope, profile, keywords),
     request.track === "master" ? repository.findOutcomes() : Promise.resolve(new Map<string, ProgramOutcome>()),
   ]);
   const annexes: Annexes = { outcomes };
@@ -144,14 +145,17 @@ export async function recommend(
 
   if (groups.length < MIN_RESULTS) {
     const known = new Set(scored.map(({ candidate }) => candidate.id));
-    const extraCandidates = (await repository.findCandidates({ track: request.track, keywords: [], limit: RELAXATION_LIMIT }))
+    const extraCandidates = (await repository.findCandidates({ scope, keywords: [], limit: RELAXATION_LIMIT }))
       .filter((candidate) => !known.has(candidate.id));
     scored = [...scored, ...scoreAll(extraCandidates, profile, request, annexes)];
     groups = rankAndGroup(scored, weights);
-    if (groups.length === 0 && request.track === "master") {
+    if (groups.length === 0 && scope === "post_master") {
+      relaxations.push({ criterion: "domain", message: messages.specialisationsIndisponibles });
+    } else if (groups.length === 0 && scope === "master") {
       relaxations.push({ criterion: "domain", message: messages.masterIndisponible });
     } else if (extraCandidates.length > 0) {
-      relaxations.push({ criterion: "domain", message: profile.length === 0 ? messages.sansInterets : messages.peuDeResultats });
+      const message = scope === "post_master" ? messages.peuDeSpecialisations : profile.length === 0 ? messages.sansInterets : messages.peuDeResultats;
+      relaxations.push({ criterion: "domain", message });
     }
   }
 
@@ -160,7 +164,7 @@ export async function recommend(
   const shownNames = groups.slice(0, MAX_RESULTS).map((group) => group.summary.programName);
   if (shownNames.length > 0) {
     const known = new Set(scored.map(({ candidate }) => candidate.id));
-    const sameNames = (await repository.findCandidates({ track: request.track, keywords: [], names: shownNames, limit: LOCATION_LIMIT }))
+    const sameNames = (await repository.findCandidates({ scope, keywords: [], names: shownNames, limit: LOCATION_LIMIT }))
       .filter((candidate) => !known.has(candidate.id));
     scored = [...scored, ...scoreAll(sameNames, profile, request, annexes)];
     groups = rankAndGroup(scored, weights);

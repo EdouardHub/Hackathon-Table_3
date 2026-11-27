@@ -151,6 +151,10 @@ export const recoTextes = {
     sansInterets: "Tu n'as indiqué ni matière, ni domaine, ni métier : le classement ne tient compte que de tes préférences.",
     peuDeResultats: "Peu de formations correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
     masterIndisponible: "Les formations de master ne sont pas encore chargées (Mon Master arrive bientôt).",
+    specialisationsIndisponibles:
+      "Tu as déjà un bac + 5 : on te propose des spécialisations (MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Aucune n'est disponible pour l'instant.",
+    peuDeSpecialisations:
+      "Tu as déjà un bac + 5 : on te propose des spécialisations (MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Peu correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
   },
   /** Composant `<SimilarFormations>` de la fiche établissement (T-REC-18) */
   formationsProches: {
