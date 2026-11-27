@@ -1,6 +1,6 @@
-# Hackathon-Table_3 · réseau social d'orientation étudiante
+# VVSUP · réseau social d'orientation étudiante
 
-*Nom du projet à venir. README tenu par le rôle front (Milyan).*
+*« VVSUP » est un nom provisoire. README tenu par le rôle front (Milyan).*
 
 Choisir ses études, c'est aujourd'hui lire des sites qui cherchent à vendre leur établissement. Notre application rassemble au même endroit les informations sur les formations et met les futurs étudiants en relation directe avec des étudiants actuels vérifiés. Un élève décrit ce qu'il aime et ce qu'il vise, il reçoit des formations réelles qui y correspondent, puis il pose ses questions à ceux qui y sont déjà.
 
@@ -15,7 +15,29 @@ Choisir ses études, c'est aujourd'hui lire des sites qui cherchent à vendre le
 | Interface et intégration | Milyan (@Milyanvk) |
 
 ## Stack
-Next.js (TypeScript, Tailwind) · Supabase (Postgres, Auth, Realtime, pgvector) · API Claude · Vercel · Python pour le pipeline de données. Détails : [docs/commun/01-ARCHITECTURE.md](docs/commun/01-ARCHITECTURE.md).
+Next.js 16 (App Router, TypeScript, Tailwind 4, shadcn/ui) · Supabase (Postgres, Auth, Realtime, pgvector) · LLM Qwen du SSP Cloud de l'ENSAI (D-REC-01) · Python pour le pipeline de données. L'application tourne **en local**, sans déploiement (D-FRT-02). Détails : [docs/commun/01-ARCHITECTURE.md](docs/commun/01-ARCHITECTURE.md).
+
+## Lancer l'application en local
+```bash
+cd web
+npm install
+cp .env.example .env.local   # puis remplir : clés Supabase (Project Settings > API) et LLM du SSP Cloud
+npm run dev                  # http://localhost:3000
+```
+Sans clés Supabase, l'application s'affiche quand même, sur des données de démonstration marquées « Exemple ».
+Avant chaque push : `npm run lint && npm run typecheck && npm run build` (c'est ce que vérifie la CI).
+Schéma de la base : migrations dans [supabase/migrations/](supabase/migrations/), appliquées sur le projet Supabase « dev ».
+
+## Pages
+| Page | Rôle | Contenu |
+|---|---|---|
+| `/` | front | Accueil « recherche d'abord » : niveau, recherche, stories, domaines, questions, parcours |
+| `/recherche` | front | Formations et établissements, filtres par niveau et par domaine |
+| `/etablissements/[id]` | front | Fiche : onglets École (avis), Formations, Social |
+| `/orientation`, `/resultats` | reco | Questionnaire et formations recommandées (résultats réservés aux comptes) |
+| `/connexion`, `/profil`, `/social/[id]` | social | Compte, vérification, FAQ, questions-réponses, canal |
+
+Liste complète des URL et de leurs paramètres : contrat C9 dans [docs/commun/02-CONTRATS.md](docs/commun/02-CONTRATS.md). Règles de design communes : [web/DESIGN.md](web/DESIGN.md).
 
 ## Démarrage pour un membre de l'équipe (5 min)
 1. Installer [Claude Code](https://claude.com/claude-code) et `gh` (`brew install gh` ou `winget install GitHub.cli`), puis `gh auth login`.

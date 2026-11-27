@@ -146,6 +146,20 @@ export const fr = {
     },
     demo: "Résultats tirés des données de démonstration : l’échantillon réel de data arrive bientôt.",
   },
+  erreurs: {
+    introuvable: {
+      titre: "Page introuvable",
+      texte: "Cette adresse ne mène à aucune page. Elle a peut-être changé, ou le lien contient une faute.",
+      accueil: "Retour à l’accueil",
+      recherche: "Chercher une formation",
+    },
+    inattendue: {
+      titre: "Cette page n’a pas pu s’afficher",
+      texte: "Un problème est survenu pendant le chargement. Réessaie ; si ça recommence, reviens à l’accueil.",
+      reessayer: "Réessayer",
+      accueil: "Retour à l’accueil",
+    },
+  },
   pied: {
     projet: "Projet réalisé pendant le hackathon de l’ENSAI, novembre 2026.",
   },
