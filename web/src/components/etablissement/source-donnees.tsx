@@ -1,22 +1,64 @@
-import { formaterDate } from "@/lib/data/libelles";
+import { sourcesAffichees, type SourceAffichee } from "@/lib/data/sources";
 import { t } from "@/lib/textes";
+import { cn } from "@/lib/utils";
 
-/** Source et licence des données affichées (obligatoire pour toute donnée importée). */
-export function SourceDonnees({ lignes }: { lignes: { source: string; license: string; importedAt: string; isDemo: boolean }[] }) {
-  const uniques = new Map(lignes.map((l) => [`${l.source}|${l.license}`, l]));
-  if (uniques.size === 0) return null;
+type Ligne = { source: string; license: string; isDemo: boolean };
+
+const lien =
+  "underline underline-offset-2 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+function Source({ source }: { source: SourceAffichee }) {
+  return (
+    <>
+      {source.url ? (
+        <a href={source.url} target="_blank" rel="noopener noreferrer" className={lien}>
+          {source.nom}
+        </a>
+      ) : (
+        source.nom
+      )}{" "}
+      (
+      {source.urlLicence ? (
+        <a href={source.urlLicence} target="_blank" rel="noopener noreferrer" className={lien}>
+          {`licence ${source.licence}`}
+        </a>
+      ) : (
+        `licence ${source.licence}`
+      )}
+      )
+    </>
+  );
+}
+
+/**
+ * Attribution des données affichées (obligatoire : ODbL pour l'Onisep,
+ * Licence Ouverte pour Parcoursup et le ministère). Une seule ligne, sans doublon.
+ */
+export function SourceDonnees({ lignes, className }: { lignes: Ligne[]; className?: string }) {
+  const reelles = lignes.filter((l) => !(l.isDemo && l.source === "demo"));
+  const demo = reelles.length < lignes.length;
+
+  const parNom = new Map<string, SourceAffichee>();
+  for (const l of reelles) for (const s of sourcesAffichees(l.source, l.license)) parNom.set(s.nom, s);
+  const sources = [...parNom.values()];
+
+  if (sources.length === 0 && !demo) return null;
 
   return (
-    <p className="text-sm leading-relaxed text-muted-foreground">
-      {t.fiche.sources}{" "}
-      {[...uniques.values()]
-        .map((l) =>
-          l.isDemo && l.source === "demo"
-            ? t.demo.titre
-            : `${l.source} (${l.license}, ${t.fiche.importe} ${formaterDate(l.importedAt)})`,
-        )
-        .join(" ; ")}
-      .
+    <p className={cn("text-sm leading-relaxed text-muted-foreground", className)}>
+      {sources.length > 0 && (
+        <>
+          {sources.length > 1 ? t.fiche.sourcesPluriel : t.fiche.source}{" "}
+          {sources.map((s, i) => (
+            <span key={s.nom}>
+              {i > 0 && " ; "}
+              <Source source={s} />
+            </span>
+          ))}
+          .{" "}
+        </>
+      )}
+      {demo && t.demo.titre + "."}
     </p>
   );
 }

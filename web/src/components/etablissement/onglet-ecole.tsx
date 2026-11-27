@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AvisMaquette } from "./avis-maquette";
-import { SourceDonnees } from "./source-donnees";
 import { LIBELLE_PLATEFORME, LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT } from "@/lib/data/libelles";
 import type { FicheEtablissement } from "@/lib/data/types";
 import { routes } from "@/lib/routes";
@@ -66,7 +65,6 @@ export function OngletEcole({ fiche }: { fiche: FicheEtablissement }) {
           </section>
         )}
 
-        <SourceDonnees lignes={[e]} />
       </aside>
     </div>
   );

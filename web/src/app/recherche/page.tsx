@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoBadge } from "@/components/accueil/demo-badge";
+import { SourceDonnees } from "@/components/etablissement/source-donnees";
 import { BarreRecherche, FiltresRecherche, urlRecherche } from "@/components/recherche/filtres";
 import { CarteEtablissementResultat, CarteFormationResultat, EtatVide } from "@/components/recherche/resultats";
 import { rechercher, type CriteresRecherche } from "@/lib/data/recherche";
@@ -112,7 +113,14 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         )}
       </div>
 
-      {isDemo && <p className="mt-8 text-sm text-muted-foreground">{textes.demo}</p>}
+      {isDemo ? (
+        <p className="mt-8 text-sm text-muted-foreground">{textes.demo}</p>
+      ) : (
+        <SourceDonnees
+          lignes={vueEtablissements ? etablissements : formations.flatMap((f) => [f, f.etablissement])}
+          className="mt-8"
+        />
+      )}
     </div>
   );
 }
