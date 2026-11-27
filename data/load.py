@@ -4,7 +4,9 @@ La chaîne de connexion est lue dans data/.env (ignoré par Git) :
     DATABASE_URL=postgresql://postgres.<ref>:<mot de passe>@aws-0-eu-west-3.pooler.supabase.com:5432/postgres
 À prendre dans Supabase → bouton « Connect » → « Session pooler ».
 
-Lancer depuis la racine du dépôt :  uv run --project data data/load.py
+Lancer depuis la racine du dépôt :
+    uv run --project data data/load.py                          # échantillon (supabase/seed/)
+    uv run --project data data/load.py data/cache/referentiel   # France entière
 """
 
 from __future__ import annotations
@@ -41,8 +43,8 @@ def lire_env() -> str:
     return url
 
 
-def charger(cur: psycopg.Cursor, table: str, cles: list[str]) -> int:
-    chemin = SEED / f"{table}.csv"
+def charger(cur: psycopg.Cursor, dossier: Path, table: str, cles: list[str]) -> int:
+    chemin = dossier / f"{table}.csv"
     colonnes = chemin.read_text(encoding="utf-8").splitlines()[0].split(",")
     tmp = sql.Identifier(f"tmp_{table}")
     cible = sql.Identifier("public", table)
@@ -73,9 +75,13 @@ def charger(cur: psycopg.Cursor, table: str, cles: list[str]) -> int:
 
 
 def main() -> None:
+    dossier = (RACINE / sys.argv[1]).resolve() if len(sys.argv) > 1 else SEED
+    if not (dossier / "institutions.csv").exists():
+        sys.exit(f"Pas de CSV dans {dossier} : lance d'abord data/echantillon.py ou data/referentiel.py.")
+    print(f"Chargement de {dossier.relative_to(RACINE)}/")
     with psycopg.connect(lire_env()) as conn, conn.cursor() as cur:
         for table, cles in TABLES:
-            print(f"{table} : {charger(cur, table, cles)} lignes")
+            print(f"{table} : {charger(cur, dossier, table, cles)} lignes")
         conn.commit()
     print("Chargement terminé.")
 
