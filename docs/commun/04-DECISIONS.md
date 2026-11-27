@@ -164,3 +164,8 @@ La formation précédente et les questions factuelles se remplissent **dans « M
 **Complément (28/11 06h)** : la filière Parcoursup (`parcoursup_track`), pour que social reconnaisse les L.AS, les IFSI et le travail social sans deviner par l'intitulé.
 **Complément (28/11 05h30)** : la même migration ajoute l'internat des prépas (candidats et admis en internat), le recrutement (même académie, même lycée, boursiers) et la part de filles, pour la fiche prépa de la proposition « résultats utiles » ; même source, même ligne.
 **Impact** : reco (T-REC-28), front (peut afficher « X % de mentions Très bien parmi les admis », « 63 internes sur 144 admis »). Social : aucun.
+
+### D-FRT-07 · 28/11 1h · Milyan (front, garde de `main`)
+**Décision** : produit d'abord. On construit une application qui marche pour n'importe quel élève, établissement ou formation du catalogue, et pas un parcours préparé pour le jury. Une fonctionnalité est finie quand elle marche sur les vraies données et dans les cas courants (aucun résultat, aucun avis, visiteur sans compte, téléphone). La vidéo du pitch est tournée sur ce produit ; son scénario devient une annexe (`docs/equipe/front/scenario-demo.md`). `00-VISION.md` est mis à jour en ce sens.
+**Pourquoi** : choix de Milyan. Tout optimiser pour un seul parcours (le master de Rennes, Léa et Hugo) donne une application qui casse dès qu'on sort du script, et ce qu'on montre au jury doit être le vrai produit.
+**Impact** : tous. Le contenu de démonstration reste utile pour que les espaces ne soient pas vides, toujours marqué « Exemple ». Planning (J3, J4) à ajuster par Nassim : la répétition et le tournage restent, mais les dernières heures servent d'abord à fiabiliser les pages sur tout le catalogue.
