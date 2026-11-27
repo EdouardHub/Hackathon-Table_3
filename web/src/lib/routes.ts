@@ -20,7 +20,14 @@ export const routes = {
   resultats: "/resultats",
 
   /** Recherche (front). Tous les paramètres sont facultatifs ; une valeur inconnue est ignorée. */
-  recherche: (params: { q?: string; type?: "formation" | "ecole" | "ville"; domaine?: string; niveau?: Niveau }) => {
+  recherche: (params: {
+    q?: string;
+    type?: "formation" | "ecole" | "ville";
+    domaine?: string;
+    niveau?: Niveau;
+    /** pertinence (défaut, absent de l'URL) | selectives | accessibles | nom */
+    tri?: string;
+  }) => {
     const query = new URLSearchParams();
     for (const [cle, valeur] of Object.entries(params)) {
       if (valeur) query.set(cle, valeur);
