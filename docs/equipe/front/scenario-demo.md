@@ -8,7 +8,7 @@
 ## Déroulé
 | Temps | Écran et action | Commentaire en direct (à adapter) | Rôle |
 |---|---|---|---|
-| 0:00–0:20 | **Accueil**. On montre la barre de recherche et son exemple animé, les stories, les questions. | « Choisir ses études aujourd'hui, c'est lire des plaquettes écrites par les écoles elles-mêmes. VVSUP fait l'inverse : des infos officielles, et des étudiants vérifiés qui répondent. » | front |
+| 0:00–0:20 | **Accueil**. On montre la barre de recherche et son exemple animé, les stories, les questions. | « Choisir ses études aujourd'hui, c'est lire des plaquettes écrites par les écoles elles-mêmes. What'Sup fait l'inverse : des infos officielles, et des étudiants vérifiés qui répondent. » | front |
 | 0:20–0:50 | **Questionnaire** : niveau Lycée, clic sur « Je ne sais pas quoi chercher », réponses rapides, phrase de projet : « J'aime les maths et je voudrais travailler dans la data ». | « Léa ne sait pas quoi chercher. Elle répond à quelques questions, avec ses mots. » | reco |
 | 0:50–1:20 | **Résultats** : formations réelles classées, explication et source sous chacune ; Léa augmente le critère « proche de chez moi » et l'ordre change. | « Le modèle explique pourquoi chaque formation lui correspond, mais il n'invente rien : chaque chiffre vient d'une source publique, affichée. » | reco, data |
 | 1:20–1:50 | **Fiche établissement** de la 1re formation : onglet École (avis sur 4 critères, « selon N étudiants vérifiés »), puis onglet Formations. | « Les avis viennent uniquement d'étudiants vérifiés par l'adresse e-mail de leur école. Pas de note inventée, pas d'avis acheté. » | front, social |
@@ -39,6 +39,6 @@
 | Données réelles incomplètes (data) | Rester sur 1 établissement et ses formations, sans chiffres manquants à l'écran |
 
 ## À décider au point de 18h
-1. Le nom à prononcer et à afficher (« VVSUP » est provisoire).
+1. ~~Le nom~~ : « What'Sup » (D-EQ-06).
 2. Qui joue Hugo dans la 2e fenêtre au tournage.
 3. L'établissement de la démo, celui de la fiche : un établissement réel de l'échantillon de data, à choisir avec data et reco.

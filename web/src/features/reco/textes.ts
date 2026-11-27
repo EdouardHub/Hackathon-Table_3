@@ -17,6 +17,10 @@ export const recoTextes = {
       "Pour voir tes formations, tu vas te connecter avec un lien envoyé par e-mail. Tes réponses sont gardées.",
     plusieursChoix: "Plusieurs choix possibles.",
     jusquA: (max: number) => `Jusqu'à ${max} choix.`,
+    lectureFormation: "Lecture de ta formation…",
+    suggere: "suggéré",
+    suggestionsDapres: (formation: string) =>
+      `En tête de liste : nos suggestions d'après « ${formation} ». Coche celles qui te correspondent.`,
     provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
   },
   questions: {
@@ -132,6 +136,10 @@ export const recoTextes = {
     intituleViseBacs: (bacs: string) => `Son intitulé vise les ${bacs} : moins accessible pour toi.`,
     bacs: { general: "bacs généraux", technological: "bacs technologiques", vocational: "bacs professionnels" },
     ou: " ou ",
+    emploiSalarie: (valeur: string) => `${valeur} % en emploi salarié en France 18 mois après le diplôme`,
+    dontStable: (valeur: string) => `, dont ${valeur} % en emploi stable`,
+    toutesParcours: " (chiffre de la mention, tous parcours)",
+    promotion: (annee: number) => `, promotion ${annee}`,
     public: "Établissement public.",
     prive: "Établissement privé.",
     secteurPublic: "public",
@@ -144,6 +152,32 @@ export const recoTextes = {
     peuDeResultats: "Peu de formations correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
     masterIndisponible: "Les formations de master ne sont pas encore chargées (Mon Master arrive bientôt).",
   },
+  /** Composant `<SimilarFormations>` de la fiche établissement (T-REC-18) */
+  formationsProches: {
+    titre: "Formations proches dans d'autres établissements",
+    intro: (formation: string, niveau: string | null) =>
+      `Elles partagent des domaines ONISEP avec « ${formation} »${niveau ? `, au même niveau (${niveau})` : ""}.`,
+    memeFormation: "Même formation",
+    enCommun: (sujets: string) => `En commun : ${sujets}`,
+    autresEtablissements: (nombre: number) =>
+      nombre === 1 ? "Aussi dans 1 autre établissement" : `Aussi dans ${nombre} autres établissements`,
+    chargement: "Recherche des formations proches…",
+  },
+  /** Synthèse des avis vérifiés (C8) sur chaque résultat (T-REC-16) : affichage seulement */
+  avis: {
+    surFormation: (nombre: number) => `Ressenti de ${nombre} étudiants vérifiés sur cette formation`,
+    surEtablissement: (nombre: number) => `Ressenti de ${nombre} étudiants vérifiés sur l'établissement`,
+    /** Mêmes libellés que l'onglet École de la fiche (C8) */
+    criteres: {
+      atmosphere: "Ambiance et entraide",
+      teaching: "Pédagogie et disponibilité des profs",
+      support: "Accompagnement et administration",
+      campus: "Organisation et cadre de vie",
+    },
+    surCinq: "/ 5",
+    horsClassement: "Notes de 1 à 5, sans effet sur le classement.",
+    lire: "Lire les avis",
+  },
   champs: {
     access_rate: "Taux d'accès",
     sector: "Statut",
@@ -151,5 +185,6 @@ export const recoTextes = {
     apprenticeship: "Alternance",
     admission_platform: "Admission",
     onisep_tags: "Domaines (ONISEP)",
+    employment_rate: "Insertion",
   } as Record<string, string>,
 } as const;

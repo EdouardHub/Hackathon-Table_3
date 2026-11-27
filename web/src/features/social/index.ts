@@ -10,3 +10,5 @@ export type { Badge } from "./lib/badges";
 export { LoginButton } from "./components/login-button";
 export { VerifiedBadge } from "./components/verified-badge";
 export { SocialLink } from "./components/social-link";
+export { ReviewsSummary } from "./components/reviews-summary";
+export { ReviewsList } from "./components/reviews-list";

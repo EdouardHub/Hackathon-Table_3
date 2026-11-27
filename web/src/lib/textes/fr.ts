@@ -4,15 +4,18 @@
  */
 export const fr = {
   site: {
-    // Nom provisoire : le nom définitif est une question d'équipe ouverte.
-    nom: "VVSUP",
+    // Nom de l'application (décision d'équipe D-EQ-06).
+    nom: "What'Sup",
     description:
       "Cherche ta prochaine formation, puis pose tes questions à des étudiants vérifiés qui y sont.",
   },
   entete: {
     seConnecter: "Se connecter",
     chercher: "Chercher une formation",
-    accueil: "VVSUP, accueil",
+    accueil: "What'Sup, accueil",
+  },
+  navigation: {
+    retour: "Retour",
   },
   demo: {
     badge: "Exemple",
@@ -22,8 +25,8 @@ export const fr = {
     titre: "Crée ton compte pour continuer",
     description:
       "Les échanges avec les étudiants sont réservés aux membres. C’est gratuit, et ton compte sert aussi à enregistrer ton questionnaire.",
-    creer: "Chercher une formation",
-    dejaInscrit: "J’ai déjà un compte",
+    seConnecter: "Se connecter",
+    premiereFois: "Première connexion ? Le lien reçu par e-mail crée ton compte.",
     verrou: "Réservé aux membres",
   },
   accueil: {
@@ -85,6 +88,13 @@ export const fr = {
       titre: "Établissement introuvable",
       texte: "Cet établissement n’existe pas ou n’est plus référencé. Cherche-le par son nom depuis l’accueil.",
       bouton: "Retour à l’accueil",
+    },
+    medias: {
+      logoDe: (nom: string) => `Logo de ${nom}`,
+      photoDe: (nom: string) => `Photo de ${nom}`,
+      creditLogo: "Logo :",
+      creditPhoto: "Photo :",
+      marque: "marque déposée",
     },
     onglets: { label: "Sections de la fiche", ecole: "École", formations: "Formations", social: "Social" },
     ecole: {
@@ -153,10 +163,22 @@ export const fr = {
     titreVide: "Toutes les formations",
     champ: "Chercher une formation, une école ou une ville",
     bouton: "Rechercher",
-    niveau: "Niveau",
+    niveau: "Niveau actuel",
     tousNiveaux: "Tous",
     domaine: "Domaine",
     tousDomaines: "Tous",
+    tris: {
+      label: "Trier par",
+      noms: { pertinence: "Pertinence", selectives: "Plus sélectives", accessibles: "Plus accessibles", nom: "Nom (A à Z)" },
+      explicationPertinence: (q: string) =>
+        `D’abord les résultats où « ${q} » est un sigle ou un mot entier (établissement, puis intitulé), ensuite ceux où c’est un début de mot.`,
+      explicationSansMot: "Sans mot-clé, les résultats sont classés par ordre alphabétique.",
+      explications: {
+        selectives: "Du taux d’accès le plus bas au plus haut (Parcoursup, Mon Master). Les formations sans taux connu sont à la fin.",
+        accessibles: "Du taux d’accès le plus haut au plus bas (Parcoursup, Mon Master). Les formations sans taux connu sont à la fin.",
+        nom: "Par ordre alphabétique de l’intitulé.",
+      },
+    },
     domaineBientot: "Le filtre par domaine arrive avec la classification des formations.",
     vues: { label: "Type de résultats", formations: "Formations", etablissements: "Établissements" },
     compteFormations: (n: number) => (n <= 1 ? `${n} formation` : `${n.toLocaleString("fr-FR")} formations`),
@@ -164,6 +186,7 @@ export const fr = {
     formationsCorrespondantes: (n: number) =>
       n === 0 ? "Aucune formation ne correspond aux filtres" : n === 1 ? "1 formation correspond" : `${n.toLocaleString("fr-FR")} formations correspondent`,
     voirFiche: "Voir la fiche",
+    elargie: (mots: string[]) => `Recherche élargie à : ${mots.join(", ")}.`,
     premiers: (n: number) => `${n} premiers affichés, précise ta recherche pour affiner`,
     vide: {
       titre: "Aucun résultat",

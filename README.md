@@ -1,6 +1,6 @@
-# VVSUP · réseau social d'orientation étudiante
+# What'Sup · réseau social d'orientation étudiante
 
-*« VVSUP » est un nom provisoire. README tenu par le rôle front (Milyan).*
+*README tenu par le rôle front (Milyan). Nom choisi par l'équipe le 27/11 (D-EQ-06).*
 
 Choisir ses études, c'est aujourd'hui lire des sites qui cherchent à vendre leur établissement. Notre application rassemble au même endroit les informations sur les formations et met les futurs étudiants en relation directe avec des étudiants actuels vérifiés. Un élève décrit ce qu'il aime et ce qu'il vise, il reçoit des formations réelles qui y correspondent, puis il pose ses questions à ceux qui y sont déjà.
 

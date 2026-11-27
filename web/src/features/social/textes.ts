@@ -10,6 +10,17 @@ export const textesSocial = {
   },
   connexion: {
     titre: "Se connecter",
+    titreLien: "Recevoir un lien par e-mail",
+    ou: "ou",
+    premiereFoisBouton: "Première connexion ou mot de passe oublié",
+    panneau: {
+      titre: "Des réponses d’étudiants qui y sont vraiment",
+      points: [
+        { titre: "Étudiants vérifiés", texte: "Leur badge vient de l’adresse e-mail de leur établissement." },
+        { titre: "Tes questions, leurs réponses", texte: "Pose une question sur une formation et suis les échanges." },
+        { titre: "Un pseudo, rien de privé", texte: "Ton adresse et ta date de naissance ne sont jamais montrées." },
+      ],
+    },
     intro: "Connecte-toi avec ton adresse e-mail et ton mot de passe.",
     introLien:
       "On t’envoie un lien de connexion par e-mail. C’est ainsi qu’on crée ton compte, qu’on vérifie ton adresse étudiante et qu’on récupère un mot de passe oublié.",
@@ -86,6 +97,25 @@ export const textesSocial = {
     verificationEnCours: "Vérification…",
     verificationAucune:
       "Toujours aucun établissement pour ce domaine. Connecte-toi avec ton adresse étudiante, ou attends que ton établissement soit ajouté.",
+    avatarTitre: "Avatar et photo",
+    avatarEnregistrer: "Enregistrer mon avatar",
+    avatarEnCours: "Enregistrement…",
+    avatarEnregistre: "Avatar enregistré.",
+    avatarErreur: "L’avatar n’a pas pu être enregistré. Réessaie dans un instant.",
+    photoTitre: "Photo",
+    photoAide: "JPEG, PNG ou WebP, 2 Mo au maximum. Elle remplace ta couleur et ton icône partout où ton pseudo s’affiche.",
+    photoActuelle: "Ta photo actuelle",
+    photoChoisir: "Choisir une photo",
+    photoChanger: "Changer de photo",
+    photoEnvoi: "Envoi de la photo…",
+    photoRetirer: "Retirer ma photo",
+    photoEnregistree: "Photo enregistrée.",
+    photoRetiree: "Photo retirée.",
+    photoReservee:
+      "La photo est réservée aux étudiants vérifiés majeurs. Ta couleur et ton icône s’affichent à la place.",
+    photoErreurType: "Choisis une image JPEG, PNG ou WebP.",
+    photoErreurTaille: "Ta photo dépasse 2 Mo. Choisis-en une plus légère.",
+    photoErreurEnvoi: "La photo n’a pas pu être envoyée. Réessaie dans un instant.",
   },
   badge: {
     verifie: "Étudiant vérifié",
@@ -111,6 +141,48 @@ export const textesSocial = {
     lienFiche: "Retour à la fiche",
     parlerAuxEtudiants: "Parler aux étudiants",
     questionsSr: (n: number) => ` ${n > 1 ? "questions" : "question"}`,
+  },
+  avis: {
+    criteres: [
+      { id: "atmosphere", nom: "Ambiance et entraide", description: "Esprit de promo, intégration, vie associative." },
+      { id: "teaching", nom: "Pédagogie et disponibilité des profs", description: "Clarté des cours, profs accessibles, projets concrets." },
+      { id: "support", nom: "Accompagnement et administration", description: "Scolarité réactive, suivi, aide pour les stages." },
+      { id: "campus", nom: "Organisation et cadre de vie", description: "Emplois du temps, locaux, accès, restauration." },
+    ],
+    selon: (n: number) => `Selon ${n} étudiants vérifiés`,
+    insuffisant: (n: number) =>
+      n === 0
+        ? "Pas encore d’avis. Les moyennes s’affichent à partir de 3 avis d’étudiants vérifiés."
+        : `Pas encore assez d’avis (${n} sur 3 nécessaires) pour afficher des moyennes.`,
+    surCinq: "/ 5",
+    titrePage: (etablissement: string) => `Avis · ${etablissement}`,
+    introPage:
+      "Ton ressenti d’étudiant, noté de 1 (très insatisfait) à 5 (très satisfait) sur quatre critères. Un seul avis par établissement, modifiable et supprimable à tout moment.",
+    donnerAvis: "Donner mon avis",
+    modifierAvis: "Modifier mon avis",
+    reserveVerifies: "Seuls les étudiants vérifiés de cet établissement peuvent donner un avis.",
+    seConnecter: "Se connecter pour donner un avis",
+    note: (n: number) => `${n} sur 5`,
+    commentaireLabel: "Ton commentaire (facultatif)",
+    commentaireAide: "500 caractères maximum. Reste factuel et respectueux.",
+    publier: "Publier mon avis",
+    publierModifie: "Enregistrer mes modifications",
+    publicationEnCours: "Enregistrement…",
+    publie: "Avis enregistré. Merci !",
+    supprimer: "Supprimer mon avis",
+    confirmerSuppression: "Supprimer définitivement ton avis ?",
+    erreurNotes: "Donne une note de 1 à 5 à chacun des quatre critères.",
+    erreurCommentaire: "Ton commentaire doit faire 500 caractères maximum.",
+    erreurRefuse: "Seuls les étudiants vérifiés de cet établissement peuvent donner un avis.",
+    erreurBase: "L’avis n’a pas pu être enregistré. Réessaie dans un instant.",
+    tonAvis: "Ton avis",
+    aucunCommentaire: "Pas de commentaire.",
+    retourSocial: "Retour à l’espace social",
+  },
+  suppression: {
+    reponse: "Supprimer ma réponse",
+    confirmerReponse: "Supprimer définitivement ta réponse ?",
+    enCours: "Suppression…",
   },
   question: {
     poserTitre: "Pose ta question",

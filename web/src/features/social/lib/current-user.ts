@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import type { ChoixAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
+import { AVATAR_VIDE, COLONNES_AVATAR, versChoixAvatar, type LigneAvatar } from "./avatars";
 import { AGE_MAJORITE, calculerAge } from "./profil";
 
 /** Statuts de vérification d'une affiliation (C6, proposition de social). */
@@ -28,6 +30,8 @@ export type CurrentUser = {
   isAdult: boolean | null;
   /** Vide tant que les affiliations ne sont pas en place (après la table institutions de data). */
   affiliations: Affiliation[];
+  /** Avatar (C6 v2), à passer tel quel à <Avatar choix={…} /> de front. */
+  avatar: ChoixAvatar;
 } | null;
 
 /**
@@ -42,17 +46,23 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const userId = data?.claims?.sub;
   if (error || !userId) return null;
 
-  const [{ data: profil }, { data: lignesAffiliations }] = await Promise.all([
+  const lireProfil = (colonnes: string) =>
     supabase
       .from("profiles")
-      .select("pseudo, birth_date")
+      .select(colonnes)
       .eq("id", userId)
-      .maybeSingle<{ pseudo: string; birth_date: string }>(),
+      .maybeSingle<{ pseudo: string; birth_date: string } & Partial<LigneAvatar>>();
+
+  const [lecture, { data: lignesAffiliations }] = await Promise.all([
+    lireProfil(`pseudo, birth_date, ${COLONNES_AVATAR}`),
     supabase.from("affiliations").select("institution_id, program_id, verification_status").eq("user_id", userId),
   ]);
+  // Repli tant que la migration des avatars n'est pas appliquée sur la base : sans lui, tout le monde
+  // paraîtrait « sans profil ».
+  const profil = lecture.error ? (await lireProfil("pseudo, birth_date")).data : lecture.data;
 
   if (!profil) {
-    return { id: userId, pseudo: null, profileComplete: false, isAdult: null, affiliations: [] };
+    return { id: userId, pseudo: null, profileComplete: false, isAdult: null, affiliations: [], avatar: AVATAR_VIDE };
   }
 
   const age = calculerAge(profil.birth_date);
@@ -66,10 +76,21 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
     profileComplete: true,
     isAdult: age === null ? null : age >= AGE_MAJORITE,
     affiliations,
+    avatar: versChoixAvatar(profil),
   };
 });
 
 const STATUTS_VERIFIES: VerificationStatus[] = ["email_verified", "sponsored", "manual_verified"];
+
+/**
+ * Photo de profil autorisée : étudiant vérifié (n'importe quel établissement) et majeur.
+ * Même règle que la base (avatar_photo_allowed), qui refuse de toute façon les autres.
+ */
+export function peutMettrePhoto(utilisateur: CurrentUser): boolean {
+  return Boolean(
+    utilisateur?.isAdult && utilisateur.affiliations.some((a) => STATUTS_VERIFIES.includes(a.status)),
+  );
+}
 
 /** Nom de l'établissement où l'utilisateur connecté est vérifié (le premier), ou null. Pour sa page de profil. */
 export async function getOwnVerifiedInstitutionName(): Promise<string | null> {

@@ -20,7 +20,14 @@ export const routes = {
   resultats: "/resultats",
 
   /** Recherche (front). Tous les paramètres sont facultatifs ; une valeur inconnue est ignorée. */
-  recherche: (params: { q?: string; type?: "formation" | "ecole" | "ville"; domaine?: string; niveau?: Niveau }) => {
+  recherche: (params: {
+    q?: string;
+    type?: "formation" | "ecole" | "ville";
+    domaine?: string;
+    niveau?: Niveau;
+    /** pertinence (défaut, absent de l'URL) | selectives | accessibles | nom */
+    tri?: string;
+  }) => {
     const query = new URLSearchParams();
     for (const [cle, valeur] of Object.entries(params)) {
       if (valeur) query.set(cle, valeur);
@@ -56,6 +63,9 @@ export const routes = {
     const chaine = query.toString();
     return `/social/${encodeURIComponent(institutionId)}${chaine ? `?${chaine}` : ""}`;
   },
+
+  /** Donner, modifier ou supprimer son avis sur un établissement (social, étudiants vérifiés ; C8). */
+  avisEtablissement: (institutionId: string) => `/social/${encodeURIComponent(institutionId)}/avis`,
 
   /** Une question et ses réponses (social). */
   question: (institutionId: string, questionId: string) =>

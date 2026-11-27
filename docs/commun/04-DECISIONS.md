@@ -68,3 +68,32 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : contrats C1, C2 et C4 en version 1, tels qu'implémentés (migration `20261127164000_data_referentiel.sql`) et chargés sur dev à partir de Parcoursup 2025, Mon Master 2026, la liste du ministère, l'ONISEP et ROR. Identifiant d'établissement `uai-…` / `ror-…`, figé, jamais supprimé (fusion = alias) ; identifiant de formation jamais réutilisé, mais une formation peut être retirée à la reconstruction : les tables qui pointent vers `programs(id)` utilisent `on delete set null`.
 **Pourquoi** : les consommateurs codent déjà contre ces tables (fiche de front, vérification de social) ; la règle sur les formations évite qu'un choix d'utilisateur bloque le chargement de data (relecture de la PR #27).
 **Impact** : reco, social, front. Social : `program_id … on delete set null` dans `affiliations` et `questions`. Front : afficher « Source : Onisep » (ODbL), déjà fait (#31).
+
+### D-DAT-02 · 27/11 19h45 · Edouard (data)
+**Décision** : contrat C2 en v1.1, avec la table `program_outcomes` : insertion professionnelle des diplômés de master d'après InserSup (taux d'emploi salarié en France et part d'emplois stables à 12 et 18 mois, par établissement et mention). Les taux d'accès des masters restent les vrais chiffres de Mon Master, même fragiles (réponse à Q-REC-08).
+**Pourquoi** : reco avait un critère « insertion » toujours vide et front affiche déjà la ligne d'insertion ; InserSup est la source officielle la plus récente (2026). Une table à part plutôt que des colonnes dans `programs`, parce qu'il y a plusieurs durées et que 30 % des masters n'ont pas de chiffre.
+**Impact** : reco (`success` = `employment_rate` à 18 mois, T-REC-20), front (libellé « en emploi salarié en France », mention « tous parcours » quand `scope = mention`). Social : aucun.
+
+### D-FRT-05 · 27/11 20h30 · Milyan (front)
+**Décision** : la recherche classe par pertinence, et le dit. Pour chaque mot cherché, on garde sa meilleure correspondance : mot exact (3), début de mot (2), bout de mot (1, seulement pour les mots de 5 lettres ou plus), multipliée par le poids du champ (sigle de l'établissement 3, intitulé de la formation 2, nom de l'établissement 1,5, type de diplôme et ville 1). Un bonus va aux résultats qui contiennent tous les mots, et s'il y en a, on ne garde qu'eux. L'élève peut aussi trier par sélectivité ou par nom (`?tri=`), et une phrase sous le tri explique l'ordre affiché.
+**Pourquoi** : « ENS » en prépa donnait 387 formations triées par ordre alphabétique, avec « enseignement » et « ENSA » avant l'ENS de Lyon. Le niveau s'appelle désormais « Niveau actuel » : il filtre les diplômes visés depuis là où l'élève en est.
+**Impact** : front (`web/src/lib/data/recherche.ts`) ; C9 : nouveau paramètre `tri` de `/recherche`. Data : l'ENS Paris, l'ENS Paris-Saclay et l'ENS Rennes manquent dans la base.
+
+### D-EQ-06 · 27/11 21h · Milyan, pour l'équipe
+**Décision** : l'application s'appelle **What'Sup** (au lieu du nom provisoire « VVSUP »). Le nom est remplacé partout dans le dépôt (interface, README, DESIGN.md, scénario de démo).
+**Pourquoi** : choix de l'équipe ; répond à la question d'équipe ouverte « Nom du projet ? » de `03-PLANNING.md`.
+**Impact** : tous. Nassim coche la question d'équipe dans le planning. Les textes de reco et de social qui citeraient le nom passent par `t.site.nom` (front).
+### D-DAT-03 · 27/11 20h30 · Edouard (data)
+**Décision** : contrat C1 en v1.1, avec la table `institution_media` : logo et photo des établissements, pris uniquement sur Wikimedia Commons (via Wikidata), avec licence, auteur et mention « marque déposée ». Aucun logo récupéré sur le site d'une école. Une composante sans logo reprend celui de sa maison mère.
+**Pourquoi** : une fiche avec le logo de l'établissement se reconnaît tout de suite (Université de Rennes, l'établissement de la démo, en a un). Commons est la seule source dont la licence est connue pour chaque fichier ; la correspondance passe par le ROR d'abord, parce que l'identifiant Wikidata de la liste du ministère est parfois périmé.
+**Impact** : front (affichage, crédit sous l'image, domaines Wikimedia autorisés pour les images). Reco et social : aucun.
+
+### D-FRT-06 · 27/11 21h25 · Milyan (front)
+**Décision** : le logo de What'Sup est la proposition B (`docs/equipe/front/schemas/logo-b-bulle-w.png`) : une bulle de discussion bleue avec un « W » blanc tracé comme une ligne qui monte et redescend. Il est utilisé dans l'en-tête, comme icône d'onglet et d'écran d'accueil, et sur les slides du pitch (`web/public/marque/`).
+**Pourquoi** : choix de Milyan parmi six propositions ; la bulle dit « on parle à des étudiants », et le « W » reste lisible jusqu'à 16 px.
+**Impact** : tous. Pour afficher le logo dans une page : `<MarqueLogo />` ou `<Logo />` de `@/components/marque/logo` ; règles d'usage dans `web/DESIGN.md`.
+
+### D-DAT-04 · 27/11 22h45 · Edouard (data)
+**Décision** : contrat C2 en v1.2. Chaque formation peut dire à quel niveau on y entre (`entry_level`, rempli seulement quand il est sûr), et la base accueille les spécialisations après un bac + 5 : mastères spécialisés, Master of Science, diplômes d'ingénieur spécialisé (ONISEP). Le vocabulaire de l'équipe : un diplôme d'ingénieur ou d'architecte donne le « grade de master » (bac + 5) sans être un diplôme national de master ; un mastère spécialisé n'est pas un master.
+**Pourquoi** : un diplômé d'école (par exemple de l'ENSA Nantes, qui veut se spécialiser dans le bois) se voyait proposer des M1. Il lui faut des formations accessibles après un bac + 5.
+**Impact** : front (libellés des trois types avant le chargement, filtre de niveau), reco (profil `bac_plus_5` : `entry_level >= 4`). Social : aucun.

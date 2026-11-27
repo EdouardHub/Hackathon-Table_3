@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { BoutonRetour } from "@/components/navigation/bouton-retour";
 import { t } from "@/lib/textes";
 import "./globals.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SiteHeader />
         <main id="contenu" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          <BoutonRetour />
           {children}
         </main>
         <SiteFooter />

@@ -5,6 +5,7 @@ import { DemoBadge } from "@/components/accueil/demo-badge";
 import { FicheOnglets } from "@/components/etablissement/fiche-onglets";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
+import { supprimerReponse } from "@/features/social/actions";
 import { AnswerForm } from "@/features/social/components/answer-form";
 import { ReponseCard, Signature } from "@/features/social/components/question-card";
 import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
@@ -65,7 +66,12 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
             {question.isDemo && <DemoBadge />}
           </div>
           <h1 className="text-2xl md:text-3xl">{question.body}</h1>
-          <Signature pseudo={question.authorPseudo} badge={badges.get(question.authorId) ?? CANDIDAT} date={question.createdAt} />
+          <Signature
+            pseudo={question.authorPseudo}
+            avatar={question.authorAvatar}
+            badge={badges.get(question.authorId) ?? CANDIDAT}
+            date={question.createdAt}
+          />
         </article>
 
         <section aria-labelledby="titre-reponses" className="flex flex-col gap-4">
@@ -81,7 +87,16 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
           ) : (
             <ul className="flex flex-col gap-4">
               {visibles.map((reponse) => (
-                <ReponseCard key={reponse.id} reponse={reponse} badge={badges.get(reponse.authorId) ?? CANDIDAT} />
+                <ReponseCard
+                  key={reponse.id}
+                  reponse={reponse}
+                  badge={badges.get(reponse.authorId) ?? CANDIDAT}
+                  supprimer={
+                    utilisateur?.id === reponse.authorId
+                      ? supprimerReponse.bind(null, institutionId, question.id, reponse.id)
+                      : undefined
+                  }
+                />
               ))}
             </ul>
           )}

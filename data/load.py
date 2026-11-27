@@ -35,8 +35,10 @@ TABLES = [
     ("institution_identifiers", ["scheme", "value"]),
     ("programs", ["id"]),
     ("institution_email_domains", ["domain"]),
+    ("institution_media", ["institution_id", "kind"]),
     ("tags", ["id"]),
     ("program_tags", ["program_id", "tag_id"]),
+    ("program_outcomes", ["program_id", "months_after"]),
 ]
 # Tables qui pointent vers elles-mêmes : on insère sans parent, puis on pose les liens.
 AUTO_REFERENCE = {"institutions": "parent_id", "tags": "parent_id"}

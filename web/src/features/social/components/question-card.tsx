@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { DemoBadge } from "@/components/accueil/demo-badge";
+import { Avatar, type ChoixAvatar } from "@/components/profil/avatar";
 import type { Badge } from "../lib/badges";
 import type { Question, Reponse } from "../lib/questions";
 import { textesSocial } from "../textes";
 import { BadgeLabel } from "./badge-label";
+import { ConfirmDeleteButton } from "./confirm-delete-button";
 
 const textes = textesSocial.espace;
 
@@ -19,10 +21,21 @@ export function dateCourte(iso: string): string {
   return formatDate.format(new Date(iso));
 }
 
-/** Auteur, badge et date d'un message. */
-export function Signature({ pseudo, badge, date }: { pseudo: string; badge: Badge; date: string }) {
+/** Auteur (avatar et pseudo), badge et date d'un message. */
+export function Signature({
+  pseudo,
+  avatar,
+  badge,
+  date,
+}: {
+  pseudo: string;
+  avatar?: ChoixAvatar | null;
+  badge: Badge;
+  date: string;
+}) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <Avatar pseudo={pseudo} choix={avatar} taille="sm" />
       <span className="font-semibold text-foreground">{pseudo}</span>
       <BadgeLabel badge={badge} />
       <time dateTime={date} className="text-muted-foreground">
@@ -51,20 +64,35 @@ export function QuestionCard({ question, badge, href }: { question: Question; ba
         {question.body}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Signature pseudo={question.authorPseudo} badge={badge} date={question.createdAt} />
+        <Signature pseudo={question.authorPseudo} avatar={question.authorAvatar} badge={badge} date={question.createdAt} />
         <span className="text-sm font-medium text-muted-foreground">{textes.nombreReponses(question.answerCount)}</span>
       </div>
     </li>
   );
 }
 
-/** Une réponse d'étudiant vérifié. */
-export function ReponseCard({ reponse, badge }: { reponse: Reponse; badge: Badge }) {
+/** Une réponse d'étudiant vérifié. `supprimer` : présent seulement pour l'auteur de la réponse. */
+export function ReponseCard({
+  reponse,
+  badge,
+  supprimer,
+}: {
+  reponse: Reponse;
+  badge: Badge;
+  supprimer?: () => Promise<void>;
+}) {
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-border p-5">
-      <Signature pseudo={reponse.authorPseudo} badge={badge} date={reponse.createdAt} />
+      <Signature pseudo={reponse.authorPseudo} avatar={reponse.authorAvatar} badge={badge} date={reponse.createdAt} />
       <p className="text-base whitespace-pre-line">{reponse.body}</p>
       {reponse.isDemo && <DemoBadge className="self-start" />}
+      {supprimer && (
+        <ConfirmDeleteButton
+          action={supprimer}
+          libelle={textesSocial.suppression.reponse}
+          confirmation={textesSocial.suppression.confirmerReponse}
+        />
+      )}
     </li>
   );
 }

@@ -5,11 +5,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { resultsHref } from "../profile-url";
-import { buildRecoRequest, canContinue, initialAnswers, stepsFor, type OrientationAnswers, type Track } from "../questionnaire";
+import {
+  buildRecoRequest,
+  canContinue,
+  initialAnswers,
+  parseProgramSuggestions,
+  stepsFor,
+  type OrientationAnswers,
+  type Track,
+} from "../questionnaire";
 import { recoTextes } from "../textes";
 import { StepContent } from "./orientation-steps";
 
 const t = recoTextes.orientation;
+/** Lecture de la formation actuelle : le serveur attend le LLM 10 s au plus. */
+const PROGRAM_READ_TIMEOUT_MS = 12_000;
 
 interface OrientationWizardProps {
   /** Phrase de projet venue de l'accueil (`?projet=`) */
@@ -29,6 +39,7 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
   const [answers, setAnswers] = useState<OrientationAnswers>(() => initialAnswers(initialProject));
   const [stepIndex, setStepIndex] = useState(0);
   const [levelTrack, setLevelTrack] = useState<Track | null>(suggestedTrack);
+  const [isReading, setIsReading] = useState(false);
 
   const steps = stepsFor(answers);
   const index = Math.min(stepIndex, steps.length - 1);
@@ -52,8 +63,33 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
     setStepIndex(nextIndex);
   }
 
-  function next(): void {
-    if (!canGoOn) return;
+  /** Suggestions d'après la formation actuelle (T-REC-24) ; en cas d'échec, on continue sans. */
+  async function readProgram(program: string): Promise<void> {
+    try {
+      const response = await fetch("/api/reco/formation-actuelle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: program }),
+        signal: AbortSignal.timeout(PROGRAM_READ_TIMEOUT_MS),
+      });
+      const data: unknown = response.ok ? await response.json() : null;
+      update({ suggestions: parseProgramSuggestions(program, data) });
+    } catch {
+      // Réseau ou LLM indisponible, délai dépassé : le questionnaire reste utilisable sans suggestion.
+      update({ suggestions: null });
+    }
+  }
+
+  async function next(): Promise<void> {
+    if (!canGoOn || isReading) return;
+    if (step === "currentProgram") {
+      const program = answers.currentProgram.trim();
+      if (answers.suggestions?.program !== program) {
+        setIsReading(true);
+        await readProgram(program);
+        setIsReading(false);
+      }
+    }
     if (!isLast) {
       goTo(index + 1);
       return;
@@ -108,8 +144,8 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
         <Button type="button" variant="ghost" onClick={() => goTo(index - 1)} disabled={index === 0}>
           {t.retour}
         </Button>
-        <Button type="button" size="lg" onClick={next} disabled={!canGoOn} className="h-11 px-6 text-base font-semibold">
-          {nextLabel}
+        <Button type="button" size="lg" onClick={() => void next()} disabled={!canGoOn || isReading} className="h-11 px-6 text-base font-semibold">
+          {isReading ? t.lectureFormation : nextLabel}
         </Button>
       </div>
     </section>

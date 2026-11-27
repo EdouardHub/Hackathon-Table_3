@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginButton } from "@/features/social";
+import { Logo } from "@/components/marque/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
@@ -15,9 +16,9 @@ export function SiteHeader() {
           href={routes.accueil}
           aria-label={t.entete.accueil}
           translate="no"
-          className="rounded-sm font-heading text-2xl font-extrabold tracking-tight text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
-          {t.site.nom}
+          <Logo nom={t.site.nom} />
         </Link>
         <nav className="flex items-center gap-2">
           {/* C7 : « Se connecter », « Finir mon profil » ou le pseudo, selon l'utilisateur (social). */}

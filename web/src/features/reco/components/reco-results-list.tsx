@@ -4,8 +4,10 @@ import { DemoBadge } from "@/components/accueil/demo-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { routes } from "@/lib/routes";
+import type { ResultReviews } from "../reviews/review-summaries";
 import { recoTextes } from "../textes";
 import { CRITERIA, type ProgramLocation, type RecoResult, type Weights } from "../types";
+import { ResultReviewsSummary } from "./result-reviews";
 
 const t = recoTextes.resultats;
 const percentFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
@@ -16,15 +18,17 @@ interface RecoResultsListProps {
   /** Poids en cours : un critère inconnu n'est signalé que s'il compte */
   weights: Weights;
   isMock: boolean;
+  /** Avis vérifiés (C8) par identifiant de formation ; absent = pas assez d'avis */
+  reviews: Readonly<Record<string, ResultReviews>>;
 }
 
 /** Liste classée des formations (présentation seule ; l'état des curseurs est dans `RecoResultsView`). */
-export function RecoResultsList({ results, weights, isMock }: RecoResultsListProps) {
+export function RecoResultsList({ results, weights, isMock, reviews }: RecoResultsListProps) {
   return (
     <ol className="flex flex-col gap-4">
       {results.map((result, position) => (
         <li key={result.programId}>
-          <ResultCard result={result} rank={position + 1} weights={weights} isMock={isMock} />
+          <ResultCard result={result} rank={position + 1} weights={weights} isMock={isMock} reviews={reviews[result.programId]} />
         </li>
       ))}
     </ol>
@@ -37,9 +41,10 @@ interface ResultCardProps {
   weights: Weights;
   /** Donnée fictive : badge « Exemple » obligatoire (DESIGN.md) */
   isMock: boolean;
+  reviews: ResultReviews | undefined;
 }
 
-function ResultCard({ result, rank, weights, isMock }: ResultCardProps) {
+function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps) {
   const { summary, explanation } = result;
   const unknownCriteria = CRITERIA.filter((criterion) => result.scores[criterion] === null && weights[criterion] > 0);
   const details = [summary.city, summary.durationYears === null ? null : t.annees(summary.durationYears)]
@@ -90,6 +95,7 @@ function ResultCard({ result, rank, weights, isMock }: ResultCardProps) {
             {t.nonRenseigne} {unknownCriteria.map((criterion) => recoTextes.criteres[criterion]).join(", ")}
           </p>
         )}
+        {reviews && <ResultReviewsSummary reviews={reviews} institutionId={result.institutionId} />}
         {result.otherLocations && result.otherLocations.length > 0 && (
           <OtherLocations locations={result.otherLocations} total={(result.locationCount ?? 1) - 1} />
         )}

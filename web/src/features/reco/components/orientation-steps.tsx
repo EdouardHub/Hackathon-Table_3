@@ -3,12 +3,13 @@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { MAX_SPECIALTIES, levelsFor, type OrientationAnswers, type StepId, type Track } from "../questionnaire";
-import { MAX_PROJECT_LENGTH } from "../request-validation";
+import { MAX_SPECIALTIES, keepSpecialization, levelsFor, type OrientationAnswers, type StepId, type Track } from "../questionnaire";
+import { MAX_PROGRAM_LENGTH, MAX_PROJECT_LENGTH } from "../request-validation";
 import {
   JOBS,
   ONISEP_ATTRIBUTION,
   ONISEP_DOMAINS,
+  ONISEP_SUBJECTS,
   SPECIALTIES,
   keepSubjectsOf,
   subjectsOfDomains,
@@ -18,7 +19,6 @@ import { recoTextes } from "../textes";
 import type { FormatPreferences } from "../types";
 import { ChoiceGroup, type ChoiceOption } from "./choice-group";
 
-const MAX_PROGRAM_LENGTH = 200;
 const q = recoTextes.questions;
 const o = recoTextes.options;
 
@@ -53,7 +53,10 @@ function isTagStep(step: StepId): step is TagStep {
   return (TAG_STEPS as readonly string[]).includes(step);
 }
 
-/** Options d'un écran d'étiquettes : domaines ONISEP, sous-domaines des domaines choisis, ou métiers. */
+/**
+ * Options d'un écran d'étiquettes : domaines ONISEP, sous-domaines des domaines choisis (plus, en
+ * master, les sous-domaines suggérés d'après la formation actuelle), ou métiers.
+ */
 function tagStepOptions(step: TagStep, answers: OrientationAnswers): readonly TagOption[] {
   switch (step) {
     case "interestDomains":
@@ -61,30 +64,60 @@ function tagStepOptions(step: TagStep, answers: OrientationAnswers): readonly Ta
       return ONISEP_DOMAINS;
     case "favoriteSubjects":
       return subjectsOfDomains(answers.interestDomains);
-    case "specialization":
-      return subjectsOfDomains(answers.disciplines);
+    case "specialization": {
+      const suggested = new Set(answers.suggestions?.subjects ?? []);
+      const ofDomains = new Set(subjectsOfDomains(answers.disciplines).map((subject) => subject.id));
+      return ONISEP_SUBJECTS.filter((subject) => ofDomains.has(subject.id) || suggested.has(subject.id));
+    }
     case "targetJobs":
       return JOBS;
   }
 }
 
-/** Changer de domaines retire les sous-domaines qui n'en font plus partie. */
+/** Étiquettes suggérées d'après la formation actuelle pour cet écran (T-REC-24). */
+function suggestedIdsFor(step: TagStep, answers: OrientationAnswers): readonly string[] {
+  const { suggestions } = answers;
+  if (suggestions === null) return [];
+  if (step === "disciplines") return suggestions.domains;
+  if (step === "specialization") return suggestions.subjects;
+  if (step === "targetJobs") return suggestions.jobs;
+  return [];
+}
+
+/** Suggestions en tête de liste (dans leur ordre), avec un repère ; jamais cochées d'office. */
+function orderedTagOptions(tags: readonly TagOption[], suggestedIds: readonly string[]): ChoiceOption<string>[] {
+  const byId = new Map(tags.map((tag) => [tag.id, tag]));
+  const suggested = suggestedIds.flatMap((id) => {
+    const tag = byId.get(id);
+    return tag ? [{ value: tag.id, label: tag.label, badge: recoTextes.orientation.suggere }] : [];
+  });
+  const others = tagOptions(tags.filter((tag) => !suggestedIds.includes(tag.id)));
+  return [...suggested, ...others];
+}
+
+/** Changer de domaines retire les sous-domaines qui n'en font plus partie (sauf ceux suggérés). */
 function tagStepPatch(step: TagStep, value: string[], answers: OrientationAnswers): Partial<OrientationAnswers> {
   if (step === "interestDomains") return { interestDomains: value, favoriteSubjects: keepSubjectsOf(answers.favoriteSubjects, value) };
-  if (step === "disciplines") return { disciplines: value, specialization: keepSubjectsOf(answers.specialization, value) };
+  if (step === "disciplines") {
+    return { disciplines: value, specialization: keepSpecialization(answers.specialization, value, answers.suggestions) };
+  }
   return { [step]: value };
 }
 
 /** Contenu d'un écran du questionnaire (le titre est affiché par l'assistant). */
 export function StepContent({ step, answers, onChange, headingId, levelTrack, onShowAllLevels }: StepContentProps) {
   if (isTagStep(step)) {
+    const suggestedIds = suggestedIdsFor(step, answers);
     return (
       <>
         <Hint>{recoTextes.orientation.plusieursChoix}</Hint>
+        {suggestedIds.length > 0 && answers.suggestions !== null && (
+          <p className="mb-4 text-base text-muted-foreground">{recoTextes.orientation.suggestionsDapres(answers.suggestions.program)}</p>
+        )}
         <ChoiceGroup
           multiple
           labelledBy={headingId}
-          options={tagOptions(tagStepOptions(step, answers))}
+          options={orderedTagOptions(tagStepOptions(step, answers), suggestedIds)}
           value={answers[step]}
           onChange={(value) => onChange(tagStepPatch(step, value, answers))}
         />

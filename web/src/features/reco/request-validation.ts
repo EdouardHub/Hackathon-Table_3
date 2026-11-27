@@ -14,7 +14,7 @@ import {
  */
 
 export const MAX_PROJECT_LENGTH = 300;
-const MAX_PROGRAM_LENGTH = 200;
+export const MAX_PROGRAM_LENGTH = 200;
 const MAX_TAGS = 20;
 const MAX_WEIGHT = 10;
 const TAG_ID = /^(dom|mat|met|spe)\.[a-z0-9-]{1,60}$/;

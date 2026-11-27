@@ -1,7 +1,7 @@
 import { SearchIcon } from "lucide-react";
 import { Pastilles } from "@/components/navigation/onglets";
 import { Button } from "@/components/ui/button";
-import type { CriteresRecherche } from "@/lib/data/recherche";
+import { TRIS, type CriteresRecherche } from "@/lib/data/recherche";
 import { DOMAINES } from "@/lib/data/domaines";
 import { LIBELLES_NIVEAU, NIVEAUX } from "@/lib/niveaux";
 import { routes } from "@/lib/routes";
@@ -17,6 +17,7 @@ export function urlRecherche(criteres: CriteresRecherche, changements: Partial<C
     type: c.type ?? undefined,
     domaine: c.domaine ?? undefined,
     niveau: c.niveau ?? undefined,
+    tri: c.tri === "pertinence" ? undefined : c.tri,
   });
 }
 
@@ -39,6 +40,7 @@ export function BarreRecherche({ criteres }: { criteres: CriteresRecherche }) {
         {criteres.niveau && <input type="hidden" name="niveau" value={criteres.niveau} />}
         {criteres.domaine && <input type="hidden" name="domaine" value={criteres.domaine} />}
         {criteres.type === "ecole" && <input type="hidden" name="type" value="ecole" />}
+        {criteres.tri !== "pertinence" && <input type="hidden" name="tri" value={criteres.tri} />}
         <Button type="submit" aria-label={textes.bouton} className="size-11 p-0 text-base font-semibold sm:w-auto sm:px-5">
           <SearchIcon aria-hidden className="sm:hidden" />
           <span className="hidden sm:inline">{textes.bouton}</span>
@@ -53,7 +55,7 @@ export function FiltresRecherche({ criteres, domaineDisponible }: { criteres: Cr
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <p id="filtre-niveau" className="w-20 shrink-0 text-sm font-semibold text-muted-foreground">
+        <p id="filtre-niveau" className="w-28 shrink-0 text-sm font-semibold text-muted-foreground">
           {textes.niveau}
         </p>
         <Pastilles
@@ -70,7 +72,7 @@ export function FiltresRecherche({ criteres, domaineDisponible }: { criteres: Cr
         />
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-        <p id="filtre-domaine" className="w-20 shrink-0 pt-2 text-sm font-semibold text-muted-foreground">
+        <p id="filtre-domaine" className="w-28 shrink-0 pt-2 text-sm font-semibold text-muted-foreground">
           {textes.domaine}
         </p>
         {domaineDisponible ? (
@@ -90,6 +92,35 @@ export function FiltresRecherche({ criteres, domaineDisponible }: { criteres: Cr
           <p className="pt-2 text-sm text-muted-foreground">{textes.domaineBientot}</p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Ordre des résultats, toujours visible, avec une phrase qui dit comment ils sont classés. */
+export function TriRecherche({ criteres }: { criteres: CriteresRecherche }) {
+  const explication =
+    criteres.tri === "pertinence"
+      ? criteres.q
+        ? textes.tris.explicationPertinence(criteres.q)
+        : textes.tris.explicationSansMot
+      : textes.tris.explications[criteres.tri];
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <p id="tri-recherche" className="w-28 shrink-0 text-sm font-semibold text-muted-foreground">
+          {textes.tris.label}
+        </p>
+        <Pastilles
+          labelledBy="tri-recherche"
+          elements={TRIS.map((tri) => ({
+            cle: tri,
+            libelle: textes.tris.noms[tri],
+            href: urlRecherche(criteres, { tri }),
+            actif: criteres.tri === tri,
+          }))}
+        />
+      </div>
+      <p className="text-sm text-muted-foreground sm:pl-32">{explication}</p>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useNiveau } from "./niveau-context";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
@@ -21,12 +20,10 @@ const AuthModalContext = createContext<((demande?: DemandeCompte) => void) | nul
 
 /**
  * Modale « Crée ton compte pour continuer », ouverte par tout élément verrouillé.
- * L'inscription relève de social (C6, lien magique) : « Chercher une formation »
- * passe par la connexion puis le questionnaire ; « J'ai déjà un compte » revient
- * sur la page en cours après la connexion (Q-SOC-04).
+ * Un seul bouton « Se connecter » (social, C6) : la page de connexion propose
+ * aussi la première connexion, qui crée le compte. Retour sur la page en cours (Q-SOC-04).
  */
 export function AuthModalProvider({ children }: { children: ReactNode }) {
-  const { niveau } = useNiveau();
   const [demande, setDemande] = useState<DemandeCompte | null>(null);
   // Après la connexion, social renvoie sur `suivant` (C9) : on revient sur la page en cours.
   const chemin = usePathname();
@@ -55,20 +52,14 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
               {t.compte.description}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-2 sm:flex-row-reverse">
-            {/* « Chercher une formation » : inscription (lien magique de social), puis questionnaire. */}
-            <Link
-              href={routes.connexionPuis(routes.orientation(niveau))}
-              className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}
-            >
-              {t.compte.creer}
-            </Link>
+          <div className="flex flex-col gap-3">
             <Link
               href={routes.connexionPuis(pageActuelle)}
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 px-5 text-base")}
+              className={cn(buttonVariants({ size: "lg" }), "h-11 self-start px-5 text-base font-semibold")}
             >
-              {t.compte.dejaInscrit}
+              {t.compte.seConnecter}
             </Link>
+            <p className="text-sm text-muted-foreground">{t.compte.premiereFois}</p>
           </div>
         </DialogContent>
       </Dialog>

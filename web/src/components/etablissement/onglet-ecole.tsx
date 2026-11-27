@@ -1,10 +1,11 @@
 import { ExternalLinkIcon, MapIcon } from "lucide-react";
 import Link from "next/link";
-import { AvisMaquette } from "./avis-maquette";
-import { Monogramme } from "./fiche-entete";
+import { ReviewsList, ReviewsSummary } from "@/features/social";
+import { CreditMedia, LogoOuMonogramme, PhotoEtablissement } from "./medias";
 import { formaterNombre, formaterTaux, LIBELLE_PLATEFORME, LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT, libelleNiveauSortie } from "@/lib/data/libelles";
 import { statistiques } from "@/lib/data/statistiques";
 import type { FicheEtablissement } from "@/lib/data/types";
+import { nomEtablissement } from "@/lib/data/intitules";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 
@@ -79,7 +80,7 @@ export function OngletEcole({ fiche }: { fiche: FicheEtablissement }) {
               <div>
                 <dt className="text-sm text-muted-foreground">{textes.nom}</dt>
                 <dd className="mt-0.5 font-semibold text-pretty text-foreground">
-                  {e.name}
+                  {nomEtablissement(e.name)}
                   {e.shortName && e.shortName !== e.name && <span className="font-normal text-muted-foreground"> ({e.shortName})</span>}
                 </dd>
               </div>
@@ -127,8 +128,22 @@ export function OngletEcole({ fiche }: { fiche: FicheEtablissement }) {
                 </div>
               )}
             </dl>
+            {fiche.photo && (
+              <PhotoEtablissement photo={fiche.photo} nom={nomEtablissement(e.name)} className="mt-6 sm:hidden" />
+            )}
+            {fiche.logo && (fiche.logo.attributionRequired || fiche.logo.trademarked) && (
+              <p className="mt-4">
+                <CreditMedia media={fiche.logo} type="logo" />
+                {fiche.logo.trademarked && <span className="text-xs text-muted-foreground"> · {t.fiche.medias.marque}</span>}
+              </p>
+            )}
           </div>
-          <Monogramme etablissement={e} className="hidden size-24 text-2xl sm:flex" />
+          {/* Schéma : le logo (ou la photo de l'établissement) à droite des spécificités. */}
+          {fiche.photo ? (
+            <PhotoEtablissement photo={fiche.photo} nom={nomEtablissement(e.name)} className="hidden w-72 shrink-0 sm:flex" />
+          ) : (
+            <LogoOuMonogramme etablissement={e} logo={fiche.logo} className="hidden size-24 text-2xl sm:flex" />
+          )}
         </div>
       </section>
 
@@ -168,8 +183,10 @@ export function OngletEcole({ fiche }: { fiche: FicheEtablissement }) {
           {textes.avisTitre}
         </h2>
         <p className="mt-2 max-w-[62ch] text-muted-foreground">{textes.avisIntro}</p>
-        <div className="mt-6 max-w-4xl">
-          <AvisMaquette institutionId={e.id} />
+        {/* C7, C8 (social) : synthèse à partir de 3 avis vérifiés, puis les derniers avis et « Donner mon avis ». */}
+        <div className="mt-6 flex max-w-4xl flex-col gap-4">
+          <ReviewsSummary institutionId={e.id} />
+          <ReviewsList institutionId={e.id} />
         </div>
       </section>
     </div>

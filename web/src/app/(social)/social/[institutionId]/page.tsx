@@ -8,7 +8,7 @@ import { QuestionCard } from "@/features/social/components/question-card";
 import { QuestionForm } from "@/features/social/components/question-form";
 import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
 import { SocialSubTabs, type SousOnglet } from "@/features/social/components/social-sub-tabs";
-import { getBadges } from "@/features/social/lib/badges";
+import { getBadges, isVerifiedFor } from "@/features/social/lib/badges";
 import { QUESTIONS_SANS_COMPTE, getEspace, listQuestions } from "@/features/social/lib/questions";
 import { textesSocial } from "@/features/social/textes";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,7 @@ export default async function SocialPage({ params, searchParams }: PageProps<"/s
 
   const utilisateur = await getCurrentUser();
   const chemin = `/social/${encodeURIComponent(espace.id)}`;
+  const verifie = utilisateur?.profileComplete ? await isVerifiedFor(utilisateur.id, espace.id) : false;
 
   return (
     <>
@@ -47,6 +48,14 @@ export default async function SocialPage({ params, searchParams }: PageProps<"/s
         <header className="flex flex-col gap-3">
           <h1 className="text-3xl md:text-4xl">{espace.name}</h1>
           <p className="text-lg text-muted-foreground">{textes.intro}</p>
+          {verifie && (
+            <Link
+              href={`${chemin}/avis`}
+              className={cn(buttonVariants({ variant: "outline" }), "h-11 self-start px-5 text-base font-semibold")}
+            >
+              {textesSocial.avis.donnerAvis}
+            </Link>
+          )}
         </header>
 
         <SocialSubTabs institutionId={espace.id} actif={onglet} />

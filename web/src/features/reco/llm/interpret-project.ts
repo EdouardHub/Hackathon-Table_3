@@ -66,7 +66,7 @@ export async function interpretProject(project: string): Promise<ProjectInterpre
   const key = projectKey(text);
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
-  const seeded = cachedInterpretation(text);
+  const seeded = cachedInterpretation("project", text);
   if (seeded !== null) {
     // Revalidé comme une réponse du LLM : le fichier ne peut pas introduire d'étiquette hors liste.
     const tags = parseTags(seeded);

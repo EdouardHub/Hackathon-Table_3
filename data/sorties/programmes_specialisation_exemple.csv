@@ -1,0 +1,7 @@
+id,institution_id,name,degree_type,level_after_bac,duration_years,entry_level,admission_platform,source
+onisep-af61953,uai-0440112h,Mastère spécialisé Management global des achats et de la Supply Chain,specialized_master,6,1,5,direct,onisep
+onisep-af133316,uai-0922369a,MSc Luxury and Innovation Management,master_of_science,5,1,4,direct,onisep
+onisep-af122620,uai-0130238n,"diplôme d'ingénieur spécialisé en modélisation complexe des infrastructures de la construction, diplômé de l'Institut supérieur du bâtiment et des travaux publics",specialized_engineering_degree,6,2,4,direct,onisep
+psup-25184,uai-0512115x,"Formation d'ingénieur Bac + 5 - Cycle Préparatoire Intégré - Spécialité Généraliste, BTP, Informatique, Systèmes embarqués",engineering_degree,5,5,0,parcoursup,parcoursup-2025
+mm-1701347rrjgm,uai-0353074b,"Master Mathématiques appliquées, statistique - Science des Données, Statistique et Econométrie",master,5,2,3,monmaster,monmaster-2026
+onisep-for12297,uai-0352440m,Diplôme de l'École normale supérieure de Rennes,school_degree,5,4,2,direct,onisep

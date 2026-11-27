@@ -12,8 +12,8 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 ## Carte des contrats
 | ID | Contrat | Fournisseur | Consommateurs | Statut | Version |
 |---|---|---|---|---|---|
-| C1 | Établissement | data | reco, social, front | implémenté | 1 |
-| C2 | Formation | data | reco, front, social | implémenté | 1 |
+| C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
+| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
 | C3 | Taxonomie (domaines, matières, débouchés) | reco définit, data remplit | data, front | à définir | 0 |
 | C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
 | C5 | API de recommandation | reco | front | à définir | 0 |
@@ -37,7 +37,7 @@ Pour chaque contrat, on remplit :
 ---
 
 ### C1 · Établissement
-- Fournisseur : data · Consommateurs : reco, social, front · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- Fournisseur : data · Consommateurs : reco, social, front · Statut : implémenté ; v1.1 (`institution_media`) proposée, relecture de front demandée · Version : 1.1
 - **Définition** (migration `supabase/migrations/20261127164000_data_referentiel.sql`) : un établissement est un **lieu de formation** (université, UFR, IUT, école, lycée qui porte des BTS ou des prépas), avec un lien facultatif vers sa maison mère.
 
 ```sql
@@ -69,6 +69,27 @@ create table public.institution_identifiers (
 ```
 - **Contenu** (27/11 18h, base dev) : 5 861 établissements, dont les 245 de la liste du ministère (100 %), 222 avec des formations ; environ 850 composantes rattachées à leur université par `parent_id`.
 - **Maquette** : `supabase/seed/institutions.csv` et `supabase/seed/institution_identifiers.csv` (73 vrais établissements du parcours de démo), chargés par `data/load.py`. Référentiel complet : `data/referentiel.py` puis `data/load.py data/cache/referentiel --sync`.
+- **Logo et photo (v1.1)** : table `institution_media`, migration `20261127202000_data_media.sql`. Fichiers de Wikimedia Commons trouvés par Wikidata (logo P154 ou P8972, photo P18), tous libres ou du domaine public. **Jamais un logo pris sur le site d'une école.**
+
+```sql
+create table public.institution_media (
+  institution_id       text not null references public.institutions (id),
+  kind                 text not null,     -- logo | photo (au plus un de chaque par établissement)
+  image_url            text not null,     -- vignette d'environ 400 px sur upload.wikimedia.org ou thumb.wikimedia.org
+  file_page            text not null,     -- page du fichier sur commons.wikimedia.org (licence complète) : lien du crédit
+  author               text,              -- texte simple ; non null quand attribution_required
+  license              text not null,     -- 'CC BY-SA 4.0', 'CC BY 4.0', 'CC0', 'Public domain'…
+  attribution_required boolean not null,  -- true : afficher « auteur · licence » avec un lien vers file_page
+  trademarked          boolean not null,  -- logo déposé comme marque : l'afficher pour identifier, sans le modifier
+  inherited_from       text,              -- id de la maison mère dont une composante (IUT, UFR) reprend le logo
+  source               text not null,     -- 'wikidata+commons'
+  primary key (institution_id, kind)
+);
+```
+  - Contenu (27/11 20h30, construit ; chargé sur dev après la fusion) : 185 établissements avec leur logo, plus 637 composantes qui reprennent celui de leur maison mère, et 535 photos. Exemples : Université de Rennes (`uai-0353074b`) → logo, domaine public, marque déposée, repris par ses 13 composantes ; ENSAE Paris → logo (CC BY-SA 4.0) et photo (CC BY 4.0) ; ENSAI → photo seulement.
+  - Usage pour front : afficher `image_url` ; pour Next.js `<Image>`, autoriser `upload.wikimedia.org` et `thumb.wikimedia.org` dans `images.remotePatterns`. Sous l'image, crédit « auteur · licence » lié à `file_page` quand `attribution_required`. Sans ligne, garder le monogramme.
+  - Garanties : seulement des fichiers sous licence libre ou du domaine public ; un fichier qui exige une attribution sans donner d'auteur est écarté ; une photo n'est jamais héritée (elle montrerait un autre bâtiment) ; lecture publique (RLS), écriture par data seulement.
+  - Maquette : `data/sorties/institution_media_exemple.csv` (extrait réel : Rennes, ENSAE, ENSAI, une composante de Rennes).
 - **Garanties** :
   - un `id` publié **n'est jamais modifié, réutilisé ni supprimé**. Si deux fiches sont fusionnées, l'ancien id reste valide comme alias (`institution_identifiers`, `scheme = 'alias'`) ; front le redirige déjà (`web/src/lib/data/etablissements.ts`). Les tables qui pointent vers `institutions(id)` peuvent donc rester sans `on delete` ;
   - un établissement d'abord connu par ROR garde son id `ror-…` même quand son UAI est trouvée ensuite (ENSAI `ror-00k206f19`, ENSAE `ror-01fz7mn40`) : l'UAI est ajoutée comme identifiant ;
@@ -77,18 +98,20 @@ create table public.institution_identifiers (
   - lecture publique (RLS : `select` pour `anon` et `authenticated`) ; aucune écriture par l'API ; le schéma ne change que par une migration `*_data_*`.
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · reprend la proposition de `docs/equipe/data/contrats-proposition.md`, acceptée par front et social (Q-DAT-02), telle qu'implémentée par la migration du 27/11 16h40 et chargée sur dev.
+  - v1.1 · 27/11 20h30 · Edouard (data) · ajout de `institution_media` (logo et photo libres, Wikidata + Commons), demande d'Edouard pour la fiche ; aucune colonne existante ne change.
 
 ### C2 · Formation
-- Fournisseur : data · Consommateurs : reco, front, social · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- Fournisseur : data · Consommateurs : reco, front, social · Statut : v1.1 implémenté ; v1.2 (niveau d'entrée, spécialisations après un bac + 5) proposée, relecture de reco et de front demandée · Version : 1.2
 - **Définition** (même migration) :
 
 ```sql
 create table public.programs (
   id                 text primary key,     -- 'psup-25184' (Parcoursup), 'mm-1701347rrjgm' (Mon Master), 'onisep-af112855' (ONISEP) ; regex ^(psup|mm|onisep|demo)-[a-z0-9_-]+$
   institution_id     text not null references public.institutions (id),
-  name               text not null,        -- « BUT - Science des données », « Master mathématiques appliquées, statistique - Science des Données, … »
-  degree_type        text not null,        -- bts | but | licence | licence_pro | cpge | dn_made | deust | master | engineering_degree | school_degree | rncp_title | other
+  name               text not null,        -- « BUT - Science des données », « Master Mathématiques appliquées, statistique - Science des Données, … »
+  degree_type        text not null,        -- bts | but | licence | licence_pro | cpge | dn_made | deust | master | engineering_degree | school_degree | rncp_title | other | specialized_master | master_of_science | specialized_engineering_degree (v1.2)
   level_after_bac    smallint,             -- niveau atteint à la sortie : 2 (BTS), 3 (licence, BUT), 5 (master, ingénieur)
+  entry_level        smallint,             -- v1.2 : niveau minimal pour entrer, en années après le bac ; null = inconnu
   duration_years     numeric(3, 1),
   admission_platform text not null,        -- parcoursup | monmaster | direct (candidature auprès de l'école : formations ONISEP hors Parcoursup)
   is_selective       boolean,              -- true pour tous les masters ; Parcoursup : « formation sélective »
@@ -105,14 +128,45 @@ create table public.programs (
 );
 ```
 - **Contenu** (27/11 18h, base dev) : 30 242 formations = 14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 formations ONISEP post-bac absentes de Parcoursup (écoles d'art, de cinéma, privées, santé… ; masters exclus pour éviter les doublons). Statistiques d'admission nulles pour les formations ONISEP.
-- **Liens vers C3** : 102 000 liens formation → étiquette (`dom.*`, `mat.*`) prêts dans `data/cache/referentiel/program_tags_brouillon.csv`, à charger dans `program_tags` dès que la migration de reco existe ; brouillon des étiquettes : `data/sorties/tags_brouillon.csv`.
+- **Liens vers C3** : chargés sur dev dans `program_tags` (110 848 liens formation → étiquette `dom.*`, `mat.*`, sur 27 512 formations ; migration `20261127183000_reco_taxonomie.sql`) ; étiquettes : `data/sorties/tags.csv`.
 - **Maquette** : `supabase/seed/programs.csv` (121 vraies formations Parcoursup du parcours de démo : data/stats, maths, cinéma et audiovisuel).
+- **Insertion des diplômés (v1.1)** : table `program_outcomes`, migration `20261127194000_data_outcomes.sql`. Source InserSup (`fr-esr-insersup`, ministère, édition 2026_S1, Licence Ouverte v2.0), qui suit les diplômés sortis des études à partir de données administratives.
+
+```sql
+create table public.program_outcomes (
+  program_id             text not null references public.programs (id) on delete cascade,
+  months_after           smallint not null,     -- 12 | 18 (le schéma accepte 6, 12, 18, 24, 30)
+  employment_rate        numeric(5, 2) not null, -- % des diplômés sortis des études en emploi salarié en France
+  stable_employment_rate numeric(5, 2),         -- % d'emplois stables (CDI, fonctionnaire…) PARMI les diplômés en emploi salarié, pas parmi tous
+  graduates              integer,               -- diplômés sortis des études, base du calcul (20 au moins)
+  cohort_year            smallint,              -- promotion : la plus récente qui a un chiffre (2024 pour 96 % des lignes)
+  scope                  text not null,         -- program : le master lui-même ; mention : la mention dans l'établissement, tous parcours
+  source                 text not null,         -- 'insersup-2026_s1'
+  license                text not null,         -- 'Licence Ouverte v2.0 (Etalab)'
+  primary key (program_id, months_after)
+);
+```
+  - Contenu (27/11 19h45, construit, chargé sur dev après la fusion) : masters de Mon Master seulement, 5 261 sur 7 467 (70 %), une ligne à 12 mois et une à 18 mois. Rapprochement par l'UAI de l'établissement et la mention du master. Exemple : `mm-1701347rrjgm` (Rennes, mathématiques appliquées, statistique) → 18 mois, 72,41 % en emploi salarié, dont 66,67 % en emploi stable, 29 diplômés, promotion 2024, `scope = mention`.
+  - Usage convenu : reco prend `employment_rate` à `months_after = 18` pour le critère « insertion » (`success`, Q-DAT-04) ; front affiche la ligne sur la carte du master (PR #56, Q-DAT-05). Libellé exact : « en emploi salarié en France », et pour `scope = mention`, « chiffre de la mention, tous parcours ». `stable_employment_rate` se lit « dont X % en emploi stable » : il peut dépasser `employment_rate`.
+  - Garanties : **aucun chiffre estimé** ; pas de ligne quand le ministère masque un petit effectif (moins de 20 sortants) ; lecture publique (RLS), écriture par data seulement ; les lignes d'une formation retirée disparaissent avec elle (`on delete cascade`).
+  - Maquette : `data/sorties/program_outcomes_exemple.csv` (extrait réel : le master de démo et un master sans parcours, `scope = program`).
 - **Garanties** :
   - un `id` de formation n'est **jamais réutilisé** ni modifié ;
   - une formation **peut être retirée** quand le référentiel est reconstruit (formation fermée, doublon ONISEP remplacé par sa fiche Parcoursup ou Mon Master) : les tables qui pointent vers `programs(id)` doivent utiliser `on delete set null` (ou `cascade` si la ligne n'a pas de sens sans la formation), sinon le chargement de data est refusé en entier ;
   - mêmes garanties que C1 pour `source`, `license`, `null`, RLS et migrations.
+- **v1.2 · Niveau d'entrée et spécialisations après un bac + 5 (proposée)** : migration `20261127223000_data_niveau_entree.sql`.
+  - **À adapter avant le chargement (front)** : trois valeurs de `degree_type` en plus. `LIBELLE_DIPLOME[f.degreeType]` est appelé avec `.toLowerCase()` dans `web/src/components/recherche/resultats.tsx` : sans libellé, la page de résultats planterait. Data ne charge les nouvelles formations qu'après l'ajout des libellés par front. Le niveau d'entrée, lui, ne casse rien.
+  - Pourquoi : un ingénieur ou un architecte (bac + 5, « grade de master ») qui veut se spécialiser ne cherche pas un M1, mais un M2 à entrée directe, un mastère spécialisé ou un diplôme d'ingénieur spécialisé. Il faut savoir à quel niveau on **entre** dans une formation, pas seulement à quel niveau on en sort.
+  - `entry_level` : niveau minimal pour entrer, en années d'études après le bac. Rempli seulement quand il est sûr, `null` sinon : 0 pour Parcoursup et les BTS, BUT, DN MADE, DEUST de l'ONISEP ; 2 pour une licence professionnelle et le diplôme d'une ENS (après une prépa) ; 3 pour un M1 de Mon Master ; pour une spécialisation, niveau de sortie moins durée (mastère spécialisé bac + 6 en 1 an → 5). Inconnu pour les licences et masters de l'ONISEP et les diplômes d'ingénieur, parce qu'un M2 peut recruter directement en 2e année. Toujours inférieur à `level_after_bac` (contrainte).
+  - Nouveaux types : `specialized_master` (mastère spécialisé, label de la Conférence des grandes écoles, 313), `master_of_science` (Master of Science, 100), `specialized_engineering_degree` (diplôme d'ingénieur spécialisé, 20, dont ceux de l'IFP School, auparavant en `engineering_degree`). Aucun n'est un diplôme national de master. Tous en `admission_platform = 'direct'`, sans statistiques, avec leurs étiquettes ONISEP.
+  - Libellés proposés pour front : « Mastère spécialisé », « Master of Science (MSc) », « Diplôme d'ingénieur spécialisé ». Pour le filtre de niveau, ils relèvent d'un niveau « bac + 5 et plus ».
+  - Usage pour reco : à un profil master `bac_plus_5`, proposer les formations dont `entry_level >= 4`, plutôt que des M1 (`entry_level = 3`).
+  - Manque connu : les M2 à entrée directe (Master ABC de l'ENSTIB, par exemple) sont absents de Mon Master, et l'ONISEP ne nomme pas toujours leur parcours. Ils restent à ajouter.
+  - Maquette : `data/sorties/programmes_specialisation_exemple.csv` (vraies lignes : un mastère spécialisé, un MSc, un ingénieur spécialisé, un BUT, un M1, le diplôme de l'ENS Rennes).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
+  - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
+  - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
 
 ### C3 · Taxonomie
 - Définition : reco · Remplissage : data · Consommateurs : front (filtres) · Statut : à définir · Version : 0

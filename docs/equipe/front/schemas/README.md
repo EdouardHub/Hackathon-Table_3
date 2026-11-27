@@ -16,3 +16,10 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
 | Fichier | Écran | Notes |
 |---|---|---|
 | [schema-hackathon.pdf](schema-hackathon.pdf) | Fiche établissement | Onglets École, Formations, Social. École : nom, localisation, site officiel, logo, statistiques et infos sur l'école « pas sous forme de tableau ». Formations : triées par niveau et parcours. Social : FAQ, questions-réponses, canal, contacts. |
+| [logo-planche.png](logo-planche.png) | Logo | Les 6 propositions de logo côte à côte (27/11, à choisir) |
+| [logo-a-bulle-fleche.png](logo-a-bulle-fleche.png) | Logo A | Bulle de discussion + flèche vers le haut (« Sup », le supérieur) |
+| [logo-b-bulle-w.png](logo-b-bulle-w.png) | Logo B | Bulle avec un « W » tracé comme une ligne qui monte et descend |
+| [logo-c-logotype.png](logo-c-logotype.png) | Logo C | Nom seul, l'apostrophe devient une petite bulle |
+| [logo-d-bulle-mortier.png](logo-d-bulle-mortier.png) | Logo D | Bulle avec un chapeau de diplômé |
+| [logo-e-deux-bulles.png](logo-e-deux-bulles.png) | Logo E | Deux bulles : l'élève (clair) et l'étudiant (bleu) |
+| [logo-f-cercle-ws.png](logo-f-cercle-ws.png) | Logo F | Pastille ronde « W'S » |

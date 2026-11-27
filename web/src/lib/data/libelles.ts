@@ -25,6 +25,10 @@ export const GROUPES_DIPLOME: { titre: string; types: TypeDiplome[] }[] = [
   { titre: "Diplômes d'art (DN MADE)", types: ["dn_made"] },
   { titre: "Cycles ingénieur", types: ["engineering_degree"] },
   { titre: "Masters", types: ["master"] },
+  {
+    titre: "Spécialisations après un bac + 5",
+    types: ["specialized_master", "master_of_science", "specialized_engineering_degree"],
+  },
   { titre: "Diplômes d'école et titres RNCP", types: ["school_degree", "rncp_title", "other"] },
 ];
 
@@ -68,7 +72,18 @@ export const LIBELLE_DIPLOME: Record<TypeDiplome, string> = {
   school_degree: "Diplôme d'école",
   rncp_title: "Titre RNCP",
   other: "Autre diplôme",
+  specialized_master: "Mastère spécialisé",
+  master_of_science: "Master of Science (MSc)",
+  specialized_engineering_degree: "Diplôme d'ingénieur spécialisé",
 };
+
+/**
+ * Type de diplôme lu dans la base : une valeur que front ne connaît pas encore devient « other »,
+ * pour qu'un nouveau type ajouté par data ne fasse jamais planter la fiche ni la recherche.
+ */
+export function versTypeDiplome(valeur: string): TypeDiplome {
+  return Object.hasOwn(LIBELLE_DIPLOME, valeur) ? (valeur as TypeDiplome) : "other";
+}
 
 /** « Bac + 3 » ; `null` → « Niveau non renseigné ». */
 export function libelleNiveauSortie(niveau: number | null) {
@@ -77,5 +92,6 @@ export function libelleNiveauSortie(niveau: number | null) {
 
 /** Ordre d'affichage des types de diplôme à l'intérieur d'un même niveau. */
 export const ORDRE_DIPLOMES: TypeDiplome[] = [
-  "bts", "but", "deust", "dn_made", "cpge", "licence", "licence_pro", "engineering_degree", "master", "school_degree", "rncp_title", "other",
+  "bts", "but", "deust", "dn_made", "cpge", "licence", "licence_pro", "engineering_degree", "master",
+  "master_of_science", "specialized_master", "specialized_engineering_degree", "school_degree", "rncp_title", "other",
 ];

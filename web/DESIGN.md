@@ -1,5 +1,5 @@
 ---
-name: VVSUP
+name: What'Sup
 description: Application d'orientation. Fond blanc, gris très clairs pour les surfaces, un seul bleu (ENSAI) pour l'action. Sobre et rassurant, inspiré de la clarté des produits Meta, sans en reprendre l'identité.
 colors:
   primary: "#1f72b8"        # bleu ENSAI foncé : boutons, liens, états actifs (5:1 avec du blanc)
@@ -25,9 +25,15 @@ shadow:
   pop: "--pop-shadow" (classe shadow-pop) : uniquement pour ce qui flotte (suggestions, modales, pastille cadenas)
 ---
 
-# DESIGN.md de VVSUP
+# DESIGN.md de What'Sup
 
 Les tokens vivent dans `web/src/app/globals.css` ; ce fichier dit **comment s'en servir**. Lis-le avant de construire un écran. Références d'inspiration : fiche Meta de `awesome-design-md` (neutres, pilules, sobriété).
+
+## Logo
+Proposition B (D-FRT-06) : une bulle de discussion bleue (`#1f72b8`) avec un « W » blanc tracé comme une ligne qui monte et redescend, à gauche du nom « What'Sup » en Bricolage Grotesque extra-gras.
+- Dans le code : `<Logo nom={t.site.nom} />` ou `<MarqueLogo />` (`web/src/components/marque/logo.tsx`). Icône d'onglet : `web/src/app/icon.svg` ; écran d'accueil iPhone : `web/src/app/apple-icon.png`.
+- Pour les slides : `web/public/marque/whatsup-logo.png` (fond clair), `whatsup-logo-blanc.png` (fond bleu ou sombre), `whatsup-icone.svg` (pictogramme seul, vectoriel).
+- On ne le déforme pas, on ne change pas ses couleurs, on garde un espace libre autour égal à la moitié de sa hauteur.
 
 ## Principes
 1. **Un seul bleu, pour agir.** `primary` sert aux boutons principaux, aux liens, aux états actifs et aux anneaux des stories (`brand`). Jamais en décor de fond, jamais en dégradé. Seule exception : les couleurs d'avatar (`web/src/components/profil/avatar.tsx`), des teintes claires qui identifient une personne et n'invitent à aucune action.

@@ -1,5 +1,5 @@
 {
-  "description": "Interprétations de phrases de projet déjà faites par le LLM du SSP Cloud (T-REC-12) : les profils de démo et d'évaluation ne dépendent ni du réseau de l'école ni du quota, et donnent les mêmes résultats sur toutes les machines. Rempli par web/src/features/reco/evaluation/seed-llm-cache.mjs (serveur de dev lancé) ; ne pas modifier à la main.",
+  "description": "Interprétations déjà faites par le LLM du SSP Cloud (T-REC-12) : phrases de projet (« entries ») et formations actuelles du parcours master (« programs », T-REC-24) : les profils de démo et d'évaluation ne dépendent ni du réseau de l'école ni du quota, et donnent les mêmes résultats sur toutes les machines. Rempli par web/src/features/reco/evaluation/seed-llm-cache.mjs (serveur de dev lancé) ; ne pas modifier à la main.",
   "entries": {
     "apres trois ans de droit general je souhaite me specialiser pour exercer dans le conseil juridique des entreprises ou devenir notaire": {
       "phrase": "Après trois ans de droit général, je souhaite me spécialiser pour exercer dans le conseil juridique des entreprises ou devenir notaire.",
@@ -105,6 +105,49 @@
       "tags": [
         "mat.sante-generalites",
         "met.soin-sante"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "je veux un master en science des donnees et statistique": {
+      "phrase": "Je veux un master en science des données et statistique.",
+      "tags": [
+        "mat.sciences-generalites",
+        "mat.mathematiques",
+        "mat.bases-de-donnees",
+        "met.data-ia",
+        "met.recherche"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    }
+  },
+  "programs": {
+    "diplome d ingenieur ensai 2e annee": {
+      "phrase": "Diplôme d'ingénieur ENSAI, 2e année",
+      "tags": [
+        "mat.mathematiques",
+        "mat.informatique-de-gestion",
+        "mat.sciences-economiques",
+        "mat.finances",
+        "mat.banque",
+        "mat.ressources-humaines",
+        "met.data-ia",
+        "met.finance-actuariat",
+        "met.industrie-ingenierie"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "licence de droit": {
+      "phrase": "Licence de droit",
+      "tags": [
+        "mat.droit-generalites",
+        "mat.droit-prive",
+        "mat.droit-public",
+        "mat.droit-applique",
+        "mat.sciences-humaines-et-sociales-generalites",
+        "met.justice-droit"
       ],
       "model": "qwen3-6-35b-moe",
       "date": "2026-11-27"

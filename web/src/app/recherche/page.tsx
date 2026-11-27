@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { SourceDonnees } from "@/components/etablissement/source-donnees";
 import { OngletsSoulignes } from "@/components/navigation/onglets";
-import { BarreRecherche, FiltresRecherche, urlRecherche } from "@/components/recherche/filtres";
+import { BarreRecherche, FiltresRecherche, TriRecherche as ChoixTri, urlRecherche } from "@/components/recherche/filtres";
 import { CarteEtablissementResultat, CarteFormationResultat, EtatVide } from "@/components/recherche/resultats";
-import { rechercher, type CriteresRecherche } from "@/lib/data/recherche";
+import { rechercher, TRIS, type CriteresRecherche, type TriRecherche } from "@/lib/data/recherche";
 import { DOMAINES, estIdDomaine } from "@/lib/data/domaines";
 import { estNiveau } from "@/lib/niveaux";
 import { t } from "@/lib/textes";
@@ -22,17 +22,19 @@ function lireCriteres(params: Record<string, string | string[] | undefined>): Cr
   const type = premier(params.type);
   const domaine = premier(params.domaine);
   const niveau = premier(params.niveau);
+  const tri = premier(params.tri);
   return {
     q: premier(params.q).slice(0, 200),
     type: type === "formation" || type === "ecole" || type === "ville" ? type : null,
     domaine: estIdDomaine(domaine) ? domaine : null,
     niveau: estNiveau(niveau) ? niveau : null,
+    tri: (TRIS as string[]).includes(tri) ? (tri as TriRecherche) : "pertinence",
   };
 }
 
 export default async function RecherchePage({ searchParams }: PageProps<"/recherche">) {
   const criteres = lireCriteres(await searchParams);
-  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo } =
+  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo, motsAjoutes } =
     await rechercher(criteres);
 
   const vueEtablissements = criteres.type === "ecole";
@@ -60,6 +62,10 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         <FiltresRecherche criteres={criteres} domaineDisponible={domaineDisponible} />
       </div>
 
+      <div className="mt-4">
+        <ChoixTri criteres={criteres} />
+      </div>
+
       <OngletsSoulignes
         label={textes.vues.label}
         className="mt-8"
@@ -70,6 +76,12 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         <p role="status" className="text-sm text-muted-foreground">
           {vueEtablissements ? textes.compteEtablissements(nombre) : textes.formationsCorrespondantes(nombre)}
           {affiches < nombre && ` · ${textes.premiers(affiches)}`}
+          {motsAjoutes.length > 0 && (
+            <>
+              <br />
+              {textes.elargie(motsAjoutes)}
+            </>
+          )}
         </p>
         {isDemo && <DemoBadge />}
       </div>
