@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
 import { seDeconnecter } from "@/features/social/actions";
 import { ProfileForm } from "@/features/social/components/profile-form";
-import { getOwnEmail } from "@/features/social/lib/current-user";
+import { VerificationPanel } from "@/features/social/components/verification-panel";
+import { getOwnEmail, getOwnVerifiedInstitutionName } from "@/features/social/lib/current-user";
 import { cheminDeRetour } from "@/features/social/lib/profil";
 import { textesSocial } from "@/features/social/textes";
 
@@ -34,12 +35,7 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
         <ProfileForm pseudo={utilisateur.pseudo ?? undefined} existe={existe} suivant={existe ? "" : suivant || "/"} />
       </section>
 
-      {existe && (
-        <section className="flex flex-col gap-3 rounded-2xl border border-border p-6">
-          <h2 className="text-xl">{textes.verificationTitre}</h2>
-          <p className="text-base text-muted-foreground">{textes.verificationBientot}</p>
-        </section>
-      )}
+      {existe && <VerificationPanel etablissementVerifie={await getOwnVerifiedInstitutionName()} />}
 
       <form action={seDeconnecter}>
         <Button type="submit" variant="outline" className="h-11 px-5 text-base">

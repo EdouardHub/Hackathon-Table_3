@@ -86,6 +86,9 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
     ({ error: erreur } = await supabase
       .from("profiles")
       .insert({ id: utilisateur.id, pseudo, birth_date: naissance }));
+    // Vérification automatique : si le domaine de l'adresse de connexion est celui d'un établissement,
+    // l'étudiant est vérifié dès la création de son profil. Un échec ici n'empêche pas l'inscription.
+    if (!erreur) await supabase.rpc("verify_my_email_affiliation");
   }
 
   if (erreur) {
@@ -98,6 +101,83 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
   revalidatePath("/", "layout");
   if (suivant) redirect(suivant);
   return { statut: "enregistre" };
+}
+
+/* ---------- Vérification étudiante ---------- */
+
+export type EtatVerification = { statut: "initial" } | { statut: "aucune" } | { statut: "verifie" };
+
+/** Relance la vérification par le domaine de l'adresse de connexion (bouton du profil). */
+export async function verifierMonAdresse(): Promise<EtatVerification> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  if (!utilisateur.profileComplete) redirect("/profil");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("verify_my_email_affiliation");
+  if (error || !data) return { statut: "aucune" };
+  revalidatePath("/", "layout");
+  return { statut: "verifie" };
+}
+
+/* ---------- Questions-réponses ---------- */
+
+export type EtatPublication = { statut: "initial" } | { statut: "erreur"; message: string; texte: string };
+
+/** Publie une question dans l'espace d'un établissement, puis ouvre sa page. */
+export async function poserQuestion(
+  institutionId: string,
+  _precedent: EtatPublication,
+  formData: FormData,
+): Promise<EtatPublication> {
+  const textes = textesSocial.question;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(`/social/${institutionId}`)}`);
+  if (!utilisateur.profileComplete) redirect(`/profil?suivant=${encodeURIComponent(`/social/${institutionId}`)}`);
+
+  const texte = String(formData.get("question") ?? "").trim();
+  const programme = String(formData.get("formation") ?? "") || null;
+  if (texte.length < 10 || texte.length > 1000) return { statut: "erreur", message: textes.erreurLongueur, texte };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("questions")
+    .insert({ institution_id: institutionId, program_id: programme, author_id: utilisateur.id, body: texte })
+    .select("id")
+    .single<{ id: string }>();
+  if (error || !data) return { statut: "erreur", message: textes.erreurBase, texte };
+
+  revalidatePath(`/social/${institutionId}`);
+  redirect(`/social/${encodeURIComponent(institutionId)}/questions/${data.id}`);
+}
+
+/** Publie une réponse officielle. La base refuse si l'auteur n'est pas vérifié pour l'établissement. */
+export async function repondre(
+  institutionId: string,
+  questionId: string,
+  _precedent: EtatPublication,
+  formData: FormData,
+): Promise<EtatPublication> {
+  const textes = textesSocial.question;
+  const chemin = `/social/${encodeURIComponent(institutionId)}/questions/${questionId}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(chemin)}`);
+
+  const texte = String(formData.get("reponse") ?? "").trim();
+  if (texte.length < 2 || texte.length > 2000) return { statut: "erreur", message: textes.erreurReponseLongueur, texte };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("answers")
+    .insert({ question_id: questionId, author_id: utilisateur.id, body: texte });
+  if (error) {
+    // 42501 : la politique RLS a refusé (auteur non vérifié pour cet établissement).
+    const refuse = error.code === "42501";
+    return { statut: "erreur", message: refuse ? textes.erreurReponseRefusee : textes.erreurReponseBase, texte };
+  }
+
+  revalidatePath(chemin);
+  return { statut: "initial" };
 }
 
 /* ---------- Déconnexion ---------- */

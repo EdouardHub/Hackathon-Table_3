@@ -1,0 +1,35 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/client";
+
+type Props = {
+  /** Table surveillée : « answers » sur la page d'une question, « questions » sur la liste. */
+  table: "answers" | "questions";
+  /** Filtre Realtime, ex. `question_id=eq.<uuid>` ou `institution_id=eq.uai-…`. */
+  filtre: string;
+};
+
+/**
+ * Recharge la page (données serveur) dès qu'une ligne est ajoutée dans la table surveillée.
+ * C'est ce qui fait apparaître « en direct » la réponse d'un étudiant (scène Léa et Hugo).
+ */
+export function RealtimeRefresh({ table, filtre }: Props) {
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    const supabase = createClient();
+    const canal = supabase
+      .channel(`social-${table}-${filtre}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table, filter: filtre }, () => router.refresh())
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(canal);
+    };
+  }, [router, table, filtre]);
+
+  return null;
+}
