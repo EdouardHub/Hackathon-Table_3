@@ -29,6 +29,9 @@ JEUX_ONISEP = {
     "formations": "5fa591127f501",     # catalogue national des formations (diplômes, sans lieu)
 }
 
+# Écoles dont le diplôme porte le nom officiel plutôt que le nom d'usage (catalogue national ONISEP).
+NOMS_OFFICIELS = {"uai-0912456a": "Institut des sciences et industries du vivant et de l'environnement"}  # AgroParisTech
+
 # Diplôme propre de chaque ENS (catalogue national ONISEP) → UAI de l'ENS. Le catalogue ne le rattache à aucun
 # lieu de formation : ni Parcoursup ni les actions de formation ONISEP ne le portent.
 DIPLOMES_ENS = {"FOR.12294": "0694123G", "FOR.12293": "0912423P", "FOR.12297": "0352440M", "FOR.12298": "0753455Y"}
@@ -405,6 +408,68 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         }
         # Même forme qu'une action de formation, pour que l'étape 4 lui donne ses étiquettes ONISEP.
         lien_action[pid].append({"action_de_formation_af_identifiant_onisep": code.group(0), "ens_code_uai": DIPLOMES_ENS[code.group(0)],
+                                 "for_indexation_domaine_web_onisep": f.get("domainesous-domaine"),
+                                 "for_niveau_de_sortie": f.get("niveau_de_sortie_indicatif"), "formation_for_libelle": nom})
+
+    # Même trou pour d'autres écoles visées après une prépa (ENSIIE, ENSAIT, Télécom SudParis…) : leur diplôme est
+    # dans le catalogue national, sans lieu. Il est rattaché à une école qui n'a encore aucun diplôme d'ingénieur ni
+    # d'école chez nous, seulement si son nom complet (ou son sigle, s'il est distinctif) figure dans l'intitulé et
+    # si l'intitulé ne désigne qu'une seule de ces écoles. Sinon on s'abstient.
+    sans_diplome = {iid for iid, inst in institutions.items()
+                    if inst["kind"] in ("engineering_school", "business_school", "art_school", "other")
+                    and not any(p["institution_id"] == iid and p["degree_type"] in ("engineering_degree", "school_degree")
+                                for p in programmes.values())}
+    def forme(t: str | None) -> str:
+        return " " + " ".join(re.findall(r"[a-z0-9]+", sans_accents(t or "").lower())) + " "
+    reperes: dict[str, tuple[list[str], list[str]]] = {}
+    for iid in sans_diplome:
+        inst = institutions[iid]
+        nom = re.split(r" - site | site de | - campus ", inst["name"] or "", flags=re.I)[0]
+        noms = [nom, NOMS_OFFICIELS.get(iid, "")]
+        ville = forme(inst.get("city"))
+        if ville.strip() and forme(nom).endswith(ville):  # « … de ses applications de Cergy » : l'intitulé ne cite pas la ville
+            noms.append(re.sub(r"\s+(de|d'|à)?\s*" + re.escape(inst["city"]) + r"\s*$", "", nom, flags=re.I))
+        cles = [forme(x) for x in noms if len(forme(x).split()) >= 2]
+        sigle = (inst.get("short_name") or "").strip()
+        sigles = [forme(sigle)] if len(re.sub(r"[^A-Za-z]", "", sigle)) >= 4 and " " not in sigle else []
+        if cles or sigles:
+            reperes[iid] = (cles, sigles)
+    # L'école doit être le premier établissement cité : « …de l'École nationale supérieure d'informatique et de
+    # mathématiques appliquées de l'Institut polytechnique de Grenoble » appartient à l'école, pas au groupe.
+    MARQUES = r" (ecole|institut|universite|centre|telecom|conservatoire|faculte|academie) "
+    def nomme(debut: str, cle: str) -> bool:
+        """Le nom doit être complet : « École nationale vétérinaire » ne nomme pas « École nationale vétérinaire,
+        agroalimentaire et de l'alimentation » (Oniris). Après lui, l'intitulé s'arrête ou continue par « de l'… »,
+        « spécialité … »."""
+        return debut.startswith(cle) and (len(debut) == len(cle)
+                                          or re.match(r"(de|du|des|specialite|en|parcours|option|avec) ", debut[len(cle):]) is not None)
+
+    def premier_etablissement(libelle: str) -> str:
+        m = re.search(MARQUES, libelle)
+        return libelle[m.start():] if m else ""
+    for f in charger_onisep("formations"):
+        type_f = (f.get("libelle_type_formation") or "").strip()
+        code = re.search(r"FOR\.\d+", f.get("url_et_id_onisep") or "")
+        if not code or code.group(0) in DIPLOMES_ENS or not type_f.startswith(("diplôme d'ingénieur", "diplôme d'école", "autre diplôme d'État", "diplôme visé")):
+            continue
+        libelle = forme(f["libelle_formation_principal"])
+        debut = premier_etablissement(libelle)
+        ecoles = [iid for iid, (cles, sigles) in reperes.items()
+                  if any(nomme(debut, c) for c in cles) or any(sg in libelle for sg in sigles)]
+        if len(ecoles) != 1:
+            continue
+        pid = "onisep-" + code.group(0).replace(".", "").lower()
+        nom = propre(f["libelle_formation_principal"])
+        programmes[pid] = {
+            "id": pid, "institution_id": ecoles[0], "name": nom[:1].upper() + nom[1:],
+            "degree_type": "engineering_degree" if type_f.startswith("diplôme d'ingénieur") else "school_degree",
+            "level_after_bac": niveau_onisep(f.get("niveau_de_sortie_indicatif")), "duration_years": duree_onisep(f.get("duree")),
+            "admission_platform": "direct", "is_selective": None, "capacity": None, "applicants": None, "access_rate": None,
+            "apprenticeship": True if "apprentissage" in nom.lower() or "itii" in nom.lower() else None,
+            "url": f.get("url_et_id_onisep"), "description": None, "source": "onisep", "license": LICENCE_ODBL,
+            "imported_at": AUJOURDHUI, "is_demo": False,
+        }
+        lien_action[pid].append({"action_de_formation_af_identifiant_onisep": code.group(0), "ens_code_uai": "",
                                  "for_indexation_domaine_web_onisep": f.get("domainesous-domaine"),
                                  "for_niveau_de_sortie": f.get("niveau_de_sortie_indicatif"), "formation_for_libelle": nom})
 
