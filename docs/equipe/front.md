@@ -2,9 +2,9 @@
 
 - **Responsable** : Milyan (@Milyanvk) · **Préfixe** : FRT
 - **Dossiers possédés** : `web/` sauf les dossiers de reco et de social (voir CLAUDE.md), `.github/workflows/`, `README.md`
-- **Autre responsabilité** : garde `main` (intégration, gel du code, script de démo)
+- **Autre responsabilité** : garde `main` (intégration, gel du code, vidéo de démo)
 - **Renfort de** : social
-- **Dernière mise à jour** : 27/11 12h (pré-remplissage, à valider avec la skill `demarrage`)
+- **Dernière mise à jour** : 27/11 14h (démarrage et cadrage terminés)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ front`.*
 
@@ -12,59 +12,72 @@
 Faire l'application que voit le jury : le squelette, le design, les pages qui assemblent les briques des autres, le déploiement, et un parcours de démo qui fonctionne du premier au dernier clic. Garder `main` toujours déployable.
 
 ## Périmètre
-**Je fais** : squelette Next.js dans `web/`, clients Supabase, système de design, layout et navigation, pages communes (accueil, recherche, fiche établissement, comparateur), CI (lint et build), déploiement Vercel et prévisualisations des PR, README, script de démo et support du pitch avec l'équipe, gel du code.
+**Je fais** : squelette Next.js dans `web/`, clients Supabase, système de design, layout et navigation, pages communes (accueil, fiche établissement, puis recherche et comparateur après J2), CI (lint, typage, build), déploiement Vercel et prévisualisations des PR, README, scénario et enregistrement de la vidéo de démo avec l'équipe, gel du code.
 **Je ne fais pas** : la logique de reco, de social ou de data. J'intègre les composants qu'ils exposent.
 
 ## Je fournis
 | Quoi | À qui | Pour quand | Statut |
 |---|---|---|---|
 | Squelette `web/` déployé, conventions de code | tous | J0 (le plus tôt possible : tout le monde en dépend) | à faire |
-| `web/src/components/ui/`, `web/src/lib/supabase/`, layout | tous | J0 | à faire |
+| `web/src/components/ui/` (shadcn/ui), `web/src/lib/supabase/`, layout | tous | J0 | à faire |
+| Champs affichés sur la fiche établissement | data | point 0 | proposé ([front/contrats-proposition.md](front/contrats-proposition.md)) |
+| Place de la reco dans le parcours de démo | reco | point 0 | proposé (idem) |
+| Système de design, emplacement du canal | social | J0 | proposé (idem) |
 | Pages qui accueillent les composants des autres | reco, social | J1 | à faire |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| data | C1, C2 et l'échantillon | J0 | en attente |
-| reco | C5 et ses composants de résultats | J1 | en attente |
-| social | C6 et C7 | J1 | en attente |
-| Edouard | Autoriser l'application Vercel sur le dépôt (il en est le propriétaire) | J0 | en attente |
+| data | C1, C2 et l'échantillon | J0 | en attente (Q-FRT-01) |
+| reco | C5, URL de la page résultats, vitrine `features/reco/index.ts` | J1 | en attente (Q-FRT-03) |
+| social | C6 (utilisateur connecté), C7 : URL de la page canal, vitrine `features/social/index.ts` | J1 | en attente (Q-FRT-04) |
+| Edouard | Autoriser l'application Vercel sur le dépôt (il en est le propriétaire) | J0 | en attente (Q-FRT-02) |
 
 ## État
-**Fait** : —
+**Fait** : démarrage, entretien de cadrage, proposition de contrats côté front.
 **En cours** : —
 **Bloqué** : —
 
 ## Prochaines tâches
-- [ ] T-FRT-01 · Lancer `demarrage` (entretien de cadrage)
-- [ ] T-FRT-02 · Installer Node LTS, créer le squelette Next.js dans `web/` (TypeScript, Tailwind, ESLint, App Router, `src/`), créer les dossiers des groupes de routes `(reco)` et `(social)`, créer `web/.env.example`, pousser
-- [ ] T-FRT-03 · CI GitHub Actions (lint et build), puis demander à Edouard de la rendre obligatoire sur `main`
+- [x] T-FRT-01 · Lancer `demarrage` (entretien de cadrage)
+- [ ] T-FRT-02 · Squelette Next.js dans `web/` (`create-next-app` : TypeScript, Tailwind, ESLint, App Router, `src/`, alias `@/*`, npm), `npx shadcn init`, dossiers `app/(reco)/`, `app/(social)/`, fichiers vitrines vides `features/reco/index.ts` et `features/social/index.ts`, `web/.env.example`, pousser
+- [ ] T-FRT-03 · CI GitHub Actions (lint, `tsc --noEmit`, build), puis demander à Edouard de la rendre obligatoire sur `main`
 - [ ] T-FRT-04 · Connecter Vercel (prévisualisation par PR)
-- [ ] T-FRT-05 · Maquette du parcours de démo : pages vides reliées entre elles
-- [ ] T-FRT-06 · Brouillon du script de démo
-
-## Pistes de départ (propositions à discuter pendant le cadrage)
-- `create-next-app` avec TypeScript, Tailwind, ESLint, App Router, `src/` et l'alias `@/*`. Le dossier `web/` doit être vide au moment de la création.
-- Composants : shadcn/ui sur Tailwind, pour aller vite avec un rendu propre.
-- Groupes de routes par rôle (`app/(social)`, `app/(reco)`) pour que chacun ait ses pages sans toucher aux tiennes.
-- Une prévisualisation Vercel par PR pour tester l'intégration avant de fusionner.
-- Une vidéo de secours de la démo enregistrée à J4.
+- [ ] T-FRT-05 · Maquette du parcours : pages vides reliées entre elles (Accueil → Résultats → Fiche établissement → lien vers la page canal)
+- [ ] T-FRT-06 · Scénario de la vidéo de démo (pitch de ~3 min commenté en direct)
+- [ ] T-FRT-07 · Sélecteur de langue (après J2)
 
 ## Choix techniques locaux
-*(À remplir pendant le cadrage.)*
+| Choix | Décision | Raison |
+|---|---|---|
+| Composants | shadcn/ui sur Tailwind, dans `web/src/components/ui/` | Rendu propre tout de suite, composants copiés dans le dépôt donc modifiables, même look pour les 4 rôles |
+| Identité visuelle | Sobre et rassurant : fond clair, une seule couleur forte, ton simple | Colle à l'argument « avis indépendants et vérifiés » |
+| Écran | Ordinateur d'abord, mise en page adaptable au téléphone | La démo est une vidéo sur grand écran ; le mobile est peaufiné en dernier |
+| Parcours | Accueil (front) → Résultats (page reco) → Fiche établissement (front) → bouton « Parler aux étudiants » → page canal (social) | Canal sur une page séparée : chacun garde sa page, frontière simple entre front et social |
+| Langue | Français d'abord ; menu de choix de langue prévu après J2 | Le jury est francophone, mais le projet vise les étudiants du monde entier : garder les textes de l'interface regroupés pour faciliter la traduction |
+| CI | lint + typage (`tsc --noEmit`) + build sur chaque PR | `main` reste déployable : une PR qui casse le site est refusée avant la fusion |
+| Paquets | npm (un seul `package-lock.json`) | Déjà installé chez tous, géré par Vercel sans configuration |
+| Composants des autres rôles | Un fichier vitrine par rôle : `@/features/reco` et `@/features/social` ; front n'importe que depuis là | Reco et social réorganisent leur dossier sans casser les pages de front |
+| Supabase | Clients navigateur et serveur via `@supabase/ssr` dans `web/src/lib/supabase/` | Méthode recommandée pour Next.js App Router |
+| Pitch | ~3 min, vidéo pré-enregistrée de l'application, commentée en direct | Aucun risque technique devant le jury ; le parcours doit être enregistrable proprement à J4 |
 
 ## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
-- [ ] Bibliothèque de composants : shadcn/ui, autre chose ?
-- [ ] Identité visuelle : nom du projet, couleurs, ton ; mobile d'abord ?
-- [ ] Pages du parcours de démo, et dans quel ordre ?
-- [ ] Langue de l'interface : français seul, ou français et anglais dès le départ ?
-- [ ] Vérifications obligatoires de la CI : lint, typage, build ?
-- [ ] Convention pour que reco et social exposent leurs composants (chemins d'import, propriétés) ?
-- [ ] Pitch : slides, démo en direct, vidéo de secours ?
+- [x] Bibliothèque de composants : shadcn/ui, autre chose ? · Réponse : shadcn/ui
+- [x] Identité visuelle : nom du projet, couleurs, ton ; mobile d'abord ? · Réponse : sobre et rassurant, une couleur forte ; ordinateur d'abord, adaptable ; nom = question d'équipe
+- [x] Pages du parcours de démo, et dans quel ordre ? · Réponse : Accueil → Résultats (reco) → Fiche établissement → page canal séparée (social) ; recherche et comparateur après J2
+- [x] Langue de l'interface : français seul, ou français et anglais dès le départ ? · Réponse : français d'abord, sélecteur de langue plus tard
+- [x] Vérifications obligatoires de la CI : lint, typage, build ? · Réponse : les trois
+- [x] Convention pour que reco et social exposent leurs composants (chemins d'import, propriétés) ? · Réponse : un fichier vitrine `features/<rôle>/index.ts` par rôle
+- [x] Pitch : slides, démo en direct, vidéo de secours ? · Réponse : ~3 min sur une vidéo pré-enregistrée de l'app, commentée en direct
 
 ## Questions aux autres
 *(Format : `- [ ] Q-FRT-01 → data · 27/11 14h · question · Besoin pour : J0`)*
+- [ ] Q-FRT-01 → data · 27/11 14h · Les champs de la fiche établissement proposés dans `docs/equipe/front/contrats-proposition.md` (section data) te conviennent-ils, et à quelle heure l'échantillon C1/C2 sera-t-il disponible ? · Besoin pour : J0
+- [ ] Q-FRT-02 → data · 27/11 14h · Edouard, peux-tu installer l'application Vercel sur le dépôt (tu en es le propriétaire) ? Sur quel compte Vercel vit le projet ? Le dépôt est-il public ou privé ? · Besoin pour : J0
+- [ ] Q-FRT-03 → reco · 27/11 14h · Quelle URL pour la page résultats, et comment l'accueil lui passe le texte de l'élève ? Proposition : `/resultats?q=<texte>`, et chaque résultat renvoie vers `/etablissements/[id]` · Besoin pour : point 0
+- [ ] Q-FRT-04 → social · 27/11 14h · Quelle URL pour la page canal (proposition : `/canal/[etablissementId]`) ? Quelle fonction pour lire l'utilisateur connecté (C6), pour le bouton « Se connecter » de l'en-tête ? · Besoin pour : point 0
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 14h · Démarrage fait : cadrage terminé (shadcn/ui, CI lint + typage + build, npm, canal sur une page séparée, pitch en vidéo commentée), proposition de contrats dans `docs/equipe/front/contrats-proposition.md`, 4 questions posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
