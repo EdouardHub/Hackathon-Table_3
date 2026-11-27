@@ -42,10 +42,10 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | Wikidata (logo P154 / P8972, photo P18 ; correspondance par ROR P6782, UAI P3202) et Wikimedia Commons (fichiers, licence, auteur) | Logos (185, + 637 composantes qui reprennent celui de leur université) et photos (535) des établissements, table `institution_media` | Wikidata : CC0 ; chaque fichier Commons garde sa licence (CC BY-SA, CC BY, CC0, domaine public) et son auteur, à afficher | 27/11/2026 |
 | ROR, [api.ror.org](https://ror.org/) | ENSAI et ENSAE, absentes de Parcoursup et de la liste du ministère ; leurs domaines e-mail | CC0 1.0 | 27/11/2026 |
 
-## Chiffres (27/11 19h30, France entière)
-5 861 établissements, 30 242 formations (14 252 Parcoursup + 7 467 masters Mon Master + 8 523 ONISEP hors Parcoursup), 880 domaines e-mail, environ 850 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 222/245 avec des formations (91 %). Reliées à leur fiche ONISEP (domaines connus) : 86 % des formations Parcoursup (dont 98 % des prépas), 90 % des masters.
+## Chiffres (27/11 21h, France entière)
+5 864 établissements, 30 272 formations (14 252 Parcoursup + 7 467 masters Mon Master + 8 553 ONISEP hors Parcoursup), 880 domaines e-mail, environ 850 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 222/245 avec des formations (91 %). Reliées à leur fiche ONISEP (domaines connus) : 86 % des formations Parcoursup (dont 98 % des prépas), 90 % des masters.
 
-Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 28 % → 97 %, audiovisuel 27 % → 88 %, santé et social 50 % → 89 %, sciences 73 % → 83 % ; tous les domaines entre 75 % et 97 % (détail : `sorties/couverture_domaines.csv`). Une classe prépa de 2e année compte comme couverte quand sa filière de 1re année est dans Parcoursup.
+Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 29 % → 98 %, information-communication et audiovisuel 31 % → 93 %, santé et social 52 % → 91 %, sciences 78 % → 89 % ; tous les domaines entre 84 % et 98 % (détail : `sorties/couverture_domaines.csv`). Une classe prépa de 2e année compte comme couverte quand sa filière de 1re année est dans Parcoursup.
 
 ## Limites connues
 - Taux d'accès des masters = propositions / candidats de la phase principale de Mon Master (`n_prop_pp / n_can_pp`).
