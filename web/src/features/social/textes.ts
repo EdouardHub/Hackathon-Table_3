@@ -10,6 +10,17 @@ export const textesSocial = {
   },
   connexion: {
     titre: "Se connecter",
+    titreLien: "Recevoir un lien par e-mail",
+    ou: "ou",
+    premiereFoisBouton: "Première connexion ou mot de passe oublié",
+    panneau: {
+      titre: "Des réponses d’étudiants qui y sont vraiment",
+      points: [
+        { titre: "Étudiants vérifiés", texte: "Leur badge vient de l’adresse e-mail de leur établissement." },
+        { titre: "Tes questions, leurs réponses", texte: "Pose une question sur une formation et suis les échanges." },
+        { titre: "Un pseudo, rien de privé", texte: "Ton adresse et ta date de naissance ne sont jamais montrées." },
+      ],
+    },
     intro: "Connecte-toi avec ton adresse e-mail et ton mot de passe.",
     introLien:
       "On t’envoie un lien de connexion par e-mail. C’est ainsi qu’on crée ton compte, qu’on vérifie ton adresse étudiante et qu’on récupère un mot de passe oublié.",
