@@ -40,7 +40,7 @@ Conception détaillée : [social/conception.md](social/conception.md) · Proposi
 ## Prochaines tâches
 P0, avant J1 (ven. 18 h) :
 - [x] T-SOC-01 · Lancer `demarrage` (entretien de cadrage)
-- [ ] T-SOC-02 · Animer le point 0 (réunion contrats) dès que les 4 sont prêts ; reporter dans 03-PLANNING le passage au local (D-FRT-02)
+- [ ] T-SOC-02 · Animer le point 0 (réunion contrats) dès que les 4 sont prêts (passage au local reporté dans 03-PLANNING le 27/11 à 16h)
 - [ ] T-SOC-03 · Après le point 0 : reporter C6, C7 et C8 dans 02-CONTRATS avec la skill `contrat`
 - [ ] T-SOC-04 · Migration `profiles` + `affiliations` + RLS, avec un contrôle d'âge à l'inscription (17 ans minimum)
 - [ ] T-SOC-05 · Connexion par lien magique (`/connexion`), `getCurrentUser`, `<LoginButton>` dans la vitrine
@@ -90,5 +90,6 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 16h · 03-PLANNING : jalons en local sans Vercel (D-FRT-02), questions d'équipe sur le LLM et Vercel tranchées.
 - 27/11 16h · Cadrage du rôle avec Nassim : conception de l'espace social, propositions C6, C7 et C8, alignées sur les propositions C1, C2 et C4 de data et sur les conventions de `web/`. Réponses proposées à Q-DAT-02 (oui aux deux) et à Q-FRT-04 (`/social/[institutionId]`, `getCurrentUser`).
 - 27/11 12h · Mise en place du dépôt : CLAUDE.md, docs communes, fichiers de rôle, skills et hooks.
