@@ -7,6 +7,15 @@ import { cn } from "@/lib/utils";
 
 const textes = t.fiche.medias;
 
+/**
+ * Vrai si `next/image` peut optimiser l'adresse (domaines de `next.config.ts`, Commons seulement).
+ * Sinon on affiche l'image telle quelle : une adresse inattendue dans la base ne doit pas faire
+ * planter tout le rendu de la fiche.
+ */
+function optimisable(url: string) {
+  return /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//.test(url);
+}
+
 /** Repli quand l'établissement n'a pas de logo (C1 v1.1) : son sigle ou ses initiales. */
 export function Monogramme({ etablissement: e, className }: { etablissement: Etablissement; className?: string }) {
   const lettres = monogramme(e.name, e.shortName);
@@ -46,6 +55,7 @@ export function LogoOuMonogramme({
           src={logo.imageUrl}
           alt={textes.logoDe(nomEtablissement(etablissement.name))}
           fill
+          unoptimized={!optimisable(logo.imageUrl)}
           sizes="96px"
           className="object-contain"
         />
@@ -78,7 +88,14 @@ export function PhotoEtablissement({ photo, nom, className }: { photo: MediaEtab
   return (
     <figure className={cn("flex flex-col gap-1.5", className)}>
       <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
-        <Image src={photo.imageUrl} alt={textes.photoDe(nom)} fill sizes="(min-width: 640px) 18rem, 100vw" className="object-cover" />
+        <Image
+          src={photo.imageUrl}
+          alt={textes.photoDe(nom)}
+          fill
+          unoptimized={!optimisable(photo.imageUrl)}
+          sizes="(min-width: 640px) 18rem, 100vw"
+          className="object-cover"
+        />
       </span>
       <figcaption>
         <CreditMedia media={photo} type="photo" />
