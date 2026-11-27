@@ -4,6 +4,7 @@ import type { Badge } from "../lib/badges";
 import type { Question, Reponse } from "../lib/questions";
 import { textesSocial } from "../textes";
 import { BadgeLabel } from "./badge-label";
+import { ConfirmDeleteButton } from "./confirm-delete-button";
 
 const textes = textesSocial.espace;
 
@@ -58,13 +59,28 @@ export function QuestionCard({ question, badge, href }: { question: Question; ba
   );
 }
 
-/** Une réponse d'étudiant vérifié. */
-export function ReponseCard({ reponse, badge }: { reponse: Reponse; badge: Badge }) {
+/** Une réponse d'étudiant vérifié. `supprimer` : présent seulement pour l'auteur de la réponse. */
+export function ReponseCard({
+  reponse,
+  badge,
+  supprimer,
+}: {
+  reponse: Reponse;
+  badge: Badge;
+  supprimer?: () => Promise<void>;
+}) {
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-border p-5">
       <Signature pseudo={reponse.authorPseudo} badge={badge} date={reponse.createdAt} />
       <p className="text-base whitespace-pre-line">{reponse.body}</p>
       {reponse.isDemo && <DemoBadge className="self-start" />}
+      {supprimer && (
+        <ConfirmDeleteButton
+          action={supprimer}
+          libelle={textesSocial.suppression.reponse}
+          confirmation={textesSocial.suppression.confirmerReponse}
+        />
+      )}
     </li>
   );
 }

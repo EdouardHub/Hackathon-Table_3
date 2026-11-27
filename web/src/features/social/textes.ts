@@ -123,6 +123,48 @@ export const textesSocial = {
     parlerAuxEtudiants: "Parler aux étudiants",
     questionsSr: (n: number) => ` ${n > 1 ? "questions" : "question"}`,
   },
+  avis: {
+    criteres: [
+      { id: "atmosphere", nom: "Ambiance et entraide", description: "Esprit de promo, intégration, vie associative." },
+      { id: "teaching", nom: "Pédagogie et disponibilité des profs", description: "Clarté des cours, profs accessibles, projets concrets." },
+      { id: "support", nom: "Accompagnement et administration", description: "Scolarité réactive, suivi, aide pour les stages." },
+      { id: "campus", nom: "Organisation et cadre de vie", description: "Emplois du temps, locaux, accès, restauration." },
+    ],
+    selon: (n: number) => `Selon ${n} étudiants vérifiés`,
+    insuffisant: (n: number) =>
+      n === 0
+        ? "Pas encore d’avis. Les moyennes s’affichent à partir de 3 avis d’étudiants vérifiés."
+        : `Pas encore assez d’avis (${n} sur 3 nécessaires) pour afficher des moyennes.`,
+    surCinq: "/ 5",
+    titrePage: (etablissement: string) => `Avis · ${etablissement}`,
+    introPage:
+      "Ton ressenti d’étudiant, noté de 1 (très insatisfait) à 5 (très satisfait) sur quatre critères. Un seul avis par établissement, modifiable et supprimable à tout moment.",
+    donnerAvis: "Donner mon avis",
+    modifierAvis: "Modifier mon avis",
+    reserveVerifies: "Seuls les étudiants vérifiés de cet établissement peuvent donner un avis.",
+    seConnecter: "Se connecter pour donner un avis",
+    note: (n: number) => `${n} sur 5`,
+    commentaireLabel: "Ton commentaire (facultatif)",
+    commentaireAide: "500 caractères maximum. Reste factuel et respectueux.",
+    publier: "Publier mon avis",
+    publierModifie: "Enregistrer mes modifications",
+    publicationEnCours: "Enregistrement…",
+    publie: "Avis enregistré. Merci !",
+    supprimer: "Supprimer mon avis",
+    confirmerSuppression: "Supprimer définitivement ton avis ?",
+    erreurNotes: "Donne une note de 1 à 5 à chacun des quatre critères.",
+    erreurCommentaire: "Ton commentaire doit faire 500 caractères maximum.",
+    erreurRefuse: "Seuls les étudiants vérifiés de cet établissement peuvent donner un avis.",
+    erreurBase: "L’avis n’a pas pu être enregistré. Réessaie dans un instant.",
+    tonAvis: "Ton avis",
+    aucunCommentaire: "Pas de commentaire.",
+    retourSocial: "Retour à l’espace social",
+  },
+  suppression: {
+    reponse: "Supprimer ma réponse",
+    confirmerReponse: "Supprimer définitivement ta réponse ?",
+    enCours: "Suppression…",
+  },
   question: {
     poserTitre: "Pose ta question",
     poserLabel: "Ta question",
