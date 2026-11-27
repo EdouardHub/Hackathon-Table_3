@@ -83,6 +83,9 @@ export const recoTextes = {
     profilInvalideTitre: "On n'a pas retrouvé tes réponses",
     profilInvalide: "Le lien est incomplet ou abîmé. Refais le questionnaire, ça prend une minute.",
     recommencer: "Refaire le questionnaire",
+    indisponibleTitre: "Les formations ne se chargent pas",
+    indisponible: "La base de données ne répond pas pour l'instant. Réessaie dans quelques minutes.",
+    aucunResultat: "Aucune formation ne correspond pour l'instant. Modifie tes réponses pour élargir la recherche.",
   },
   criteres: {
     fit: "adéquation au projet",
@@ -108,6 +111,25 @@ export const recoTextes = {
     importance: ["Ignoré", "Un peu", "Important", "Très important", "Essentiel", "Prioritaire"],
     reinitialiser: "Revenir aux réglages de départ",
     annonce: (premiere: string) => `Classement mis à jour. En tête : ${premiere}.`,
+  },
+  /** Explications par gabarit (moteur de reco), construites uniquement à partir des données */
+  explication: {
+    enLien: (sujets: string) => `En lien avec ce que tu as indiqué : ${sujets}.`,
+    horsSujet: "Proposée pour élargir ton choix : elle ne reprend aucun de tes centres d'intérêt.",
+    tresSelective: "Très sélective.",
+    selective: "Sélective.",
+    accessible: "Plutôt accessible.",
+    public: "Établissement public.",
+    prive: "Établissement privé.",
+    secteurPublic: "public",
+    secteurPrive: "privé",
+    pourcentage: (valeur: string) => `${valeur} %`,
+  },
+  /** Messages d'élargissement renvoyés dans `relaxations` */
+  elargissements: {
+    sansInterets: "Tu n'as indiqué ni matière, ni domaine, ni métier : le classement ne tient compte que de tes préférences.",
+    peuDeResultats: "Peu de formations correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
+    masterIndisponible: "Les formations de master ne sont pas encore chargées (Mon Master arrive bientôt).",
   },
   champs: {
     access_rate: "Taux d'accès",

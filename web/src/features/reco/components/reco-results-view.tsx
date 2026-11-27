@@ -55,7 +55,11 @@ export function RecoResultsView({ response }: { response: RecoResponse }) {
       <p aria-live="polite" className="sr-only">
         {!isDefault && leader ? recoTextes.curseurs.annonce(leader) : ""}
       </p>
-      <RecoResultsList results={ranked} weights={weights} isMock={response.meta.isMock} />
+      {ranked.length === 0 ? (
+        <p className="text-base text-muted-foreground">{t.aucunResultat}</p>
+      ) : (
+        <RecoResultsList results={ranked} weights={weights} isMock={response.meta.isMock} />
+      )}
     </div>
   );
 }
