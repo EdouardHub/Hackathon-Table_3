@@ -54,3 +54,18 @@ export function formaterDate(iso: string) {
   const d = new Date(`${iso}T12:00:00`);
   return Number.isNaN(d.getTime()) ? iso : date.format(d);
 }
+
+export const LIBELLE_DIPLOME: Record<TypeDiplome, string> = {
+  bts: "BTS",
+  but: "BUT",
+  licence: "Licence",
+  licence_pro: "Licence pro",
+  cpge: "Classe prépa",
+  dn_made: "DN MADE",
+  deust: "DEUST",
+  master: "Master",
+  engineering_degree: "Diplôme d'ingénieur",
+  school_degree: "Diplôme d'école",
+  rncp_title: "Titre RNCP",
+  other: "Autre diplôme",
+};
