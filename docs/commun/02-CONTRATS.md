@@ -197,15 +197,16 @@ public.institution_for_email(email text) returns text   -- id C1
 | URL | Propriétaire | Paramètres (tous facultatifs) | Accès |
 |---|---|---|---|
 | `/` | front | `niveau` = `lycee` \| `prepa` \| `licence` \| `master` (défaut `lycee`) | public |
-| `/recherche` | front | `q` (texte, 200 car. max) · `type` = `formation` \| `ecole` \| `ville` · `domaine` = id de domaine (provisoire, puis C3) · `niveau` | public |
+| `/recherche` | front | `q` (texte, 200 car. max) · `type` = `formation` \| `ecole` \| `ville` · `domaine` = id de domaine (provisoire, puis C3) · `niveau` (niveau actuel de l'élève) · `tri` = `selectives` \| `accessibles` \| `nom` (absent = pertinence, D-FRT-05) | public |
 | `/etablissements/[id]` | front | `id` = C1 `institutions.id` ; un ancien id fusionné (alias C1) redirige (308) vers l'id actuel · `onglet` = `formations` (absent = École) · `formation` = C2 `programs.id` : ouvre l'onglet Formations et met la formation en évidence (ancre `#formation-<id>`) · `bac` = 0 à 8, filtre l'onglet Formations sur un niveau de sortie (0 = non renseigné) | public |
 | `/orientation` | reco | `niveau` (`lycee`, `prepa`, `licence` → parcours post-bac ; `master` → parcours master) · `projet` (texte, accepté) | public |
 | `/resultats` | reco | `profil` = profil encodé par reco (`resultsHref` dans `web/src/features/reco/profile-url.ts` ; à exporter par `@/features/reco` si un autre rôle en a besoin) | **compte requis** (D-EQ-05) |
-| `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) | public |
+| `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) · `mode=inscription` : ouvre la création de compte (lien par e-mail) | public |
 | `/profil` | social | `suivant` (même règle, après la création du profil) | compte requis |
 | `/auth/confirm` | social | route technique, cible du lien de l'e-mail ; ne pas la lier depuis le site (doit rester dans les Redirect URLs de Supabase : `http://localhost:3000/**`) | — |
 | `/social/[institutionId]` | social | `onglet` = `faq` \| `questions` \| `canal` (défaut `questions`) · `formation` = C2 `programs.id` | lecture partielle sans compte (Q-SOC-03) |
 | `/social/[institutionId]/questions/[questionId]` | social | — | idem |
+| `/social/[institutionId]/avis` | social | — (donner ou modifier son avis, étudiant vérifié de l'établissement) | compte requis |
 
 ```ts
 // web/src/lib/routes.ts : à utiliser pour tout lien vers une autre page
@@ -218,6 +219,7 @@ routes.etablissement("uai-0350000x", "formations", { formation: "psup-1234" });
 routes.social("uai-0350000x", { onglet: "canal", formation: "psup-1234" });
 routes.question("uai-0350000x", "8b1c…");           // id de question = UUID
 routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2Fsocial%2Fuai-0350000x"
+routes.inscription("/etablissements/uai-0350000x");    // "/connexion?mode=inscription&suivant=…"
 ```
 - **Maquette** : `web/src/lib/routes.ts` (implémentation réelle, utilisée par l'accueil, la recherche et la fiche).
 - **Garanties** :
@@ -229,4 +231,4 @@ routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2
 - **Historique** :
   - v1 · 27/11 17h · Milyan (front) · première version : URL réellement en place sur `main` et URL annoncées par social (C7) et reco.
   - v1 · 27/11 17h45 · relue par social (Nassim) : paramètres `suivant` et `erreur` de `/connexion`, `/profil?suivant=`, route `/auth/confirm`, `routes.connexionPuis()`. Statut : validé.
-  - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1) ; nouveaux paramètres `formation` et `bac` de la fiche (schéma de Milyan, #53).
+  - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1) ; nouveaux paramètres `formation` et `bac` de la fiche (schéma de Milyan, #53) ; `tri` de `/recherche` (#70) ; `mode=inscription` de `/connexion` (#74, #75) ; page `/social/[id]/avis` (social, #64, Q-SOC-07).
