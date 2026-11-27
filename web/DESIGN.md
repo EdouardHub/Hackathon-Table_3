@@ -1,0 +1,54 @@
+---
+name: VVSUP
+description: Application d'orientation. Fond blanc, gris très clairs pour les surfaces, un seul bleu (ENSAI) pour l'action. Sobre et rassurant, inspiré de la clarté des produits Meta, sans en reprendre l'identité.
+colors:
+  primary: "#1f72b8"        # bleu ENSAI foncé : boutons, liens, états actifs (5:1 avec du blanc)
+  brand: "#2d87cc"          # bleu ENSAI officiel : décor seulement (anneaux des stories)
+  background: "#ffffff"
+  foreground: "#1c1e21"
+  muted: "#f1f4f7"          # surfaces : cartes de questions, bloc d'appel, groupe de niveaux
+  muted-foreground: "#5d6c7b"
+  accent: "#e8f1fa"         # survol, option active, avatars
+  accent-foreground: "#17588f"
+  border: "#dee3e9"
+  input: "#ced0d4"
+typography:
+  heading: Bricolage Grotesque (h1 à h3, appliquée d'office ; graisses 700 à 800)
+  body: Atkinson Hyperlegible Next (texte courant, 16 px minimum)
+  scale: h1 36/48/60 px · h2 24/30 px · h3 18 px · texte 16-18 px · légende 14 px
+rounded:
+  button: full (pilule)
+  card: 16 px (rounded-2xl)
+  block: 24 px (rounded-3xl, bloc d'appel)
+  control: 12 px (rounded-xl, options de liste)
+shadow:
+  pop: "--pop-shadow" (classe shadow-pop) : uniquement pour ce qui flotte (suggestions, modales, pastille cadenas)
+---
+
+# DESIGN.md de VVSUP
+
+Les tokens vivent dans `web/src/app/globals.css` ; ce fichier dit **comment s'en servir**. Lis-le avant de construire un écran. Références d'inspiration : fiche Meta de `awesome-design-md` (neutres, pilules, sobriété).
+
+## Principes
+1. **Un seul bleu, pour agir.** `primary` sert aux boutons principaux, aux liens, aux états actifs et aux anneaux des stories (`brand`). Jamais en décor de fond, jamais en dégradé.
+2. **Plat.** Pas d'ombre sur les cartes : une bordure `border` ou une surface `muted`. L'ombre `shadow-pop` est réservée à ce qui flotte au-dessus de la page.
+3. **Une audace par écran.** Sur l'accueil, c'est la barre de recherche. Le reste reste calme.
+4. **Lisible d'abord.** Texte 16 px minimum, contraste AA, lignes de moins de 80 caractères.
+5. **Le vrai contenu, ou un contenu marqué.** Toute donnée fictive porte le badge « Exemple » (`<DemoBadge />`), sans exception.
+
+## Composants
+| Besoin | Utiliser | Règle |
+|---|---|---|
+| Action principale | `<Button>` (pilule bleue) | Un verbe et un objet : « Chercher une formation », pas « Valider ». Une seule par zone. |
+| Action secondaire | `<Button variant="outline">` | « Se connecter », « J'ai déjà un compte ». |
+| Lien qui ressemble à un bouton | `<Link className={buttonVariants(...)}>` | Navigation = lien, action = bouton. |
+| Contenu réservé aux membres | `<LockedOverlay>` ou bouton avec cadenas qui appelle `useAuthModal()` | Visible mais flouté ; le clic ouvre « Crée ton compte pour continuer ». |
+| Contenu fictif | `<DemoBadge />` | Obligatoire. |
+| Choix exclusif court | groupe radio en pilules (voir `level-chips.tsx`) | Flèches du clavier pour changer. |
+| Chargement | `<Skeleton>` | Même silhouette que le contenu final. |
+
+## Ton
+Tutoiement, phrases courtes, voix active. Les erreurs disent quoi faire, sans s'excuser. Pas d'emoji décoratif. Ponctuation française : espace insécable avant `? ! :` et à l'intérieur des guillemets `« »`. Textes dans `src/lib/textes/fr.ts`.
+
+## Accessibilité (vérifiée avec la skill web-design-guidelines)
+Focus visible partout (`focus-visible:outline-ring`), cibles d'au moins 40 px, `prefers-reduced-motion` respecté (pas d'avance automatique ni d'animation de texte), `aria-label` sur tout bouton sans texte, contenus flous en `aria-hidden` et `inert`.

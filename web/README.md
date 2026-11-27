@@ -23,6 +23,7 @@ Avant de pousser, lance ce que la CI vérifie : `npm run lint && npm run typeche
 Les parenthèses d'un groupe de routes n'apparaissent pas dans l'URL.
 
 ## Conventions
+- **Design** : lis `web/DESIGN.md` avant de construire un écran (couleurs, composants, ton, contenu de démonstration marqué « Exemple »).
 - **Imports entre rôles** : uniquement par la vitrine, `import { RecoResults } from "@/features/reco"`. Jamais de chemin profond dans le dossier d'un autre rôle.
 - **Composants d'interface** : ceux de `@/components/ui` (shadcn). Pour en ajouter un : `npx shadcn@latest add <nom>`, dans une PR de front ou en le signalant à front.
 - **Couleurs** : les classes du thème (`bg-primary`, `text-muted-foreground`, `border-border`…), jamais de couleur en dur. `primary` est le bleu ENSAI, la seule couleur forte.

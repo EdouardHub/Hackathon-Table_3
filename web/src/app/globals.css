@@ -6,6 +6,8 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-brand: var(--brand);
+  --shadow-pop: var(--pop-shadow);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
   --font-mono: ui-monospace, monospace;
@@ -48,32 +50,36 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Bleu ENSAI (#2d87cc) : --primary. C'est la seule couleur forte du site (voir docs/equipe/front.md). */
+/* Tokens de VVSUP (voir web/DESIGN.md). --primary : bleu ENSAI foncé (#1f72b8) pour atteindre le contraste AA (5:1) avec du texte blanc. Neutres inspirés de la fiche Meta de design-md. */
 :root {
-  --background: oklch(0.988 0.004 250);
-  --foreground: oklch(0.22 0.03 262);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 262);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 262);
-  --primary: #2d87cc;
-  --primary-foreground: oklch(0.985 0.005 250);
-  --secondary: oklch(0.955 0.012 252);
-  --secondary-foreground: oklch(0.3 0.08 258);
-  --muted: oklch(0.955 0.01 252);
-  --muted-foreground: oklch(0.5 0.03 260);
-  --accent: oklch(0.94 0.028 255);
-  --accent-foreground: oklch(0.3 0.09 258);
+  /* Bleu ENSAI officiel, réservé au décor (anneaux des stories, filets) : contraste 3,9:1, trop faible pour du texte. */
+  --brand: #2d87cc;
+  /* Ombre unique des éléments flottants (suggestions, modales). */
+  --pop-shadow: 0 1px 3px rgb(20 22 26 / 0.12), 0 12px 32px rgb(20 22 26 / 0.1);
+  --background: #ffffff;
+  --foreground: #1c1e21;
+  --card: #ffffff;
+  --card-foreground: #1c1e21;
+  --popover: #ffffff;
+  --popover-foreground: #1c1e21;
+  --primary: #1f72b8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f4f7;
+  --secondary-foreground: #1c1e21;
+  --muted: #f1f4f7;
+  --muted-foreground: #5d6c7b;
+  --accent: #e8f1fa;
+  --accent-foreground: #17588f;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.014 252);
-  --input: oklch(0.88 0.016 252);
-  --ring: #2d87cc;
+  --border: #dee3e9;
+  --input: #ced0d4;
+  --ring: #1f72b8;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -134,5 +140,22 @@
   h1, h2, h3 {
     @apply font-heading;
     text-wrap: balance;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* L'en-tête collant (64 px) ne doit pas masquer l'élément qui a le focus. */
+    scroll-padding-top: 5rem;
+  }
+  button, a, [role="option"] {
+    touch-action: manipulation;
+  }
+}
+/* Barre de progression des stories (transform seulement, voir story-viewer.tsx). */
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
