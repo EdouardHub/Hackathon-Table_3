@@ -20,7 +20,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 |---|---|---|---|
 | C1 Établissement | reco, social, front | proposition au point 0, maquette à J0 | proposé (note : [data/contrats-proposition.md](data/contrats-proposition.md)) |
 | C2 Formation | reco, front | proposition au point 0, maquette à J0 | proposé (même note) |
-| C3 Taxonomie, remplissage | reco, front | J1 | accord avec reco : reco écrit l'étiquetage (`data/enrichissement/`), data fournit les textes ONISEP en entrée et charge la sortie `program_tags` |
+| C3 Taxonomie, remplissage | reco, front | J1 | accord avec reco (27/11 15h) : étiquettes ONISEP d'abord (data), script LLM de reco pour les trous, sortie chargée dans `program_tags` |
 | Mon Master | reco | J2 | engagé (réponse à Q-REC-04) |
 | C4 Domaines e-mail → établissement | social | maquette à J1 | proposé (même note) |
 | Projet Supabase « dev » | tous | J0 | créé le 27/11 14h (`hackathon-table3-dev`, Paris) ; invitations à envoyer |
@@ -28,11 +28,11 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| reco | Définition de la taxonomie (C3) | point 0 | reçu : taxonomie maison à 3 niveaux (`dom.*`, `mat.*`, `met.*`) + spécialités du bac (`spe.*`), voir `docs/equipe/reco.md` |
-| reco | Script d'étiquetage C3 dans `data/enrichissement/` | J1 | en attente |
+| reco | Définition de la taxonomie (C3) | point 0 | reçu : 3 niveaux `dom.*`, `mat.*`, `met.*` alignés sur l'ONISEP (champ `code_onisep`) + spécialités du bac `spe.*`, voir `docs/equipe/reco.md` |
+| reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | J1 | en attente |
 | front | Champs affichés sur la fiche établissement | point 0 | reçu : proposition de front (`docs/equipe/front/contrats-proposition.md`), couverte par C1/C2 |
 | social | Format attendu pour C4 (sous-domaines, plusieurs domaines) | J0 | en attente (Q-DAT-02) |
-| équipe | Un 2e profil de démo « formation discrète » | point 0 | en attente (Q-DAT-03) |
+| équipe | Un 2e profil de démo « formation discrète » | point 0 | accepté par reco (Q-DAT-03) ; avis de social et front à confirmer au point 0 |
 
 ## État
 **Fait** : cadrage du rôle ; `main` protégée (ruleset « Protection de main » actif, fusion en squash uniquement, branches supprimées après fusion) ; projet Supabase dev créé ; propositions C1, C2 et C4 rédigées.
@@ -51,7 +51,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [ ] T-DAT-08 · Import ONISEP : formations hors Parcoursup (écoles privées, art, audiovisuel…), domaines et métiers
 - [ ] T-DAT-09 · C4 : domaines e-mail (liste Hipolabs + saisie à la main des établissements de la démo, dont les adresses ENSAI réelles de l'équipe)
 - [ ] T-DAT-10 · Mesure de la couverture (liste du ministère pour les établissements, catalogue ONISEP par domaine pour les formations)
-- [ ] T-DAT-11 · Enrichissement C3 avec reco : fournir au script de reco la description et le domaine ONISEP de chaque formation, puis charger sa sortie dans `program_tags`
+- [ ] T-DAT-11 · Enrichissement C3 : étiqueter les formations à partir de l'ONISEP (domaines, sous-domaines, métiers → identifiants de reco via `code_onisep`), puis charger aussi les étiquettes LLM produites par le script de reco pour les trous, dans `program_tags`
 - [ ] T-DAT-12 · Couche mondiale ROR (nom, pays, ville, site web), après J2
 
 ## Pistes de départ (propositions à discuter pendant le cadrage)
@@ -77,7 +77,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | Granularité | Une ligne par lieu de formation (l'UAI que donnent Parcoursup, Mon Master ou l'ONISEP : IUT, UFR, école, lycée pour les BTS et prépas), avec un `parent_id` facultatif vers la maison mère (université) | Fiches et canaux précis ; social peut regrouper par maison mère ; un domaine e-mail posé sur l'université peut valoir pour ses composantes |
 | Couverture | Établissements : part de la liste du ministère « Principaux établissements d'enseignement supérieur » (nom exact du jeu à vérifier). Formations : part du catalogue ONISEP retrouvée dans la base, détaillée par domaine | Un taux facile à expliquer au jury ; le détail par domaine montre que les filières discrètes sont couvertes elles aussi |
 | Sources des formations | Parcoursup et Mon Master (statistiques d'admission) + ONISEP (catalogue large, y compris hors Parcoursup) | Parcoursup seul oublie les écoles privées et beaucoup de formations artistiques ou techniques |
-| Enrichissement (matières, débouchés) | Mélange, décidé avec reco à 15h. La liste d'étiquettes est la taxonomie maison de reco. Reco écrit le script d'étiquetage par LLM (`data/enrichissement/`). Data lui fournit en entrée la description et le domaine ONISEP de chaque formation quand ils existent, puis charge la sortie dans `program_tags(program_id, tag_id, weight, source)`. Chaque étiquette garde sa source | Les étiquettes collent au questionnaire de reco, et le LLM s'appuie sur un texte officiel au lieu de deviner à partir de l'intitulé ; data garde son temps pour la couverture |
+| Enrichissement (matières, débouchés) | ONISEP d'abord, accepté par reco le 27/11 15h. La taxonomie C3 de reco reprend les domaines, sous-domaines et métiers de l'ONISEP (champ `code_onisep`) ; data pose ces étiquettes sur les formations. Le script LLM de reco (`data/enrichissement/`) ne traite que les formations restées sans étiquette. Sortie commune `program_tags(program_id, tag_id, weight, source)` ; chaque étiquette garde sa source (`onisep`, `llm:<modèle>`, `manuel`) | La plupart des étiquettes viennent d'une source officielle : défendable face à la règle « le LLM n'invente jamais » |
 | Doublons | Identifiants officiels d'abord (UAI ↔ ROR via Wikidata ou Paysage) ; ensuite nom normalisé + même ville (rapidfuzz), seulement signalé pour vérification ; jamais de fusion automatique sur le nom seul ; un id fusionné reste valide comme alias | Une fusion ratée casse un canal ; une fusion manquée est seulement un doublon visible |
 | Pipeline | `data/sources/<source>.py` (téléchargement et nettoyage) → `data/build.py` (fusion, identifiants) → `data/load.py` (upsert en Postgres avec psycopg). Environnement géré par `uv` (`data/pyproject.toml`) | Chaque source se relance seule ; tout le pipeline se rejoue d'une commande |
 | Fichiers | Bruts dans `data/raw/`, intermédiaires dans `data/cache/` (tous deux ignorés par Git). Versionnés : scripts, petites sorties et maquette (`supabase/seed/`) | Les fichiers lourds se retéléchargent ; la maquette doit être disponible pour tous |
@@ -98,9 +98,9 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Questions aux autres
 *(Format : `- [ ] Q-DAT-01 → reco · 27/11 14h · question · Besoin pour : J0`)*
-- [x] Q-DAT-01 → reco · 27/11 14h · Taxonomie C3 : peut-on partir des domaines et sous-domaines de l'ONISEP (déjà reliés aux formations et aux métiers), avec 2 ou 3 niveaux (domaine, matière, métier) ? Préférence de data : oui, parce que l'essentiel des étiquettes viendrait alors de l'ONISEP et pas du LLM · Besoin pour : point 0 · Réponse : non, taxonomie maison de reco à 3 niveaux + spécialités du bac ; compromis retenu : les textes ONISEP servent d'entrée à l'étiquetage par LLM (de reco, `docs/equipe/reco.md`, 27/11 15h)
+- [x] Q-DAT-01 → reco · 27/11 14h · Taxonomie C3 : peut-on partir des domaines et sous-domaines de l'ONISEP (déjà reliés aux formations et aux métiers), avec 2 ou 3 niveaux (domaine, matière, métier) ? Préférence de data : oui, parce que l'essentiel des étiquettes viendrait alors de l'ONISEP et pas du LLM · Besoin pour : point 0 · Réponse : oui, C3 part de l'ONISEP avec les identifiants stables de reco et un champ `code_onisep` ; LLM pour les trous (de reco, 27/11 15h)
 - [ ] Q-DAT-02 → social · 27/11 14h · C4 : une fonction SQL `institution_for_email(email)` fournie par data (elle renvoie l'établissement du domaine le plus long qui correspond, sous-domaines compris, ou null) te convient-elle ? Et un domaine posé sur une université vaut-il aussi pour ses composantes (IUT, UFR) ? Préférence de data : oui aux deux · Besoin pour : J0
-- [ ] Q-DAT-03 → tous · 27/11 14h · Ajoute-t-on au parcours de démo un 2e profil « formation discrète » (par exemple « j'aime filmer » → BTS audiovisuel, licence cinéma, écoles hors Parcoursup) pour montrer qu'aucune filière n'est oubliée ? Préférence de data : oui, en profil secondaire de la vidéo · Besoin pour : point 0
+- [x] Q-DAT-03 → tous · 27/11 14h · Ajoute-t-on au parcours de démo un 2e profil « formation discrète » (par exemple « j'aime filmer » → BTS audiovisuel, licence cinéma, écoles hors Parcoursup) pour montrer qu'aucune filière n'est oubliée ? Préférence de data : oui, en profil secondaire de la vidéo · Besoin pour : point 0 · Réponse : oui pour reco (2e profil dans la démo et l'évaluation, 27/11 15h) ; à confirmer par social et front au point 0
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
@@ -110,6 +110,6 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
   - Q-REC-01 (tous) : avis de data : démo en local, pas de déploiement.
   - Q-REC-03 (reco) : Parcoursup donne le type de diplôme, le public/privé (statut de l'établissement), l'apprentissage, la sélectivité et le taux d'accès. La durée se déduit du type de diplôme. Le niveau d'entrée vient de la source (Parcoursup = post-bac, Mon Master = master). L'insertion et la réussite ne sont pas dans Parcoursup : des jeux du ministère existent pour une partie des formations (à vérifier), pas avant J2. Noms de colonnes à vérifier sur les fichiers téléchargés.
   - Q-REC-04 (reco) : oui, Mon Master chargé pour J2.
-  - Q-REC-05 (reco) : oui, script dans `data/enrichissement/`. Data fournit en entrée la description et le domaine ONISEP de chaque formation. La sortie s'appelle `program_tags(program_id, tag_id, weight, source)`, en anglais comme le demande CLAUDE.md, au lieu de `formation_etiquette`. Data la charge dans la base.
+  - Q-REC-05 (reco) : oui, script dans `data/enrichissement/`, pour les formations restées sans étiquette ONISEP. Data fournit en entrée la description ONISEP quand elle existe. Sortie à nommer `program_tags(program_id, tag_id, weight, source)`, en anglais comme le demande CLAUDE.md, au lieu de `formation_etiquette`. Data la charge dans la base.
 - 27/11 14h · `demarrage` fait : cadrage noté, `main` protégée (ruleset actif), projet Supabase dev `hackathon-table3-dev` créé, propositions C1/C2/C4 dans `docs/equipe/data/contrats-proposition.md`, questions Q-DAT-01 à 03 posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
