@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 14h (fin du `demarrage`)
+- **Dernière mise à jour** : 27/11 15h (réponses à front et reco)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -20,14 +20,16 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 |---|---|---|---|
 | C1 Établissement | reco, social, front | proposition au point 0, maquette à J0 | proposé (note : [data/contrats-proposition.md](data/contrats-proposition.md)) |
 | C2 Formation | reco, front | proposition au point 0, maquette à J0 | proposé (même note) |
-| C3 Taxonomie, remplissage | reco, front | après validation de la définition par reco | à définir (Q-DAT-01) |
+| C3 Taxonomie, remplissage | reco, front | J1 | accord avec reco : reco écrit l'étiquetage (`data/enrichissement/`), data fournit les textes ONISEP en entrée et charge la sortie `program_tags` |
+| Mon Master | reco | J2 | engagé (réponse à Q-REC-04) |
 | C4 Domaines e-mail → établissement | social | maquette à J1 | proposé (même note) |
 | Projet Supabase « dev » | tous | J0 | créé le 27/11 14h (`hackathon-table3-dev`, Paris) ; invitations à envoyer |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| reco | Définition de la taxonomie (C3) | point 0 | en attente (Q-DAT-01) |
+| reco | Définition de la taxonomie (C3) | point 0 | reçu : taxonomie maison à 3 niveaux (`dom.*`, `mat.*`, `met.*`) + spécialités du bac (`spe.*`), voir `docs/equipe/reco.md` |
+| reco | Script d'étiquetage C3 dans `data/enrichissement/` | J1 | en attente |
 | front | Champs affichés sur la fiche établissement | point 0 | reçu : proposition de front (`docs/equipe/front/contrats-proposition.md`), couverte par C1/C2 |
 | social | Format attendu pour C4 (sous-domaines, plusieurs domaines) | J0 | en attente (Q-DAT-02) |
 | équipe | Un 2e profil de démo « formation discrète » | point 0 | en attente (Q-DAT-03) |
@@ -41,15 +43,15 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 ## Prochaines tâches
 - [x] T-DAT-01 · Lancer `demarrage` (entretien de cadrage)
 - [x] T-DAT-02 · Lancer `bash scripts/proteger-main.sh` (tu es le seul admin du dépôt)
-- [x] T-DAT-03 · Créer le projet Supabase dev · reste à faire à la main : inviter les 3 autres dans l'organisation Supabase (tableau de bord → Organization → Team) et récupérer le mot de passe de la base pour `DATABASE_URL`
+- [x] T-DAT-03 · Créer le projet Supabase dev · reste à faire à la main : inviter les 3 autres dans l'organisation Supabase (tableau de bord → Organization → Team) ; réinitialiser le mot de passe de la base (gardé par Edouard) ; `DATABASE_URL` via « Connect » → **Session pooler** (la connexion directe est en IPv6 seulement) ; avec social : URL de redirection `http://localhost:3000` et limites du service d'e-mail par défaut de Supabase (à vérifier)
 - [ ] T-DAT-04 · Présenter C1, C2 et C4 au point 0, puis les écrire dans `02-CONTRATS.md` avec la skill `contrat`
 - [ ] T-DAT-05 · Maquette en vraies données : ~50 établissements et ~200 formations tirés de Parcoursup (pôle data/stats de la démo + quelques formations discrètes, par exemple l'audiovisuel), au format C1/C2, dans `supabase/seed/`
 - [ ] T-DAT-06 · Migration `supabase/migrations/<horodatage>_data_referentiel.sql` : tables C1, C2, C4, lecture publique (RLS), écriture par la clé service, fonction `institution_for_email`
-- [ ] T-DAT-07 · Pipeline Parcoursup et Mon Master (`data/sources/`), chargement par `data/load.py`
+- [ ] T-DAT-07 · Pipeline Parcoursup et Mon Master (`data/sources/`), chargement par `data/load.py` · Mon Master promis à reco pour J2
 - [ ] T-DAT-08 · Import ONISEP : formations hors Parcoursup (écoles privées, art, audiovisuel…), domaines et métiers
 - [ ] T-DAT-09 · C4 : domaines e-mail (liste Hipolabs + saisie à la main des établissements de la démo, dont les adresses ENSAI réelles de l'équipe)
 - [ ] T-DAT-10 · Mesure de la couverture (liste du ministère pour les établissements, catalogue ONISEP par domaine pour les formations)
-- [ ] T-DAT-11 · Enrichissement C3 avec reco : étiquettes ONISEP d'abord, LLM hors ligne pour les trous
+- [ ] T-DAT-11 · Enrichissement C3 avec reco : fournir au script de reco la description et le domaine ONISEP de chaque formation, puis charger sa sortie dans `program_tags`
 - [ ] T-DAT-12 · Couche mondiale ROR (nom, pays, ville, site web), après J2
 
 ## Pistes de départ (propositions à discuter pendant le cadrage)
@@ -75,14 +77,14 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | Granularité | Une ligne par lieu de formation (l'UAI que donnent Parcoursup, Mon Master ou l'ONISEP : IUT, UFR, école, lycée pour les BTS et prépas), avec un `parent_id` facultatif vers la maison mère (université) | Fiches et canaux précis ; social peut regrouper par maison mère ; un domaine e-mail posé sur l'université peut valoir pour ses composantes |
 | Couverture | Établissements : part de la liste du ministère « Principaux établissements d'enseignement supérieur » (nom exact du jeu à vérifier). Formations : part du catalogue ONISEP retrouvée dans la base, détaillée par domaine | Un taux facile à expliquer au jury ; le détail par domaine montre que les filières discrètes sont couvertes elles aussi |
 | Sources des formations | Parcoursup et Mon Master (statistiques d'admission) + ONISEP (catalogue large, y compris hors Parcoursup) | Parcoursup seul oublie les écoles privées et beaucoup de formations artistiques ou techniques |
-| Enrichissement (matières, débouchés) | ONISEP d'abord (liens formation → domaine → métier) ; un LLM hors ligne, avec reco, comble les trous ; chaque étiquette garde sa source (`onisep` ou `llm`) | Données validées en priorité, défendables face à la règle « le LLM n'invente jamais » |
+| Enrichissement (matières, débouchés) | Mélange, décidé avec reco à 15h. La liste d'étiquettes est la taxonomie maison de reco. Reco écrit le script d'étiquetage par LLM (`data/enrichissement/`). Data lui fournit en entrée la description et le domaine ONISEP de chaque formation quand ils existent, puis charge la sortie dans `program_tags(program_id, tag_id, weight, source)`. Chaque étiquette garde sa source | Les étiquettes collent au questionnaire de reco, et le LLM s'appuie sur un texte officiel au lieu de deviner à partir de l'intitulé ; data garde son temps pour la couverture |
 | Doublons | Identifiants officiels d'abord (UAI ↔ ROR via Wikidata ou Paysage) ; ensuite nom normalisé + même ville (rapidfuzz), seulement signalé pour vérification ; jamais de fusion automatique sur le nom seul ; un id fusionné reste valide comme alias | Une fusion ratée casse un canal ; une fusion manquée est seulement un doublon visible |
 | Pipeline | `data/sources/<source>.py` (téléchargement et nettoyage) → `data/build.py` (fusion, identifiants) → `data/load.py` (upsert en Postgres avec psycopg). Environnement géré par `uv` (`data/pyproject.toml`) | Chaque source se relance seule ; tout le pipeline se rejoue d'une commande |
 | Fichiers | Bruts dans `data/raw/`, intermédiaires dans `data/cache/` (tous deux ignorés par Git). Versionnés : scripts, petites sorties et maquette (`supabase/seed/`) | Les fichiers lourds se retéléchargent ; la maquette doit être disponible pour tous |
 | Secrets | `DATABASE_URL` (chaîne de connexion Postgres du projet dev) dans `data/.env`, ignoré par Git | Le chargement passe par une connexion directe, jamais par une clé dans le code |
 | Démo | Pôle data/stats parfait (ENSAI, ENSAE, BUT Science des données, licences MIASHS et maths, Dauphine…) + au moins une filière discrète soignée (proposition : cinéma et audiovisuel après le bac, Q-DAT-03) | Le profil de démo « maths et data » doit tomber juste, et la filière discrète montre la force de la couverture |
 | Projet Supabase dev | `hackathon-table3-dev`, région eu-west-3 (Paris), organisation d'Edouard. URL et clés publiques transmises dans le canal privé de l'équipe, jamais dans Git | Critère J0 ; une seule base partagée pendant le hackathon |
-| Projet « demo » (J4) | À créer au gel du code. Attention : l'offre gratuite de Supabase autorise 2 projets actifs par organisation (à vérifier) et l'organisation en a déjà 2 ; il faudra mettre en pause un projet personnel ou créer le projet ailleurs | Éviter une mauvaise surprise au moment du gel |
+| Projet « demo » (J4) | À décider. Si la démo se fait en local (avis de data et de reco, Q-REC-01), un nettoyage de la base dev peut suffire. Sinon : l'offre gratuite autorise 2 projets actifs par organisation (à vérifier) et l'organisation en a déjà 2 | Éviter une mauvaise surprise au moment du gel |
 
 ## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
 - [x] Périmètre : établissements du monde entier en liste simple et formations détaillées pour la France seulement, ou autre découpage ? · Réponse : oui (00-VISION) ; France d'abord, couche mondiale ROR après J2
@@ -96,11 +98,18 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Questions aux autres
 *(Format : `- [ ] Q-DAT-01 → reco · 27/11 14h · question · Besoin pour : J0`)*
-- [ ] Q-DAT-01 → reco · 27/11 14h · Taxonomie C3 : peut-on partir des domaines et sous-domaines de l'ONISEP (déjà reliés aux formations et aux métiers), avec 2 ou 3 niveaux (domaine, matière, métier) ? Préférence de data : oui, parce que l'essentiel des étiquettes viendrait alors de l'ONISEP et pas du LLM · Besoin pour : point 0
+- [x] Q-DAT-01 → reco · 27/11 14h · Taxonomie C3 : peut-on partir des domaines et sous-domaines de l'ONISEP (déjà reliés aux formations et aux métiers), avec 2 ou 3 niveaux (domaine, matière, métier) ? Préférence de data : oui, parce que l'essentiel des étiquettes viendrait alors de l'ONISEP et pas du LLM · Besoin pour : point 0 · Réponse : non, taxonomie maison de reco à 3 niveaux + spécialités du bac ; compromis retenu : les textes ONISEP servent d'entrée à l'étiquetage par LLM (de reco, `docs/equipe/reco.md`, 27/11 15h)
 - [ ] Q-DAT-02 → social · 27/11 14h · C4 : une fonction SQL `institution_for_email(email)` fournie par data (elle renvoie l'établissement du domaine le plus long qui correspond, sous-domaines compris, ou null) te convient-elle ? Et un domaine posé sur une université vaut-il aussi pour ses composantes (IUT, UFR) ? Préférence de data : oui aux deux · Besoin pour : J0
 - [ ] Q-DAT-03 → tous · 27/11 14h · Ajoute-t-on au parcours de démo un 2e profil « formation discrète » (par exemple « j'aime filmer » → BTS audiovisuel, licence cinéma, écoles hors Parcoursup) pour montrer qu'aucune filière n'est oubliée ? Préférence de data : oui, en profil secondaire de la vidéo · Besoin pour : point 0
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 15h · Réponses de data aux questions reçues (c'est à leurs auteurs de les noter dans leur fichier) :
+  - Q-FRT-01 (front) : les champs de la fiche sont couverts par C1/C2, sauf le logo (aucune source ouverte fiable). Échantillon C1/C2 en vraies données Parcoursup vers 16h, une fois les contrats validés au point 0.
+  - Q-FRT-02 (front) : pas de déploiement Vercel ; la démo se fait en local (même avis que reco dans Q-REC-01).
+  - Q-REC-01 (tous) : avis de data : démo en local, pas de déploiement.
+  - Q-REC-03 (reco) : Parcoursup donne le type de diplôme, le public/privé (statut de l'établissement), l'apprentissage, la sélectivité et le taux d'accès. La durée se déduit du type de diplôme. Le niveau d'entrée vient de la source (Parcoursup = post-bac, Mon Master = master). L'insertion et la réussite ne sont pas dans Parcoursup : des jeux du ministère existent pour une partie des formations (à vérifier), pas avant J2. Noms de colonnes à vérifier sur les fichiers téléchargés.
+  - Q-REC-04 (reco) : oui, Mon Master chargé pour J2.
+  - Q-REC-05 (reco) : oui, script dans `data/enrichissement/`. Data fournit en entrée la description et le domaine ONISEP de chaque formation. La sortie s'appelle `program_tags(program_id, tag_id, weight, source)`, en anglais comme le demande CLAUDE.md, au lieu de `formation_etiquette`. Data la charge dans la base.
 - 27/11 14h · `demarrage` fait : cadrage noté, `main` protégée (ruleset actif), projet Supabase dev `hackathon-table3-dev` créé, propositions C1/C2/C4 dans `docs/equipe/data/contrats-proposition.md`, questions Q-DAT-01 à 03 posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
