@@ -23,7 +23,7 @@ function tagOptions(tags: readonly TagOption[]): ChoiceOption<string>[] {
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="mb-4 text-sm text-muted-foreground">{children}</p>;
+  return <p className="mb-4 text-base text-muted-foreground">{children}</p>;
 }
 
 interface StepContentProps {
@@ -64,7 +64,7 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
           value={answers[step]}
           onChange={(value) => onChange({ [step]: value })}
         />
-        <p className="mt-4 text-xs text-muted-foreground">{recoTextes.orientation.provisoire}</p>
+        <p className="mt-4 text-sm text-muted-foreground">{recoTextes.orientation.provisoire}</p>
       </>
     );
   }

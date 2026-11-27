@@ -96,7 +96,7 @@ const highSchoolData = buildMockResponse(
         text: "Forme directement aux métiers de la data, avec beaucoup de statistiques et d'informatique, tes matières préférées. Établissement public.",
         source: "template",
         facts: [
-          { field: "access_rate", value: "45 %", source: MOCK_SOURCE },
+          { field: "access_rate", value: "45 %", source: MOCK_SOURCE },
           { field: "sector", value: "public", source: MOCK_SOURCE },
           { field: "duration_years", value: "3 ans", source: MOCK_SOURCE },
         ],
@@ -117,7 +117,7 @@ const highSchoolData = buildMockResponse(
       explanation: {
         text: "Mathématiques et informatique appliquées, une bonne porte d'entrée vers un master en science des données. Peu sélective.",
         source: "template",
-        facts: [{ field: "access_rate", value: "70 %", source: MOCK_SOURCE }],
+        facts: [{ field: "access_rate", value: "70 %", source: MOCK_SOURCE }],
       },
     },
     {
@@ -135,7 +135,7 @@ const highSchoolData = buildMockResponse(
       explanation: {
         text: "Très sélective et centrée sur les mathématiques ; prépare aux concours des écoles d'ingénieurs, dont certaines spécialisées en statistique.",
         source: "template",
-        facts: [{ field: "access_rate", value: "20 %", source: MOCK_SOURCE }],
+        facts: [{ field: "access_rate", value: "20 %", source: MOCK_SOURCE }],
       },
     },
     {
@@ -154,7 +154,7 @@ const highSchoolData = buildMockResponse(
         text: "Parcours data complet en 5 ans, sélectif. Établissement privé, alors que tu préfères le public.",
         source: "template",
         facts: [
-          { field: "access_rate", value: "30 %", source: MOCK_SOURCE },
+          { field: "access_rate", value: "30 %", source: MOCK_SOURCE },
           { field: "sector", value: "privé", source: MOCK_SOURCE },
         ],
       },
@@ -174,7 +174,7 @@ const highSchoolData = buildMockResponse(
       explanation: {
         text: "Mathématiques fondamentales, avec des options de statistique en 3e année.",
         source: "template",
-        facts: [{ field: "access_rate", value: "80 %", source: MOCK_SOURCE }],
+        facts: [{ field: "access_rate", value: "80 %", source: MOCK_SOURCE }],
       },
     },
   ],
@@ -208,7 +208,7 @@ const highSchoolFilm = buildMockResponse(
         text: "Formation courte et très ciblée sur le montage, possible en alternance. Très sélective.",
         source: "template",
         facts: [
-          { field: "access_rate", value: "20 %", source: MOCK_SOURCE },
+          { field: "access_rate", value: "20 %", source: MOCK_SOURCE },
           { field: "apprenticeship", value: "oui", source: MOCK_SOURCE },
         ],
       },
@@ -226,9 +226,9 @@ const highSchoolFilm = buildMockResponse(
       },
       scores: { fit: 0.75, selectivity: 0.65, success: null, sector: null, apprenticeship: 1, duration: 0.6 },
       explanation: {
-        text: "Vidéo, design et web : plus large que l'audiovisuel seul, avec de l'alternance en 2e et 3e année.",
+        text: "Vidéo, design et web : plus large que l'audiovisuel seul, avec de l'alternance en 2e et 3e année.",
         source: "template",
-        facts: [{ field: "access_rate", value: "35 %", source: MOCK_SOURCE }],
+        facts: [{ field: "access_rate", value: "35 %", source: MOCK_SOURCE }],
       },
     },
     {
@@ -246,7 +246,7 @@ const highSchoolFilm = buildMockResponse(
       explanation: {
         text: "Analyse de films et pratique de la réalisation ; pas d'alternance.",
         source: "template",
-        facts: [{ field: "access_rate", value: "60 %", source: MOCK_SOURCE }],
+        facts: [{ field: "access_rate", value: "60 %", source: MOCK_SOURCE }],
       },
     },
     {
@@ -262,7 +262,7 @@ const highSchoolFilm = buildMockResponse(
       },
       scores: { fit: 0.9, selectivity: null, success: null, sector: null, apprenticeship: null, duration: 0.6 },
       explanation: {
-        text: "Formation hors Parcoursup : candidature directe auprès de l'école. Taux d'accès et alternance non renseignés.",
+        text: "Formation hors Parcoursup : candidature directe auprès de l'école. Taux d'accès et alternance non renseignés.",
         source: "template",
         facts: [{ field: "admission_platform", value: "candidature directe", source: "ONISEP (valeur fictive de maquette)" }],
       },
@@ -282,7 +282,7 @@ const masterEnsai = buildMockResponse(
     relaxations: [
       {
         criterion: "apprenticeship",
-        message: "Alternance élargie : seules 2 formations correspondantes proposent l'apprentissage, d'autres sont affichées.",
+        message: "Alternance élargie : seules 2 formations correspondantes proposent l'apprentissage, d'autres sont affichées.",
       },
     ],
   },
@@ -302,7 +302,7 @@ const masterEnsai = buildMockResponse(
       explanation: {
         text: "Statistique et apprentissage automatique, en alternance. Très sélectif.",
         source: "template",
-        facts: [{ field: "access_rate", value: "12 %", source: MOCK_SOURCE_MASTER }],
+        facts: [{ field: "access_rate", value: "12 %", source: MOCK_SOURCE_MASTER }],
       },
     },
     {
@@ -320,7 +320,7 @@ const masterEnsai = buildMockResponse(
       explanation: {
         text: "Le lien le plus direct avec la finance et l'assurance, en alternance. Très sélectif.",
         source: "template",
-        facts: [{ field: "access_rate", value: "9 %", source: MOCK_SOURCE_MASTER }],
+        facts: [{ field: "access_rate", value: "9 %", source: MOCK_SOURCE_MASTER }],
       },
     },
     {
@@ -338,7 +338,7 @@ const masterEnsai = buildMockResponse(
       explanation: {
         text: "Économétrie et statistique appliquées ; pas d'alternance (affiché après élargissement).",
         source: "template",
-        facts: [{ field: "access_rate", value: "25 %", source: MOCK_SOURCE_MASTER }],
+        facts: [{ field: "access_rate", value: "25 %", source: MOCK_SOURCE_MASTER }],
       },
     },
     {

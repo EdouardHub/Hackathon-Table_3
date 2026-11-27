@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 16h15 (`?niveau=` lu par `/orientation`, réponses à Q-FRT-06, Q-FRT-07, Q-SOC-02 et Q-SOC-03)
+- **Dernière mise à jour** : 27/11 17h (pages de reco alignées sur `web/DESIGN.md`)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -90,7 +90,8 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | Questionnaire (27/11 16h) | **Une question par écran**, barre de progression, focus déplacé sur chaque nouvelle question. Obligatoires : niveau, type de bac, formation actuelle (master) ; les choix multiples peuvent être passés. Spécialités seulement pour le bac général (3 au plus). Choix en boutons (`choice-group.tsx`, rôles radio et `aria-pressed`), sans composant ajouté à `components/ui/` | Choix de ton humain ; aucun fichier de front modifié |
 | Transmission vers `/resultats` | Requête C5 encodée en base64url dans `?profil=` (`profile-url.ts`), décodée côté serveur et **validée** par `parseRecoRequest` (`request-validation.ts`), qui servira aussi à la route API. URL abîmée → message et lien vers le questionnaire | Page rechargeable et partageable ; aucune donnée non vérifiée n'entre dans le moteur |
 | Validation des entrées | Validateur écrit à la main (identifiants C3 `^(dom\|mat\|met\|spe)\.[a-z0-9-]+$`, énumérations, 300 caractères pour le projet, poids de 0 à 10), car zod n'est pas installé et `package.json` appartient à front | Pas de dépendance ajoutée ; à remplacer par zod si front l'ajoute |
-| Textes de reco | `web/src/features/reco/textes.ts`, et non `src/lib/textes/fr.ts` (fichier de front) ; à fusionner au moment de la traduction (T-FRT-07) | Un seul rédacteur par fichier |
+| Textes de reco | `web/src/features/reco/textes.ts`, et non `src/lib/textes/fr.ts` (fichier de front) ; à fusionner au moment de la traduction (T-FRT-07). `DESIGN.md` demande `fr.ts` : question posée à front (Q-REC-07) | Un seul rédacteur par fichier |
+| Alignement sur `web/DESIGN.md` (27/11 17h) | Badge `<DemoBadge />` (« Exemple ») sur le bandeau et sur chaque résultat fictif ; choix exclusifs navigables aux flèches (comme `level-chips.tsx`) ; cibles d'au moins 40 px ; textes principaux en 16 px ; espace insécable avant `? : %` | Règles de front pour tout le site |
 | Liste d'options provisoire | `taxonomy-draft.ts` : 16 domaines, 24 matières, 16 familles de métiers, 13 spécialités, mêmes identifiants que la proposition C3 ; mention « liste provisoire » à l'écran | La page fonctionne avant la vraie C3 (T-REC-14) |
 | Maquettes | Dans `web/src/features/reco/mocks/`, en TypeScript typé (`RecoResponse`), exportées par la vitrine ; tout est fictif et marqué `meta.isMock = true` | Le compilateur vérifie que la maquette respecte le contrat |
 
@@ -113,8 +114,11 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [ ] Q-REC-05 → data · 27/11 14h · D'accord pour que j'écrive l'étiquetage C3 des formations en Python dans `data/enrichissement/`, avec une sortie `formation_etiquette` (formation_id, etiquette_id, poids, source) que tu charges ? · Besoin pour : J1
 - [x] Q-REC-06 → front · 27/11 14h · Réponse à Q-FRT-03 : la saisie devient un questionnaire court (page reco `/orientation`), puis `/resultats?profil=<encodé>`, chaque résultat renvoyant vers `/etablissements/[id]` (OK pour ta proposition). L'accueil peut-il mener à `/orientation` (bouton, ou ton champ texte comme pré-remplissage de la phrase de projet via `/orientation?projet=…`) ? L'étape 1 de `00-VISION.md` est à ajuster · Besoin pour : point 0 · Réponse : oui, l'accueil du squelette envoie vers `/orientation?projet=…` (champ facultatif de 300 caractères) (de front, 15h)
 
+- [ ] Q-REC-07 → front · 27/11 17h · `DESIGN.md` demande les textes dans `src/lib/textes/fr.ts`, mais c'est ton fichier. Je garde ceux de reco dans `features/reco/textes.ts` (même format, fusion facile pour la traduction), ou tu préfères que j'ajoute une section `reco` dans `fr.ts` dans mes PR ? Préférence de reco : garder mon fichier, un seul rédacteur par fichier · Besoin pour : J2
+
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 17h · Pages de reco alignées sur `web/DESIGN.md` (badge « Exemple », flèches du clavier, cibles de 40 px, 16 px, ponctuation). Signalement de Milyan sur `?niveau=` vérifié : déjà réglé par la PR #14 (testé de bout en bout avec le nouvel accueil). Q-REC-07 posée à front.
 - 27/11 16h15 · `/orientation` lit `?niveau=` (Q-FRT-06 : oui, fait). Réponses données dans le chat : Q-FRT-07 et Q-SOC-03, reco souhaite `/resultats` réservé aux comptes avec un questionnaire public ; Q-SOC-02, C8 affiché seulement, pas dans le score pour J2. Q-REC-01 réglée par D-FRT-02 (local, pas de Vercel).
 - 27/11 16h · T-REC-05 fait : questionnaire `/orientation` (une question par écran, deux parcours, liste provisoire d'étiquettes) et page `/resultats` minimale sur la maquette. Profil transmis dans l'URL (base64url) et validé côté serveur. Le parcours accueil → orientation → résultats fonctionne de bout en bout sur `npm run dev`.
 - 27/11 15h45 · T-REC-04 fait : types C5 (`types.ts`, noms anglais), score (`scoring.ts` : moyenne pondérée des sous-scores connus, tri sans mutation) et maquette à 3 profils (`mocks/reco-responses.ts`), exportés par la vitrine. Sélectivité : plus sélective = meilleur score. Q-REC-02 et Q-REC-06 réglées par le squelette de front. Environnement local prêt (`web/.env.local` : LLM et Supabase ; `npm run dev` OK).
