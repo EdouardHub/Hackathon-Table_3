@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 16h (réponse de social)
+- **Dernière mise à jour** : 27/11 16h45 (migration du référentiel en PR)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -36,7 +36,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## État
 **Fait** : cadrage du rôle ; `main` protégée (ruleset « Protection de main » actif, fusion en squash uniquement, branches supprimées après fusion) ; projet Supabase dev créé ; propositions C1, C2 et C4 rédigées.
-**En cours** : préparation du point 0 (réunion contrats).
+**En cours** : T-DAT-06, migration `supabase/migrations/20261127164000_data_referentiel.sql` en PR (testée sur un Postgres local) ; à appliquer sur dev après la fusion, avant les migrations de social qui pointent vers `institutions` et `programs`. Ensuite T-DAT-05 (échantillon).
 **Bloqué** : —
 **Pour reprendre** : après le point 0, reporter C1, C2 et C4 dans `docs/commun/02-CONTRATS.md` (skill `contrat`), puis T-DAT-05 (maquette en vraies données).
 
@@ -104,6 +104,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 16h45 · Migration C1/C2/C4 écrite d'après les propositions (colonnes identiques à celles que lit la fiche de front) : tables, contraintes, RLS en lecture publique, fonction `institution_for_email`. CI obligatoire sur main confirmée à front.
 - 27/11 16h · Social accepte C1, C2 et C4 tels que proposés (Q-DAT-02 répondue). Signalé à social : le service d'e-mail par défaut de Supabase n'envoie qu'aux membres de l'organisation, avec peu d'envois par heure (à vérifier), donc à prévoir pour la vérification en direct avec des adresses ENSAI.
 - 27/11 15h · Réponses de data aux questions reçues (c'est à leurs auteurs de les noter dans leur fichier) :
   - Q-FRT-01 (front) : les champs de la fiche sont couverts par C1/C2, sauf le logo (aucune source ouverte fiable). Échantillon C1/C2 en vraies données Parcoursup vers 16h, une fois les contrats validés au point 0.
