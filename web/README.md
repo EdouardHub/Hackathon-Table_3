@@ -9,7 +9,7 @@ npm install
 cp .env.example .env.local   # puis remplir les valeurs Supabase
 npm run dev                  # http://localhost:3000
 ```
-Avant de pousser, lance ce que la CI vérifie : `npm run lint && npx tsc --noEmit && npm run build`.
+Avant de pousser, lance ce que la CI vérifie : `npm run lint && npm run typecheck && npm run build`.
 
 ## Où ranger quoi
 | Chemin | Propriétaire | Contenu |
