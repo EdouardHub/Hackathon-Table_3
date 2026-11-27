@@ -131,7 +131,6 @@ export const textesSocial = {
     bientot: "Bientôt disponible.",
     faqBientot:
       "La FAQ rassemblera les meilleures réponses des étudiants, classées par thème : logement, admission, coût, débouchés, vie de campus.",
-    canalBientot: "Le canal de discussion en direct avec les étudiants arrive bientôt.",
     aucuneQuestion: "Pas encore de question. Lance la discussion.",
     nombreReponses: (n: number) => (n === 0 ? "Pas encore de réponse" : n === 1 ? "1 réponse" : `${n} réponses`),
     voirQuestion: "Voir la question et les réponses",
@@ -141,6 +140,26 @@ export const textesSocial = {
     lienFiche: "Retour à la fiche",
     parlerAuxEtudiants: "Parler aux étudiants",
     questionsSr: (n: number) => ` ${n > 1 ? "questions" : "question"}`,
+  },
+  canal: {
+    titre: "Canal de discussion",
+    intro:
+      "Discute en direct avec les étudiants et les autres candidats. Chaque message montre le statut de son auteur.",
+    aucunMessage: "Pas encore de message. Dis bonjour !",
+    verrouSansCompte: "Le Canal est réservé aux membres. Connecte-toi pour lire la discussion et y participer.",
+    seConnecter: "Se connecter pour rejoindre le Canal",
+    finirProfil: "Finis ton profil pour rejoindre le Canal",
+    messageLabel: "Ton message",
+    messageAide: "500 caractères maximum. Reste respectueux : pas de coordonnées personnelles.",
+    envoyer: "Envoyer",
+    envoiEnCours: "Envoi…",
+    erreurLongueur: "Ton message doit faire entre 1 et 500 caractères.",
+    erreurTropVite: "Tu envoies beaucoup de messages : attends une minute avant le suivant.",
+    erreurBase: "Le message n’a pas pu être envoyé. Réessaie dans un instant.",
+    derniers: (n: number) => `Les ${n} derniers messages`,
+    supprimer: "Supprimer",
+    confirmerSuppression: "Supprimer définitivement ton message ?",
+    enDirect: "En direct",
   },
   avis: {
     criteres: [

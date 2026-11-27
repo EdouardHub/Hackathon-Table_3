@@ -332,6 +332,47 @@ export async function repondre(
   return { statut: "initial" };
 }
 
+/* ---------- Canal ---------- */
+
+/** Envoie un message dans le Canal. La base refuse sans profil, et au-delà de 10 messages par minute. */
+export async function envoyerMessageCanal(
+  institutionId: string,
+  _precedent: EtatPublication,
+  formData: FormData,
+): Promise<EtatPublication> {
+  const textes = textesSocial.canal;
+  const chemin = `/social/${encodeURIComponent(institutionId)}`;
+  const retour = encodeURIComponent(`${chemin}?onglet=canal`);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${retour}`);
+  if (!utilisateur.profileComplete) redirect(`/profil?suivant=${retour}`);
+
+  const texte = String(formData.get("message") ?? "").trim();
+  if (texte.length < 1 || texte.length > 500) return { statut: "erreur", message: textes.erreurLongueur, texte };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("channel_messages")
+    .insert({ institution_id: institutionId, author_id: utilisateur.id, body: texte });
+  if (error) {
+    const tropVite = error.hint === "channel_rate_limit" || error.message.includes("Trop de messages");
+    return { statut: "erreur", message: tropVite ? textes.erreurTropVite : textes.erreurBase, texte };
+  }
+
+  revalidatePath(chemin);
+  return { statut: "initial" };
+}
+
+/** Supprime un message du Canal. La base ne laisse supprimer que ses propres messages. */
+export async function supprimerMessageCanal(institutionId: string, messageId: string): Promise<void> {
+  const chemin = `/social/${encodeURIComponent(institutionId)}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(`${chemin}?onglet=canal`)}`);
+  const supabase = await createClient();
+  await supabase.from("channel_messages").delete().eq("id", messageId).eq("author_id", utilisateur.id);
+  revalidatePath(chemin);
+}
+
 /* ---------- Avis (C8) ---------- */
 
 export type EtatAvis = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
