@@ -57,6 +57,8 @@ La liste complète arrive avec T-REC-03, établie à partir du jeu ONISEP que da
 
 **Définition de référence** (mise à jour le 27/11 15h45) : [`web/src/features/reco/types.ts`](../../../web/src/features/reco/types.ts), importable par `import type { RecoRequest, RecoResponse } from "@/features/reco"`. Identifiants passés en anglais pour suivre la règle de `CLAUDE.md` et la proposition de data. Le brouillon ci-dessous, en noms français, est **remplacé** par ce fichier. Correspondance : `parcours` → `track`, `profil` → `profile`, `projet` → `project`, `poids` → `weights`, `resultats` → `results`, `elargissements` → `relaxations`, `explication` → `explanation` (source `template` | `llm` | `cache`), critères `fit`, `selectivity`, `success`, `sector`, `apprenticeship`, `duration`.
 
+**v1.1 (27/11 18h30, ajout facultatif, rien ne casse)** : chaque résultat est une formation **distincte** ; `results[].otherLocations` liste les autres établissements qui proposent le même intitulé (`programId`, `institutionId`, `institutionName`, `city`, `accessRate`, 30 au plus) et `results[].locationCount` donne le total, celui-ci compris.
+
 Ajouts par rapport au brouillon :
 - `results[].summary` : nom de la formation, de l'établissement, ville, type, durée, plateforme, pour afficher la liste sans une requête par résultat.
 - `weights` dans la réponse : poids réellement utilisés. Un critère de format « indifférent » a un poids de 0 (`weightsForFormat`).

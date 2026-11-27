@@ -3,20 +3,28 @@ import { recoTextes } from "../textes";
 import type { RecoRequest, RecoResponse, RecoResult, Relaxation, Weights } from "../types";
 import type { Candidate, ProgramRepository } from "./candidates";
 import { buildExplanation } from "./explain";
+import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
 import { buildProfile, type ProfileTag } from "./profile";
 import { scoreCandidate } from "./subscores";
 
-/** Nombre maximal de résultats renvoyés (contrat C5). */
+/** Nombre maximal de formations distinctes renvoyées (contrat C5). */
 export const MAX_RESULTS = 50;
-/** En dessous, on élargit à des formations moins proches. */
+/** En dessous de ce nombre de formations distinctes, on élargit à des formations moins proches. */
 export const MIN_RESULTS = 5;
 /** Formations lues dans la base quand on filtre par mots-clés (borne de sécurité). */
 const CANDIDATE_LIMIT = 800;
 /** Formations lues sans filtre de contenu, pour élargir. */
 const RELAXATION_LIMIT = 50;
+/** Établissements lus au plus pour compléter les formations affichées (même intitulé). */
+const LOCATION_LIMIT = 2000;
 
 const messages = recoTextes.elargissements;
+
+interface Scored {
+  candidate: Candidate;
+  result: RecoResult;
+}
 
 function toResult(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest): RecoResult {
   const { scores, matchedTagIds } = scoreCandidate(candidate, profile, request.profile.format);
@@ -37,6 +45,16 @@ function toResult(candidate: Candidate, profile: readonly ProfileTag[], request:
   };
 }
 
+function scoreAll(candidates: readonly Candidate[], profile: readonly ProfileTag[], request: RecoRequest): Scored[] {
+  return candidates.map((candidate) => ({ candidate, result: toResult(candidate, profile, request) }));
+}
+
+/** Classe, puis regroupe les formations de même intitulé (la mieux classée représente le groupe). */
+function rankAndGroup(scored: readonly Scored[], weights: Weights): RecoResult[] {
+  const candidatesById = new Map(scored.map(({ candidate }) => [candidate.id, candidate]));
+  return groupByProgramName(rankResults(scored.map(({ result }) => result), weights), candidatesById);
+}
+
 function interpretedProfile(profile: readonly ProfileTag[], viaLlm: boolean): RecoResponse["interpretedProfile"] {
   const byType = (prefix: string) => profile.filter((tag) => tag.id.startsWith(`${prefix}.`)).map((tag) => tag.id);
   return { domains: byType("dom"), subjects: byType("mat"), jobs: byType("met"), viaLlm };
@@ -44,7 +62,8 @@ function interpretedProfile(profile: readonly ProfileTag[], viaLlm: boolean): Re
 
 /**
  * Recommandation C5 : profil d'étiquettes → formations candidates (filtrées dans la base) →
- * sous-scores → élargissement si moins de 5 résultats → classement pondéré.
+ * sous-scores → classement pondéré → regroupement par intitulé → élargissement si moins
+ * de 5 formations distinctes.
  */
 export async function recommend(request: RecoRequest, repository: ProgramRepository): Promise<RecoResponse> {
   const startedAt = Date.now();
@@ -54,32 +73,42 @@ export async function recommend(request: RecoRequest, repository: ProgramReposit
   const relaxations: Relaxation[] = [];
   const keywords = keywordsForTags(profile.map((tag) => tag.id));
 
-  const matching =
+  let scored =
     keywords.length > 0
-      ? (await repository.findCandidates({ track: request.track, keywords, limit: CANDIDATE_LIMIT }))
-          .map((candidate) => toResult(candidate, profile, request))
-          .filter((result) => (result.scores.fit ?? 0) > 0)
+      ? scoreAll(await repository.findCandidates({ track: request.track, keywords, limit: CANDIDATE_LIMIT }), profile, request)
+          .filter(({ result }) => (result.scores.fit ?? 0) > 0)
       : [];
+  let groups = rankAndGroup(scored, weights);
 
-  let results = matching;
-  if (results.length < MIN_RESULTS) {
-    const known = new Set(results.map((result) => result.programId));
-    const extra = (await repository.findCandidates({ track: request.track, keywords: [], limit: RELAXATION_LIMIT }))
-      .filter((candidate) => !known.has(candidate.id))
-      .map((candidate) => toResult(candidate, profile, request));
-    results = [...results, ...extra];
-    if (results.length === 0 && request.track === "master") {
+  if (groups.length < MIN_RESULTS) {
+    const known = new Set(scored.map(({ candidate }) => candidate.id));
+    const extraCandidates = (await repository.findCandidates({ track: request.track, keywords: [], limit: RELAXATION_LIMIT }))
+      .filter((candidate) => !known.has(candidate.id));
+    scored = [...scored, ...scoreAll(extraCandidates, profile, request)];
+    groups = rankAndGroup(scored, weights);
+    if (groups.length === 0 && request.track === "master") {
       relaxations.push({ criterion: "domain", message: messages.masterIndisponible });
-    } else if (extra.length > 0) {
+    } else if (extraCandidates.length > 0) {
       relaxations.push({ criterion: "domain", message: profile.length === 0 ? messages.sansInterets : messages.peuDeResultats });
     }
+  }
+
+  // La limite de lecture a pu couper des établissements : on relit, par intitulé exact,
+  // tous ceux des formations affichées, pour des listes « Aussi proposée dans… » complètes.
+  const shownNames = groups.slice(0, MAX_RESULTS).map((group) => group.summary.programName);
+  if (shownNames.length > 0) {
+    const known = new Set(scored.map(({ candidate }) => candidate.id));
+    const sameNames = (await repository.findCandidates({ track: request.track, keywords: [], names: shownNames, limit: LOCATION_LIMIT }))
+      .filter((candidate) => !known.has(candidate.id));
+    scored = [...scored, ...scoreAll(sameNames, profile, request)];
+    groups = rankAndGroup(scored, weights);
   }
 
   return {
     interpretedProfile: interpretedProfile(profile, false),
     weights,
     relaxations,
-    results: rankResults(results, weights).slice(0, MAX_RESULTS),
+    results: groups.slice(0, MAX_RESULTS),
     meta: { model: null, durationMs: Date.now() - startedAt, version: 1, isMock: false },
   };
 }

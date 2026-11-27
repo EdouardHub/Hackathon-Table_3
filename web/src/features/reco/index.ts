@@ -11,6 +11,7 @@ export type {
   FormatPreferences,
   MasterProfile,
   PostBacProfile,
+  ProgramLocation,
   RecoRequest,
   RecoResponse,
   RecoResult,

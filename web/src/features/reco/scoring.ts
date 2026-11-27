@@ -54,6 +54,7 @@ export function criteriaWithData(results: readonly { scores: CriterionScores }[]
 
 /**
  * Recalcule le score total de chaque résultat et les trie du meilleur au moins bon.
+ * Ex-aequo : la meilleure adéquation passe devant, puis l'ordre reçu est conservé (tri stable).
  * Sert aux curseurs de la page résultats (côté client). Ne modifie pas le tableau reçu.
  */
 export function rankResults<T extends { scores: CriterionScores }>(
@@ -62,5 +63,5 @@ export function rankResults<T extends { scores: CriterionScores }>(
 ): (T & { totalScore: number })[] {
   return results
     .map((result) => ({ ...result, totalScore: computeTotalScore(result.scores, weights) }))
-    .sort((a, b) => b.totalScore - a.totalScore);
+    .sort((a, b) => b.totalScore - a.totalScore || (b.scores.fit ?? -1) - (a.scores.fit ?? -1));
 }

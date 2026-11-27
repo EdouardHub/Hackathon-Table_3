@@ -23,6 +23,8 @@ export interface CandidateQuery {
   track: Track;
   /** Mots-clés cherchés dans l'intitulé et la description ; vide = sans filtre de contenu */
   keywords: readonly string[];
+  /** Intitulés exacts à lire (tous les établissements des formations affichées) */
+  names?: readonly string[];
   /** Toujours borné : la base contient toute la France (plus de 14 000 formations) */
   limit: number;
 }
