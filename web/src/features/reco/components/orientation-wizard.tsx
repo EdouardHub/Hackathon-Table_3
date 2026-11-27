@@ -1,5 +1,6 @@
 "use client";
 
+import { LockIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,10 +16,12 @@ interface OrientationWizardProps {
   initialProject: string;
   /** Parcours suggéré par l'accueil (`?niveau=`), `null` sinon */
   suggestedTrack: Track | null;
+  /** `/resultats` est réservé aux comptes (D-EQ-05) : sans connexion, on prévient à la dernière question */
+  isLoggedIn: boolean;
 }
 
 /** Questionnaire `/orientation` : une question par écran, puis envoi vers `/resultats`. */
-export function OrientationWizard({ initialProject, suggestedTrack }: OrientationWizardProps) {
+export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }: OrientationWizardProps) {
   const router = useRouter();
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -93,6 +96,13 @@ export function OrientationWizard({ initialProject, suggestedTrack }: Orientatio
           onShowAllLevels={() => setLevelTrack(null)}
         />
       </div>
+
+      {isLast && !isLoggedIn && (
+        <p className="mt-8 flex items-start gap-2 rounded-lg bg-muted px-4 py-3 text-base text-muted-foreground">
+          <LockIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
+          {t.compteRequis}
+        </p>
+      )}
 
       <div className="mt-10 flex items-center justify-between gap-4">
         <Button type="button" variant="ghost" onClick={() => goTo(index - 1)} disabled={index === 0}>
