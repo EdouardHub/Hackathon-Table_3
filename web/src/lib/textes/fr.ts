@@ -127,8 +127,11 @@ export const fr = {
       tous: "Tous les niveaux",
       autresNiveaux: "Niveau non renseigné",
       selectionnee: "La formation que tu as choisie",
-      insertion: (mois: number) => `en emploi salarié ${mois} mois après le diplôme`,
-      insertionDiscipline: "(chiffre de la discipline dans l’établissement)",
+      insertion: (mois: number) => `en emploi salarié en France ${mois} mois après le diplôme`,
+      insertionStable: (taux: string) => `, dont ${taux} en emploi stable`,
+      insertionMention: "(tous parcours de la mention)",
+      insertionBase: (diplomes: number, promotion: number | null) =>
+        `Sur ${diplomes.toLocaleString("fr-FR")} diplômés${promotion ? ` (promotion ${promotion})` : ""}.`,
       duree: "Durée",
       niveau: "Niveau à la sortie",
       admission: "Admission",

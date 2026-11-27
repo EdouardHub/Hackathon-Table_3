@@ -1,4 +1,5 @@
 import { ChevronDownIcon, ExternalLinkIcon } from "lucide-react";
+import { Pastilles } from "@/components/navigation/onglets";
 import Link from "next/link";
 import {
   formaterDuree,
@@ -50,10 +51,16 @@ function CarteFormation({ formation: f, miseEnAvant }: { formation: Formation; m
         ))}
       </dl>
       {f.insertion && (
-        <p className="mt-3 text-sm text-foreground">
+        <p className="mt-3 text-sm text-pretty text-foreground">
           <span className="font-semibold tabular-nums">{formaterTaux(Math.round(f.insertion.tauxEmploi))}</span>{" "}
           {textes.insertion(f.insertion.moisApres)}
-          {f.insertion.portee === "discipline" && <span className="text-muted-foreground"> {textes.insertionDiscipline}</span>}
+          {f.insertion.tauxStable !== null && <>{textes.insertionStable(formaterTaux(Math.round(f.insertion.tauxStable)) ?? "")}</>}
+          {f.insertion.portee === "mention" && <span className="text-muted-foreground"> {textes.insertionMention}</span>}
+          {f.insertion.diplomes !== null && (
+            <span className="block text-xs text-muted-foreground">
+              {textes.insertionBase(f.insertion.diplomes, f.insertion.promotion)}
+            </span>
+          )}
         </p>
       )}
       {f.accessRate === null && f.admissionPlatform === "direct" && (
@@ -109,11 +116,6 @@ export function OngletFormations({
     return { niveau, total: duNiveau.length, parType };
   });
 
-  const pastille = (actif: boolean) =>
-    cn(
-      "inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-      actif ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-accent",
-    );
   const id = fiche.etablissement.id;
 
   return (
@@ -123,27 +125,18 @@ export function OngletFormations({
           {textes.titre(formations.length)}
         </h2>
         {niveaux.length > 1 && (
-          <nav aria-label={textes.filtreNiveau}>
-            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-              <li>
-                <Link href={routes.etablissement(id, "formations")} scroll={false} aria-current={filtre === null ? "true" : undefined} className={pastille(filtre === null)}>
-                  {textes.tous}
-                </Link>
-              </li>
-              {niveaux.map((n) => (
-                <li key={n}>
-                  <Link
-                    href={routes.etablissement(id, "formations", { bac: n })}
-                    scroll={false}
-                    aria-current={filtre === n ? "true" : undefined}
-                    className={pastille(filtre === n)}
-                  >
-                    {n === 0 ? textes.autresNiveaux : libelleNiveauSortie(n)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <Pastilles
+            label={textes.filtreNiveau}
+            elements={[
+              { cle: "tous", libelle: textes.tous, href: routes.etablissement(id, "formations"), actif: filtre === null },
+              ...niveaux.map((n) => ({
+                cle: String(n),
+                libelle: n === 0 ? textes.autresNiveaux : libelleNiveauSortie(n),
+                href: routes.etablissement(id, "formations", { bac: n }),
+                actif: filtre === n,
+              })),
+            ]}
+          />
         )}
       </div>
 

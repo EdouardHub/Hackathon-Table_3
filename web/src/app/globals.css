@@ -137,9 +137,14 @@
   html {
     @apply font-sans;
   }
-  h1, h2, h3 {
-    @apply font-heading;
+  /* Règle commune à toutes les pages (DESIGN.md) : titres en Bricolage Grotesque, gras et resserrés.
+     Une page peut monter la graisse (font-extrabold) mais pas la descendre sous le gras. */
+  h1, h2, h3, h4 {
+    @apply font-heading font-bold tracking-tight;
     text-wrap: balance;
+  }
+  h1 {
+    @apply font-extrabold;
   }
   html {
     -webkit-tap-highlight-color: transparent;

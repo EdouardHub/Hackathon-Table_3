@@ -43,7 +43,8 @@ export function versFormation(l: LigneProgramme): Formation {
 
 
 type LigneInsertion = {
-  program_id: string; months_after: number; employment_rate: number | null; scope: string | null; source: string; license: string;
+  program_id: string; months_after: number; employment_rate: number | null; stable_employment_rate: number | null;
+  graduates: number | null; cohort_year: number | null; scope: string | null; source: string; license: string;
 };
 
 /**
@@ -55,7 +56,7 @@ async function lireInsertions(supabase: Awaited<ReturnType<typeof createClient>>
   for (let i = 0; i < ids.length; i += 150) {
     const { data, error } = await supabase
       .from("program_outcomes")
-      .select("program_id, months_after, employment_rate, scope, source, license")
+      .select("program_id, months_after, employment_rate, stable_employment_rate, graduates, cohort_year, scope, source, license")
       .in("program_id", ids.slice(i, i + 150))
       .eq("months_after", 18)
       .returns<LigneInsertion[]>();
@@ -64,8 +65,11 @@ async function lireInsertions(supabase: Awaited<ReturnType<typeof createClient>>
       if (l.employment_rate === null) continue;
       resultat.set(l.program_id, {
         tauxEmploi: Number(l.employment_rate),
+        tauxStable: l.stable_employment_rate === null ? null : Number(l.stable_employment_rate),
         moisApres: l.months_after,
-        portee: l.scope && l.scope !== "program" ? "discipline" : "formation",
+        diplomes: l.graduates,
+        promotion: l.cohort_year,
+        portee: l.scope === "mention" ? "mention" : "formation",
         source: l.source,
         license: l.license,
       });
