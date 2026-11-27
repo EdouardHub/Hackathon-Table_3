@@ -1,0 +1,74 @@
+id,name,short_name,country_code,city,region,latitude,longitude,kind,sector,website,parent_id,source,license,imported_at,is_demo
+uai-0061690e,ESRA - Nice,,FR,Nice,Provence-Alpes-Côte d'Azur,43.6972,7.28625,art_school,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0061817t,I.U.T de Nice - Antenne de Valbonne,,FR,Valbonne,Provence-Alpes-Côte d'Azur,43.6166,7.07164,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0110982h,I.U.T de Perpignan (Site de Carcassonne),,FR,Carcassonne,Occitanie,43.21256,2.34769,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0130038w,Lycée Marseilleveyre,,FR,Marseille 8e Arrondissement,Provence-Alpes-Côte d'Azur,43.2406,5.37807,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0142179t,IUT GRAND OUEST NORMANDIE - Pôle de Caen - Site de Lisieux,,FR,Lisieux,Normandie,49.1484,0.22887,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0150746e,I.U.T Clermont Auvergne - site d'Aurillac,,FR,Aurillac,Auvergne-Rhône-Alpes,44.9332,2.4424,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0240035h,Lycée Général et Technologique Joséphine Baker,,FR,Sarlat-la-Canéda,Nouvelle Aquitaine,44.8682,1.20513,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0290346u,Université de Brest,,FR,Brest,Bretagne,48.3922,-4.48816,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0292096w,Observatoire océanologique de Roscoff - Sorbonne Université,,FR,Roscoff,Bretagne,48.72681,-3.98799,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0300083c,Lycée Saint Stanislas,,FR,Nîmes,Occitanie,43.8374,4.35277,lycee,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0311383k,Université Toulouse - Jean Jaurès,UT2J,FR,Toulouse,Occitanie,43.5784,1.40266,university,public,https://www.univ-tlse2.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0311514c,École d'économie et de sciences sociales quantitatives - Toulouse School of Economics (TSE),,FR,Toulouse,Occitanie,43.605,1.43511,other,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0312267w,Lycée Des Arènes,,FR,Toulouse,Occitanie,43.5922,1.41776,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0331766r,Université Bordeaux Montaigne,UBM,FR,Pessac,Nouvelle Aquitaine,44.7966,-0.61747,university,public,https://www.u-bordeaux-montaigne.fr/fr/index.html,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0333298f,Université de Bordeaux,UBx,FR,Talence,Nouvelle Aquitaine,44.8081,-0.59556,university,public,https://www.u-bordeaux.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0341089z,Université Paul Valery - Montpellier 3,,FR,Montpellier,Occitanie,43.6308,3.87033,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0350937d,Université Rennes 2,,FR,Rennes,Bretagne,48.12162,-1.70445,university,public,https://www.univ-rennes2.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0352252h,ESRA - Rennes,,FR,Rennes,Bretagne,48.12863,-1.63632,art_school,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0353074b,Université de Rennes,UNIVRENNES,FR,Rennes,Bretagne,48.119,-1.64189,university,public,https://www.univ-rennes.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0383120k,I.U.T. 2 de Grenoble - site campus universitaire,,FR,Saint-Martin-d'Hères,Auvergne-Rhône-Alpes,45.19301,5.77353,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0383546y,Université Grenoble Alpes,UGA,FR,Saint-Martin-d'Hères,Auvergne-Rhône-Alpes,45.1926,5.77329,university,public,https://www.univ-grenoble-alpes.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0391244r,IUT DE BESANCON - ANTENNE DE DOLE,,FR,Dole,Bourgogne-Franche-Comté,47.077,5.463,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0442953w,Nantes Université,NU,FR,Nantes,Pays-de-la-Loire,47.2354,-1.55555,university,public,https://www.univ-nantes.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0450855k,Université d'Orléans,,FR,Orléans,Centre,47.8466,1.93763,university,public,https://www.univ-orleans.fr/fr,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0540038y,Lycée Henri Poincaré,,FR,Nancy,Grand-Est,48.6915,6.17955,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0560198l,Lycée St Joseph,,FR,Vannes,Bretagne,47.6538,-2.78005,lycee,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0560861g,I.U.T de Vannes,,FR,Vannes,Bretagne,47.6442,-2.77691,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0561739l,Université de Bretagne Sud - Site de Vannes,,FR,Vannes,Bretagne,47.6451,-2.7454,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0570175f,I.U.T de Metz - Université de Lorraine,,FR,Metz,Grand-Est,49.1203,6.16281,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0592808g,Institut Catholique de Lille - Faculté des Lettres et Sciences Humaines,,FR,Lille,Hauts-de-France,50.6326,3.04654,art_school,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0594391c,E.S.AA.T.,,FR,Roubaix,Hauts-de-France,50.6978,3.16582,art_school,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0597132g,Université Polytechnique Hauts-de-France,UPHF,FR,Valenciennes,Hauts-de-France,50.3267,3.51626,university,public,https://www.uphf.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0597239y,Université de Lille,,FR,Lille,Hauts-de-France,50.6277,3.1244,university,public,https://www.univ-lille.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0597266c,IUT de l'Université de Lille - site de Roubaix,,FR,Roubaix,Hauts-de-France,50.69699,3.16565,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0631861f,Lycée René Descartes,,FR,Cournon-d'Auvergne,Auvergne-Rhône-Alpes,45.7435,3.21024,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0641842e,I.U.T des Pays de l'Adour,,FR,Pau,Nouvelle Aquitaine,43.314,-0.36712,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0642127p,Université de Pau et des pays de l'Adour - Collège SSH (Pau),,FR,Pau,Nouvelle Aquitaine,43.31626,-0.36509,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0673021v,Université de Strasbourg,UNISTRA,FR,Strasbourg,Grand-Est,48.5784,7.76296,university,public,https://www.unistra.fr/fr,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0690128p,Lycée Edouard Branly,,FR,Lyon 5e Arrondissement,Auvergne-Rhône-Alpes,45.7527,4.79112,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0693521c,I.U.T LUMIERE Lyon 2,,FR,Bron,Auvergne-Rhône-Alpes,45.724,4.91585,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0750655e,Lycée Louis Le Grand,,FR,Paris 5e Arrondissement,Ile-de-France,48.8478,2.34486,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0750686n,Lycée Estienne Esaig,,FR,Paris 13e Arrondissement,Ile-de-France,48.8308,2.35242,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0751717j,Université Paris 1 - Panthéon Sorbonne,Paris 1,FR,Paris 5e Arrondissement,Ile-de-France,48.84199,2.28069,university,public,https://www.pantheonsorbonne.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0751719l,Université Sorbonne Nouvelle,Sorbonne Nouvelle,FR,Paris 12e Arrondissement,Ile-de-France,48.8452,2.39666,university,public,https://www.sorbonne-nouvelle.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0753324f,ESRA - Paris,,FR,Paris 15e Arrondissement,Ile-de-France,48.83749,2.28024,art_school,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0753431x,Sciences Po,IEP Paris,FR,Paris 7e Arrondissement,Ile-de-France,48.8541,2.3284,other,public,https://www.sciencespo.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0753844w,Institut Sainte-Genevieve,,FR,Paris 6e Arrondissement,Ile-de-France,48.8459,2.33125,art_school,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0754247j,IUT de Paris - Rives de Seine - Université Paris Cité,,FR,Paris 16e Arrondissement,Ile-de-France,48.842,2.26776,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0755890v,Sorbonne Université,Sorbonne U,FR,Paris 6e Arrondissement,Ile-de-France,48.85083,2.34123,university,public,https://www.sorbonne-universite.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0755976n,Université Paris Cité,UP Cité,FR,Paris 6e Arrondissement,Ile-de-France,48.8287,2.3819,university,public,https://u-pariscite.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0756305w,Université Paris-Panthéon-Assas,Panthéon-Assas,FR,Paris 5e Arrondissement,Ile-de-France,48.83513,2.29284,university,public,https://www.assas-universite.fr/fr,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0772894c,Université Gustave Eiffel,UGE,FR,Champs-sur-Marne,Ile-de-France,48.8396,2.58732,university,public,https://www.univ-gustave-eiffel.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0782075g,Unité de Formation et de Recherche de Sciences de l' Université de Versailles Saint Quentin en Yvelines,,FR,Versailles,Ile-de-France,48.81177,2.14886,ufr,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0783676x,3IS Institut International de l'Image et du Son,,FR,Elancourt,Ile-de-France,48.79387,1.97898,art_school,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0791090f,I.U.T. Poitiers (site Niort),,FR,Niort,Nouvelle Aquitaine,46.3277,-0.49013,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0840957j,I.U.T. d'Avignon,,FR,Avignon,Provence-Alpes-Côte d'Azur,43.91,4.88806,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0851415b,Institut catholique de Vendée,ICES,FR,La Roche-sur-Yon,Pays-de-la-Loire,46.6728,-1.41974,other,private,https://ices.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0910620e,Lycée Robert Doisneau,,FR,Corbeil-Essonnes,Ile-de-France,48.6129,2.45817,lycee,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0911975c,Université Évry Paris-Saclay,,FR,Evry-Courcouronnes,Ile-de-France,48.6249,2.42598,university,public,https://www.univ-evry.fr/accueil.html,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0912408y,Université Paris-Saclay,,FR,Palaiseau,Ile-de-France,48.71285,2.20325,university,public,https://www.universite-paris-saclay.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0912409z,Ecole Universitaire de premier cycle - Campus d'Orsay Université Paris-Saclay,,FR,Orsay,Ile-de-France,48.7015,2.17988,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0912415f,Université Paris-Saclay - Campus de Versailles,,FR,Versailles,Ile-de-France,48.8105,2.14873,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0912418j,"Université Paris-Saclay, Campus d'Orsay",,FR,Orsay,Ile-de-France,48.7015,2.17978,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0921204j,Université Paris Nanterre,Paris Nanterre,FR,Nanterre,Ile-de-France,48.9035,2.21449,university,public,https://www.parisnanterre.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0931235m,I.U.T de Villetaneuse - Université Sorbonne Paris Nord,,FR,Villetaneuse,Ile-de-France,48.9563,2.34087,iut,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0931238r,Université Sorbonne Paris Nord,USPN,FR,Villetaneuse,Ile-de-France,48.9571,2.33972,university,public,https://www.univ-spn.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0931827f,Université Paris 8,,FR,Saint-Denis,Ile-de-France,48.9458,2.36341,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0941111x,Université Paris-Est Créteil,UPEC,FR,Créteil,Ile-de-France,48.7885,2.44418,university,public,https://www.u-pec.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0942488u,aivancity School of AI & Data for Business & Society,,FR,Villejuif,Ile-de-France,48.7889,2.36884,business_school,private,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0952259p,CY Cergy Paris Université,CYU,FR,Cergy,Ile-de-France,49.0388,2.0742,university,public,https://www.cyu.fr/,,parcoursup-2025+mesr,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+uai-0952260r,Université de Cergy-Pontoise - CY SUP,,FR,Cergy,Ile-de-France,49.04304,2.08458,university,public,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab),2026-11-27,false
+ror-00k206f19,École Nationale de la Statistique et de l'Analyse de l'Information,ENSAI,FR,Bruz,,48.02459,-1.74709,engineering_school,public,https://ensai.fr,,ror,CC0 1.0,2026-11-27,false
+ror-01fz7mn40,ENSAE Paris,ENSAE,FR,Palaiseau,,48.71828,2.2498,engineering_school,public,https://www.ensae.fr,,ror,CC0 1.0,2026-11-27,false
