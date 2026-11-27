@@ -10,8 +10,22 @@ export const textesSocial = {
   },
   connexion: {
     titre: "Se connecter",
-    intro:
-      "Pas de mot de passe : on t’envoie un lien de connexion par e-mail. Ton compte est créé au premier lien.",
+    intro: "Connecte-toi avec ton adresse e-mail et ton mot de passe.",
+    introLien:
+      "On t’envoie un lien de connexion par e-mail. C’est ainsi qu’on crée ton compte, qu’on vérifie ton adresse étudiante et qu’on récupère un mot de passe oublié.",
+    motDePasseLabel: "Mot de passe",
+    seConnecter: "Se connecter",
+    connexionEnCours: "Connexion…",
+    afficher: "Afficher",
+    masquer: "Masquer",
+    afficherMotDePasse: "Afficher le mot de passe",
+    masquerMotDePasse: "Masquer le mot de passe",
+    premiereFois: "Première connexion ou mot de passe oublié ? Recevoir un lien par e-mail",
+    retourMotDePasse: "J’ai déjà un mot de passe",
+    erreurIdentifiants:
+      "Adresse ou mot de passe incorrect. Si tu n’as pas encore de mot de passe, reçois un lien par e-mail.",
+    erreurMotDePasseVide: "Indique ton mot de passe.",
+    erreurConnexion: "La connexion n’a pas pu aboutir. Réessaie dans un instant.",
     emailLabel: "Ton adresse e-mail",
     emailAide:
       "Étudiant ? Utilise ton adresse de l’établissement : c’est elle qui te donnera le badge « Étudiant vérifié ».",
@@ -32,7 +46,18 @@ export const textesSocial = {
   profil: {
     titreCreation: "Crée ton profil",
     introCreation:
-      "Dernière étape. Ton pseudo est le seul nom affiché aux autres. Ta date de naissance reste privée.",
+      "Dernière étape. Ton pseudo est le seul nom affiché aux autres. Ta date de naissance reste privée. Ton mot de passe te servira aux prochaines connexions.",
+    motDePasseLabel: "Mot de passe",
+    motDePasseAide: "8 caractères minimum. Tu t’en serviras pour te connecter sans attendre d’e-mail.",
+    erreurMotDePasse: "Ton mot de passe doit faire au moins 8 caractères.",
+    erreurMotDePasseRefuse: "Ce mot de passe a été refusé (trop simple ou déjà utilisé). Choisis-en un autre.",
+    motDePasseTitre: "Mot de passe",
+    motDePasseIntro:
+      "Définis ou change ton mot de passe. Les comptes créés avant le 27/11 au soir n’en ont pas encore.",
+    nouveauMotDePasse: "Nouveau mot de passe",
+    enregistrerMotDePasse: "Enregistrer le mot de passe",
+    motDePasseEnCours: "Enregistrement…",
+    motDePasseEnregistre: "Mot de passe enregistré. Tu pourras l’utiliser à ta prochaine connexion.",
     titre: "Mon profil",
     connecteAvec: (email: string) => `Connecté avec ${email}. Cette adresse n’est jamais affichée aux autres.`,
     pseudoLabel: "Pseudo",

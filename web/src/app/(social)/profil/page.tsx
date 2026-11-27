@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
 import { seDeconnecter } from "@/features/social/actions";
+import { PasswordPanel } from "@/features/social/components/password-panel";
 import { ProfileForm } from "@/features/social/components/profile-form";
 import { VerificationPanel } from "@/features/social/components/verification-panel";
 import { getOwnEmail, getOwnVerifiedInstitutionName } from "@/features/social/lib/current-user";
@@ -36,6 +37,8 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
       </section>
 
       {existe && <VerificationPanel etablissementVerifie={await getOwnVerifiedInstitutionName()} />}
+
+      {existe && <PasswordPanel email={email} />}
 
       <form action={seDeconnecter}>
         <Button type="submit" variant="outline" className="h-11 px-5 text-base">
