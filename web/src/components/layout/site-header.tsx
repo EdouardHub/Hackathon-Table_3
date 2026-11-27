@@ -1,10 +1,21 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LoginButton } from "@/features/social";
+import { getCurrentUser, LoginButton } from "@/features/social";
 import { buttonVariants } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
+
+/** « Créer un compte », seulement pour un visiteur non connecté. */
+async function LienInscription() {
+  const utilisateur = await getCurrentUser();
+  if (utilisateur) return null;
+  return (
+    <Link href={routes.inscription()} className={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3 text-sm font-semibold")}>
+      {t.entete.creerCompte}
+    </Link>
+  );
+}
 
 /** En-tête du site. Le bouton de compte vient de social (`<LoginButton />`, C7). */
 export function SiteHeader() {
@@ -19,7 +30,10 @@ export function SiteHeader() {
         >
           {t.site.nom}
         </Link>
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-1 sm:gap-2">
+          <Suspense fallback={null}>
+            <LienInscription />
+          </Suspense>
           {/* C7 : « Se connecter », « Finir mon profil » ou le pseudo, selon l'utilisateur (social). */}
           <Suspense
             fallback={

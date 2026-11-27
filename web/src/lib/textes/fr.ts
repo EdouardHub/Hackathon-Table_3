@@ -11,6 +11,7 @@ export const fr = {
   },
   entete: {
     seConnecter: "Se connecter",
+    creerCompte: "Créer un compte",
     chercher: "Chercher une formation",
     accueil: "VVSUP, accueil",
   },
@@ -22,7 +23,7 @@ export const fr = {
     titre: "Crée ton compte pour continuer",
     description:
       "Les échanges avec les étudiants sont réservés aux membres. C’est gratuit, et ton compte sert aussi à enregistrer ton questionnaire.",
-    creer: "Chercher une formation",
+    creer: "Créer mon compte",
     dejaInscrit: "J’ai déjà un compte",
     verrou: "Réservé aux membres",
   },
