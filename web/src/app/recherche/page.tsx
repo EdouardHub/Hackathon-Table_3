@@ -10,6 +10,7 @@ import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
 
 const textes = t.recherche;
+const nombreFr = new Intl.NumberFormat("fr-FR");
 
 export const metadata: Metadata = { title: textes.titreMeta };
 
@@ -32,7 +33,8 @@ function lireCriteres(params: Record<string, string | string[] | undefined>): Cr
 
 export default async function RecherchePage({ searchParams }: PageProps<"/recherche">) {
   const criteres = lireCriteres(await searchParams);
-  const { formations, etablissements, domaineDisponible, isDemo } = await rechercher(criteres);
+  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo } =
+    await rechercher(criteres);
 
   const vueEtablissements = criteres.type === "ecole";
   const nomDomaine = domaines.find((d) => d.id === criteres.domaine)?.nom;
@@ -41,11 +43,12 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
     : nomDomaine && domaineDisponible
       ? textes.titreDomaine(nomDomaine)
       : textes.titreVide;
-  const nombre = vueEtablissements ? etablissements.length : formations.length;
+  const nombre = vueEtablissements ? totalEtablissements : totalFormations;
+  const affiches = vueEtablissements ? etablissements.length : formations.length;
 
   const vues = [
-    { cle: "formations", libelle: textes.vues.formations, n: formations.length, actif: !vueEtablissements, href: urlRecherche(criteres, { type: criteres.type === "ecole" ? null : criteres.type }) },
-    { cle: "etablissements", libelle: textes.vues.etablissements, n: etablissements.length, actif: vueEtablissements, href: urlRecherche(criteres, { type: "ecole" }) },
+    { cle: "formations", libelle: textes.vues.formations, n: totalFormations, actif: !vueEtablissements, href: urlRecherche(criteres, { type: criteres.type === "ecole" ? null : criteres.type }) },
+    { cle: "etablissements", libelle: textes.vues.etablissements, n: totalEtablissements, actif: vueEtablissements, href: urlRecherche(criteres, { type: "ecole" }) },
   ];
 
   return (
@@ -74,7 +77,7 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
                 )}
               >
                 {vue.libelle}
-                <span className="ml-1.5 font-medium tabular-nums">({vue.n})</span>
+                <span className="ml-1.5 font-medium tabular-nums">({nombreFr.format(vue.n)})</span>
               </Link>
             </li>
           ))}
@@ -84,6 +87,7 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
       <div className="mt-4 flex min-h-8 flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-muted-foreground">
           {vueEtablissements ? textes.compteEtablissements(nombre) : textes.formationsCorrespondantes(nombre)}
+          {affiches < nombre && ` · ${textes.premiers(affiches)}`}
         </p>
         {isDemo && <DemoBadge />}
       </div>

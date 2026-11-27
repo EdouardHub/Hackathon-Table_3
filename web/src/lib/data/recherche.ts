@@ -12,8 +12,8 @@ import type { Etablissement, Formation, TypeDiplome } from "./types";
 import type { IdDomaine } from "@/lib/mock/accueil";
 import { domainesMaquette, etablissementsMaquette, formationsMaquette } from "@/lib/mock/etablissements";
 import type { Niveau } from "@/lib/niveaux";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { isSupabaseConfigured, requireSupabaseEnv } from "@/lib/supabase/env";
 
 export type CriteresRecherche = {
   q: string;
@@ -27,8 +27,11 @@ export type ResultatFormation = Formation & { etablissement: Etablissement };
 export type ResultatEtablissement = Etablissement & { nombreFormations: number };
 
 export type ResultatsRecherche = {
+  /** Les MAX_RESULTATS premiers ; les totaux donnent le nombre réel. */
   formations: ResultatFormation[];
   etablissements: ResultatEtablissement[];
+  totalFormations: number;
+  totalEtablissements: number;
   /** Faux tant que les formations n'ont pas d'étiquettes de domaine (C3). */
   domaineDisponible: boolean;
   /** Vrai si les résultats viennent de la maquette. */
@@ -63,28 +66,65 @@ function score(mots: string[], texte: string) {
 
 type Catalogue = { etablissements: Etablissement[]; formations: Formation[]; isDemo: boolean };
 
+const TAILLE_PAGE = 1000; // maximum renvoyé par Supabase en une requête
+const DUREE_CACHE_MS = 10 * 60 * 1000;
+export const MAX_RESULTATS = 60;
+
+let cache: { catalogue: Promise<Catalogue | null>; expire: number } | null = null;
+
+/** Lit toute une table par pages de 1 000 lignes (en parallèle). */
+async function toutLire<T>(table: string, colonnes: string): Promise<T[]> {
+  const { url, key } = requireSupabaseEnv();
+  const supabase = createSupabaseClient(url, key, { auth: { persistSession: false } });
+  const { count, error } = await supabase.from(table).select("id", { count: "exact", head: true });
+  if (error) throw new Error(error.message);
+  const pages = Math.ceil((count ?? 0) / TAILLE_PAGE);
+  const resultats = await Promise.all(
+    Array.from({ length: pages }, (_, i) =>
+      supabase.from(table).select(colonnes).order("id").range(i * TAILLE_PAGE, (i + 1) * TAILLE_PAGE - 1).returns<T[]>(),
+    ),
+  );
+  const erreur = resultats.find((r) => r.error)?.error;
+  if (erreur) throw new Error(erreur.message);
+  return resultats.flatMap((r) => r.data ?? []);
+}
+
+async function lireDepuisSupabase(): Promise<Catalogue | null> {
+  try {
+    const [inst, prog] = await Promise.all([
+      toutLire<LigneInstitution>("institutions", COLONNES_INSTITUTION),
+      toutLire<LigneProgramme>("programs", COLONNES_PROGRAMME),
+    ]);
+    if (inst.length === 0) return null;
+    return { etablissements: inst.map(versEtablissement), formations: prog.map(versFormation), isDemo: false };
+  } catch (erreur) {
+    console.warn(`[recherche] Supabase indisponible (${(erreur as Error).message}), repli sur la maquette.`);
+    return null;
+  }
+}
+
 /**
- * Catalogue complet depuis Supabase, sinon la maquette.
- * Suffisant pour l'échantillon de data (quelques centaines de lignes) ; avec la
- * France entière, il faudra filtrer dans la base (recherche plein texte).
+ * Catalogue complet (données publiques de data), gardé 10 min en mémoire :
+ * la France entière tient en quelques Mo. Sinon, la maquette.
+ * Plus tard, une recherche plein texte dans la base (fonction de data) évitera de tout charger.
  */
 async function lireCatalogue(): Promise<Catalogue> {
   if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    const [inst, prog] = await Promise.all([
-      supabase.from("institutions").select(COLONNES_INSTITUTION).limit(5000).returns<LigneInstitution[]>(),
-      supabase.from("programs").select(COLONNES_PROGRAMME).limit(20000).returns<LigneProgramme[]>(),
-    ]);
-    if (!inst.error && !prog.error && inst.data.length > 0) {
-      return {
-        etablissements: inst.data.map(versEtablissement),
-        formations: prog.data.map(versFormation),
-        isDemo: false,
-      };
+    if (!cache || cache.expire < Date.now()) {
+      cache = { catalogue: lireDepuisSupabase(), expire: Date.now() + DUREE_CACHE_MS };
     }
-    if (inst.error) console.warn(`[recherche] Supabase indisponible (${inst.error.message}), repli sur la maquette.`);
+    const reel = await cache.catalogue;
+    if (reel) return reel;
+    cache = null; // on réessaiera à la prochaine requête
   }
   return { etablissements: etablissementsMaquette, formations: formationsMaquette, isDemo: true };
+}
+
+/** Garde le meilleur palier : les éléments qui contiennent le plus de mots de la recherche. */
+function meilleurPalier<T extends { pertinence: number }>(liste: T[], avecMots: boolean): T[] {
+  if (!avecMots || liste.length === 0) return liste;
+  const max = Math.max(...liste.map((x) => x.pertinence));
+  return liste.filter((x) => x.pertinence === max);
 }
 
 export async function rechercher(criteres: CriteresRecherche): Promise<ResultatsRecherche> {
@@ -93,7 +133,7 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
   const mots = motsCles(criteres.q);
   const domaineDisponible = isDemo;
 
-  const formationsFiltrees = formations
+  const candidates = formations
     .map((f) => {
       const etablissement = parId.get(f.institutionId);
       if (!etablissement) return null;
@@ -111,26 +151,40 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
       }
       return { resultat: { ...f, etablissement }, pertinence };
     })
-    .filter((x) => x !== null)
-    .sort((a, b) => b.pertinence - a.pertinence || a.resultat.name.localeCompare(b.resultat.name, "fr"));
+    .filter((x) => x !== null);
 
-  const resultatsFormations = formationsFiltrees.map((x) => x.resultat);
+  const resultatsFormations = meilleurPalier(candidates, mots.length > 0)
+    .sort((a, b) => a.resultat.name.localeCompare(b.resultat.name, "fr"))
+    .map((x) => x.resultat);
 
-  // Un établissement sort s'il a une formation qui correspond, ou si son nom ou sa ville correspond.
+  // Un établissement sort s'il a une formation retenue, ou si son nom ou sa ville correspond.
   const compte = new Map<string, number>();
   for (const f of resultatsFormations) compte.set(f.institutionId, (compte.get(f.institutionId) ?? 0) + 1);
   const filtresActifs = criteres.niveau !== null || (criteres.domaine !== null && domaineDisponible);
 
-  const resultatsEtablissements = etablissements
+  const candidatsEtablissements = etablissements
     .map((e) => {
       const nombreFormations = compte.get(e.id) ?? 0;
-      const texte = `${e.name} ${e.shortName ?? ""} ${e.city ?? ""} ${LIBELLE_TYPE_ETABLISSEMENT[e.kind]}`;
-      const parNom = mots.length > 0 && score(mots, criteres.type === "ville" ? `${e.city ?? ""} ${e.region ?? ""}` : texte) > 0;
-      const visible = nombreFormations > 0 || (parNom && !filtresActifs) || (mots.length === 0 && !filtresActifs);
-      return visible ? { ...e, nombreFormations } : null;
+      const texte =
+        criteres.type === "ville"
+          ? `${e.city ?? ""} ${e.region ?? ""}`
+          : `${e.name} ${e.shortName ?? ""} ${e.city ?? ""} ${LIBELLE_TYPE_ETABLISSEMENT[e.kind]}`;
+      const pertinence = mots.length > 0 ? score(mots, texte) : 0;
+      const visible = nombreFormations > 0 || (pertinence > 0 && !filtresActifs) || (mots.length === 0 && !filtresActifs);
+      return visible ? { resultat: { ...e, nombreFormations }, pertinence: Math.max(pertinence, nombreFormations > 0 ? mots.length : 0) } : null;
     })
-    .filter((e) => e !== null)
+    .filter((e) => e !== null);
+
+  const resultatsEtablissements = meilleurPalier(candidatsEtablissements, mots.length > 0)
+    .map((x) => x.resultat)
     .sort((a, b) => b.nombreFormations - a.nombreFormations || a.name.localeCompare(b.name, "fr"));
 
-  return { formations: resultatsFormations, etablissements: resultatsEtablissements, domaineDisponible, isDemo };
+  return {
+    formations: resultatsFormations.slice(0, MAX_RESULTATS),
+    etablissements: resultatsEtablissements.slice(0, MAX_RESULTATS),
+    totalFormations: resultatsFormations.length,
+    totalEtablissements: resultatsEtablissements.length,
+    domaineDisponible,
+    isDemo,
+  };
 }
