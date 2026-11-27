@@ -34,7 +34,7 @@ function lireCriteres(params: Record<string, string | string[] | undefined>): Cr
 
 export default async function RecherchePage({ searchParams }: PageProps<"/recherche">) {
   const criteres = lireCriteres(await searchParams);
-  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo } =
+  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo, motsAjoutes } =
     await rechercher(criteres);
 
   const vueEtablissements = criteres.type === "ecole";
@@ -76,6 +76,12 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         <p role="status" className="text-sm text-muted-foreground">
           {vueEtablissements ? textes.compteEtablissements(nombre) : textes.formationsCorrespondantes(nombre)}
           {affiches < nombre && ` · ${textes.premiers(affiches)}`}
+          {motsAjoutes.length > 0 && (
+            <>
+              <br />
+              {textes.elargie(motsAjoutes)}
+            </>
+          )}
         </p>
         {isDemo && <DemoBadge />}
       </div>

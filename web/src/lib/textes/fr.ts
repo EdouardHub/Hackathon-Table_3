@@ -183,6 +183,7 @@ export const fr = {
     formationsCorrespondantes: (n: number) =>
       n === 0 ? "Aucune formation ne correspond aux filtres" : n === 1 ? "1 formation correspond" : `${n.toLocaleString("fr-FR")} formations correspondent`,
     voirFiche: "Voir la fiche",
+    elargie: (mots: string[]) => `Recherche élargie à : ${mots.join(", ")}.`,
     premiers: (n: number) => `${n} premiers affichés, précise ta recherche pour affiner`,
     vide: {
       titre: "Aucun résultat",
