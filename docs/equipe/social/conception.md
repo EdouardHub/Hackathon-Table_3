@@ -16,8 +16,12 @@
 | **Social** | social | Trois sous-onglets : FAQ, Questions-Réponses, Canal |
 
 ### Avis (affichés sur l'onglet École)
-- Critères notés de 1 à 5 : **Ambiance**, **Charge de travail**, **Qualité des cours**, **Débouchés et réseau**, avec un commentaire court (500 caractères au plus).
-- La charge de travail **décrit**, elle ne juge pas : 1 = très légère, 5 = très lourde. Elle n'entre donc pas dans une moyenne de « qualité ».
+- On note son **ressenti** d'élève, pas des chiffres : 4 critères, de 1 (très insatisfait) à 5 (très satisfait), plus un commentaire court (500 caractères au plus). Le formulaire affiche sous chaque critère la description ci-dessous, pour que tout le monde note la même chose :
+  1. **Ambiance et entraide** : esprit de promo (solidarité ou compétition), qualité de l'intégration, vie associative au quotidien.
+  2. **Pédagogie et disponibilité des profs** : clarté des enseignements, accessibilité des profs en dehors des cours, part de projets concrets par rapport à la théorie.
+  3. **Accompagnement et administration** : réactivité de la scolarité (le point noir n° 1 dans le supérieur), suivi en cas de difficulté, aide réelle pour trouver un stage ou une alternance.
+  4. **Organisation et cadre de vie** : stabilité des emplois du temps, qualité des locaux et des équipements (salles, Wi-Fi, espaces de travail), facilité d'accès et restauration.
+- Les 4 critères vont dans le même sens : 5 est toujours le meilleur ressenti.
 - Seul un étudiant vérifié de l'établissement peut donner un avis, et un seul par établissement (modifiable). Il peut le rattacher à sa formation.
 - Pas de moyenne affichée sous 3 avis : on montre « pas encore assez d'avis » avec le nombre.
 

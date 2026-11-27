@@ -66,7 +66,7 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 - **Vérification** : `declared` → `email_verified` (domaine C4, composantes comprises via `parent_id`) → `sponsored` (P2) → `manual_pending` / `manual_verified` (P2, sans envoi de fichier). Seul le domaine est stocké, jamais l'adresse.
 - **Un seul espace Social par établissement**, chaque contenu étant rattaché à une formation (ou à tout l'établissement), avec un filtre.
 - **Onglet Social** : FAQ (réponses épinglées, 5 thèmes, aucun LLM), Questions-Réponses (votes, réponse officielle réservée aux vérifiés), Canal temps réel.
-- **Avis** : 4 critères sur 5 (Ambiance, Charge de travail, Qualité des cours, Débouchés et réseau) et un commentaire court ; un avis par vérifié et par établissement ; pas de moyenne sous 3 avis ; la charge de travail décrit, elle ne juge pas.
+- **Avis** : le ressenti de l'élève sur 4 critères notés de 1 à 5 (Ambiance et entraide ; Pédagogie et disponibilité des profs ; Accompagnement et administration ; Organisation et cadre de vie), plus un commentaire court ; 5 = meilleur ressenti pour chaque critère ; un avis par vérifié et par établissement ; pas de moyenne sous 3 avis.
 - **Non vérifié** (dont les lycéens) : il peut lire, poser des questions, voter et écrire dans le Canal, mais pas répondre officiellement ni donner d'avis.
 - **Identité** : pseudonyme ; badge réglable (établissement toujours affiché, formation et niveau oui par défaut, promo non par défaut).
 - **Âge** : date de naissance privée, 17 ans minimum, rien de privé sous 18 ans.
@@ -85,11 +85,12 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 
 ## Questions aux autres
 - [ ] Q-SOC-01 → front · 27/11 16h · Fiche établissement : peux-tu prévoir trois onglets, École (présentation et `<ReviewsSummary>` + `<ReviewsList>`), Formations (menus déroulants par niveau pour les universités, C2) et Social (via `<SocialLink>` vers `/social/[institutionId]`), à la place du seul bouton « Parler aux étudiants » ? · Besoin pour : point 0
-- [ ] Q-SOC-02 → reco · 27/11 16h · C8 (`review_aggregates` : 4 moyennes, nombre d'avis, rien sous 3 avis) te sert-il de critère de classement ? Attention, `avg_workload` est descriptif, pas une note de qualité · Besoin pour : J2
+- [ ] Q-SOC-02 → reco · 27/11 16h · C8 (`review_aggregates` : 4 moyennes, nombre d'avis, rien sous 3 avis) te sert-il de critère de classement ? Les 4 moyennes (`avg_atmosphere`, `avg_teaching`, `avg_support`, `avg_campus`) sont des ressentis de 1 à 5, où 5 est toujours le meilleur · Besoin pour : J2
 - [ ] Q-SOC-03 → tous · 27/11 16h · Accès sans connexion : présentation de l'école, formations, avis (synthèse) et quelques Q&R lisibles ; il faut un compte pour lire la suite, pour le Canal, poser une question, voter, donner un avis. Ça vous va (notamment pour la page `/resultats` de reco, qui reste publique) ? · Besoin pour : point 0
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 16h30 · Nouveaux critères d'avis, plus subjectifs : Ambiance et entraide, Pédagogie et disponibilité des profs, Accompagnement et administration, Organisation et cadre de vie (C8 mis à jour).
 - 27/11 16h · 03-PLANNING : jalons en local sans Vercel (D-FRT-02), questions d'équipe sur le LLM et Vercel tranchées.
 - 27/11 16h · Cadrage du rôle avec Nassim : conception de l'espace social, propositions C6, C7 et C8, alignées sur les propositions C1, C2 et C4 de data et sur les conventions de `web/`. Réponses proposées à Q-DAT-02 (oui aux deux) et à Q-FRT-04 (`/social/[institutionId]`, `getCurrentUser`).
 - 27/11 12h · Mise en place du dépôt : CLAUDE.md, docs communes, fichiers de rôle, skills et hooks.

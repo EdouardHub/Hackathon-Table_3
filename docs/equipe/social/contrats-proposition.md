@@ -101,22 +101,23 @@ create view review_aggregates as      -- lecture publique
 select institution_id,
        program_id,                    -- null = tout l'établissement
        count(*)                       as review_count,
-       round(avg(atmosphere), 1)      as avg_atmosphere,        -- Ambiance, 1 à 5
-       round(avg(workload), 1)        as avg_workload,          -- Charge de travail : 1 = très légère, 5 = très lourde
-       round(avg(teaching_quality),1) as avg_teaching_quality,  -- Qualité des cours
-       round(avg(career_network), 1)  as avg_career_network     -- Débouchés et réseau
+       round(avg(atmosphere), 1)      as avg_atmosphere,   -- Ambiance et entraide
+       round(avg(teaching), 1)        as avg_teaching,     -- Pédagogie et disponibilité des profs
+       round(avg(support), 1)         as avg_support,      -- Accompagnement et administration
+       round(avg(campus), 1)          as avg_campus        -- Organisation et cadre de vie
 from reviews
 where not is_hidden                   -- avis masqués par la modération exclus
 group by grouping sets ((institution_id), (institution_id, program_id))
 having count(*) >= 3;                 -- moins de 3 avis : aucune ligne
 ```
 - Seuls les avis d'étudiants vérifiés de l'établissement existent dans `reviews` (contrôle à l'écriture).
-- **Attention pour reco** : `avg_workload` décrit, il ne juge pas. Une charge lourde n'est ni bonne ni mauvaise en soi ; c'est à l'élève de dire ce qu'il préfère.
+- **Échelle** : chaque note va de 1 (très insatisfait) à 5 (très satisfait), et 5 est toujours le meilleur ressenti. Les 4 moyennes peuvent donc servir telles quelles de critère de classement. Ce sont des ressentis subjectifs d'étudiants, à présenter comme tels (« selon N étudiants vérifiés »).
+- Définition de chaque critère : voir [conception.md](conception.md), section Avis.
 - Absence de ligne = pas assez d'avis, et non pas « mauvais établissement ».
 - Les avis `is_demo` sont comptés, et marqués « Démo » à l'affichage.
 
 ---
 
 ## Annexe : tables internes de social (à titre indicatif, pas un contrat)
-`questions` (institution_id, program_id?, theme?, author_id, body, vote_count, is_hidden, is_demo) · `answers` (question_id, author_id, body, is_official, faq_theme : non nul = épinglée en FAQ) · `question_votes` · `reviews` (user_id, institution_id, program_id?, les 4 notes, comment, unique (user_id, institution_id)) · `channel_messages` (institution_id, program_id?, author_id, body, is_demo) · `reports` (target_type, target_id, reporter_id, reason, status) · `moderators` (user_id).
+`questions` (institution_id, program_id?, theme?, author_id, body, vote_count, is_hidden, is_demo) · `answers` (question_id, author_id, body, is_official, faq_theme : non nul = épinglée en FAQ) · `question_votes` · `reviews` (user_id, institution_id, program_id?, atmosphere, teaching, support, campus (1 à 5), comment, unique (user_id, institution_id)) · `channel_messages` (institution_id, program_id?, author_id, body, is_demo) · `reports` (target_type, target_id, reporter_id, reason, status) · `moderators` (user_id).
 Migrations prévues : `supabase/migrations/<horodatage>_social_*.sql`, avec les politiques RLS dans la même migration que chaque table.
