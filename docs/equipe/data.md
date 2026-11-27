@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 19h50 (session 2 : insertion des masters prête, en relecture)
+- **Dernière mise à jour** : 27/11 20h35 (session 2 : insertion chargée sur dev, logos et photos en relecture)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -42,7 +42,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - Couverture : liste du ministère 245/245 présents, 222/245 avec des formations (91 %) ; par domaine ONISEP, Parcoursup seul → nous : arts 28 % → 97 %, audiovisuel 27 % → 88 %, santé et social 50 % → 89 %, sciences 73 % → 83 % ; tous les domaines entre 75 % et 97 % (`data/sorties/couverture_domaines.csv`, T-DAT-14).
 - Relectures pour social : PR #20 approuvée (fusionnée), PR #27 approuvée après la correction `program_id … on delete set null`.
 
-**En cours** : T-DAT-13, insertion des masters : construite et testée en local (branche `data/insertion-masters`), contrat C2 v1.1 (branche `contrat/C2-insertion`), relecture de reco attendue ; puis application sur dev.
+**En cours** : logos et photos (`institution_media`, C1 v1.1) : construits et testés en local, PR en relecture par front ; puis `db push` et rechargement.
 
 **Bloqué** : —
 
@@ -71,8 +71,9 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [x] T-DAT-07 · Parcoursup France entière (`data/referentiel.py`) et Mon Master 2026 (`data/monmaster.py`), chargés sur dev
 - [x] T-DAT-08 · ONISEP (`data/onisep.py`) : formations hors Parcoursup, université de rattachement, types d'établissement, domaines
 - [x] T-DAT-11 · Étiquettes C3 chargées sur dev (27/11 19h10) : migration écrite par data avec l'accord de reco, approuvée par reco (PR #40), appliquée par `npx supabase db push --remote=<url> --yes` ; `load.py` charge `tags` et `program_tags` (une étiquette n'est jamais supprimée : obsolète ; seuls les liens `onisep` sont purgés)
-- [ ] T-DAT-13 · Insertion après le master : `data/insersup.py` (InserSup 2026, Licence Ouverte), table `program_outcomes` (migration `20261127194000_data_outcomes.sql`), 5 261 masters sur 7 467 ; contrat C2 v1.1 + D-DAT-02 ; reste : relecture de reco, fusion, `db push`, rechargement
+- [x] T-DAT-13 · Insertion après le master chargée sur dev (27/11 20h10) : `program_outcomes` (InserSup 2026), 5 261 masters, C2 v1.1 + D-DAT-02 (PR #60 et #61, approuvées par reco) ; front l'affiche sur la fiche
 - [x] T-DAT-14 · Rapprochement Parcoursup ↔ ONISEP : le vrai trou était les prépas (16 % étiquetées, l'ONISEP décrit chaque classe de 1re et 2e année) → 98 % par la filière dans le même lycée ; BUT reliés à toutes leurs fiches de parcours. Couverture par domaine : 75 % à 97 % partout (sciences 40 → 83 %, histoire-psycho-socio 35 → 93 %, lettres 45 → 87 %). Aucune formation ajoutée ni retirée ; liens 102 217 → 110 848
+- [ ] T-DAT-18 · Logos et photos des établissements (`data/medias.py`, table `institution_media`, C1 v1.1, D-DAT-03) : 185 logos + 637 hérités, 535 photos, Wikidata + Commons ; reste : relecture de front, fusion, `db push`, rechargement, affichage par front
 - [ ] T-DAT-17 · Diplômes d'ingénieur (18 % reliés à l'ONISEP) et diplômes d'école (52 %) : intitulés Parcoursup trop génériques (« Formation d'ingénieur Bac + 5 »), à relier par l'établissement plutôt que par les mots
 - [ ] T-DAT-15 · Métiers ONISEP (`met.*`, jeu Idéo-Métiers) pour reco, si reco les veut
 - [x] T-DAT-16 · Mentions Mon Master sans accents : les 29 mentions sans fiche ONISEP (1 051 masters) prennent l'orthographe de « Trouver mon master » (19) ou une table manuelle (10, surtout M2E 2026) ; première lettre en majuscule ; parcours qui répète la mention retiré (895). Restent 395 parcours sans accents, texte saisi par les établissements, laissé tel quel
@@ -134,6 +135,8 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 20h35 · Logos (demande d'Edouard, « à fond un moment ») : seule source dont la licence est connue = Wikimedia Commons via Wikidata. Correspondance par ROR, puis UAI, puis identifiant du ministère : 3 161 établissements reliés à Wikidata (contre 239). L'identifiant Wikidata du ministère pour Rennes désignait l'université d'avant 1969 ; la nouvelle (Q126050081) a un logo (domaine public, marque déposée). Résultat : 185 logos + 637 composantes qui reprennent celui de leur université, 535 photos ; licences CC BY-SA, CC BY, CC0, domaine public ; 3 fichiers sans auteur écartés. Test local : la contrainte d'URL refusait `thumb.wikimedia.org`, corrigée. Wikimedia limite le débit (429) : pause et reprises dans `medias.py`, tout en cache.
+- 27/11 20h10 · Insertion chargée sur dev : PR #60 (C2 v1.1) et #61 approuvées par reco et fusionnées, migration `20261127194000_data_outcomes.sql` appliquée, 10 522 lignes ; la fiche de front l'affiche (« 45 % en emploi salarié en France 18 mois après le diplôme, dont 47 % en emploi stable »).
 - 27/11 20h15 · Q-REC-09 (reco : 2 014 formations Parcoursup et 716 masters sans étiquette) : trois règles dans `onisep.py` (PR #65) : BUT comparés sans le nom du parcours (80 → 0), écoles d'ingénieurs reliées à leurs fiches d'un seul site (479 → 95), formations sans fiche → étiquettes de la même mention ailleurs, poids 0,8 (masters 716 → 8). Aucune formation ni aucun établissement touché. Logos des écoles : seule source libre = Wikidata (P154) : 125 établissements sur 5 861, pas l'Université de Rennes ; photos libres (P18) : 160 dont Rennes. Proposé : pas de logo (monogramme de front, argument d'indépendance) ; photos en bannière avec auteur et licence si front les affiche (question à Milyan, par Edouard).
 - 27/11 19h50 · T-DAT-13 prête : `program_outcomes` construit (10 522 lignes, 12 et 18 mois, 5 261 masters), testé sur un Postgres local (deux `--sync`, contraintes, RLS, cascade). Attention de sens repérée : la part d'emplois stables d'InserSup se calcule parmi les diplômés en emploi salarié, elle peut dépasser le taux d'emploi (libellé précisé dans C2 v1.1). Front lit déjà la table (PR #56). Vue d'ensemble de l'équipe faite avec Edouard : tout le parcours de démo existe ; risques = histoire de démo non alignée (master chez social, lycéenne dans le scénario de front), planning non tenu depuis 16h, base « demo » de J4 à décider, envoi d'e-mails Supabase limité. Coupés : T-DAT-09 (domaines déjà testés), T-DAT-12, T-DAT-15, T-DAT-17.
 - 27/11 19h10 · C3 chargée sur dev : PR #40 approuvée par reco puis fusionnée, migration appliquée par `supabase db push`, `load.py --sync` : 152 étiquettes, 110 848 liens, 0 ligne périmée. Sigles corrigés en place (« Université Rennes »). Reco à prévenir par Edouard (sa pondération et T-REC-19 en dépendent).
