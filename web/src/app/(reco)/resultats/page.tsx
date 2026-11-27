@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { RecoResultsList } from "@/features/reco/components/reco-results-list";
+import { RecoResultsView } from "@/features/reco/components/reco-results-view";
 import { pickMockResponse } from "@/features/reco/mocks/pick-mock";
 import { PROFILE_PARAM, decodeProfile } from "@/features/reco/profile-url";
 import { recoTextes } from "@/features/reco/textes";
@@ -42,7 +42,7 @@ export default async function ResultatsPage({ searchParams }: ResultatsPageProps
       <h1 className="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">{t.titre}</h1>
       <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">{t.intro}</p>
       <div className="mt-10">
-        <RecoResultsList response={response} />
+        <RecoResultsView response={response} />
       </div>
       <Link href="/orientation" className={buttonVariants({ variant: "outline", className: "mt-10" })}>
         {t.modifier}

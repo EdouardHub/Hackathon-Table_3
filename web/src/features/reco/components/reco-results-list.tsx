@@ -4,38 +4,28 @@ import { DemoBadge } from "@/components/accueil/demo-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { recoTextes } from "../textes";
-import { CRITERIA, type RecoResponse, type RecoResult, type Weights } from "../types";
+import { CRITERIA, type RecoResult, type Weights } from "../types";
 
 const t = recoTextes.resultats;
 
-/** Liste classée des formations d'une réponse C5 (sans curseurs : T-REC-08). */
-export function RecoResultsList({ response }: { response: RecoResponse }) {
+interface RecoResultsListProps {
+  /** Résultats déjà classés (par `rankResults`) */
+  results: readonly RecoResult[];
+  /** Poids en cours : un critère inconnu n'est signalé que s'il compte */
+  weights: Weights;
+  isMock: boolean;
+}
+
+/** Liste classée des formations (présentation seule ; l'état des curseurs est dans `RecoResultsView`). */
+export function RecoResultsList({ results, weights, isMock }: RecoResultsListProps) {
   return (
-    <div className="flex flex-col gap-6">
-      {response.meta.isMock && (
-        <p role="note" className="flex flex-wrap items-center gap-2 rounded-lg bg-muted px-4 py-3 text-base text-muted-foreground">
-          <DemoBadge />
-          {t.maquette}
-        </p>
-      )}
-      {response.relaxations.length > 0 && (
-        <div role="note" className="border-l-2 border-primary pl-4 text-base">
-          <p className="font-medium">{t.elargi}</p>
-          <ul className="mt-1 list-disc pl-5 text-muted-foreground">
-            {response.relaxations.map((relaxation) => (
-              <li key={relaxation.criterion}>{relaxation.message}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <ol className="flex flex-col gap-4">
-        {response.results.map((result, position) => (
-          <li key={result.programId}>
-            <ResultCard result={result} rank={position + 1} weights={response.weights} isMock={response.meta.isMock} />
-          </li>
-        ))}
-      </ol>
-    </div>
+    <ol className="flex flex-col gap-4">
+      {results.map((result, position) => (
+        <li key={result.programId}>
+          <ResultCard result={result} rank={position + 1} weights={weights} isMock={isMock} />
+        </li>
+      ))}
+    </ol>
   );
 }
 
