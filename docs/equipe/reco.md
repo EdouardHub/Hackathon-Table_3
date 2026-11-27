@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 20h (phrase de projet interprétée par le LLM : T-REC-10 fait)
+- **Dernière mise à jour** : 27/11 20h15 (fin de session 1 : tout est fusionné sur `main`)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -32,12 +32,13 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | social | C6 : fonction « utilisateur connecté », pour réserver `/resultats` aux comptes | J1 | **reçu** : `getCurrentUser` exporté par `@/features/social`, utilisé par `/resultats` et `/orientation` |
 | front | Variables `LLM_*` dans `web/.env.example` | J0 | fait (Q-REC-02) |
 | front | Accueil → `/orientation` au lieu du champ texte libre ; liens vers `/etablissements/[id]` | point 0 | fait (Q-REC-06) |
+| data | `program_outcomes` (InserSup) pour le critère insertion | J2 | format accepté (réponse à Q-DAT-04 : emploi salarié à 18 mois) |
 | social | Avis agrégés (C8) : **affichage seulement** sur les résultats pour J2, pas dans le score (réponse à Q-SOC-02) | J2 | facultatif |
 
 ## État
 **Fait** : démarrage, entretien de cadrage, propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, test de l'API LLM du SSP Cloud (résultats dans « Choix techniques locaux », ligne LLM), maquette C5 avec types et fonction de score dans `web/src/features/reco/` (typage et lint OK, comportement vérifié par un script d'assertions), questionnaire `/orientation` (une question par écran, deux parcours) et page `/resultats` avec curseurs, **route `POST /api/reco` et page `/resultats` sur les vraies données Supabase** (14 252 formations ; moteur dans `web/src/features/reco/engine/`).
-**En cours** : rien. Prochaine étape : preuve croisée et dilution avec `program_tags` (T-REC-19), dès qu'Edouard a chargé la PR #40.
-**Bloqué** : —
+**En cours** : rien d'entamé. Pour reprendre : (1) T-REC-19 dès que la PR #40 de data est fusionnée et chargée (lire `program_tags` dans `engine/supabase-repository.ts` en ajoutant `program_tags(tag_id)` aux colonnes, puis dans `engine/subscores.ts` : force d'une étiquette ONISEP = 1 si l'intitulé la confirme, 0,5 sinon, divisée par √(nombre d'étiquettes de la formation ÷ 4), plafonnée à 1) ; (2) T-REC-20 quand data a chargé `program_outcomes`.
+**Bloqué** : T-REC-19 attend la fusion et le chargement de la PR #40 (Edouard). Rien d'autre.
 
 ## Prochaines tâches
 - [x] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
@@ -53,6 +54,8 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [ ] T-REC-19 · Preuve croisée et dilution avec `program_tags` (quand la PR #40 est chargée sur dev) : une étiquette ONISEP compte pleinement si l'intitulé la confirme, à moitié sinon, divisée par la racine du nombre d'étiquettes de la formation (23 pour l'ENSAI)
 - [x] T-REC-15 · `/resultats` réservé aux comptes (D-EQ-05, C9) : sans connexion, renvoi vers `routes.connexionPuis(<lien des résultats>)`, qui ramène aux mêmes résultats ; avertissement à la dernière question du questionnaire. Le retour après connexion reste à tester à la main (lien par e-mail)
 - [ ] T-REC-16 · Afficher la synthèse des avis C8 sur chaque résultat (sans l'utiliser dans le score), quand C8 est disponible (J2)
+- [ ] T-REC-20 · Critère `success` (insertion) : lire `program_outcomes` de data (Q-DAT-04 : emploi salarié à 18 mois, `employment_rate` avec `months_after = 18`) ; signaler dans l'explication quand le chiffre porte sur la discipline (`scope`) ; `null` si masqué
+- [ ] T-REC-21 · Aligner les boutons de choix sur les nouvelles valeurs de `web/DESIGN.md` (options de liste arrondies à 12 px)
 - [x] T-REC-17 · `/orientation?niveau=lycee|prepa|licence|master` pré-choisit le parcours : seuls les niveaux correspondants sont proposés, avec un lien « Je suis dans une autre situation » (Q-FRT-06)
 - [ ] T-REC-09 · Script d'étiquetage C3 par LLM dans `data/enrichissement/`, seulement pour les formations sans étiquette ONISEP (binôme avec T-DAT-11), avec l'accord de data (J1 → J2)
 - [x] T-REC-10 · Phrase de projet interprétée par le LLM du SSP Cloud (liste fermée d'étiquettes, JSON imposé, cache, repli sur les mots-clés) ; testé sur des phrases que les mots-clés ratent
@@ -131,6 +134,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 20h15 · Fin de session 1. Tout est fusionné (dernière PR : #48). Réponse donnée à Q-DAT-04 dans le chat : table `program_outcomes` à part acceptée, `success` = emploi salarié à 18 mois. En attente : PR #40 de data (approuvée par reco), Q-REC-07 (front), Q-REC-08 (data).
 - 27/11 20h · T-REC-10 fait : phrase de projet interprétée par le LLM du SSP Cloud (liste fermée, JSON imposé, cache, repli). Testé : « défendre les gens au tribunal » → activité judiciaire et droit ; « monter des vidéos pour YouTube » → audiovisuel et multimédia ; « m'occuper des animaux » → soins aux animaux et nouvelle famille « animaux » (auxiliaire vétérinaire en tête). 2e appel en environ 1 s (cache).
 - 27/11 19h30 · T-REC-03 et T-REC-14 faits : taxonomie C3 v1 sur l'ONISEP, questionnaire en deux temps (domaines puis sous-domaines), moteur sur les identifiants ONISEP. Testé : profil master → masters de statistique et data science en tête ; profil cinéma → prépa cinéma et DN MADE animation ; mention « Source : Onisep » dans les explications. PR #40 de data (tables `tags` et `program_tags`) approuvée par reco avec remarques.
 - 27/11 19h · Adéquation affinée (mots-clés forts ou faibles, intitulé compté plus que la description). Résultats : profil master → 7 premiers = statistique, actuariat, data science (« Sciences du langage » sort du haut) ; profil data → l'adéquation départage (10 valeurs, CMI Statistique et BUT Science des données dans le top 4) ; profil cinéma → DN MADE cinéma d'animation puis BTS audiovisuel. Masters Mon Master (7 467) chargés par data : le parcours master fonctionne. Q-REC-08 posée à data (taux d'accès à 0 %).
