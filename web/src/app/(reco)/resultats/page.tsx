@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { RecoResultsView } from "@/features/reco/components/reco-results-view";
 import { recommend } from "@/features/reco/engine/recommend";
 import { createSupabaseProgramRepository } from "@/features/reco/engine/supabase-repository";
-import { PROFILE_PARAM, decodeProfile } from "@/features/reco/profile-url";
+import { PROFILE_PARAM, decodeProfile, resultsHref } from "@/features/reco/profile-url";
 import { recoTextes } from "@/features/reco/textes";
 import type { RecoRequest, RecoResponse } from "@/features/reco/types";
+import { getCurrentUser } from "@/features/social";
+import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: recoTextes.resultats.metaTitre };
@@ -39,7 +42,11 @@ function Message({ title, text, linkLabel }: { title: string; text: string; link
   );
 }
 
-/** `/resultats?profil=…` : formations réelles classées pour le profil reçu, avec curseurs. */
+/**
+ * `/resultats?profil=…` : formations réelles classées pour le profil reçu, avec curseurs.
+ * Réservé aux comptes (D-EQ-05, C9) : sans connexion, renvoi vers `/connexion?suivant=…`,
+ * qui ramène ici avec le même profil une fois connecté.
+ */
 export default async function ResultatsPage({ searchParams }: ResultatsPageProps) {
   const params = await searchParams;
   const param = params[PROFILE_PARAM];
@@ -47,6 +54,10 @@ export default async function ResultatsPage({ searchParams }: ResultatsPageProps
   if (!request) {
     return <Message title={t.profilInvalideTitre} text={t.profilInvalide} linkLabel={t.recommencer} />;
   }
+
+  // redirect() interrompt le rendu : appelé hors de tout try/catch (doc de Next 16).
+  const user = await getCurrentUser();
+  if (user === null) redirect(routes.connexionPuis(resultsHref(request)));
 
   const response = await loadRecommendation(request);
   if (!response) {

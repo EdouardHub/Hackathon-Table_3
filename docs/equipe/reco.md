@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 18h30 (formations identiques regroupées, C5 v1.1)
+- **Dernière mise à jour** : 27/11 18h45 (`/resultats` réservé aux comptes : T-REC-15 fait)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -29,7 +29,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | data | Mon Master chargé pour le parcours master | J2 | en attente (Q-REC-04) |
 | data | Accord pour écrire l'étiquetage C3 en Python dans `data/enrichissement/` | J1 | en attente (Q-REC-05) |
 | équipe | Décision : démo en local ou application déployée sur Vercel | point 0 | réglé : local (D-FRT-02) |
-| social | C6 : fonction « utilisateur connecté », pour réserver `/resultats` aux comptes | J1 | en attente (C6 proposé par social) |
+| social | C6 : fonction « utilisateur connecté », pour réserver `/resultats` aux comptes | J1 | **reçu** : `getCurrentUser` exporté par `@/features/social`, utilisé par `/resultats` et `/orientation` |
 | front | Variables `LLM_*` dans `web/.env.example` | J0 | fait (Q-REC-02) |
 | front | Accueil → `/orientation` au lieu du champ texte libre ; liens vers `/etablissements/[id]` | point 0 | fait (Q-REC-06) |
 | social | Avis agrégés (C8) : **affichage seulement** sur les résultats pour J2, pas dans le score (réponse à Q-SOC-02) | J2 | facultatif |
@@ -50,7 +50,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [x] T-REC-08 · Résultats : page `/resultats` (liste, explications, sources, « non renseigné », critères élargis) avec **curseurs d'importance** (0 à 5) et classement recalculé dans le navigateur (`rankResults`) ; un curseur n'apparaît que si le critère a des données (`criteriaWithData`)
 - [ ] T-REC-18 · `<SimilarFormations>` pour la fiche établissement de front (après J2, demandé dans la note de front)
 - [ ] T-REC-14 · Remplacer `taxonomy-draft.ts` par la vraie liste C3 quand T-REC-03 est fait
-- [ ] T-REC-15 · Réserver `/resultats` aux comptes (questionnaire public) dès que la fonction C6 de social existe ; si l'élève n'est pas connecté, le renvoyer vers la connexion puis vers ses résultats. À valider au point de 18h (Q-FRT-07, Q-SOC-03)
+- [x] T-REC-15 · `/resultats` réservé aux comptes (D-EQ-05, C9) : sans connexion, renvoi vers `routes.connexionPuis(<lien des résultats>)`, qui ramène aux mêmes résultats ; avertissement à la dernière question du questionnaire. Le retour après connexion reste à tester à la main (lien par e-mail)
 - [ ] T-REC-16 · Afficher la synthèse des avis C8 sur chaque résultat (sans l'utiliser dans le score), quand C8 est disponible (J2)
 - [x] T-REC-17 · `/orientation?niveau=lycee|prepa|licence|master` pré-choisit le parcours : seuls les niveaux correspondants sont proposés, avec un lien « Je suis dans une autre situation » (Q-FRT-06)
 - [ ] T-REC-09 · Script d'étiquetage C3 par LLM dans `data/enrichissement/`, seulement pour les formations sans étiquette ONISEP (binôme avec T-DAT-11), avec l'accord de data (J1 → J2)
@@ -75,7 +75,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | API du SSP Cloud (testée le 27/11 15h) | Open WebUI au format OpenAI : `LLM_BASE_URL=https://llm.lab.sspcloud.fr/api`, puis `/chat/completions`, `/embeddings`, `/models`, clé en `Authorization: Bearer`. Utilisable avec le SDK `openai` (TypeScript et Python) en passant cette `baseURL`. **Thinking à couper** avec `chat_template_kwargs: {"enable_thinking": false}` : 0,5 s au lieu de 2,4 s pour une phrase. **Sortie JSON imposée** par `response_format: {type: "json_schema", strict: true}`, et un `enum` d'identifiants C3 est respecté (doublons possibles : dédupliquer). 5 requêtes en parallèle passent sans refus, environ 2 s chacune. Sous Windows, envoyer les corps avec accents depuis un fichier UTF-8 (`curl --data-binary @fichier`). Autres modèles disponibles : `qwen3-8-27b`, `gemma4-26b-moe`, `qwen3-vl`, `chandra-ocr-2`, `qwen3-embedding-8b` | Format standard, donc pas de code propre à l'école ; le JSON imposé garantit des identifiants C3 valides |
 | Robustesse | La reco fonctionne sans LLM (explications par gabarit à partir des sous-scores) ; les profils de démo sont en cache | Pas de dépendance au réseau de l'école le jour J |
 | Déploiement | Démo en local, pas de Vercel (D-FRT-02, réponse à Q-REC-01) | La clé SSP Cloud est personnelle ; pitch en vidéo enregistrée en local |
-| Accès (position de reco, 27/11 16h15) | Questionnaire `/orientation` public ; **`/resultats` réservé aux comptes**. Position donnée sur Q-FRT-07 et Q-SOC-03, à valider au point de 18h ; mise en œuvre avec la fonction C6 de social (T-REC-15) | Choix de ton humain : inciter à créer un compte. Attention : le parcours de démo devra inclure la connexion avant les résultats |
+| Accès (D-EQ-05, en place le 27/11 18h45) | Questionnaire `/orientation` public ; **`/resultats` réservé aux comptes** : `getCurrentUser()` de social, puis `redirect(routes.connexionPuis(resultsHref(request)))` si personne n'est connecté, **avant** tout calcul (aucune formation envoyée). La page passe en flux (`app/loading.tsx` de front), donc la redirection se fait par le navigateur (balise meta et navigation), pas par un code HTTP 307. Un profil abîmé affiche son message sans demander de connexion. `POST /api/reco` reste public (les données de C1 et C2 sont en lecture publique) | Choix de ton humain, validé par l'équipe ; la vidéo de démo doit montrer la connexion avant les résultats |
 | Avis C8 | Affichés sur les résultats, pas utilisés dans le score pour J2 (réponse à Q-SOC-02) | Les avis de démo sont fictifs : classer des formations réelles avec eux serait trompeur |
 | Entrée depuis l'accueil | `?niveau=lycee`, `prepa` ou `licence` → parcours post-bac, `?niveau=master` → parcours master (`trackFromNiveau`) ; `?projet=` reste accepté (Q-FRT-06) | Accueil « recherche d'abord » de front |
 | Critères | Adéquation au projet (toujours), **sélectivité (prioritaire)**, puis à parts égales : insertion/réussite, public/privé, alternance, durée. Poids par défaut : 3 / 2 / 1 / 1 / 1 / 1 (`DEFAULT_WEIGHTS`). Un critère de format « indifférent » prend un poids de 0 (`weightsForFormat`) | Préférence exprimée au cadrage |
@@ -126,6 +126,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 18h45 · T-REC-15 fait : `/resultats` réservé aux comptes avec `getCurrentUser` de social (C6) ; sans connexion, renvoi vers `/connexion?suivant=<lien des résultats>` (vérifié : `suivant` identique au lien, aucune formation dans la page renvoyée) ; avertissement à la dernière question du questionnaire. Retour après connexion à tester à la main.
 - 27/11 18h30 · Formations identiques regroupées dans le moteur (C5 v1.1 : `otherLocations`, `locationCount`, ajouts facultatifs) ; liste dépliable sur chaque carte ; liens conformes à C9. Vérifié : 50 formations distinctes pour les profils data et cinéma, décomptes égaux à ceux de la base. Repéré dans C9 et D-EQ-05 : `/resultats` doit être réservé aux comptes (T-REC-15), alors que la page est encore publique.
 - 27/11 18h · T-REC-07 fait : `POST /api/reco` et `/resultats` sur les vraies données Supabase (France entière). Testé : profil data → BUT Science des données en tête (réponse en 0,7 à 1,9 s côté serveur), profil cinéma → BTS audiovisuel, master → 0 résultat avec message, requêtes invalides → 400. Q-REC-03, Q-REC-04 et Q-REC-05 réglées (réponses dans le fichier de data). `mocks/pick-mock.ts` supprimé (plus utilisé).
 - 27/11 17h20 · T-REC-08 fait : curseurs d'importance sur `/resultats`, classement recalculé dans le navigateur. Vérifié : typage, lint, logique sur les 3 maquettes, rendu (4 curseurs pour le profil cinéma). La migration du référentiel de data (C1, C2) est sur `main` : la route `POST /api/reco` (T-REC-07) devient possible dès que des données sont chargées.
