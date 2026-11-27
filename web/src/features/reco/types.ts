@@ -1,0 +1,134 @@
+/**
+ * Contrat C5 · API de recommandation (`POST /api/reco`).
+ * Fournisseur : reco. Consommateur : front.
+ * Proposition pas encore validée au point 0 : voir docs/equipe/reco/contrats-proposition.md.
+ * Identifiants en anglais (règle de CLAUDE.md) ; textes affichés en français.
+ */
+
+/** Critères du classement. `fit` = adéquation au projet ; `success` = insertion ou réussite. */
+export const CRITERIA = [
+  "fit",
+  "selectivity",
+  "success",
+  "sector",
+  "apprenticeship",
+  "duration",
+] as const;
+
+export type Criterion = (typeof CRITERIA)[number];
+
+/** Importance de chaque critère (0 = ignoré). Les curseurs de la page résultats modifient ces valeurs. */
+export type Weights = Record<Criterion, number>;
+
+/** Sous-score de 0 à 1 par critère ; `null` = donnée absente ou critère indifférent, retiré du total. */
+export type CriterionScores = Record<Criterion, number | null>;
+
+export interface FormatPreferences {
+  duration: "short" | "long" | "any";
+  apprenticeship: "yes" | "no" | "any";
+  sector: "public" | "private" | "any";
+}
+
+/** Parcours post-bac (Parcoursup) : lycéens et réorientation à bac+1 ou bac+2. */
+export interface PostBacProfile {
+  currentLevel: "seconde" | "premiere" | "terminale" | "bac_plus_1" | "bac_plus_2";
+  bacType: "general" | "technological" | "vocational";
+  /** Identifiants C3 `spe.*` */
+  specialties: string[];
+  /** Identifiants C3 `mat.*` */
+  favoriteSubjects: string[];
+  /** Identifiants C3 `dom.*` */
+  interestDomains: string[];
+  format: FormatPreferences;
+}
+
+/** Parcours master (Mon Master) : bac+3 et au-delà. */
+export interface MasterProfile {
+  currentLevel: "bac_plus_3" | "bac_plus_4" | "bac_plus_5";
+  /** Formation actuelle, en texte court */
+  currentProgram: string;
+  /** Identifiants C3 `dom.*` ou `mat.*` */
+  disciplines: string[];
+  /** Identifiants C3 `mat.*` */
+  specialization: string[];
+  /** Identifiants C3 `met.*` */
+  targetJobs: string[];
+  orientation: "professional" | "research" | "any";
+  format: FormatPreferences;
+}
+
+/** Corps de la requête `POST /api/reco`. */
+export type RecoRequest =
+  | {
+      track: "post_bac";
+      profile: PostBacProfile;
+      /** Projet pro en 1 ou 2 phrases, 300 caractères au plus */
+      project?: string;
+      weights?: Partial<Weights>;
+    }
+  | {
+      track: "master";
+      profile: MasterProfile;
+      project?: string;
+      weights?: Partial<Weights>;
+    };
+
+/** Une donnée citée dans l'explication, avec sa source (jamais inventée). */
+export interface Fact {
+  field: string;
+  value: string;
+  source: string;
+}
+
+export interface RecoResult {
+  /** C2 `programs.id` */
+  programId: string;
+  /** C1 `institutions.id` : lien vers `/etablissements/[id]` */
+  institutionId: string;
+  /** Champs d'affichage, recopiés de C1 et C2 pour éviter une requête par résultat */
+  summary: {
+    programName: string;
+    institutionName: string;
+    city: string | null;
+    degreeType: string;
+    durationYears: number | null;
+    admissionPlatform: "parcoursup" | "monmaster" | "direct";
+  };
+  scores: CriterionScores;
+  /** Moyenne pondérée des sous-scores connus, avec les `weights` de la réponse */
+  totalScore: number;
+  explanation: {
+    text: string;
+    source: "template" | "llm" | "cache";
+    facts: Fact[];
+  };
+}
+
+/** Contrainte élargie automatiquement parce qu'il y avait moins de 5 résultats. */
+export interface Relaxation {
+  criterion: Criterion | "domain";
+  message: string;
+}
+
+/** Réponse de `POST /api/reco`. */
+export interface RecoResponse {
+  interpretedProfile: {
+    domains: string[];
+    subjects: string[];
+    jobs: string[];
+    /** true si la phrase de projet a été interprétée par le LLM */
+    viaLlm: boolean;
+  };
+  /** Poids utilisés : défauts adaptés au profil (critère « indifférent » → 0), ou ceux de la requête */
+  weights: Weights;
+  relaxations: Relaxation[];
+  /** 50 au plus, triés par `totalScore` décroissant */
+  results: RecoResult[];
+  meta: {
+    model: string | null;
+    durationMs: number;
+    version: 1;
+    /** true pour les fausses données de maquette : l'interface doit l'indiquer */
+    isMock: boolean;
+  };
+}
