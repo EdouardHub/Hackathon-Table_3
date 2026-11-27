@@ -108,6 +108,18 @@
       ],
       "model": "qwen3-6-35b-moe",
       "date": "2026-11-27"
+    },
+    "je veux un master en science des donnees et statistique": {
+      "phrase": "Je veux un master en science des données et statistique.",
+      "tags": [
+        "mat.sciences-generalites",
+        "mat.mathematiques",
+        "mat.bases-de-donnees",
+        "met.data-ia",
+        "met.recherche"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
     }
   },
   "programs": {
