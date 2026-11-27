@@ -9,6 +9,7 @@ import {
   type ProgramRepository,
   type TagLink,
 } from "./candidates";
+import { checked, chunks, IDS_PER_REQUEST, PAGE_SIZE, readPages, type Page, type RowsResult } from "./supabase-pages";
 import { likePattern } from "./text-match";
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -18,7 +19,7 @@ const COLUMNS =
   "description,source,license,is_demo,institutions(name,city,sector),program_tags(tag_id)";
 
 /** Plateformes d'admission par parcours : Parcoursup = post-bac, Mon Master = master. */
-const PLATFORMS: Record<Track, readonly string[]> = {
+export const PLATFORMS: Record<Track, readonly string[]> = {
   post_bac: ["parcoursup", "direct"],
   master: ["monmaster"],
 };
@@ -27,8 +28,10 @@ const PLATFORMS: Record<Track, readonly string[]> = {
  * Spécialisations après un bac + 5 (C2 v1.2 : mastères spécialisés, MSc, ingénieurs spécialisés) :
  * rangées en « direct » comme les formations ONISEP post-bac, elles ne sont jamais proposées à un lycéen.
  */
+export const SPECIALIZATION_TYPES: readonly string[] = ["specialized_master", "master_of_science", "specialized_engineering_degree"];
+
 const EXCLUDED_TYPES: Record<Track, readonly string[]> = {
-  post_bac: ["specialized_master", "master_of_science", "specialized_engineering_degree"],
+  post_bac: SPECIALIZATION_TYPES,
   master: [],
 };
 
@@ -42,12 +45,8 @@ function excludedTypes(track: Track): string | null {
  * Parcoursup). Lues à part : triées après les autres, elles étaient toujours coupées par la limite.
  */
 const UNRATED_SHARE = 0.4;
-/** Lignes renvoyées au plus par requête (réglage `max_rows` de Supabase) : les liens se lisent par pages. */
-const PAGE_SIZE = 1000;
 /** Borne de sécurité sur les liens lus (une douzaine de pages au plus). */
 const MAX_TAG_LINKS = 12_000;
-/** Identifiants par requête `in.(…)` : l'URL reste courte. */
-const IDS_PER_REQUEST = 150;
 
 /** Filtre PostgREST `or` : chaque mot-clé cherché dans l'intitulé et dans la description. */
 function keywordFilter(keywords: readonly string[]): string {
@@ -57,16 +56,6 @@ function keywordFilter(keywords: readonly string[]): string {
       return [`name.ilike."*${pattern}*"`, `description.ilike."*${pattern}*"`];
     })
     .join(",");
-}
-
-interface RowsResult {
-  data: unknown[] | null;
-  error: { code: string; message: string } | null;
-}
-
-function checked({ data, error }: RowsResult): unknown[] {
-  if (error) throw new Error(`Lecture des formations impossible (${error.code}) : ${error.message}`);
-  return data ?? [];
 }
 
 function toCandidates(result: RowsResult): Candidate[] {
@@ -79,23 +68,6 @@ function toTagLink(row: unknown): TagLink | null {
   const programName = typeof programs === "object" && programs !== null ? (programs as Record<string, unknown>).name : null;
   if (typeof programId !== "string" || typeof tagId !== "string" || typeof programName !== "string") return null;
   return { programId, tagId, programName };
-}
-
-function chunks<T>(values: readonly T[], size: number): T[][] {
-  return Array.from({ length: Math.ceil(values.length / size) }, (_, index) => values.slice(index * size, (index + 1) * size));
-}
-
-type Page = (from: number, withCount: boolean) => PromiseLike<RowsResult & { count: number | null }>;
-
-/** Lit toutes les pages d'une requête triée (la première donne le total), `maxRows` lignes au plus. */
-async function readPages(page: Page, maxRows: number, label: string): Promise<unknown[]> {
-  const first = await page(0, true);
-  const count = first.count ?? 0;
-  if (count > maxRows) console.warn(`[reco] ${count} lignes de ${label}, lecture tronquée à ${maxRows}`);
-  const total = Math.min(count, maxRows);
-  const starts = Array.from({ length: Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) }, (_, index) => (index + 1) * PAGE_SIZE);
-  const rest = await Promise.all(starts.map((from) => page(from, false)));
-  return [first, ...rest].flatMap(checked);
 }
 
 /** Insertion à 18 mois : le critère « insertion » de reco (Q-DAT-04). */

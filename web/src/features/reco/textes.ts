@@ -152,6 +152,17 @@ export const recoTextes = {
     peuDeResultats: "Peu de formations correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
     masterIndisponible: "Les formations de master ne sont pas encore chargées (Mon Master arrive bientôt).",
   },
+  /** Composant `<SimilarFormations>` de la fiche établissement (T-REC-18) */
+  formationsProches: {
+    titre: "Formations proches dans d'autres établissements",
+    intro: (formation: string, niveau: string | null) =>
+      `Elles partagent des domaines ONISEP avec « ${formation} »${niveau ? `, au même niveau (${niveau})` : ""}.`,
+    memeFormation: "Même formation",
+    enCommun: (sujets: string) => `En commun : ${sujets}`,
+    autresEtablissements: (nombre: number) =>
+      nombre === 1 ? "Aussi dans 1 autre établissement" : `Aussi dans ${nombre} autres établissements`,
+    chargement: "Recherche des formations proches…",
+  },
   champs: {
     access_rate: "Taux d'accès",
     sector: "Statut",
