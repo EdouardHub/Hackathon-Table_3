@@ -24,6 +24,20 @@ const PLATFORMS: Record<Track, readonly string[]> = {
 };
 
 /**
+ * Spécialisations après un bac + 5 (C2 v1.2 : mastères spécialisés, MSc, ingénieurs spécialisés) :
+ * rangées en « direct » comme les formations ONISEP post-bac, elles ne sont jamais proposées à un lycéen.
+ */
+const EXCLUDED_TYPES: Record<Track, readonly string[]> = {
+  post_bac: ["specialized_master", "master_of_science", "specialized_engineering_degree"],
+  master: [],
+};
+
+/** Valeur PostgREST `in.(…)` des types exclus du parcours ; `null` s'il n'y en a aucun. */
+function excludedTypes(track: Track): string | null {
+  return EXCLUDED_TYPES[track].length > 0 ? `(${EXCLUDED_TYPES[track].join(",")})` : null;
+}
+
+/**
  * Part de la limite réservée aux formations sans taux d'accès (8 523 formations ONISEP hors
  * Parcoursup). Lues à part : triées après les autres, elles étaient toujours coupées par la limite.
  */
@@ -105,6 +119,8 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
       }
       const baseQuery = () => {
         let query = client.from("programs").select(COLUMNS).in("admission_platform", [...PLATFORMS[track]]);
+        const excluded = excludedTypes(track);
+        if (excluded) query = query.not("degree_type", "in", excluded);
         if (keywords.length > 0) query = query.or(keywordFilter(keywords));
         if (names && names.length > 0) query = query.in("name", [...names]);
         return query;
@@ -122,15 +138,16 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
     async findTagLinks({ track, tagIds }): Promise<TagLink[]> {
       if (tagIds.length === 0) return [];
       // Tri sur la clé primaire : des pages stables, lues en parallèle après la première.
-      const page = (from: number, withCount: boolean) =>
-        client
+      const excluded = excludedTypes(track);
+      const page = (from: number, withCount: boolean) => {
+        let query = client
           .from("program_tags")
-          .select("program_id,tag_id,programs!inner(name,admission_platform)", withCount ? { count: "exact" } : undefined)
+          .select("program_id,tag_id,programs!inner(name,admission_platform,degree_type)", withCount ? { count: "exact" } : undefined)
           .in("tag_id", [...tagIds])
-          .in("programs.admission_platform", [...PLATFORMS[track]])
-          .order("program_id")
-          .order("tag_id")
-          .range(from, from + PAGE_SIZE - 1);
+          .in("programs.admission_platform", [...PLATFORMS[track]]);
+        if (excluded) query = query.not("programs.degree_type", "in", excluded);
+        return query.order("program_id").order("tag_id").range(from, from + PAGE_SIZE - 1);
+      };
       const rows = await readPages(page, MAX_TAG_LINKS, "liens d'étiquettes");
       const links = rows.map(toTagLink).filter((link): link is TagLink => link !== null);
       if (links.length < rows.length) console.warn(`[reco] ${rows.length - links.length} liens d'étiquettes illisibles écartés`);
