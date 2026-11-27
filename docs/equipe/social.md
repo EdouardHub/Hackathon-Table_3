@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 21h45, heure réelle de la machine (SMTP Brevo, e-mails débloqués). *Les horaires des entrées précédentes de ce fichier avaient environ 2 h d'avance.*
+- **Dernière mise à jour** : 27/11 23h05, heure réelle de la machine (fin de session 2). *Les horaires des entrées antérieures au 27/11 21h45 avaient environ 2 h d'avance.*
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -20,9 +20,9 @@ Conception détaillée : [social/conception.md](social/conception.md) · Proposi
 ## Je fournis
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
-| C6 Utilisateur, profil, statut vérifié (`getCurrentUser`, `getBadge`) | front, reco | point 0, puis code à J1 | proposition prête |
-| C7 Composants et pages (`<LoginButton>`, `<VerifiedBadge>`, `<SocialLink>`, `<ReviewsSummary>`, `<ReviewsList>`, `/social/[institutionId]`) | front | point 0, puis maquette à J1 | proposition prête |
-| C8 Avis agrégés (`review_aggregates`) | reco, front | point 0, puis code à J2 | proposition prête |
+| C6 Utilisateur, profil, statut vérifié (`getCurrentUser`, `getBadge`), v2 avatar | front, reco | J1 | v1 implémentée ; v2 (avatar) : PR #91 ; contrat écrit dans 02-CONTRATS : PR #98, relecture de front |
+| C7 Composants et pages (`<LoginButton>`, `<VerifiedBadge>`, `<SocialLink>`, `<ReviewsSummary>`, `<ReviewsList>`, `/social/[institutionId]`) | front | J1 | implémenté (avis : PR #64) ; contrat : PR #98 |
+| C8 Avis agrégés (`review_aggregates`, `review_count()`) | reco, front | J2 | implémenté dans la PR #64 ; contrat : PR #98, relecture de reco |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
@@ -30,15 +30,20 @@ Conception détaillée : [social/conception.md](social/conception.md) · Proposi
 | data | C1 et C2 : identifiants stables des établissements et des formations, `parent_id` | point 0 | proposé par data, me convient |
 | data | C4 : `institution_for_email(email)` et domaines de la démo, dont celui des adresses ENSAI de l'équipe | J1 | proposé par data, me convient |
 | front | Onglets École, Formations et Social sur la fiche établissement (Q-SOC-01) | point 0 | fait par front (PR #16) |
-| front | Remplacer le lien « Se connecter » de `SiteHeader` par `<LoginButton />` (Q-SOC-04) | J1 | en attente |
-| équipe | Accès sans connexion (Q-SOC-03) | point 0 | en attente |
+| front | Remplacer le lien « Se connecter » de `SiteHeader` par `<LoginButton />` (Q-SOC-04) | J1 | fait par front (27/11 20h30) |
+| équipe | Accès sans connexion (Q-SOC-03) | point 0 | décidé (D-EQ-05) |
+| data | Q-SOC-08 : retirer 4 domaines qui ne sont pas des établissements ; ajouter les domaines étudiants (`audience = 'students'`) | J2 | demandé le 27/11 22h |
+| front | Q-SOC-07 : `<ReviewsSummary>` et `<ReviewsList>` sur l'onglet École, page `/social/[institutionId]/avis` dans C9 | J2 | après la fusion de #64 |
+| data | Relecture des PR #64, #91, #97, #95 (migrations, CODEOWNERS) | J2 | demandée le 27/11 23h |
 
 ## État
 **Fait** : cadrage du rôle ; conception de l'espace social ; propositions C6, C7 et C8 ; branche `social/connexion-profil` : migration `profiles` (RLS, 17 ans minimum, vue `public_profiles`), pages `/connexion` et `/profil`, route `/auth/confirm`, `getCurrentUser` et `<LoginButton>` exportés. Lint, typage et build (Webpack) passent en local.
 Branche `social/verification-qr` (empilée sur la précédente) : migration `affiliations` (vérification automatique par le domaine de l'adresse de connexion, maison mère et composantes comprises), fonctions `is_verified_for` et `badges_for` ; migration `questions` + `answers` (RLS : tout membre pose, seul un vérifié répond ; temps réel) ; pages `/social/[institutionId]` et `/social/[institutionId]/questions/[questionId]` (réponses en direct, lecture limitée sans compte) ; `<VerifiedBadge>`, `<SocialLink>`, `getBadge` exportés. Les 3 migrations ont été essayées sur la base dev dans une transaction annulée : 20 scénarios sur 20 passent (âge, pseudo, vérification, droit de réponse, confidentialité).
 PR #20 et #27 fusionnées ; les 3 migrations social sont **appliquées sur la base dev** (27/11 19h).
-**En cours** : PR #64 (avis vérifiés C8 + suppression de ses avis et réponses), CI verte, **en attente de la relecture d'Edouard** (migration `20261127210000_social_reviews.sql`). Après fusion : appliquer la migration sur dev (`npx supabase db push --db-url "$SUPABASE_DB_URL"` depuis la racine, avec `supabase/.env.local` ; toujours faire `--dry-run` d'abord), puis tester donner / modifier / supprimer un avis et supprimer une réponse.
-**État de la base dev** : migrations social `profiles`, `affiliations`, `questions` (+ `answers`) appliquées ; `reviews` pas encore. Comptes de test : Nassim et Edouard (`@eleve.ensai.fr`, vérifiés ENSAI). Milyan : adresse confirmée mais pas de profil, il doit redemander un lien.
+Session 2 (27/11 20h-23h) : e-mails débloqués (SMTP Brevo, liens `token_hash`, voir E-mails) ; **contenu de démo sur la base dev** (PR #92 fusionnée, `web/src/features/social/demo/demo.sql`) ; avatars (PR #91), badge réservé aux adresses étudiantes (PR #95), contenu des comptes de démo marqué automatiquement (PR #97), contrats C6 à C8 écrits (PR #98).
+**En cours** : 5 PR attendent une relecture (migrations : CODEOWNERS). Toutes ont la CI verte et fusionnent sans conflit avec `main` (vérifié à 23h). **Ordre de fusion** : #64 (avis) → #91 (avatars, empilée sur #64) → #97 (marquage démo, empilée sur #91) ; #95 (badge étudiant) et #98 (contrats) sont indépendantes. Ce fichier de rôle à jour est porté par la pile (#64, #91, #97) : il n'arrive sur `main` qu'avec elle.
+**Après chaque fusion** (depuis la racine, `set -a; . supabase/.env.local; set +a`) : `npx supabase db push --db-url "$SUPABASE_DB_URL" --dry-run`, puis sans `--dry-run`. Les migrations doivent passer dans l'ordre des horodatages (210000 avis, 221500 avatars, 230000 badge étudiant, 233000 marquage démo) ; si #95 est appliquée avant les autres, ajouter `--include-all`. Puis relancer le contenu de démo (`psql "$SUPABASE_DB_URL" -v mdp="$SOCIAL_DEMO_PASSWORD" -f web/src/features/social/demo/demo.sql`) : il ajoute les 5 avis et les avatars dès que les tables et colonnes existent. Tester ensuite : donner, modifier, supprimer un avis ; choisir un avatar ; envoyer une photo (compte de Nassim, vérifié majeur).
+**État de la base dev** : migrations social `profiles`, `affiliations`, `questions` (+ `answers`) appliquées ; `reviews`, avatars, badge étudiant et marquage démo pas encore. **Contenu de démo chargé** (27/11 22h40) : 9 comptes `*.demo@example.com` (Léa `Lea.L3` candidate, vérifiée à Rennes 2 ; Hugo `Hugo_SDSE` vérifié M1 à l'Université de Rennes ; 4 autres vérifiés ; 3 candidats), 3 questions répondues sur `uai-0353074b`. Mot de passe des comptes de démo : `SOCIAL_DEMO_PASSWORD` dans `supabase/.env.local` (Mac de Nassim, ignoré par Git). Connexion de Léa testée par l'API Auth. Comptes de test : Nassim et Edouard (`@eleve.ensai.fr`, vérifiés ENSAI). Milyan : adresse confirmée mais pas de profil, il doit redemander un lien.
 **E-mails** : SMTP Brevo branché sur Supabase (27/11 21h), expéditeur « What'Sup » `whatsup.corporate@gmail.com`, limite relevée. Les liens des e-mails mènent directement à `/auth/confirm` avec un `token_hash` : la messagerie ENSAI clique chaque lien à la réception, ce qui consommait les anciens liens. Réglages, modèles et diagnostic : [social/emails.md](social/emails.md). Testé de bout en bout (Edouard, 21h39).
 **À ne pas oublier** : le lien d'un e-mail s'ouvre sur l'ordinateur qui fait tourner l'appli (il pointe vers `localhost:3000`), dans n'importe quel navigateur. Les adresses étudiantes de l'ENSAI sont en `@eleve.ensai.fr` (déjà reconnues par `institution_for_email`, testé le 27/11). Lancer l'appli avec `npm run dev` (Turbopack) : Webpack ne génère pas les styles Tailwind dans ce projet. Après un changement de branche ou un `npm ci`, supprimer `web/.next` avant de relancer.
 **Bloqué** : —
@@ -47,14 +52,14 @@ PR #20 et #27 fusionnées ; les 3 migrations social sont **appliquées sur la ba
 P0, avant J1 (ven. 18 h) :
 - [x] T-SOC-01 · Lancer `demarrage` (entretien de cadrage)
 - [ ] T-SOC-02 · Animer le point 0 (réunion contrats) dès que les 4 sont prêts (passage au local reporté dans 03-PLANNING le 27/11 à 16h)
-- [ ] T-SOC-03 · Après le point 0 : reporter C6, C7 et C8 dans 02-CONTRATS avec la skill `contrat`
+- [x] T-SOC-03 · Après le point 0 : reporter C6, C7 et C8 dans 02-CONTRATS avec la skill `contrat` · Fait sans point 0, d'après ce qui est en place : PR #98 (relecture front et reco), D-SOC-01
 - [x] T-SOC-04a · Migration `profiles` + RLS + contrôle d'âge (17 ans minimum), vue `public_profiles`
 - [x] T-SOC-04b · Migration `affiliations` + vérification automatique à la création du profil
 - [x] T-SOC-05 · Connexion par lien magique (`/connexion`, `/auth/confirm`), profil (`/profil`), `getCurrentUser`, `<LoginButton>` dans la vitrine (à tester de bout en bout une fois la migration appliquée)
 - [x] T-SOC-05b · Connexion par mot de passe (demande de Nassim après le test réel) : un lien par e-mail à la première connexion (crée le compte, prouve l'adresse, vérifie l'étudiant), mot de passe choisi à la création du profil, puis connexion e-mail + mot de passe ; le lien sert aussi de « mot de passe oublié ». Section « Mot de passe » sur `/profil` pour les comptes créés sans.
 - [x] T-SOC-06 · Vérification par domaine via `institution_for_email`, et `getBadge` / `<VerifiedBadge>`
 - [x] T-SOC-07 · Q&R : migration `questions` + `answers`, page `/social/[institutionId]`, réponse officielle réservée aux vérifiés, `<SocialLink>`, réponses en temps réel (scène Léa et Hugo)
-- [ ] T-SOC-08 · Contenu de démo (`is_demo`) : **la démo porte sur la recherche d'un master** (décision d'équipe, 27/11 18h30). Léa, en licence, est *candidate* pour un master ; Hugo, en M1 de ce master, est *vérifié* dans l'établissement. **Master retenu (proposé par data)** : `mm-1701347rrjgm`, Master mathématiques appliquées, statistique · Science des données (Université de Rennes, `uai-0353074b`, domaine `univ-rennes.fr`, taux d'accès 15,45 %). **Hugo est un compte de démo** (`is_demo`), vérifié à Rennes. 3 questions répondues tout de suite ; 5 avis quand la table `reviews` existera (T-SOC-09). Attention au badge : `short_name = 'UNIVRENNES'` (signalé à data dans la relecture de la PR #34). Bonne illustration des rôles relatifs : Léa est étudiante de sa licence mais candidate pour le master.
+- [x] T-SOC-08 · Contenu de démo (`is_demo`) · **Fait** (PR #92, chargé sur dev ; les 5 avis et les avatars arrivent en relançant `demo.sql` après #64 et #91) : **la démo porte sur la recherche d'un master** (décision d'équipe, 27/11 18h30). Léa, en licence, est *candidate* pour un master ; Hugo, en M1 de ce master, est *vérifié* dans l'établissement. **Master retenu (proposé par data)** : `mm-1701347rrjgm`, Master mathématiques appliquées, statistique · Science des données (Université de Rennes, `uai-0353074b`, domaine `univ-rennes.fr`, taux d'accès 15,45 %). **Hugo est un compte de démo** (`is_demo`), vérifié à Rennes. 3 questions répondues tout de suite ; 5 avis quand la table `reviews` existera (T-SOC-09). Attention au badge : `short_name = 'UNIVRENNES'` (signalé à data dans la relecture de la PR #34). Bonne illustration des rôles relatifs : Léa est étudiante de sa licence mais candidate pour le master.
 - [x] T-SOC-08b · Migrations social appliquées sur la base dev (27/11 19h)
 - [ ] T-SOC-08c · Tester le parcours complet avec un vrai e-mail (connexion, profil, vérification, question, réponse en direct)
 
@@ -62,9 +67,12 @@ P1, avant J2 (sam. 0 h) :
 - [x] T-SOC-09 · Avis : migration `reviews` (un avis par vérifié et par établissement, modifiable et supprimable), vue `review_aggregates` (C8, à partir de 3 avis) et `review_count`, page `/social/[institutionId]/avis`, `<ReviewsSummary>` et `<ReviewsList>` dans la vitrine (même rendu que la maquette de front)
 - [x] T-SOC-09b · Suppression de ses propres réponses et de son avis (demande de Nassim) ; la suppression par un modérateur viendra avec T-SOC-11
 - [x] T-SOC-08d · Après Brevo : envoyer un lien de test, puis laisser Milyan se connecter normalement (plus besoin de lien fabriqué ni de clé secrète) · Fait le 27/11 21h40 : Edouard connecté et vérifié ; Milyan doit redemander un lien
-- [ ] T-SOC-12a · Répondre à Q-FRT-05 (verrous de l'accueil) et Q-FRT-08 (avatars, C6 v2) : propositions du journal (fin de session du 27/11) **validées par Nassim le 27/11 20h**, à transmettre à Milyan
+- [ ] T-SOC-12a · Répondre à Q-FRT-05 (verrous de l'accueil) et Q-FRT-08 (avatars, C6 v2) : réponses validées par Nassim le 27/11 20h, rédigées dans le message d'équipe du 27/11 23h (à poster dans le chat) ; à cocher quand Milyan les a notées
 - [x] T-SOC-16 · Avatars (Q-FRT-08, C6 v2) : couleur + icône pour tous, photo pour les étudiants vérifiés majeurs (bucket `avatars`, 2 Mo), choix sur `/profil`, affichage dans `<LoginButton />`, les questions, les réponses et les avis
-- [ ] T-SOC-17 · Badge réservé aux adresses étudiantes là où on les connaît (D-SOC, 27/11 22h) : si un établissement a un domaine `audience = 'students'`, seul celui-ci vérifie ; attend Q-SOC-08
+- [x] T-SOC-17 · Badge réservé aux adresses étudiantes là où on les connaît (D-SOC-01) : si un établissement a un domaine `audience = 'students'`, seul celui-ci vérifie · PR #95 (9/9) ; sans effet tant que data n'a pas répondu à Q-SOC-08
+- [x] T-SOC-18 · Contenu écrit par un compte de démo marqué automatiquement (la démo est une vidéo tournée avec Léa et Hugo) · PR #97 (5/5)
+- [ ] T-SOC-19 · Après les fusions : appliquer les migrations sur dev, relancer `demo.sql`, tester avis, avatar et photo (voir En cours)
+- [ ] T-SOC-20 · Vidéo de démo (J4, sam. ~14h, à partir de `main`) : relancer `demo.sql` juste avant ; Léa à gauche (navigateur), Hugo à droite (fenêtre privée) sur `/social/uai-0353074b` ; Léa pose sa question (idée : « Est-ce que le M1 est accessible avec une licence MIASHS ? »), Hugo répond, la réponse s'affiche en direct avec le badge
 - [ ] T-SOC-10 · Votes sur les questions
 - [ ] T-SOC-11 · Signalements avec motifs (dont « hors périmètre »), masquage automatique après 3 signalements, table `moderators`
 
@@ -86,7 +94,9 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 - **Identité** : pseudonyme ; badge réglable (établissement toujours affiché, formation et niveau oui par défaut, promo non par défaut).
 - **Âge** : date de naissance privée, 17 ans minimum, rien de privé sous 18 ans.
 - **Modération** : motifs de signalement, masquage automatique à 3 signalements, modérateurs = l'équipe, via le tableau de bord Supabase jusqu'à P2.
-- **Contenu de démo** : `is_demo = true` et marqueur « Démo » partout.
+- **Contenu de démo** : `is_demo = true` et marqueur « Exemple » partout. Tout ce qu'écrit un compte de démo est marqué par un déclencheur AFTER INSERT (les politiques d'insertion exigent `is_demo = false`, un BEFORE ferait échouer l'envoi).
+- **Photo de profil** : réservée aux étudiants vérifiés **et majeurs** ; contrôlée par la base (déclencheur sur `avatar_path`) et par Storage (politique du bucket `avatars`). Envoi direct du navigateur vers Storage (les Server Actions sont limitées à 1 Mo).
+- **Badge et personnel** : les domaines de C4 viennent des sites web ; si un établissement a un domaine `audience = 'students'`, seul celui-ci donne le badge (PR #95).
 
 ## Questions de cadrage (traitées par `demarrage`)
 - [x] Vérification : e-mail universitaire seulement, ou un autre moyen ? · Réponse : e-mail, sinon statut déclaré ; parrainage ; vérification manuelle pour les rares cas sans parrain.
@@ -110,6 +120,7 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 23h05 · Fin de session 2. Contenu de démo chargé sur dev (PR #92 fusionnée). PR en relecture : #64 → #91 → #97 (pile), #95, #98. La démo sera une **vidéo** (pas de direct) : d'où T-SOC-18 (marquage automatique) et T-SOC-20. Message d'équipe rédigé (ce que chacun dit à son Claude) : Edouard relit les migrations et traite Q-SOC-08 dans son pipeline ; Milyan note Q-FRT-05/08, corrige le texte d'aide de l'avatar (« vérifiés majeurs »), intègre les avis après #64 et relit #98 ; Théau relit C8.
 - 27/11 22h30 · Avatars (T-SOC-16, Q-FRT-08) : migration essayée sur la base dev dans une transaction annulée (23/24 ; le 24e, la suppression directe d'un fichier en SQL, est interdit par Supabase, qui passe par l'API Storage). Relecture de la vérification par domaine : mécanisme correct (adresse prouvée, correspondance stricte), mais liste tirée des sites web : personnel vérifié comme les étudiants et 4 domaines qui ne sont pas des établissements → Q-SOC-08 à data, T-SOC-17. Décisions de Nassim : photo réservée aux vérifiés majeurs ; badge réservé aux adresses étudiantes là où on les connaît.
 - 27/11 21h45 (heure réelle) · **E-mails débloqués.** SMTP Brevo branché sur Supabase (expéditeur « What'Sup »). Cause des liens inutilisables trouvée dans le rapport d'envois de Brevo : la messagerie ENSAI clique chaque lien 4 à 14 s après la livraison, ce qui consommait les liens `{{ .ConfirmationURL }}` avant l'humain (comptes confirmés sans profil). Modèles « Confirm signup » et « Magic Link » passés en lien direct `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`, que le filtre ne peut pas joindre ; plus besoin non plus d'ouvrir le lien dans le navigateur qui l'a demandé. Edouard connecté et vérifié ENSAI. Accord donné à front sur la PR #68 (sous-onglets Social). Réponses à Q-FRT-05 et Q-FRT-08 validées (propositions ci-dessous).
 - 27/11 21h45 · Fin de session. Questions de front en attente de la décision de Nassim : **Q-FRT-05** (proposition : d'accord pour flouter le canal et les questions au-delà de 3 ; connexion et inscription sur `/connexion`, déjà fait ; pas de « messages privés » ni d'« ambassadeurs » montrés comme disponibles, puisqu'ils sont pour le pitch et que « étudiants vérifiés » colle mieux à notre argument d'indépendance ; le contenu de démo sera fourni en base, pas dans `lib/mock`) ; **Q-FRT-08** (proposition : d'accord pour les avatars couleur + icône pour tous et photo réservée aux vérifiés, photo facultative pour préserver l'anonymat du pseudo ; front le code en renfort, migration `*_social_avatars` relue par Nassim).
