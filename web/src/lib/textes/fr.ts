@@ -14,6 +14,9 @@ export const fr = {
     chercher: "Chercher une formation",
     accueil: "What'Sup, accueil",
   },
+  navigation: {
+    retour: "Retour",
+  },
   demo: {
     badge: "Exemple",
     titre: "Contenu de démonstration, fictif",
