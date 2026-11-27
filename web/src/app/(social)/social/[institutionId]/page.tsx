@@ -6,6 +6,7 @@ import { Pastilles } from "@/components/navigation/onglets";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
 import { OngletCanal } from "@/features/social/components/onglet-canal";
+import { OngletFaq } from "@/features/social/components/onglet-faq";
 import { basculerJAime } from "@/features/social/actions";
 import { LikeButton } from "@/features/social/components/like-button";
 import { QuestionCard } from "@/features/social/components/question-card";
@@ -66,7 +67,7 @@ export default async function SocialPage({ params, searchParams }: PageProps<"/s
 
         <SocialSubTabs institutionId={espace.id} actif={onglet} />
 
-        {onglet === "faq" && <p className="text-base text-muted-foreground">{textes.faqBientot}</p>}
+        {onglet === "faq" && <OngletFaq institutionId={espace.id} chemin={chemin} />}
         {onglet === "canal" && (
           <OngletCanal
             institutionId={espace.id}

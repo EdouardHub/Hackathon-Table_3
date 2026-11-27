@@ -32,16 +32,19 @@ export function Signature({
   pseudo: string;
   avatar?: ChoixAvatar | null;
   badge: Badge;
-  date: string;
+  /** Absente : pas de date (ex. FAQ). */
+  date?: string;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <Avatar pseudo={pseudo} choix={avatar} taille="sm" />
       <span className="font-semibold text-foreground">{pseudo}</span>
       <BadgeLabel badge={badge} />
-      <time dateTime={date} className="text-muted-foreground">
-        {dateCourte(date)}
-      </time>
+      {date && (
+        <time dateTime={date} className="text-muted-foreground">
+          {dateCourte(date)}
+        </time>
+      )}
     </div>
   );
 }
@@ -85,26 +88,29 @@ export function QuestionCard({
   );
 }
 
-/** Une réponse d'étudiant vérifié. `supprimer` : présent seulement pour l'auteur de la réponse. */
+/**
+ * Une réponse d'étudiant vérifié. `supprimer` : présent seulement pour l'auteur de la réponse.
+ * `actions` : « J'aime », « Signaler », épinglage en FAQ (déjà prêts).
+ */
 export function ReponseCard({
   reponse,
   badge,
   supprimer,
-  jAime,
+  actions,
 }: {
   reponse: Reponse;
   badge: Badge;
   supprimer?: () => Promise<void>;
-  jAime?: ReactNode;
+  actions?: ReactNode;
 }) {
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-border p-5">
       <Signature pseudo={reponse.authorPseudo} avatar={reponse.authorAvatar} badge={badge} date={reponse.createdAt} />
       <p className="text-base whitespace-pre-line">{reponse.body}</p>
       {reponse.isDemo && <DemoBadge className="self-start" />}
-      {(jAime || supprimer) && (
+      {(actions || supprimer) && (
         <div className="flex flex-wrap items-center gap-2">
-          {jAime}
+          {actions}
           {supprimer && (
             <ConfirmDeleteButton
               action={supprimer}

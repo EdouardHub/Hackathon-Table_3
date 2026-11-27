@@ -2,8 +2,8 @@ import Link from "next/link";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { supprimerMessageCanal } from "../actions";
-import { getBadges } from "../lib/badges";
+import { signaler, supprimerMessageCanal } from "../actions";
+import { getBadges, isVerifiedFor } from "../lib/badges";
 import { MESSAGES_CANAL, listMessagesCanal } from "../lib/canal";
 import { textesSocial } from "../textes";
 import { CanalFil } from "./canal-fil";
@@ -11,6 +11,7 @@ import { CanalForm } from "./canal-form";
 import { ConfirmDeleteButton } from "./confirm-delete-button";
 import { Signature } from "./question-card";
 import { RealtimeRefresh } from "./realtime-refresh";
+import { ReportButton } from "./report-button";
 
 const textes = textesSocial.canal;
 
@@ -42,7 +43,11 @@ export async function OngletCanal({ institutionId, chemin, utilisateurId, profil
   }
 
   const messages = await listMessagesCanal(institutionId);
-  const badges = await getBadges(messages.map((m) => m.authorId), institutionId);
+  const [badges, verifie] = await Promise.all([
+    getBadges(messages.map((m) => m.authorId), institutionId),
+    isVerifiedFor(utilisateurId, institutionId),
+  ]);
+  const page = `${chemin}?onglet=canal`;
 
   return (
     <section className="flex flex-col gap-4">
@@ -73,18 +78,18 @@ export async function OngletCanal({ institutionId, chemin, utilisateurId, profil
                     date={message.createdAt}
                   />
                   <p className="text-base break-words whitespace-pre-line">{message.body}</p>
-                  {(message.isDemo || mien) && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {message.isDemo && <DemoBadge />}
-                      {mien && (
-                        <ConfirmDeleteButton
-                          action={supprimerMessageCanal.bind(null, institutionId, message.id)}
-                          libelle={textes.supprimer}
-                          confirmation={textes.confirmerSuppression}
-                        />
-                      )}
-                    </div>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {message.isDemo && <DemoBadge />}
+                    {mien ? (
+                      <ConfirmDeleteButton
+                        action={supprimerMessageCanal.bind(null, institutionId, message.id)}
+                        libelle={textes.supprimer}
+                        confirmation={textes.confirmerSuppression}
+                      />
+                    ) : (
+                      <ReportButton action={signaler.bind(null, "channel_message", message.id, page)} verifie={verifie} />
+                    )}
+                  </div>
                 </li>
               );
             })}

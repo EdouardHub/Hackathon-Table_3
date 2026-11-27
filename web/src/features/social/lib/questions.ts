@@ -43,6 +43,8 @@ export type Reponse = {
   authorAvatar: ChoixAvatar | null;
   body: string;
   likeCount: number;
+  /** Thème de FAQ si la réponse y est épinglée. */
+  faqTheme: string | null;
   isDemo: boolean;
   createdAt: string;
 };
@@ -153,7 +155,7 @@ export async function getQuestion(questionId: string): Promise<{ question: Quest
     supabase.from("questions").select(COLONNES_QUESTION).eq("id", questionId).maybeSingle(),
     supabase
       .from("answers")
-      .select("id, author_id, body, like_count, is_demo, created_at")
+      .select("id, author_id, body, like_count, faq_theme, is_demo, created_at")
       .eq("question_id", questionId)
       .order("created_at", { ascending: true }),
   ]);
@@ -161,7 +163,8 @@ export async function getQuestion(questionId: string): Promise<{ question: Quest
 
   const question = ligne as unknown as LigneQuestion;
   const reponsesBrutes = (lignesReponses ?? []) as {
-    id: string; author_id: string; body: string; like_count: number; is_demo: boolean; created_at: string;
+    id: string; author_id: string; body: string; like_count: number; faq_theme: string | null; is_demo: boolean;
+    created_at: string;
   }[];
   const auteurs = await lireAuteurs([question.author_id, ...reponsesBrutes.map((r) => r.author_id)]);
 
@@ -174,6 +177,7 @@ export async function getQuestion(questionId: string): Promise<{ question: Quest
       authorAvatar: auteurs.get(r.author_id)?.avatar ?? null,
       body: r.body,
       likeCount: r.like_count ?? 0,
+      faqTheme: r.faq_theme,
       isDemo: r.is_demo,
       createdAt: r.created_at,
     })),
