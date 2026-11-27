@@ -1,0 +1,114 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { DemoBadge } from "@/components/accueil/demo-badge";
+import { BarreRecherche, FiltresRecherche, urlRecherche } from "@/components/recherche/filtres";
+import { CarteEtablissementResultat, CarteFormationResultat, EtatVide } from "@/components/recherche/resultats";
+import { rechercher, type CriteresRecherche } from "@/lib/data/recherche";
+import { domaines, type IdDomaine } from "@/lib/mock/accueil";
+import { estNiveau } from "@/lib/niveaux";
+import { t } from "@/lib/textes";
+import { cn } from "@/lib/utils";
+
+const textes = t.recherche;
+
+export const metadata: Metadata = { title: textes.titreMeta };
+
+function premier(valeur: string | string[] | undefined) {
+  return (Array.isArray(valeur) ? valeur[0] : valeur)?.trim() ?? "";
+}
+
+/** Lit les critères de l'URL ; toute valeur inconnue est ignorée. */
+function lireCriteres(params: Record<string, string | string[] | undefined>): CriteresRecherche {
+  const type = premier(params.type);
+  const domaine = premier(params.domaine);
+  const niveau = premier(params.niveau);
+  return {
+    q: premier(params.q).slice(0, 200),
+    type: type === "formation" || type === "ecole" || type === "ville" ? type : null,
+    domaine: domaines.some((d) => d.id === domaine) ? (domaine as IdDomaine) : null,
+    niveau: estNiveau(niveau) ? niveau : null,
+  };
+}
+
+export default async function RecherchePage({ searchParams }: PageProps<"/recherche">) {
+  const criteres = lireCriteres(await searchParams);
+  const { formations, etablissements, domaineDisponible, isDemo } = await rechercher(criteres);
+
+  const vueEtablissements = criteres.type === "ecole";
+  const nomDomaine = domaines.find((d) => d.id === criteres.domaine)?.nom;
+  const titre = criteres.q
+    ? textes.titre(criteres.q)
+    : nomDomaine && domaineDisponible
+      ? textes.titreDomaine(nomDomaine)
+      : textes.titreVide;
+  const nombre = vueEtablissements ? etablissements.length : formations.length;
+
+  const vues = [
+    { cle: "formations", libelle: textes.vues.formations, n: formations.length, actif: !vueEtablissements, href: urlRecherche(criteres, { type: criteres.type === "ecole" ? null : criteres.type }) },
+    { cle: "etablissements", libelle: textes.vues.etablissements, n: etablissements.length, actif: vueEtablissements, href: urlRecherche(criteres, { type: "ecole" }) },
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 md:py-12">
+      <h1 className="text-3xl font-extrabold tracking-tight text-pretty break-words sm:text-4xl">{titre}</h1>
+      <div className="mt-6 max-w-3xl">
+        <BarreRecherche criteres={criteres} />
+      </div>
+      <div className="mt-6">
+        <FiltresRecherche criteres={criteres} domaineDisponible={domaineDisponible} />
+      </div>
+
+      <nav aria-label={textes.vues.label} className="mt-8 border-b border-border">
+        <ul className="flex gap-1">
+          {vues.map((vue) => (
+            <li key={vue.cle}>
+              <Link
+                href={vue.href}
+                aria-current={vue.actif ? "page" : undefined}
+                scroll={false}
+                className={cn(
+                  "relative flex h-11 items-center px-3 text-base font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                  vue.actif
+                    ? "text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {vue.libelle}
+                <span className="ml-1.5 font-medium tabular-nums">({vue.n})</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="mt-4 flex min-h-8 flex-wrap items-center justify-between gap-3">
+        <p role="status" className="text-sm text-muted-foreground">
+          {vueEtablissements ? textes.compteEtablissements(nombre) : textes.formationsCorrespondantes(nombre)}
+        </p>
+        {isDemo && <DemoBadge />}
+      </div>
+
+      <div className="mt-4">
+        {nombre === 0 ? (
+          <EtatVide criteres={criteres} />
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {vueEtablissements
+              ? etablissements.map((e) => (
+                  <li key={e.id}>
+                    <CarteEtablissementResultat etablissement={e} />
+                  </li>
+                ))
+              : formations.map((f) => (
+                  <li key={f.id}>
+                    <CarteFormationResultat formation={f} />
+                  </li>
+                ))}
+          </ul>
+        )}
+      </div>
+
+      {isDemo && <p className="mt-8 text-sm text-muted-foreground">{textes.demo}</p>}
+    </div>
+  );
+}

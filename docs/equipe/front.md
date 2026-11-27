@@ -34,7 +34,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## État
 **Fait** : démarrage, entretien de cadrage, proposition de contrats côté front, squelette `web/` (Next 16, shadcn, Supabase, thème bleu ENSAI, accueil).
-**En cours** : fiche établissement (T-FRT-05), branche `front/fiche-etablissement`. Ensuite : page `/recherche` (T-FRT-08).
+**En cours** : — (parcours Accueil → Recherche → Fiche → Social en place sur maquettes ; à brancher sur les vraies données de data et les composants de social).
 **Bloqué** : —
 
 ## Prochaines tâches
@@ -45,7 +45,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] T-FRT-05 · Fiche établissement `/etablissements/[id]` à 3 onglets (Q-SOC-01) : École (en bref, composantes, avis en maquette C8), Formations (groupées par diplôme, C2), Social (lien vers `/social/[id]`) ; lit Supabase si les tables de data existent, sinon la maquette (mêmes identifiants que la maquette de reco)
 - [ ] T-FRT-06 · Scénario de la vidéo de démo (pitch de ~3 min commenté en direct)
 - [ ] T-FRT-07 · Sélecteur de langue (après J2)
-- [ ] T-FRT-08 · Page `/recherche` (résultats filtrés par `q`, `type`, `domaine`, `niveau`), sur maquette puis sur C2 : l'accueil y renvoie déjà
+- [x] T-FRT-08 · Page `/recherche` : filtres niveau et domaine, vues Formations et Établissements, état vide ; Supabase si les tables existent, sinon la maquette (domaines fictifs en attendant C3)
 - [x] T-FRT-09 · Accueil visiteur « recherche d'abord » : niveaux, recherche avec suggestions, stories, domaines, questions, parcours, modale de compte (données fictives dans `web/src/lib/mock/accueil.ts`)
 - [x] T-FRT-10 · `web/DESIGN.md` (système de design commun)
 
@@ -88,6 +88,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 18h30 · Page `/recherche` (T-FRT-08) : `src/lib/data/recherche.ts` (catalogue Supabase ou maquette, mots-clés sans accents, niveau → diplômes visés), filtres en liens, vues Formations/Établissements. Fiche établissement (PR #16) fusionnée.
 - 27/11 18h · Fiche établissement (T-FRT-05) : `src/lib/data/` (types C1/C2, lecture Supabase avec repli sur la maquette `src/lib/mock/etablissements.ts`), avis en maquette C8 (`AvisMaquette`, à remplacer par `<ReviewsSummary>`/`<ReviewsList>` de social). Accueil : 1re réponse lisible sans compte (Q-SOC-03). PR #10 (accueil) fusionnée.
 - 27/11 17h15 · Réponse de social à Q-FRT-04 notée : `/social/[institutionId]` (FAQ, Q&R, Canal), `getCurrentUser()` et `<LoginButton />` à J1. `routes.social()` ajouté ; l'en-tête garde un lien « Se connecter » provisoire jusqu'à `<LoginButton />`.
 - 27/11 17h · Accueil « recherche d'abord » (D-FRT-03) sur données fictives : SearchHero, LevelChips, StoriesBar, StoryViewer, DomainGrid, QuestionCard, PathCard, LockedOverlay, AuthModal ; `web/DESIGN.md` ; relu avec web-design-guidelines. Skills perso de Milyan : web-design-guidelines, design-md-library (taste-skill écartée : faite pour des sites vitrines statiques).

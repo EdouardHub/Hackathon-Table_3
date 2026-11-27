@@ -5,6 +5,7 @@
  * /resultats mènent à une fiche. Toutes les lignes ont isDemo = true.
  */
 import type { Etablissement, Formation } from "@/lib/data/types";
+import type { IdDomaine } from "@/lib/mock/accueil";
 
 const commun = { countryCode: "FR", source: "demo", license: "Données fictives", importedAt: "2026-11-27", isDemo: true };
 
@@ -52,3 +53,23 @@ export const formationsMaquette: Formation[] = formations.map((f) => ({
   ...commun,
   ...f,
 }));
+
+/**
+ * Domaines de chaque formation (fictif). Remplacé plus tard par les étiquettes
+ * de la taxonomie C3 (table `program_tags`, reco et data).
+ */
+export const domainesMaquette: Record<string, IdDomaine[]> = {
+  "psup-maquette-01": ["numerique", "sciences"],
+  "psup-maquette-12": ["numerique", "arts"],
+  "psup-maquette-02": ["sciences", "numerique"],
+  "psup-maquette-05": ["sciences"],
+  "psup-maquette-13": ["arts"],
+  "mm-maquette-21": ["sciences", "numerique"],
+  "mm-maquette-23": ["sciences", "commerce"],
+  "psup-maquette-03": ["ingenierie", "sciences"],
+  "psup-maquette-04": ["ingenierie", "numerique"],
+  "psup-maquette-11": ["arts"],
+  "onisep-maquette-14": ["arts"],
+  "mm-maquette-22": ["sciences", "commerce"],
+  "onisep-maquette-24": ["numerique", "commerce"],
+};

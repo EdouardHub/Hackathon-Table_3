@@ -1,0 +1,108 @@
+import { MapPinIcon, SearchXIcon } from "lucide-react";
+import Link from "next/link";
+import { urlRecherche } from "./filtres";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  formaterDuree,
+  formaterTaux,
+  LIBELLE_DIPLOME,
+  LIBELLE_PLATEFORME,
+  LIBELLE_SECTEUR,
+  LIBELLE_TYPE_ETABLISSEMENT,
+} from "@/lib/data/libelles";
+import type { CriteresRecherche, ResultatEtablissement, ResultatFormation } from "@/lib/data/recherche";
+import { routes } from "@/lib/routes";
+import { t } from "@/lib/textes";
+import { cn } from "@/lib/utils";
+
+const textes = t.recherche;
+const lienCarte =
+  "after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring";
+
+/** Carte de formation : toute la carte mène à l'onglet Formations de la fiche. */
+export function CarteFormationResultat({ formation: f }: { formation: ResultatFormation }) {
+  const faits = [
+    LIBELLE_DIPLOME[f.degreeType],
+    formaterDuree(f.durationYears),
+    LIBELLE_PLATEFORME[f.admissionPlatform],
+    f.accessRate === null ? null : `Taux d’accès ${formaterTaux(f.accessRate)}`,
+    f.apprenticeship ? "Alternance possible" : null,
+  ].filter(Boolean);
+
+  return (
+    <article className="relative flex h-full flex-col gap-3 rounded-2xl border border-border bg-background p-5 transition-colors hover:border-primary/50 hover:bg-accent/40">
+      <h3 className="font-heading text-lg leading-snug font-bold text-pretty">
+        <Link href={routes.etablissement(f.institutionId, "formations")} className={lienCarte}>
+          {f.name}
+        </Link>
+      </h3>
+      <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">{f.etablissement.name}</span>
+        {f.etablissement.city && (
+          <>
+            <MapPinIcon aria-hidden className="ml-1 size-3.5" />
+            {f.etablissement.city}
+          </>
+        )}
+      </p>
+      <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
+        {faits.map((fait) => (
+          <li key={fait} className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground tabular-nums">
+            {fait}
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+export function CarteEtablissementResultat({ etablissement: e }: { etablissement: ResultatEtablissement }) {
+  return (
+    <article className="relative flex h-full flex-col gap-2 rounded-2xl border border-border bg-background p-5 transition-colors hover:border-primary/50 hover:bg-accent/40">
+      <p className="text-sm text-muted-foreground">
+        {LIBELLE_TYPE_ETABLISSEMENT[e.kind]}
+        {e.sector && ` · ${LIBELLE_SECTEUR[e.sector]}`}
+      </p>
+      <h3 className="font-heading text-lg leading-snug font-bold text-pretty">
+        <Link href={routes.etablissement(e.id)} className={lienCarte}>
+          {e.name}
+        </Link>
+      </h3>
+      <p className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">
+        {e.city && (
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
+            <MapPinIcon aria-hidden className="size-3.5" />
+            {e.city}
+          </span>
+        )}
+        <span className="font-semibold text-foreground tabular-nums">{textes.compteFormations(e.nombreFormations)}</span>
+      </p>
+    </article>
+  );
+}
+
+export function EtatVide({ criteres }: { criteres: CriteresRecherche }) {
+  return (
+    <div className="flex flex-col items-start gap-4 rounded-3xl bg-muted px-6 py-10 sm:px-10">
+      <SearchXIcon aria-hidden className="size-8 text-muted-foreground" strokeWidth={1.6} />
+      <h2 className="text-2xl font-bold tracking-tight">{textes.vide.titre}</h2>
+      <p className="max-w-[56ch] text-muted-foreground">{textes.vide.texte}</p>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={routes.orientation(criteres.niveau ?? undefined)}
+          className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base font-semibold")}
+        >
+          {textes.vide.questionnaire}
+        </Link>
+        {(criteres.niveau || criteres.domaine) && (
+          <Link
+            href={urlRecherche(criteres, { niveau: null, domaine: null })}
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 px-5 text-base")}
+          >
+            {textes.vide.effacer}
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
