@@ -12,7 +12,7 @@ create table public.program_outcomes (
   program_id             text not null references public.programs (id) on delete cascade,
   months_after           smallint not null check (months_after in (6, 12, 18, 24, 30)),
   employment_rate        numeric(5, 2) not null check (employment_rate between 0 and 100),       -- % en emploi salarié en France
-  stable_employment_rate numeric(5, 2) check (stable_employment_rate between 0 and 100),         -- % en emploi stable
+  stable_employment_rate numeric(5, 2) check (stable_employment_rate between 0 and 100),         -- % d'emplois stables parmi les diplômés en emploi salarié
   graduates              integer check (graduates >= 0),          -- diplômés sortis des études, base du calcul
   cohort_year            smallint check (cohort_year between 2000 and 2100),  -- promotion (année du diplôme)
   scope                  text not null check (scope in ('program', 'mention')),  -- mention = chiffre de tous les parcours

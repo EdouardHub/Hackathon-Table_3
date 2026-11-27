@@ -5,7 +5,8 @@ jeu fr-esr-insersup du ministère (édition 2026_S1, Licence Ouverte v2.0). Inse
 des études à partir de données administratives (pas une enquête), par établissement et par mention de diplôme.
 
 On garde, pour chaque master de Mon Master, la ligne InserSup de son établissement (UAI) et de sa mention :
-  - taux d'emploi salarié en France (employment_rate) et part d'emplois stables, à 12 et 18 mois ;
+  - taux d'emploi salarié en France (employment_rate) et part d'emplois stables parmi les diplômés en emploi
+    salarié (stable_employment_rate, qui peut donc dépasser employment_rate), à 12 et 18 mois ;
   - nombre de diplômés sortis des études (graduates) et promotion (cohort_year : la plus récente qui a un chiffre).
 Le chiffre porte sur la mention, donc sur tous ses parcours : scope = « mention », ou « program » quand le master
 n'a pas de parcours. Rien n'est calculé ni estimé : quand le ministère masque un petit effectif (« nd »),

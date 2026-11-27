@@ -21,6 +21,7 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | `commun.py` | Règles communes : téléchargement (avec cache), conversion vers C1, C2 et C4, écriture des CSV |
 | `echantillon.py` | Échantillon versionné (T-DAT-05) : formations du parcours de démo + filière discrète cinéma/audiovisuel |
 | `referentiel.py` | France entière (T-DAT-07, T-DAT-08) : Parcoursup + liste du ministère + ONISEP ; affiche la couverture |
+| `insersup.py` | Insertion après le master (T-DAT-13) : InserSup relié aux masters par l'UAI et la mention ; promotion la plus récente qui a un chiffre ; aucune estimation |
 | `monmaster.py` | Masters de Mon Master 2026 (capacité, candidats, taux d'accès, alternance), rattachés à l'établissement porteur |
 | `onisep.py` | Enrichissement ONISEP : lien Parcoursup ↔ ONISEP, formations hors Parcoursup, université de rattachement, étiquettes C3 (`tags`, `program_tags`), couverture par domaine |
 | `sorties/tags.csv` | Étiquettes C3 chargées dans `tags` (20 domaines `dom.*`, 132 sous-domaines `mat.*`) tirées de l'ONISEP, à relire par reco ; les liens formation → étiquette (`program_tags`, environ 102 000) sont dans `cache/referentiel/` |
@@ -36,6 +37,7 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | Mon Master 2026, `fr-esr-mon_master` ([portail du ministère](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-mon_master/)) | 7 467 parcours de master : établissement porteur, mention, parcours, capacité, candidats, propositions, alternance | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
 | Trouver mon master, mentions de master, `fr-esr-tmm-donnees-du-portail-dinformation-trouver-mon-master-mentions-de-master` (campagnes 2019 à 2021) | Orthographe officielle (accents) des mentions de master sans fiche ONISEP ; les 10 mentions plus récentes (M2E 2026, intelligence artificielle…) sont accentuées à la main dans `monmaster.py` | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
 | ONISEP, [data.onisep.fr](https://opendata.onisep.fr/) : domaines et sous-domaines, actions de formation du supérieur, structures du supérieur | Formations hors Parcoursup, domaines des formations, université de rattachement, type d'établissement, sites web | **ODbL 1.0** : citer « Source : Onisep » sur le site ; une base dérivée diffusée reste sous ODbL | 27/11/2026 |
+| InserSup, `fr-esr-insersup` (édition 2026_S1) | Insertion des diplômés de master (`program_outcomes`) : emploi salarié en France et part d'emplois stables parmi eux, à 12 et 18 mois, par établissement et mention ; 5 261 masters | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
 | ROR, [api.ror.org](https://ror.org/) | ENSAI et ENSAE, absentes de Parcoursup et de la liste du ministère ; leurs domaines e-mail | CC0 1.0 | 27/11/2026 |
 
 ## Chiffres (27/11 19h30, France entière)
