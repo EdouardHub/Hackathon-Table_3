@@ -83,3 +83,7 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : l'application s'appelle **What'Sup** (au lieu du nom provisoire « VVSUP »). Le nom est remplacé partout dans le dépôt (interface, README, DESIGN.md, scénario de démo).
 **Pourquoi** : choix de l'équipe ; répond à la question d'équipe ouverte « Nom du projet ? » de `03-PLANNING.md`.
 **Impact** : tous. Nassim coche la question d'équipe dans le planning. Les textes de reco et de social qui citeraient le nom passent par `t.site.nom` (front).
+### D-DAT-03 · 27/11 20h30 · Edouard (data)
+**Décision** : contrat C1 en v1.1, avec la table `institution_media` : logo et photo des établissements, pris uniquement sur Wikimedia Commons (via Wikidata), avec licence, auteur et mention « marque déposée ». Aucun logo récupéré sur le site d'une école. Une composante sans logo reprend celui de sa maison mère.
+**Pourquoi** : une fiche avec le logo de l'établissement se reconnaît tout de suite (Université de Rennes, l'établissement de la démo, en a un). Commons est la seule source dont la licence est connue pour chaque fichier ; la correspondance passe par le ROR d'abord, parce que l'identifiant Wikidata de la liste du ministère est parfois périmé.
+**Impact** : front (affichage, crédit sous l'image, domaines Wikimedia autorisés pour les images). Reco et social : aucun.

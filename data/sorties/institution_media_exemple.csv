@@ -1,0 +1,6 @@
+institution_id,kind,image_url,file_page,author,license,attribution_required,trademarked,inherited_from,source
+ror-00k206f19,photo,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/ENSAI.jpg/500px-ENSAI.jpg,https://commons.wikimedia.org/wiki/File:ENSAI.jpg,Lektz,CC BY-SA 4.0,true,false,,wikidata+commons
+ror-01fz7mn40,logo,https://upload.wikimedia.org/wikipedia/commons/9/9f/LogoEnsaeJuin2015.jpg,https://commons.wikimedia.org/wiki/File:LogoEnsaeJuin2015.jpg,Ensae.fr,CC BY-SA 4.0,true,false,,wikidata+commons
+ror-01fz7mn40,photo,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/ENSAE_Paris_seen_from_the_bridge.jpg/500px-ENSAE_Paris_seen_from_the_bridge.jpg,https://commons.wikimedia.org/wiki/File:ENSAE_Paris_seen_from_the_bridge.jpg,Strawhat42,CC BY 4.0,true,false,,wikidata+commons
+uai-0353074b,logo,https://upload.wikimedia.org/wikipedia/commons/6/60/Univ-rennes-logo.png,https://commons.wikimedia.org/wiki/File:Univ-rennes-logo.png,Unknown author,Public domain,false,true,,wikidata+commons
+uai-0142383p,logo,https://upload.wikimedia.org/wikipedia/commons/6/60/Univ-rennes-logo.png,https://commons.wikimedia.org/wiki/File:Univ-rennes-logo.png,Unknown author,Public domain,false,true,uai-0353074b,wikidata+commons
