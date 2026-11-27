@@ -97,6 +97,10 @@ def mots(libelle: str | None) -> set[str]:
             if m not in MOTS_VIDES and len(m) > 1}
 
 
+def jaccard(a: set[str], b: set[str]) -> float:
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
 def niveau_onisep(texte: str | None) -> int | None:
     m = re.search(r"bac \+ (\d)", texte or "")
     return min(int(m.group(1)), 8) if m else None
@@ -153,6 +157,25 @@ def filieres_cpge(libelle: str | None) -> set[str]:
     elif re.search(r"classe preparatoire de lettres|^cpge - lettres", texte):
         cles.add("Lettres")
     return cles
+
+
+# Règle C (Q-REC-09) : diplômes nationaux dont la mention suffit à dire les domaines. Une formation sans fiche
+# ONISEP reçoit les étiquettes que partagent au moins la moitié des formations de même diplôme et même mention.
+TYPES_PAR_MENTION = {"master", "licence", "licence_pro", "but", "bts", "dn_made", "deust"}
+
+
+def cle_mention(p: dict) -> tuple[str, str] | None:
+    """(« master », « informatique ») pour « Master Informatique - Parcours X » ; (« but », « informatique ») pour
+    « BUT - Informatique » ; PASS compris. None pour les intitulés génériques (écoles d'ingénieurs, de commerce…)."""
+    nom = p["name"] or ""
+    if p["degree_type"] == "master":
+        reste = nom.removeprefix("Master ").split(" - ")[0]
+    else:
+        reste = nom.split(" - ", 1)[1] if " - " in nom else nom
+    m = mots(reste)
+    if p["degree_type"] in TYPES_PAR_MENTION or "pass" in m:
+        return (p["degree_type"], " ".join(sorted(m))) if m else None
+    return None
 
 
 # --- Enrichissement -----------------------------------------------------------------------
@@ -226,8 +249,10 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             for a, bonus in [(a, 0.05) for a in meme_lieu] + [(a, 0.0) for a in voisines]:
                 if not compatibles(p, a):
                     continue
-                ma = mots(a["formation_for_libelle"])
-                score = (len(mp & ma) / len(mp | ma) if mp | ma else 0) + bonus
+                libelle = a["formation_for_libelle"] or ""
+                # « BUT informatique parcours réalisation d'applications… » : on compare aussi la partie avant
+                # « parcours », sinon un intitulé court (« BUT - Informatique ») ne ressemble à aucune fiche (Q-REC-09).
+                score = max(jaccard(mp, mots(libelle)), jaccard(mp, mots(re.split(r" parcours ", libelle, flags=re.I)[0]))) + bonus
                 notes.append((score, a))
             if not notes:
                 continue
@@ -247,6 +272,24 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                                 and (x["formation_for_libelle"] or "").lower().split(" parcours ")[0].strip() == tronc):
                             lien_action[p["id"]].append(x)
                             actions_reliees.add(x["action_de_formation_af_identifiant_onisep"])
+
+    # Écoles d'ingénieurs : intitulé Parcoursup générique (« Formation d'ingénieur Bac + 5 - Bac général »), qui
+    # ne ressemble à aucune fiche. L'entrée post-bac mène aux spécialités de l'école : on relie toutes ses fiches
+    # « diplôme d'ingénieur » et « cycle préparatoire intégré » du même lieu (Q-REC-09). Seulement les fiches d'un
+    # seul site : une fiche multisite (3iL : Limoges, Nantes, Rodez) reliée ici ne serait plus ajoutée ailleurs, et
+    # l'établissement de l'autre site disparaîtrait (garantie C1).
+    sites_de: dict[str, set[str]] = defaultdict(set)
+    for a in actions:
+        sites_de[a["action_de_formation_af_identifiant_onisep"]].add(a["ens_code_uai"].upper())
+    for iid, siens in psup_par_uai.items():
+        for p in siens:
+            if p["degree_type"] == "engineering_degree" and not lien_action.get(p["id"]):
+                fiches = sorted((a for a in actions_par_uai.get(iid, []) if type_action(a) == "engineering_degree"
+                                 and len(sites_de[a["action_de_formation_af_identifiant_onisep"]]) == 1),
+                                key=lambda x: x["action_de_formation_af_identifiant_onisep"])
+                for a in fiches:
+                    lien_action[p["id"]].append(a)
+                    actions_reliees.add(a["action_de_formation_af_identifiant_onisep"])
 
     # 2. Formations ONISEP absentes de Parcoursup.
     types_psup_par_uai = {iid: {p["degree_type"] for p in siens} for iid, siens in psup_par_uai.items()}
@@ -389,8 +432,10 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                               "license": LICENCE_ODBL})
 
     liens: dict[tuple[str, str], dict] = {}
+    etiquettes_de: dict[str, set[tuple[str, str]]] = {}
     for pid, siennes in lien_action.items():
         etiquettes = {ds for a in siennes for ds in sous_domaines(a.get("for_indexation_domaine_web_onisep"))}
+        etiquettes_de[pid] = etiquettes
         for d, s in etiquettes:
             for tid in (id_sous_domaine[(d, s)], f"dom.{slug(d)}"):
                 liens[(pid, tid)] = {"program_id": pid, "tag_id": tid, "weight": 1.0, "source": "onisep"}
@@ -400,6 +445,29 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         textes = sorted({s for _, s in etiquettes})
         if textes:
             p["description"] = " · ".join(x for x in [p["description"], "Domaines ONISEP : " + ", ".join(textes)] if x)
+
+    # Règle C : formation sans fiche ONISEP → étiquettes que partagent au moins la moitié des formations de même
+    # diplôme et même mention ailleurs. Déduites, donc poids 0,8 au lieu de 1 (source : ONISEP).
+    donneurs: dict[tuple[str, str], list[set]] = defaultdict(list)
+    for pid, etiquettes in sorted(etiquettes_de.items()):
+        k = cle_mention(programmes[pid])
+        if etiquettes and k:
+            donneurs[k].append(etiquettes)
+    deduites = 0
+    for pid, p in sorted(programmes.items()):
+        k = cle_mention(p)
+        if etiquettes_de.get(pid) or not k or k not in donneurs:
+            continue
+        compte = Counter(ds for e in donneurs[k] for ds in e)
+        garde = sorted(ds for ds, n in compte.items() if 2 * n >= len(donneurs[k]))
+        if not garde:
+            continue
+        deduites += 1
+        for d, s in garde:
+            for tid in (id_sous_domaine[(d, s)], f"dom.{slug(d)}"):
+                liens.setdefault((pid, tid), {"program_id": pid, "tag_id": tid, "weight": 0.8, "source": "onisep"})
+        textes = sorted({s for _, s in garde})
+        p["description"] = " · ".join(x for x in [p["description"], "Domaines ONISEP de la même mention : " + ", ".join(textes)] if x)
 
     # 5. Couverture par domaine : formations ONISEP du périmètre, couvertes par Parcoursup seul puis par nous.
     couverture = []
@@ -428,5 +496,6 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                     "psup_total": sum(1 for pid in programmes if pid.startswith("psup-")),
                     "mm_relies": sum(1 for pid in lien_action if pid.startswith("mm-")),
                     "mm_total": sum(1 for pid in programmes if pid.startswith("mm-")),
-                    "onisep_ajoutees": len(nouvelles), "actions_perimetre": len(actions)}],
+                    "onisep_ajoutees": len(nouvelles), "actions_perimetre": len(actions),
+                    "etiquettes_deduites": deduites}],
     }
