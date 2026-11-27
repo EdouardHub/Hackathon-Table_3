@@ -27,6 +27,7 @@ JEUX_ONISEP = {
     "actions-sup": "605344579a7d7",    # actions de formation, univers enseignement supérieur
     "structures-sup": "5fa586da5c4b6", # structures d'enseignement supérieur
     "formations": "5fa591127f501",     # catalogue national des formations (diplômes, sans lieu)
+    "metiers": "5fa5949243f97",        # Idéo-Métiers : fiches métiers et leur indexation (C3 v1.1)
 }
 
 # Écoles dont le diplôme porte le nom officiel plutôt que le nom d'usage (catalogue national ONISEP).
@@ -599,6 +600,28 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                               "parent_id": f"dom.{slug(d)}", "onisep_code": f"{d}/{s}", "source": "onisep",
                               "license": LICENCE_ODBL})
 
+    # Métiers ONISEP (Idéo-Métiers, C3 v1.1, T-DAT-15) : une étiquette « met.onisep-<numéro> » par métier, libellé
+    # ONISEP tel quel, et son indexation par domaine et sous-domaine dans job_tags. Un métier sans indexation
+    # reconnue n'est pas chargé. Un métier revient une fois par publication ONISEP : on fusionne ses lignes.
+    job_tags: dict[tuple[str, str], dict] = {}
+    for r in sorted(charger_onisep("metiers"), key=lambda x: (x.get("lien_site_onisepfr") or "", x.get("nom_publication") or "")):
+        numero = re.search(r"MET\.(\d+)", r.get("lien_site_onisepfr") or "")
+        if not numero:
+            continue
+        jid = f"met.onisep-{numero.group(1)}"
+        cibles = set()
+        for d, sd in sous_domaines(r.get("domainesous-domaine")):
+            if (d, sd) in id_sous_domaine:
+                cibles.add(id_sous_domaine[(d, sd)])
+            if f"dom.{slug(d)}" in tags:
+                cibles.add(f"dom.{slug(d)}")
+        if not cibles:
+            continue
+        tags.setdefault(jid, {"id": jid, "level": "job", "label": propre(r["libelle_metier"]), "parent_id": "",
+                              "onisep_code": f"MET.{numero.group(1)}", "source": "onisep", "license": LICENCE_ODBL})
+        for t in cibles:
+            job_tags[(jid, t)] = {"job_id": jid, "tag_id": t, "source": "onisep"}
+
     liens: dict[tuple[str, str], dict] = {}
     etiquettes_de: dict[str, set[tuple[str, str]]] = {}
     for pid, siennes in lien_action.items():
@@ -662,6 +685,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         "institution_email_domains": sorted(domaines.values(), key=lambda d: d["domain"]),
         "tags": sorted(tags.values(), key=lambda t: t["id"]),
         "program_tags": sorted(liens.values(), key=lambda l: (l["program_id"], l["tag_id"])),
+        "job_tags": sorted(job_tags.values(), key=lambda l: (l["job_id"], l["tag_id"])),
         "couverture_domaines": couverture,
         "_ecartees": ecartees,  # pour l'analyse de la couverture (T-DAT-14), jamais écrit
         "_stats": [{"psup_relies": sum(1 for pid in lien_action if pid.startswith("psup-")),

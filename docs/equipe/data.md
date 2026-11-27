@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 28/11 01h20 (session 3 : Q-SOC-08, spécialisations chargées, relectures de social et de reco)
+- **Dernière mise à jour** : 28/11 02h00 (session 3 : Q-SOC-08, spécialisations et métiers chargés, relectures)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -21,7 +21,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | C1 Établissement | reco, social, front | J0 | v1.1 implémenté sur dev : + `institution_media` (186 logos, 486 IUT/UFR qui reprennent celui de leur université, 537 photos, Wikimedia Commons ; PR #71, #72, #82) |
 | C2 Formation | reco, front, social | J0 | **v1.2 implémentée sur dev** (28/11 00h50) : `entry_level` + 3 types de spécialisation après bac + 5 (313 mastères spécialisés, 100 MSc, 32 ingénieurs spécialisés) ; v1.1 : `program_outcomes`, insertion InserSup, 5 261 masters |
 | C4 Domaines e-mail → établissement | social | J1 | implémenté sur dev : 965 domaines, dont **89 domaines étudiants** (`audience = 'students'`, 85 établissements, trouvés par le DNS) ; 4 faux domaines retirés (Q-SOC-08, T-DAT-19) ; C4 v1.1 (sens de `audience`) à écrire par la skill `contrat` |
-| C3 Taxonomie, remplissage | reco, front | J2 | v1 chargé sur dev : 152 étiquettes, 124 601 liens (BUT, prépas, écoles d'ingénieurs, mêmes mentions : Q-REC-09) ; **v1.1 métiers** prêts (PR #80 : 1 138 métiers, 3 589 liens `job_tags`), attend la PR #77 de reco |
+| C3 Taxonomie, remplissage | reco, front | J2 | **v1.1 chargée sur dev** (28/11 01h55) : 152 étiquettes de domaine et de sous-domaine + 1 138 métiers ONISEP (`met.onisep-*`), 126 705 liens formation → étiquette, 3 589 liens métier → étiquette (`job_tags`) |
 | Mon Master | reco | J2 | fait : 7 467 masters sur dev, 90 % avec leurs domaines ONISEP |
 | Projet Supabase « dev » | tous | J0 | `hackathon-table3-dev` (Paris, id `wtsdmczgzqfrnnatzrbc`) ; invitations des 3 autres à vérifier |
 
@@ -33,7 +33,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | après J2 | facultatif |
 | un consommateur (reco, social ou front) | Relecture de la PR #34 (C1, C2, C4 v1 dans `02-CONTRATS.md`) | J2 | fait : approuvée par social, fusionnée |
 | reco, social, front | Choix de l'établissement et du master du scénario de démo | J2 | fait chez social (`mm-1701347rrjgm`, Université de Rennes) ; histoire de la vidéo de front (lycéenne) encore à aligner (master chez social) |
-| reco | PR #77 : ajouter 2 lignes à `20261127203000_reco_metiers.sql` (limite de `tags.label` à 200 ; un libellé ONISEP fait 126 caractères) | J3 | demandé dans la relecture (changes requested) ; bloque la PR #80 |
+| reco | PR #77 : limite de `tags.label` à 200 (un libellé ONISEP fait 126 caractères) | J3 | fait : corrigée par reco, réapprouvée par data, fusionnée par reco, migration appliquée sur dev (28/11 01h45) |
 | reco et front | Relecture de la PR #93 (C2 v1.2) | J3 | fait : approuvée par reco et front, fusionnée |
 | front | Libellés de `specialized_master`, `master_of_science`, `specialized_engineering_degree` (sinon `resultats.tsx` plante) | avant le chargement de la PR #94 | fait : PR #104 de front (Q-DAT-06) |
 
@@ -48,9 +48,9 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 **En cours** (rien d'entamé sans être poussé) :
 - Rien sur les spécialisations : terminé (voir État et Journal du 28/11 00h55).
-- Métiers ONISEP (T-DAT-15) : PR #80 prête, attend la PR #77 de reco corrigée (2 lignes) → fusion #77 → `db push` → fusion #80 → rechargement.
+- Q-REC-11 (étiquettes de la mention « Mathématiques appliquées, statistique », pour J3) puis T-DAT-20 (166 M2 à entrée directe, avant J3).
 
-**Bloqué** : PR #80 (métiers) attend que reco fusionne la PR #77 (réapprouvée par data le 28/11 01h) ; ensuite `db push --include-all`, fusion de la #80, reconstruction et `--sync`.
+**Bloqué** : rien.
 
 **Pour reprendre** (lire avant toute action) :
 - **Reconstruire et recharger** (depuis la racine du dépôt, environ 1 minute) :
@@ -64,7 +64,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - **CLI Supabase** : `npx supabase …` (Homebrew refuse de l'installer : Command Line Tools trop anciens) ; `db push` vise la base locale par défaut, il faut `--remote`.
 - **Hook de garde** : depuis `main`, toute commande qui contient un envoi Git est bloquée, même la suppression d'une branche, et même si les mots n'apparaissent que dans un texte ; créer d'abord la branche `data/…` dans une commande séparée.
 - **Questions reçues déjà répondues** (réponses dans le Journal, c'est à leurs auteurs de cocher ; le hook peut encore les afficher) : Q-FRT-01, Q-FRT-02, Q-REC-01, Q-REC-03, Q-REC-04, Q-REC-05, Q-SOC-05. Q-FRT-07 et Q-SOC-03 : tranchées par D-EQ-05, data d'accord.
-- **Prochaine action conseillée** : réapprouver la PR #77 (corrigée par reco), la laisser fusionner par reco, `db push --include-all` (sa migration `…203000` est plus ancienne que celles déjà sur dev), fusionner la #80, reconstruire et `--sync`. Ensuite, avant J3 (samedi 11h) ou jamais : T-DAT-20 (M2 à entrée directe). Après J3 : C4 v1.1 par la skill `contrat` (sens de `audience`, relue par social).
+- **Prochaine action conseillée** : Q-REC-11 (reco), T-DAT-20 (les 166 masters ONISEP d'1 an = M2 à entrée directe), puis C4 v1.1 et la note `entry_level` de C2 par la skill `contrat`.
 - **Cache construit sur une branche** : `data/cache/referentiel/` contient ce que la dernière construction a produit, sur la branche où elle a tourné. Avant un `--sync`, toujours reconstruire depuis la branche voulue (la construction de la PR #94 ajoute 445 spécialisations et 9 établissements, que front ne sait pas encore afficher).
 - **Domaines étudiants** (`data/domaines_etudiants.py`) : réponses DNS en cache dans `data/cache/dns/` (3 700 noms) ; supprimer ce dossier pour tout revérifier. Le DNS du réseau de l'ENSAI donne une vue interne : le script passe par le DNS public de Cloudflare.
 - **Migrations sur dev** (28/11 00h45) : toutes celles de `main` sont appliquées, y compris `…223000_data_niveau_entree` (`db push --remote=<url> --include-all --yes` ; `--db-url` est obsolète). Une migration plus ancienne que la dernière appliquée demande toujours `--include-all`.
@@ -90,7 +90,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [x] T-DAT-14 · Rapprochement Parcoursup ↔ ONISEP : le vrai trou était les prépas (16 % étiquetées, l'ONISEP décrit chaque classe de 1re et 2e année) → 98 % par la filière dans le même lycée ; BUT reliés à toutes leurs fiches de parcours. Couverture par domaine : 75 % à 97 % partout (sciences 40 → 83 %, histoire-psycho-socio 35 → 93 %, lettres 45 → 87 %). Aucune formation ajoutée ni retirée ; liens 102 217 → 110 848
 - [x] T-DAT-18 · Logos et photos chargés sur dev (`institution_media`, C1 v1.1, D-DAT-03) : 186 logos, 486 IUT et UFR qui reprennent celui de leur université (jamais une école rattachée, PR #82), 537 photos
 - [x] T-DAT-17 · Écoles d'ingénieurs sans lien ONISEP : réglé en grande partie par Q-REC-09 (PR #65) et les diplômes du catalogue national (PR #84 ENS, #86, #94) ; le reste n'apparaît pas dans la démo
-- [ ] T-DAT-15 · Métiers ONISEP (Idéo-Métiers) au format de reco (C3 v1.1) : PR #80 prête (1 138 métiers, 3 589 liens), attend la PR #77 corrigée
+- [x] T-DAT-15 · Métiers ONISEP (Idéo-Métiers) au format de reco (C3 v1.1) : PR #80 fusionnée, chargée sur dev le 28/11 01h55 (1 138 métiers, 3 589 liens)
 - [x] T-DAT-16 · Mentions Mon Master sans accents : les 29 mentions sans fiche ONISEP (1 051 masters) prennent l'orthographe de « Trouver mon master » (19) ou une table manuelle (10, surtout M2E 2026) ; première lettre en majuscule ; parcours qui répète la mention retiré (895). Restent 395 parcours sans accents, texte saisi par les établissements, laissé tel quel
 - [x] T-DAT-10 · Couverture pour le pitch : graphique par domaine (Parcoursup seul contre notre base) et trois chiffres clés, page publiée ; pas dans l'appli (choix d'Edouard)
 - [x] T-DAT-09 · Domaines de la démo : `@eleve.ensai.fr` testé par social avec une vraie adresse (27/11 20h30) ; `@etudiant.univ-rennes.fr` n'avait été testé par personne (corrigé le 27/11 23h50 : confirmé depuis par le DNS, T-DAT-19)
@@ -152,6 +152,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 28/11 01h55 · Métiers ONISEP chargés sur dev (T-DAT-15, C3 v1.1) : la PR #77 de reco était déjà fusionnée (le message de reco sur le « changements demandés » datait d'avant la réapprobation) ; migration `…203000_reco_metiers` appliquée (`--include-all`) ; PR #80 rebasée (conflits simples dans `README.md`, `onisep.py`, `referentiel.py` : les deux ajouts gardés) puis chargée : 1 138 métiers, 3 589 liens `job_tags`, libellé le plus long 126 caractères ; aucune autre table modifiée. Exemple : « data scientist » → informatique, sciences, mathématiques.
 - 28/11 01h20 · Relectures, à la demande de Nassim (aucune fusion par data) : PR #103 (Canal), #105 (« J'aime », qui reprend la remarque de la #64 : `program_belongs_to`), #109 (signalements, modération, FAQ) et #111 (messages privés) approuvées. Deux remarques laissées à la décision de social : (1) #109 : 3 signalements de n'importe quels comptes masquent un avis, donc le personnel d'une école pourrait masquer un avis négatif avec 3 comptes Gmail ; proposé de ne compter, pour les avis et les réponses, que les signalements d'étudiants vérifiés. (2) #111 : le refus « ne peut pas recevoir de demande » face à un badge vérifié public révèle qu'un étudiant est mineur ; proposé d'accepter la demande sans jamais la montrer au mineur. PR #77 de reco réapprouvée (limite de `tags.label` à 200 corrigée).
 - 28/11 00h55 · Spécialisations après bac + 5 chargées sur dev (T-DAT-21, C2 v1.2) : PR #93 approuvée par reco et front puis fusionnée, migration `…223000_data_niveau_entree` appliquée (`--include-all`), PR #94 rebasée et chargée. +438 formations (313 mastères spécialisés, 100 MSc, 20 ingénieurs spécialisés, 5 diplômes d'ingénieur des nouvelles écoles), 12 diplômes déjà présents rangés en « ingénieur spécialisé », +9 établissements (Mines de Nancy…), +2 domaines ; 4 doublons de la PR #86 retirés (Télécom SudParis Évry, Institut Agro Montpellier : aucune affiliation ni question dessus). `entry_level` : 0 pour 15 749, 2 pour 774, 3 pour 7 532, 4 pour 82, 5 pour 298, inconnu pour 6 298. Front affiche les libellés (#104) ; reco peut faire T-REC-26 (Q-DAT-07).
 - 27/11 23h50 · **Réponse à Q-SOC-08 (social), à consigner par Nassim** : oui aux deux, et au-delà de l'ENSAI et de Rennes (demande d'Edouard : « le but, c'est pas une seule université »). (1) `bit.ly`, `carcassonne-agglo.fr`, `chateauroux-metropole.fr` et `terre.defense.gouv.fr` retirés, par une règle du pipeline (`DOMAINES_EXCLUS` : raccourcisseurs, collectivités, ministère des Armées) qui survit au `--sync`. (2) Domaines étudiants trouvés par le DNS public : un sous-domaine `etu.`, `etud.`, `etudiant(s).`, `eleve(s).` ou `student(s).` qui reçoit vraiment des e-mails (MX), avec un nom inventé comme témoin contre les domaines « joker » ; préfixe `edu.` écarté. Résultat : 89 domaines pour 85 établissements (50 universités sur 73, 22 écoles d'ingénieurs sur 98, 9 écoles de commerce sur 72, 4 écoles d'art sur 179), dont `eleve.ensai.fr` → `ror-00k206f19` et `etudiant.univ-rennes.fr` → `uai-0353074b`. Les autres établissements ne changent pas : leur domaine général vérifie toujours, personnel compris. Limite : une ancienne adresse étudiante qui reçoit encore des e-mails passerait pour l'actuelle (liste à relire : `data/sorties/domaines_etudiants.csv`). Chargé sur dev : 4 lignes retirées, aucune autre table modifiée (5 864 établissements, 30 299 formations, comme avant ; la PR #94 n'est pas chargée). Relectures : #91, #97, #95 approuvées ; #64 commentée (formation d'un autre établissement possible dans un avis) ; suggestion pour la #95 : chercher aussi un domaine étudiant chez la maison mère (les IUT et facultés de Rennes ont leurs propres domaines).
