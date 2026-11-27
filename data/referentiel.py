@@ -13,6 +13,7 @@ Lancer depuis la racine du dépôt :  python3 data/referentiel.py
 
 from commun import (CACHE, CHAMPS_PSUP, JEU_PARCOURSUP, RACINE, construire, ecrire, export_mesr,
                     liste_ministere)
+from domaines_etudiants import ajouter as ajouter_domaines_etudiants
 from insersup import ajouter as ajouter_insertion
 from medias import ajouter as ajouter_medias
 from monmaster import ajouter as ajouter_masters
@@ -23,10 +24,16 @@ TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "insti
 
 if __name__ == "__main__":
     formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")
-    tables = ajouter_medias(ajouter_insertion(enrichir(ajouter_masters(construire(formations, tout_le_ministere=True)))))
+    tables = ajouter_medias(ajouter_insertion(ajouter_domaines_etudiants(
+        enrichir(ajouter_masters(construire(formations, tout_le_ministere=True))))))
 
     ecrire(CACHE / "referentiel", {n: tables[n] for n in TABLES_CHARGEES})
-    ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags", "couverture_domaines"]})
+    ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags", "couverture_domaines", "domaines_etudiants"]})
+
+    de = tables["_domaines_etudiants_stats"][0]
+    print(f"Domaines étudiants (DNS, audience = 'students') : {len(tables['domaines_etudiants'])} domaines ; "
+          + ", ".join(f"{k} {e}/{n}" for k, (n, e) in de["par_type"].items())
+          + f" ; {len(de['jokers'])} domaines « joker » écartés ({', '.join(de['jokers'])})")
 
     s = tables["_stats"][0]
     print(f"Parcoursup ↔ ONISEP : {s['psup_relies']}/{s['psup_total']} formations Parcoursup reliées "
