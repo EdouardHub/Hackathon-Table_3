@@ -5,8 +5,14 @@ La chaîne de connexion est lue dans data/.env (ignoré par Git) :
 À prendre dans Supabase → bouton « Connect » → « Session pooler ».
 
 Lancer depuis la racine du dépôt :
-    uv run --project data data/load.py                          # échantillon (supabase/seed/)
-    uv run --project data data/load.py data/cache/referentiel   # France entière
+    uv run --project data data/load.py                                 # échantillon (supabase/seed/)
+    uv run --project data data/load.py data/cache/referentiel          # France entière
+    uv run --project data data/load.py data/cache/referentiel --sync   # … et supprime les lignes périmées
+
+--sync supprime, dans la même transaction, les lignes absentes des CSV (formations retirées, doublons
+fusionnés). À n'utiliser qu'avec le référentiel complet, jamais avec l'échantillon. Si une autre table
+(un canal de social, par exemple) pointe encore vers un établissement à supprimer, la base refuse et
+rien n'est modifié.
 """
 
 from __future__ import annotations
@@ -74,14 +80,32 @@ def charger(cur: psycopg.Cursor, dossier: Path, table: str, cles: list[str]) -> 
     return n
 
 
+def purger(cur: psycopg.Cursor, table: str, cles: list[str]) -> None:
+    """Supprime les lignes de la table absentes du CSV chargé (table temporaire tmp_<table>)."""
+    egal = sql.SQL(" and ").join(sql.SQL("t.{0} = c.{0}").format(sql.Identifier(k)) for k in cles)
+    cur.execute(sql.SQL("delete from {} c where not exists (select 1 from {} t where {}) returning {}").format(
+        sql.Identifier("public", table), sql.Identifier(f"tmp_{table}"), egal,
+        sql.SQL(", ").join(map(sql.Identifier, cles))))
+    supprimees = [" / ".join(x.decode() if isinstance(x, bytes) else str(x) for x in r) for r in cur.fetchall()]
+    apercu = ", ".join(supprimees[:15]) + (" …" if len(supprimees) > 15 else "")
+    print(f"{table} : {len(supprimees)} lignes périmées supprimées" + (f" ({apercu})" if supprimees else ""))
+
+
 def main() -> None:
-    dossier = (RACINE / sys.argv[1]).resolve() if len(sys.argv) > 1 else SEED
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    sync = "--sync" in sys.argv[1:]
+    dossier = (RACINE / args[0]).resolve() if args else SEED
     if not (dossier / "institutions.csv").exists():
         sys.exit(f"Pas de CSV dans {dossier} : lance d'abord data/echantillon.py ou data/referentiel.py.")
+    if sync and dossier == SEED:
+        sys.exit("--sync supprimerait tout ce qui n'est pas dans l'échantillon : à n'utiliser qu'avec le référentiel complet.")
     print(f"Chargement de {dossier.relative_to(RACINE)}/")
     with psycopg.connect(lire_env()) as conn, conn.cursor() as cur:
         for table, cles in TABLES:
             print(f"{table} : {charger(cur, dossier, table, cles)} lignes")
+        if sync:
+            for table, cles in reversed(TABLES):  # les tables qui pointent vers institutions d'abord
+                purger(cur, table, cles)
         conn.commit()
     print("Chargement terminé.")
 

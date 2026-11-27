@@ -1,0 +1,356 @@
+"""Enrichissement du référentiel par l'ONISEP (T-DAT-08, T-DAT-11, couverture de T-DAT-10).
+
+À partir des tables construites par commun.construire() (Parcoursup + liste du ministère) :
+  1. relie chaque formation Parcoursup à son action de formation ONISEP (même UAI, intitulés proches) ;
+  2. ajoute les formations post-bac de l'ONISEP absentes de Parcoursup (hors masters, qui viendront
+     de Mon Master) et leurs établissements ;
+  3. complète les établissements : université de rattachement (parent_id), type, site web ;
+  4. prépare le brouillon de la taxonomie C3 pour reco (domaines et sous-domaines ONISEP) et les liens
+     formation → sous-domaine ;
+  5. mesure la couverture par domaine : part des formations ONISEP présentes dans Parcoursup seul,
+     puis dans notre référentiel.
+
+Données ONISEP : licence ODbL 1.0 (attribution « Source : Onisep » et partage à l'identique de la base dérivée).
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections import Counter, defaultdict
+
+from commun import AUJOURDHUI, domaine_du_site, propre, telecharger_json
+
+LICENCE_ODBL = "ODbL 1.0 (Onisep)"
+JEUX_ONISEP = {
+    "domaines": "5fa58d750a60c",       # nomenclature domaines / sous-domaines
+    "actions-sup": "605344579a7d7",    # actions de formation, univers enseignement supérieur
+    "structures-sup": "5fa586da5c4b6", # structures d'enseignement supérieur
+}
+
+# Types ONISEP hors périmètre : masters (Mon Master), formations après bac + 3 ou après concours.
+TYPES_EXCLUS = {
+    "master", "Master of Science", "mastère spécialisé", "préparation à l'agrégation", "magistère",
+    "formation de fonctionnaires (après concours)", "diplôme d'ingénieur spécialisé",
+}
+NIVEAU_MAX = 5  # au-delà (bac + 6 et plus : médecine, mastères…), hors périmètre post-bac
+
+TYPES_DIPLOME_ONISEP = {
+    "brevet de technicien supérieur": "bts", "brevet de technicien supérieur agricole": "bts",
+    "bachelor universitaire de technologie": "but",
+    "licence": "licence", "licence pro": "licence_pro",
+    "prépa scientifique et technologique": "cpge", "prépa littéraire et artistique": "cpge",
+    "prépa économique et commerciale": "cpge",
+    "diplôme d'ingénieur": "engineering_degree", "cycle préparatoire intégré": "engineering_degree",
+    "cycle préparatoire commun": "engineering_degree",
+    "diplôme national des métiers d'art et du design": "dn_made",
+    "diplôme d'études universitaires scientifiques et techniques": "deust",
+    "titre professionnel": "rncp_title",
+    "formation d'école spécialisée": "school_degree",
+    "diplôme d'école de commerce visé de niveau bac + 4 ou 5": "school_degree",
+    "diplôme d'école de commerce visé (bac + 3)": "school_degree",
+    "diplôme des écoles d'architecture": "school_degree", "diplôme national d'art": "school_degree",
+    "diplôme national supérieur d'expression plastique": "school_degree",
+    "diplôme d'État en art": "school_degree", "diplôme d'établissement en art": "school_degree",
+    "diplôme supérieur d'arts appliqués": "school_degree", "diplôme national supérieur professionnel": "school_degree",
+    "diplôme universitaire de musicien intervenant": "school_degree", "diplôme d'IEP": "school_degree",
+    "bachelor en sciences et ingénierie": "school_degree", "bachelor agro": "school_degree",
+}
+
+TYPES_ETABLISSEMENT_ONISEP = [  # (début du type ONISEP, kind C1)
+    ("lycée", "lycee"), ("unité de formation et de recherche", "ufr"),
+    ("institut universitaire de technologie", "iut"), ("université", "university"),
+    ("école d'ingénieurs", "engineering_school"), ("école d'art", "art_school"),
+    ("école de gestion et de commerce", "business_school"),
+]
+
+# Hébergeurs et domaines partagés : jamais utilisés comme domaine e-mail d'un établissement.
+DOMAINES_PARTAGES = re.compile(
+    r"(^|\.)(ac-[a-z-]+\.fr|education\.gouv\.fr|gouv\.fr|wixsite\.com|wix\.com|google\.com|free\.fr"
+    r"|wanadoo\.fr|orange\.fr|sfr\.fr|facebook\.com|jimdo\.com|wordpress\.com|e-lyco\.fr|monbureaunumerique\.fr"
+    r"|index-education\.net|toutatice\.fr|ent[a-z0-9-]*\.fr)$")
+
+
+# --- Outils -------------------------------------------------------------------------------
+
+def sans_accents(texte: str) -> str:
+    return unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode()
+
+
+def slug(texte: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", sans_accents(texte).lower()).strip("-")
+
+
+MOTS_VIDES = set("""
+de des du la le les et en a au aux l d un une pour par sur avec ou dans option options parcours mention
+specialite specialites formation formations diplome bac bts but brevet technicien superieur bachelor
+universitaire technologie licence pro professionnelle prepa classe preparatoire cycle annee ecole
+mention double portail
+""".split())
+
+
+def mots(libelle: str | None) -> set[str]:
+    return {m for m in re.findall(r"[a-z0-9]+", sans_accents(libelle or "").lower())
+            if m not in MOTS_VIDES and len(m) > 1}
+
+
+def niveau_onisep(texte: str | None) -> int | None:
+    m = re.search(r"bac \+ (\d)", texte or "")
+    return min(int(m.group(1)), 8) if m else None
+
+
+def duree_onisep(texte: str | None) -> int | None:
+    m = re.match(r"(\d+) ans?", texte or "")
+    return int(m.group(1)) if m else None
+
+
+def sous_domaines(indexation: str | None) -> list[tuple[str, str]]:
+    """« informatique, Internet/bases de données| sciences/mathématiques » → [(domaine, sous-domaine)…]."""
+    resultat = []
+    for morceau in (indexation or "").split("|"):
+        if "/" in morceau:
+            d, s = morceau.split("/", 1)
+            resultat.append((d.strip(), s.strip()))
+    return resultat
+
+
+def uai_rattachement(texte: str | None) -> str | None:
+    m = re.search(r"\((\d{7}[A-Z])\)", texte or "")
+    return m.group(1) if m else None
+
+
+def charger_onisep(nom: str) -> list[dict]:
+    i = JEUX_ONISEP[nom]
+    return telecharger_json(f"https://data.onisep.fr/api/v1/downloads/{i}/{i}.json", f"onisep/{nom}")
+
+
+# --- Enrichissement -----------------------------------------------------------------------
+
+def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    """Complète les tables C1/C2/C4 et ajoute tags_brouillon, program_tags_brouillon, couverture_domaines."""
+    institutions = {i["id"]: i for i in tables["institutions"]}
+    programmes = {p["id"]: p for p in tables["programs"]}
+    identifiants = {(r["scheme"], r["value"]): r["institution_id"] for r in tables["institution_identifiers"]}
+    structures = {s["code_uai"].upper(): s for s in charger_onisep("structures-sup") if s.get("code_uai")}
+
+    # UAI → id C1 : en général « uai-<uai> », mais une UAI déjà rattachée à un établissement (ENSAI et ENSAE,
+    # connues d'abord par ROR) garde l'id publié.
+    canon = {v: i for (sch, v), i in identifiants.items() if sch == "uai"}
+
+    def iid_de(uai: str) -> str:
+        return canon.get(uai.upper(), f"uai-{uai.lower()}")
+
+    actions = [a for a in charger_onisep("actions-sup")
+               if a.get("ens_code_uai") and a.get("for_type", "").strip() not in TYPES_EXCLUS
+               and (niveau_onisep(a.get("for_niveau_de_sortie")) or 0) <= NIVEAU_MAX]
+
+    # Familles d'établissements : une université, ses UFR et ses IUT. Parcoursup et l'ONISEP ne rangent
+    # pas toujours une même formation sous la même UAI (université d'un côté, UFR de l'autre).
+    racine = {iid_de(u): iid_de(uai_rattachement(s.get('universite_de_rattachement_libelle_et_uai')) or u)
+              for u, s in structures.items()}
+    famille: dict[str, set[str]] = defaultdict(set)
+    for iid, r in racine.items():
+        famille[r] |= {iid, r}
+
+    def proches(iid: str) -> set[str]:
+        return famille.get(racine.get(iid, iid), set()) | {iid}
+
+    # 1. Rapprochement Parcoursup ↔ ONISEP, dans la famille de l'établissement.
+    psup_par_uai: dict[str, list[dict]] = defaultdict(list)
+    for p in programmes.values():
+        if p["id"].startswith("psup-"):
+            psup_par_uai[p["institution_id"]].append(p)
+    actions_par_uai: dict[str, list[dict]] = defaultdict(list)
+    for a in actions:
+        actions_par_uai[iid_de(a['ens_code_uai'])].append(a)
+
+    def type_action(a: dict) -> str:
+        return TYPES_DIPLOME_ONISEP.get(a["for_type"].strip(), "other")
+
+    def compatibles(p: dict, a: dict) -> bool:
+        tp, ta = p["degree_type"], type_action(a)
+        return tp == ta or "other" in (tp, ta) or "school_degree" in (tp, ta)
+
+    lien_action: dict[str, list[dict]] = defaultdict(list)  # program_id → actions ONISEP
+    actions_reliees: set[str] = set()
+    for iid, siens in psup_par_uai.items():
+        meme_lieu = actions_par_uai.get(iid, [])
+        voisines = [a for j in proches(iid) - {iid} for a in actions_par_uai.get(j, [])]
+        for p in siens:
+            mp = mots(p["name"])
+            notes = []
+            for a, bonus in [(a, 0.05) for a in meme_lieu] + [(a, 0.0) for a in voisines]:
+                if not compatibles(p, a):
+                    continue
+                ma = mots(a["formation_for_libelle"])
+                score = (len(mp & ma) / len(mp | ma) if mp | ma else 0) + bonus
+                notes.append((score, a))
+            if not notes:
+                continue
+            notes.sort(key=lambda x: -x[0])
+            meilleur, a = notes[0]
+            seul_du_type = sum(type_action(x) == p["degree_type"] for _, x in notes) == 1
+            if meilleur >= 0.3 or (seul_du_type and type_action(a) == p["degree_type"] and meilleur >= 0.1):
+                lien_action[p["id"]].append(a)
+                actions_reliees.add(a["action_de_formation_af_identifiant_onisep"])
+
+    # 2. Formations ONISEP absentes de Parcoursup.
+    types_psup_par_uai = {iid: {p["degree_type"] for p in siens} for iid, siens in psup_par_uai.items()}
+    nouvelles: list[dict] = []
+    for a in actions:
+        af = a["action_de_formation_af_identifiant_onisep"]
+        iid = iid_de(a['ens_code_uai'])
+        diplome = type_action(a)
+        if af in actions_reliees:
+            continue
+        # Même famille d'établissements et même type qu'une formation Parcoursup non reliée :
+        # probable doublon, on s'abstient.
+        types_famille = set().union(*(types_psup_par_uai.get(j, set()) for j in proches(iid)))
+        if diplome in types_famille and diplome not in ("other", "school_degree"):
+            continue
+        nouvelles.append(a)
+
+    for a in nouvelles:
+        uai = a["ens_code_uai"].upper()
+        iid = iid_de(uai)
+        if iid not in institutions:
+            s = structures.get(uai, {})
+            lat, lon = s.get("latitude_y") or a.get("ens_latitude"), s.get("longitude_x") or a.get("ens_longitude")
+            institutions[iid] = {
+                "id": iid,
+                "name": propre(s.get("nom") or a["lieu_denseignement_ens_libelle"]),
+                "short_name": s.get("sigle") or None,
+                "country_code": "FR",
+                "city": propre(s.get("commune") or a.get("ens_commune")),
+                "region": s.get("region") or a.get("ens_region"),
+                "latitude": float(lat) if lat not in (None, "") else None,
+                "longitude": float(lon) if lon not in (None, "") else None,
+                "kind": "other",
+                "sector": "public" if (s.get("statut") or a.get("ens_statut") or "").startswith("public") else
+                          "private" if (s.get("statut") or a.get("ens_statut") or "").startswith("priv") else None,
+                "website": None,
+                "parent_id": None,
+                "source": "onisep",
+                "license": LICENCE_ODBL,
+                "imported_at": AUJOURDHUI,
+                "is_demo": False,
+            }
+            identifiants.setdefault(("uai", uai), iid)
+        af = a["action_de_formation_af_identifiant_onisep"]
+        pid = "onisep-" + re.sub(r"[^a-z0-9]", "", af.lower())
+        modalites = (a.get("af_modalites_scolarite") or "").lower()
+        programmes[pid] = {
+            "id": pid,
+            "institution_id": iid,
+            "name": propre(a["formation_for_libelle"]),
+            "degree_type": type_action(a),
+            "level_after_bac": niveau_onisep(a.get("for_niveau_de_sortie")),
+            "duration_years": duree_onisep(a.get("af_duree_cycle_standard")),
+            "admission_platform": "direct",
+            "is_selective": None,
+            "capacity": None,
+            "applicants": None,
+            "access_rate": None,
+            "apprenticeship": True if ("alternance" in modalites or "apprentissage" in modalites) else None,
+            "url": a.get("af_page_web") or a.get("for_url_et_id_onisep"),
+            "description": None,
+            "source": "onisep",
+            "license": LICENCE_ODBL,
+            "imported_at": AUJOURDHUI,
+            "is_demo": False,
+        }
+        lien_action[pid].append(a)
+
+    # 3. Établissements : type, université de rattachement, identifiant et site web ONISEP.
+    sites: dict[str, str] = {}
+    for a in actions:
+        if a.get("ens_site_web"):
+            sites.setdefault(iid_de(a['ens_code_uai']), a["ens_site_web"])
+    for uai, s in structures.items():
+        iid = iid_de(uai)
+        inst = institutions.get(iid)
+        if not inst:
+            continue
+        kind = next((k for debut, k in TYPES_ETABLISSEMENT_ONISEP if (s.get("type_detablissement") or "").startswith(debut)), None)
+        if kind:
+            inst["kind"] = kind
+        parent = uai_rattachement(s.get("universite_de_rattachement_libelle_et_uai"))
+        if parent and iid_de(parent) in institutions and iid_de(parent) != iid:
+            inst["parent_id"] = iid_de(parent)
+        ens = re.search(r"(ENS\.\d+)", s.get("url_et_id_onisep") or "")
+        if ens:
+            identifiants.setdefault(("onisep", ens.group(1)), iid)
+        if not inst["website"] and sites.get(iid):
+            inst["website"] = sites[iid]
+
+    # Domaines e-mail : sites web propres à un seul établissement d'enseignement supérieur identifié
+    # (université, UFR, IUT, école). Pas les lycées, ni les IFSI, MFR, CFA ou associations dont le site est
+    # souvent celui d'un hôpital, d'une fédération ou d'un réseau : un faux « étudiant vérifié » coûterait
+    # plus cher qu'un domaine manquant (repli : vérification manuelle de social).
+    hote = {iid: domaine_du_site(i["website"]) for iid, i in institutions.items()}
+    nb = Counter(h for h in hote.values() if h)
+    domaines = {d["domain"]: d for d in tables["institution_email_domains"]}
+    sup = {"university", "ufr", "iut", "engineering_school", "business_school", "art_school"}
+    for iid, h in sorted(hote.items()):
+        if (h and nb[h] == 1 and h not in domaines and not DOMAINES_PARTAGES.search(h)
+                and institutions[iid]["kind"] in sup):
+            domaines[h] = {"domain": h, "institution_id": iid, "includes_subdomains": True,
+                           "audience": "all", "source": "site-web-onisep"}
+
+    # 4. Taxonomie C3 (brouillon pour reco) et liens formation → sous-domaine.
+    nomenclature = [(r["domaine_onisep"].strip(), r["sous-domaine_onisep"].strip()) for r in charger_onisep("domaines")]
+    vus_dans_actions = {ds for a in actions for ds in sous_domaines(a.get("for_indexation_domaine_web_onisep"))}
+    couples = sorted(set(nomenclature) | vus_dans_actions)
+    tags: dict[str, dict] = {}
+    id_sous_domaine: dict[tuple[str, str], str] = {}
+    for d, _ in couples:
+        tid = f"dom.{slug(d)}"
+        tags.setdefault(tid, {"id": tid, "level": "domain", "label": d[:1].upper() + d[1:], "parent_id": "",
+                              "onisep_code": d, "source": "onisep"})
+    compte_slug = Counter(slug(s) for _, s in couples)
+    for d, s in couples:
+        base = slug(s) if compte_slug[slug(s)] == 1 else f"{slug(s)}-{slug(d)}"
+        tid = f"mat.{base}"
+        id_sous_domaine[(d, s)] = tid
+        tags.setdefault(tid, {"id": tid, "level": "subject", "label": s[:1].upper() + s[1:],
+                              "parent_id": f"dom.{slug(d)}", "onisep_code": f"{d}/{s}", "source": "onisep"})
+
+    liens: dict[tuple[str, str], dict] = {}
+    for pid, siennes in lien_action.items():
+        etiquettes = {ds for a in siennes for ds in sous_domaines(a.get("for_indexation_domaine_web_onisep"))}
+        for d, s in etiquettes:
+            for tid in (id_sous_domaine[(d, s)], f"dom.{slug(d)}"):
+                liens[(pid, tid)] = {"program_id": pid, "tag_id": tid, "weight": 1.0, "source": "onisep"}
+        p = programmes[pid]
+        if p["level_after_bac"] is None:
+            p["level_after_bac"] = niveau_onisep(siennes[0].get("for_niveau_de_sortie"))
+        textes = sorted({s for _, s in etiquettes})
+        if textes:
+            p["description"] = " · ".join(x for x in [p["description"], "Domaines ONISEP : " + ", ".join(textes)] if x)
+
+    # 5. Couverture par domaine : formations ONISEP du périmètre, couvertes par Parcoursup seul puis par nous.
+    couverture = []
+    par_domaine: dict[str, list[dict]] = defaultdict(list)
+    for a in actions:
+        for d in {d for d, _ in sous_domaines(a.get("for_indexation_domaine_web_onisep"))}:
+            par_domaine[d].append(a)
+    nouvelles_ids = {a["action_de_formation_af_identifiant_onisep"] for a in nouvelles}
+    for d, siennes in sorted(par_domaine.items()):
+        ids = {a["action_de_formation_af_identifiant_onisep"] for a in siennes}
+        psup, nous = len(ids & actions_reliees), len(ids & (actions_reliees | nouvelles_ids))
+        couverture.append({"domain": d, "onisep_programs": len(ids),
+                           "parcoursup_share": round(100 * psup / len(ids)), "our_share": round(100 * nous / len(ids))})
+
+    return {
+        "institutions": list(institutions.values()),
+        "institution_identifiers": [{"institution_id": i, "scheme": s, "value": v}
+                                    for (s, v), i in sorted(identifiants.items(), key=lambda x: (x[1], x[0]))],
+        "programs": list(programmes.values()),
+        "institution_email_domains": sorted(domaines.values(), key=lambda d: d["domain"]),
+        "tags_brouillon": sorted(tags.values(), key=lambda t: t["id"]),
+        "program_tags_brouillon": sorted(liens.values(), key=lambda l: (l["program_id"], l["tag_id"])),
+        "couverture_domaines": couverture,
+        "_stats": [{"psup_relies": sum(1 for pid in lien_action if pid.startswith("psup-")),
+                    "psup_total": sum(1 for pid in programmes if pid.startswith("psup-")),
+                    "onisep_ajoutees": len(nouvelles), "actions_perimetre": len(actions)}],
+    }
