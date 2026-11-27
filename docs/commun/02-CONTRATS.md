@@ -20,7 +20,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | à définir | 0 |
 | C7 | Composants et canaux exposés par social | social | front | à définir | 0 |
 | C8 | Avis agrégés par établissement (facultatif) | social | reco, front | à définir | 0 |
-| C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | validé | 1 |
+| C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | implémenté | 2 |
 
 C1 à C7 se fixent pendant la réunion contrats du point 0 (voir [03-PLANNING.md](03-PLANNING.md)). Le fournisseur arrive avec une proposition, la réunion la valide ou la corrige.
 
@@ -190,7 +190,7 @@ public.institution_for_email(email text) returns text   -- id C1
 - À décider si le temps le permet, après le jalon J2.
 
 ### C9 · Pages, URL et paramètres
-- Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : validé (relu par social) · Version : 1
+- Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : implémenté · Version : 2 (non cassante)
 - **Pourquoi** : les liens entre les pages des 4 rôles ont changé trois fois (Q-FRT-03, Q-FRT-04, Q-REC-06, Q-FRT-06). Une URL ou un paramètre qui change sans prévenir casse silencieusement le parcours de démo.
 - **Définition** :
 
@@ -198,7 +198,7 @@ public.institution_for_email(email text) returns text   -- id C1
 |---|---|---|---|
 | `/` | front | `niveau` = `lycee` \| `prepa` \| `licence` \| `master` (défaut `lycee`) | public |
 | `/recherche` | front | `q` (texte, 200 car. max) · `type` = `formation` \| `ecole` \| `ville` · `domaine` = id de domaine (provisoire, puis C3) · `niveau` | public |
-| `/etablissements/[id]` | front | `id` = C1 `institutions.id` · `onglet` = `formations` (absent = École) | public |
+| `/etablissements/[id]` | front | `id` = C1 `institutions.id` ; un ancien id fusionné (alias C1) redirige (308) vers l'id actuel · `onglet` = `formations` (absent = École) | public |
 | `/orientation` | reco | `niveau` (`lycee`, `prepa`, `licence` → parcours post-bac ; `master` → parcours master) · `projet` (texte, accepté) | public |
 | `/resultats` | reco | `profil` = profil encodé par reco (`resultsHref` dans `web/src/features/reco/profile-url.ts` ; à exporter par `@/features/reco` si un autre rôle en a besoin) | **compte requis** (D-EQ-05) |
 | `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) | public |
@@ -221,8 +221,10 @@ routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2
 - **Garanties** :
   - une URL ou un paramètre de ce tableau ne change pas sans nouvelle version de C9 et sans prévenir les consommateurs ;
   - toute page **ignore** un paramètre inconnu ou invalide (pas d'erreur, valeur par défaut) ;
-  - les identifiants dans les URL sont ceux de C1 et C2, encodés avec `encodeURIComponent`.
+  - les identifiants dans les URL sont ceux de C1 et C2, encodés avec `encodeURIComponent` ;
+  - un id d'établissement fusionné reste un lien valide (redirection, garantie d'alias de C1) ; un id de formation retiré (C2) dans `formation` est ignoré comme tout paramètre inconnu : chaque page qui lit `formation` doit le traiter ainsi.
 - **Règle d'évolution** : le propriétaire d'une page ajoute ou modifie sa ligne dans une PR qui touche ce tableau et `routes.ts`, relue par front.
 - **Historique** :
   - v1 · 27/11 17h · Milyan (front) · première version : URL réellement en place sur `main` et URL annoncées par social (C7) et reco.
   - v1 · 27/11 17h45 · relue par social (Nassim) : paramètres `suivant` et `erreur` de `/connexion`, `/profil?suivant=`, route `/auth/confirm`, `routes.connexionPuis()`. Statut : validé.
+  - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1).

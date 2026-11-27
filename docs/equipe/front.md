@@ -24,7 +24,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 | Place de la reco dans le parcours de démo | reco | point 0 | proposé (idem) |
 | Système de design, emplacement du canal | social | J0 | proposé (idem) |
 | Pages qui accueillent les composants des autres | reco, social | J1 | fait : accueil, recherche, fiche (slots prêts pour les composants de social) |
-| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | validé (relu par social), implémenté |
+| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | implémenté, v2 |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
@@ -105,6 +105,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - 27/11 19h15 · Fiche établissement refaite d'après `docs/equipe/front/schemas/schema-hackathon.pdf` : en-tête commun (monogramme), onglet École (Spécificités, chiffres en cartes, composantes, avis), onglet Formations trié par niveau de sortie puis par diplôme, filtres `?bac=`, formation cliquée mise en évidence (`?formation=` + ancre). `FicheEnteteParId` exporté pour la page Social.
 - 27/11 18h55 · Polices passées en `next/font/local` (fichiers woff2 et licences OFL dans `web/src/app/fonts`) : plus d'accès à Google Fonts, qui bloquait `npm run dev` (Turbopack) chez social.
 - 27/11 18h30 · `<LoginButton />` dans l'en-tête et `<SocialLink>` sur la fiche (C7), après la fusion des PR #20 et #27 de social ; tables de social présentes sur dev.
+- 27/11 18h15 · C9 v2 (non cassante) : statut implémenté, alias C1 redirigés, id de formation retiré ignoré. PR #34 de data (C1, C2, C4 v1) relue : conforme à ce que lit front. PR #20 et #27 de social approuvées.
 - 27/11 18h · Attribution des sources sur la fiche et la recherche (« Source : Onisep (licence ODbL 1.0) », Parcoursup et ministère en Licence Ouverte, ROR en CC0), demandée par data. Les id fusionnés par data (alias C1, ex. ENSAI `uai-0352480f` → `ror-00k206f19`) redirigent vers la fiche actuelle. PR #20 et #27 de social relues (OK) ; branche `front/integration-social` prête (`<LoginButton />`, `<SocialLink>`).
 - 27/11 17h45 · Base réelle branchée (clés dans `.env.local`) : la recherche ne voyait que 1 000 lignes (limite de Supabase), corrigé par une lecture paginée en cache ; « ENSAI », « BTS audiovisuel », « Licence de psycho à Lyon » donnent des résultats justes. Pas de trace écrite de la réunion contrats (02-CONTRATS inchangé, T-SOC-02 et T-DAT-04 non cochés).
 - 27/11 17h10 · Pages d'erreur globales, README à jour, scénario de démo v1 (`docs/equipe/front/scenario-demo.md`).
