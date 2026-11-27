@@ -5,7 +5,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { MAX_SPECIALTIES, levelsFor, type OrientationAnswers, type StepId, type Track } from "../questionnaire";
 import { MAX_PROJECT_LENGTH } from "../request-validation";
-import { DRAFT_DOMAINS, DRAFT_JOBS, DRAFT_SPECIALTIES, DRAFT_SUBJECTS, type TagOption } from "../taxonomy-draft";
+import {
+  JOBS,
+  ONISEP_ATTRIBUTION,
+  ONISEP_DOMAINS,
+  SPECIALTIES,
+  keepSubjectsOf,
+  subjectsOfDomains,
+  type TagOption,
+} from "../taxonomy";
 import { recoTextes } from "../textes";
 import type { FormatPreferences } from "../types";
 import { ChoiceGroup, type ChoiceOption } from "./choice-group";
@@ -39,16 +47,32 @@ interface StepContentProps {
 
 type TagStep = "favoriteSubjects" | "interestDomains" | "disciplines" | "specialization" | "targetJobs";
 
-const TAG_STEPS: Record<TagStep, readonly TagOption[]> = {
-  favoriteSubjects: DRAFT_SUBJECTS,
-  interestDomains: DRAFT_DOMAINS,
-  disciplines: DRAFT_SUBJECTS,
-  specialization: DRAFT_SUBJECTS,
-  targetJobs: DRAFT_JOBS,
-};
+const TAG_STEPS: readonly TagStep[] = ["favoriteSubjects", "interestDomains", "disciplines", "specialization", "targetJobs"];
 
 function isTagStep(step: StepId): step is TagStep {
-  return step in TAG_STEPS;
+  return (TAG_STEPS as readonly string[]).includes(step);
+}
+
+/** Options d'un écran d'étiquettes : domaines ONISEP, sous-domaines des domaines choisis, ou métiers. */
+function tagStepOptions(step: TagStep, answers: OrientationAnswers): readonly TagOption[] {
+  switch (step) {
+    case "interestDomains":
+    case "disciplines":
+      return ONISEP_DOMAINS;
+    case "favoriteSubjects":
+      return subjectsOfDomains(answers.interestDomains);
+    case "specialization":
+      return subjectsOfDomains(answers.disciplines);
+    case "targetJobs":
+      return JOBS;
+  }
+}
+
+/** Changer de domaines retire les sous-domaines qui n'en font plus partie. */
+function tagStepPatch(step: TagStep, value: string[], answers: OrientationAnswers): Partial<OrientationAnswers> {
+  if (step === "interestDomains") return { interestDomains: value, favoriteSubjects: keepSubjectsOf(answers.favoriteSubjects, value) };
+  if (step === "disciplines") return { disciplines: value, specialization: keepSubjectsOf(answers.specialization, value) };
+  return { [step]: value };
 }
 
 /** Contenu d'un écran du questionnaire (le titre est affiché par l'assistant). */
@@ -60,11 +84,11 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
         <ChoiceGroup
           multiple
           labelledBy={headingId}
-          options={tagOptions(TAG_STEPS[step])}
+          options={tagOptions(tagStepOptions(step, answers))}
           value={answers[step]}
-          onChange={(value) => onChange({ [step]: value })}
+          onChange={(value) => onChange(tagStepPatch(step, value, answers))}
         />
-        <p className="mt-4 text-sm text-muted-foreground">{recoTextes.orientation.provisoire}</p>
+        {step !== "targetJobs" && <p className="mt-4 text-sm text-muted-foreground">{ONISEP_ATTRIBUTION}</p>}
       </>
     );
   }
@@ -95,7 +119,7 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
       return (
         <>
           <Hint>{recoTextes.orientation.jusquA(MAX_SPECIALTIES)}</Hint>
-          <ChoiceGroup multiple max={MAX_SPECIALTIES} labelledBy={headingId} options={tagOptions(DRAFT_SPECIALTIES)} value={answers.specialties} onChange={(specialties) => onChange({ specialties })} />
+          <ChoiceGroup multiple max={MAX_SPECIALTIES} labelledBy={headingId} options={tagOptions(SPECIALTIES)} value={answers.specialties} onChange={(specialties) => onChange({ specialties })} />
         </>
       );
     case "currentProgram":

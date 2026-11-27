@@ -13,6 +13,8 @@
 - L'étape 1 du parcours de démo (`00-VISION.md`) devient : « Un lycéen répond à quelques questions rapides et décrit son projet en une phrase ».
 
 ## C3 · Taxonomie (reco définit, data remplit)
+**v1 (27/11 19h30, en place)** : 20 domaines `dom.*` et 132 sous-domaines `mat.*` de l'ONISEP (liste de `data/sorties/tags.csv`, tables créées par la PR #40 de data, relue et approuvée par reco), plus 13 spécialités `spe.*` et 16 familles de métiers `met.*` ajoutées par reco (source `manual`, pas encore de liens vers les formations). Liens `program_tags` posés par data (environ 102 000, poids uniforme 1) ; **la pondération est faite par reco au calcul** (preuve croisée avec l'intitulé et dilution selon le nombre d'étiquettes, T-REC-19). La proposition ci-dessous reste la référence pour le format.
+
 **Source (révisé le 27/11 15h, réponse à Q-DAT-01)** : on part des **domaines, sous-domaines et métiers de l'ONISEP**, déjà reliés aux formations. On garde notre format d'identifiants stables et on conserve le code ONISEP à côté. Reco ajoute ce que l'ONISEP n'a pas (spécialités du bac `spe.*`). Le LLM ne fait que combler les formations restées sans étiquette. Correspondance prévue, à vérifier avec data sur le vrai jeu : domaine ONISEP → `dom.*`, sous-domaine → `mat.*`, métier → `met.*`.
 
 *Noms de tables et de colonnes en anglais, alignés sur la proposition de data (`programs`, `program_tags`).*

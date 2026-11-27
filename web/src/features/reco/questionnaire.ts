@@ -1,4 +1,5 @@
 import { MAX_PROJECT_LENGTH, parseRecoRequest } from "./request-validation";
+import { keepSubjectsOf } from "./taxonomy";
 import type { FormatPreferences, MasterProfile, PostBacProfile, RecoRequest } from "./types";
 
 /**
@@ -69,12 +70,13 @@ export interface OrientationAnswers {
 
 const MASTER_LEVELS: readonly Level[] = ["bac_plus_3", "bac_plus_4", "bac_plus_5"];
 
+/** Les domaines ONISEP d'abord, puis leurs sous-domaines (C3 v1). */
 const POST_BAC_STEPS: readonly StepId[] = [
   "level",
   "bacType",
   "specialties",
-  "favoriteSubjects",
   "interestDomains",
+  "favoriteSubjects",
   "format",
   "project",
 ];
@@ -119,13 +121,19 @@ export function levelsFor(track: Track | null): readonly Level[] {
   return LEVELS.filter((level) => trackOf(level) === track);
 }
 
-/** Écrans à parcourir. Les spécialités ne concernent que le bac général. */
+/**
+ * Écrans à parcourir. Les spécialités ne concernent que le bac général ; l'écran des
+ * sous-domaines n'apparaît que si au moins un domaine a été choisi.
+ */
 export function stepsFor(answers: OrientationAnswers): readonly StepId[] {
-  if (trackOf(answers.level) === "master") return MASTER_STEPS;
-  if (answers.bacType !== null && answers.bacType !== "general") {
-    return POST_BAC_STEPS.filter((step) => step !== "specialties");
+  if (trackOf(answers.level) === "master") {
+    return answers.disciplines.length > 0 ? MASTER_STEPS : MASTER_STEPS.filter((step) => step !== "specialization");
   }
-  return POST_BAC_STEPS;
+  return POST_BAC_STEPS.filter((step) => {
+    if (step === "specialties") return answers.bacType === null || answers.bacType === "general";
+    if (step === "favoriteSubjects") return answers.interestDomains.length > 0;
+    return true;
+  });
 }
 
 /** Les questions à choix multiples sont facultatives ; le niveau, le bac et la formation actuelle non. */
@@ -154,7 +162,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             currentLevel: answers.level,
             currentProgram: answers.currentProgram,
             disciplines: answers.disciplines,
-            specialization: answers.specialization,
+            specialization: keepSubjectsOf(answers.specialization, answers.disciplines),
             targetJobs: answers.targetJobs,
             orientation: answers.orientation,
             format: answers.format,
@@ -167,7 +175,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             currentLevel: answers.level,
             bacType: answers.bacType,
             specialties: answers.bacType === "general" ? answers.specialties : [],
-            favoriteSubjects: answers.favoriteSubjects,
+            favoriteSubjects: keepSubjectsOf(answers.favoriteSubjects, answers.interestDomains),
             interestDomains: answers.interestDomains,
             format: answers.format,
           },
