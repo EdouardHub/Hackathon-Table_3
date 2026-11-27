@@ -2,6 +2,7 @@
  * Textes de l'interface de reco, en français. Ils restent dans le dossier de reco
  * pour ne pas modifier `src/lib/textes/fr.ts` (fichier de front) ; à fusionner
  * avec les textes de front au moment de la traduction (T-FRT-07).
+ * Ponctuation de DESIGN.md : espace insécable ( ) avant ? ! : % et dans « ».
  */
 export const recoTextes = {
   orientation: {
@@ -14,25 +15,25 @@ export const recoTextes = {
     voirResultats: "Voir mes formations",
     plusieursChoix: "Plusieurs choix possibles.",
     jusquA: (max: number) => `Jusqu'à ${max} choix.`,
-    provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
+    provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
   },
   questions: {
     level: {
-      titre: "Où en es-tu ?",
+      titre: "Où en es-tu ?",
       aide: "On adapte les questions à ton niveau.",
       autreSituation: "Je suis dans une autre situation",
     },
-    bacType: { titre: "Quel bac prépares-tu, ou as-tu obtenu ?" },
-    specialties: { titre: "Quelles sont tes spécialités ?" },
-    favoriteSubjects: { titre: "Quelles matières aimes-tu ?" },
-    interestDomains: { titre: "Quels domaines t'attirent ?" },
+    bacType: { titre: "Quel bac prépares-tu, ou as-tu obtenu ?" },
+    specialties: { titre: "Quelles sont tes spécialités ?" },
+    favoriteSubjects: { titre: "Quelles matières aimes-tu ?" },
+    interestDomains: { titre: "Quels domaines t'attirent ?" },
     currentProgram: {
-      titre: "Quelle formation suis-tu en ce moment ?",
-      exemple: "Ex. : licence de mathématiques, 3e année",
+      titre: "Quelle formation suis-tu en ce moment ?",
+      exemple: "Ex. : licence de mathématiques, 3e année",
     },
-    disciplines: { titre: "Quelles sont tes matières fortes ?" },
-    specialization: { titre: "Que veux-tu approfondir ?" },
-    targetJobs: { titre: "Quels métiers t'intéressent ?" },
+    disciplines: { titre: "Quelles sont tes matières fortes ?" },
+    specialization: { titre: "Que veux-tu approfondir ?" },
+    targetJobs: { titre: "Quels métiers t'intéressent ?" },
     orientation: { titre: "Après tes études, tu vises plutôt…" },
     format: {
       titre: "Tes préférences pour la formation",
@@ -43,7 +44,7 @@ export const recoTextes = {
     project: {
       titre: "Ton projet en une ou deux phrases",
       aide: "Facultatif, mais ça aide à mieux cibler.",
-      exemple: "Ex. : je voudrais travailler dans la data, idéalement dans le sport.",
+      exemple: "Ex. : je voudrais travailler dans la data, idéalement dans le sport.",
     },
   },
   options: {
@@ -71,12 +72,12 @@ export const recoTextes = {
     metaTitre: "Tes formations",
     titre: "Des formations pour toi",
     intro: "Classées selon ton projet et tes préférences. Chaque chiffre affiché vient d'une source citée.",
-    maquette: "Données fictives de maquette : les vraies formations arrivent avec la base de données.",
-    elargi: "Pour te proposer assez de formations, on a élargi :",
-    score: (pourcentage: number) => `${pourcentage} % de correspondance`,
-    annees: (nombre: number) => (nombre > 1 ? `${nombre} ans` : `${nombre} an`),
-    rang: (numero: number) => `n° ${numero}`,
-    nonRenseigne: "Non renseigné :",
+    maquette: "Formations et chiffres fictifs, en attendant les vraies données.",
+    elargi: "Pour te proposer assez de formations, on a élargi :",
+    score: (pourcentage: number) => `${pourcentage} % de correspondance`,
+    annees: (nombre: number) => (nombre > 1 ? `${nombre} ans` : `${nombre} an`),
+    rang: (numero: number) => `n° ${numero}`,
+    nonRenseigne: "Non renseigné :",
     voirEtablissement: "Voir l'établissement",
     modifier: "Modifier mes réponses",
     profilInvalideTitre: "On n'a pas retrouvé tes réponses",
