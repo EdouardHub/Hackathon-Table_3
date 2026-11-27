@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 19h15 (migrations social appliquées sur dev, démo master choisie)
+- **Dernière mise à jour** : 27/11 19h45 (test du parcours réel en cours)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -96,9 +96,11 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 - [ ] Q-SOC-03 → tous · 27/11 16h · Accès sans connexion : présentation de l'école, formations, avis (synthèse) et quelques Q&R lisibles ; il faut un compte pour lire la suite, pour le Canal, poser une question, voter, donner un avis. Ça vous va (notamment pour la page `/resultats` de reco, qui reste publique) ? · Besoin pour : point 0
 - [ ] Q-SOC-04 → front · 27/11 17h30 · `<LoginButton />` est prêt dans `@/features/social` (composant serveur) : peux-tu l'utiliser dans `SiteHeader` à la place du lien « Se connecter », et faire pointer la modale « J'ai déjà un compte » vers `/connexion?suivant=<page actuelle>` ? · Besoin pour : J1
 - [x] Q-SOC-05 → data · 27/11 18h30 · Les composantes (IUT, UFR…) n'ont pas de `parent_id` : un étudiant vérifié par l'adresse de son université ne sera donc pas « vérifié » dans l'espace de sa composante. La démo portant sur un master, l'important est que l'établissement du master de la démo soit celui du domaine e-mail (ou relié par `parent_id`). Peux-tu le vérifier pour cet établissement, et renseigner `parent_id` des composantes si tu as le temps ? · Besoin pour : J2 · Réponse : réglé, 190/197 IUT et 457/471 UFR rattachés à leur université (de data, 27/11 17h45)
+- [x] Q-SOC-06 → front · 27/11 19h45 · Turbopack n'arrivait pas à télécharger les polices Google (IPv6 défaillant : police de secours et compilations bloquées) · Réponse : déjà réglé par front, polices en `next/font/local` (PR #46)
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 19h45 · Test réel : le lien de connexion arrive bien par e-mail et ouvre la session. L'enregistrement du profil tournait en boucle à cause de Turbopack, qui n'arrive pas à télécharger les polices Google (IPv6 défaillant), et non du code social. Front l'avait déjà réglé en parallèle (polices en `next/font/local`, PR #46). Texte d'aide de la date de naissance clarifié.
 - 27/11 19h15 · PR #27 fusionnée après la correction demandée par data (`on delete set null`) ; migrations `affiliations` et `questions` appliquées sur dev. PR #34 (C1, C2, C4 v1) relue et approuvée. Démo : master `mm-1701347rrjgm` (Rennes), Hugo compte de démo. Appli lancée en local pour le test réel.
 - 27/11 18h40 · PR #24 (C9) relue et approuvée ; paramètre de `/connexion` donné à front : `suivant` (chemin interne). Démo : recherche d'un master (T-SOC-08 et Q-SOC-05 mis à jour). Adresses ENSAI `@eleve.ensai.fr` : déjà reconnues.
 - 27/11 18h30 · Code : affiliations et vérification automatique par domaine, badges contextuels, Q&R avec réponses en temps réel. Migrations essayées sur la base dev dans une transaction annulée (20/20). Connexion à la base vérifiée (`supabase/.env.local`), Redirect URLs Supabase vérifiées. Q-SOC-05 posée à data (`parent_id` des IUT).
