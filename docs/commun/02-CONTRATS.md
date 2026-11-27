@@ -12,7 +12,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 ## Carte des contrats
 | ID | Contrat | Fournisseur | Consommateurs | Statut | Version |
 |---|---|---|---|---|---|
-| C1 | Établissement | data | reco, social, front | implémenté | 1 |
+| C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
 | C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.1 proposée : `program_outcomes`) | 1.1 |
 | C3 | Taxonomie (domaines, matières, débouchés) | reco définit, data remplit | data, front | à définir | 0 |
 | C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
@@ -37,7 +37,7 @@ Pour chaque contrat, on remplit :
 ---
 
 ### C1 · Établissement
-- Fournisseur : data · Consommateurs : reco, social, front · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- Fournisseur : data · Consommateurs : reco, social, front · Statut : implémenté ; v1.1 (`institution_media`) proposée, relecture de front demandée · Version : 1.1
 - **Définition** (migration `supabase/migrations/20261127164000_data_referentiel.sql`) : un établissement est un **lieu de formation** (université, UFR, IUT, école, lycée qui porte des BTS ou des prépas), avec un lien facultatif vers sa maison mère.
 
 ```sql
@@ -69,6 +69,27 @@ create table public.institution_identifiers (
 ```
 - **Contenu** (27/11 18h, base dev) : 5 861 établissements, dont les 245 de la liste du ministère (100 %), 222 avec des formations ; environ 850 composantes rattachées à leur université par `parent_id`.
 - **Maquette** : `supabase/seed/institutions.csv` et `supabase/seed/institution_identifiers.csv` (73 vrais établissements du parcours de démo), chargés par `data/load.py`. Référentiel complet : `data/referentiel.py` puis `data/load.py data/cache/referentiel --sync`.
+- **Logo et photo (v1.1)** : table `institution_media`, migration `20261127202000_data_media.sql`. Fichiers de Wikimedia Commons trouvés par Wikidata (logo P154 ou P8972, photo P18), tous libres ou du domaine public. **Jamais un logo pris sur le site d'une école.**
+
+```sql
+create table public.institution_media (
+  institution_id       text not null references public.institutions (id),
+  kind                 text not null,     -- logo | photo (au plus un de chaque par établissement)
+  image_url            text not null,     -- vignette d'environ 400 px sur upload.wikimedia.org ou thumb.wikimedia.org
+  file_page            text not null,     -- page du fichier sur commons.wikimedia.org (licence complète) : lien du crédit
+  author               text,              -- texte simple ; non null quand attribution_required
+  license              text not null,     -- 'CC BY-SA 4.0', 'CC BY 4.0', 'CC0', 'Public domain'…
+  attribution_required boolean not null,  -- true : afficher « auteur · licence » avec un lien vers file_page
+  trademarked          boolean not null,  -- logo déposé comme marque : l'afficher pour identifier, sans le modifier
+  inherited_from       text,              -- id de la maison mère dont une composante (IUT, UFR) reprend le logo
+  source               text not null,     -- 'wikidata+commons'
+  primary key (institution_id, kind)
+);
+```
+  - Contenu (27/11 20h30, construit ; chargé sur dev après la fusion) : 185 établissements avec leur logo, plus 637 composantes qui reprennent celui de leur maison mère, et 535 photos. Exemples : Université de Rennes (`uai-0353074b`) → logo, domaine public, marque déposée, repris par ses 13 composantes ; ENSAE Paris → logo (CC BY-SA 4.0) et photo (CC BY 4.0) ; ENSAI → photo seulement.
+  - Usage pour front : afficher `image_url` ; pour Next.js `<Image>`, autoriser `upload.wikimedia.org` et `thumb.wikimedia.org` dans `images.remotePatterns`. Sous l'image, crédit « auteur · licence » lié à `file_page` quand `attribution_required`. Sans ligne, garder le monogramme.
+  - Garanties : seulement des fichiers sous licence libre ou du domaine public ; un fichier qui exige une attribution sans donner d'auteur est écarté ; une photo n'est jamais héritée (elle montrerait un autre bâtiment) ; lecture publique (RLS), écriture par data seulement.
+  - Maquette : `data/sorties/institution_media_exemple.csv` (extrait réel : Rennes, ENSAE, ENSAI, une composante de Rennes).
 - **Garanties** :
   - un `id` publié **n'est jamais modifié, réutilisé ni supprimé**. Si deux fiches sont fusionnées, l'ancien id reste valide comme alias (`institution_identifiers`, `scheme = 'alias'`) ; front le redirige déjà (`web/src/lib/data/etablissements.ts`). Les tables qui pointent vers `institutions(id)` peuvent donc rester sans `on delete` ;
   - un établissement d'abord connu par ROR garde son id `ror-…` même quand son UAI est trouvée ensuite (ENSAI `ror-00k206f19`, ENSAE `ror-01fz7mn40`) : l'UAI est ajoutée comme identifiant ;
@@ -77,6 +98,7 @@ create table public.institution_identifiers (
   - lecture publique (RLS : `select` pour `anon` et `authenticated`) ; aucune écriture par l'API ; le schéma ne change que par une migration `*_data_*`.
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · reprend la proposition de `docs/equipe/data/contrats-proposition.md`, acceptée par front et social (Q-DAT-02), telle qu'implémentée par la migration du 27/11 16h40 et chargée sur dev.
+  - v1.1 · 27/11 20h30 · Edouard (data) · ajout de `institution_media` (logo et photo libres, Wikidata + Commons), demande d'Edouard pour la fiche ; aucune colonne existante ne change.
 
 ### C2 · Formation
 - Fournisseur : data · Consommateurs : reco, front, social · Statut : implémenté ; v1.1 (`program_outcomes`) proposée, relecture de reco demandée · Version : 1.1
