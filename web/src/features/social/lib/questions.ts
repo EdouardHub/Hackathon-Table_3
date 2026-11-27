@@ -8,6 +8,9 @@ import { lireProfilsPublics, type ProfilPublic } from "./avatars";
 export const QUESTIONS_SANS_COMPTE = 3;
 export const REPONSES_SANS_COMPTE = 1;
 
+/** Ordre de la liste des questions : les plus récentes (défaut) ou les plus aimées. */
+export type TriQuestions = "recentes" | "utiles";
+
 export type EspaceEtablissement = {
   id: string;
   name: string;
@@ -27,6 +30,8 @@ export type Question = {
   authorAvatar: ChoixAvatar | null;
   body: string;
   answerCount: number;
+  /** Nombre de « j'aime » (questions.vote_count, tenu par la base). */
+  voteCount: number;
   isDemo: boolean;
   createdAt: string;
 };
@@ -37,6 +42,9 @@ export type Reponse = {
   authorPseudo: string;
   authorAvatar: ChoixAvatar | null;
   body: string;
+  likeCount: number;
+  /** Thème de FAQ si la réponse y est épinglée. */
+  faqTheme: string | null;
   isDemo: boolean;
   createdAt: string;
 };
@@ -74,6 +82,7 @@ type LigneQuestion = {
   program_id: string | null;
   author_id: string;
   body: string;
+  vote_count: number;
   is_demo: boolean;
   created_at: string;
   programs: { name: string } | null;
@@ -81,7 +90,7 @@ type LigneQuestion = {
 };
 
 const COLONNES_QUESTION =
-  "id, institution_id, program_id, author_id, body, is_demo, created_at, programs(name), answers(count)";
+  "id, institution_id, program_id, author_id, body, vote_count, is_demo, created_at, programs(name), answers(count)";
 
 /** Pseudos et avatars publics des auteurs (vue public_profiles, jamais la date de naissance). */
 async function lireAuteurs(ids: string[]): Promise<Map<string, ProfilPublic>> {
@@ -99,23 +108,25 @@ function versQuestion(ligne: LigneQuestion, auteurs: Map<string, ProfilPublic>):
     authorAvatar: auteurs.get(ligne.author_id)?.avatar ?? null,
     body: ligne.body,
     answerCount: ligne.answers?.[0]?.count ?? 0,
+    voteCount: ligne.vote_count ?? 0,
     isDemo: ligne.is_demo,
     createdAt: ligne.created_at,
   };
 }
 
-/** Questions d'un établissement, les plus récentes d'abord, avec le nombre total. */
+/** Questions d'un établissement, les plus récentes (ou les plus aimées) d'abord, avec le nombre total. */
 export async function listQuestions(
   institutionId: string,
-  options: { programId?: string; limit?: number } = {},
+  options: { programId?: string; limit?: number; tri?: TriQuestions } = {},
 ): Promise<{ questions: Question[]; total: number }> {
   if (!isSupabaseConfigured) return { questions: [], total: 0 };
   const supabase = await createClient();
   let requete = supabase
     .from("questions")
     .select(COLONNES_QUESTION, { count: "exact" })
-    .eq("institution_id", institutionId)
-    .order("created_at", { ascending: false });
+    .eq("institution_id", institutionId);
+  if (options.tri === "utiles") requete = requete.order("vote_count", { ascending: false });
+  requete = requete.order("created_at", { ascending: false });
   if (options.programId) requete = requete.eq("program_id", options.programId);
   if (options.limit) requete = requete.limit(options.limit);
 
@@ -144,7 +155,7 @@ export async function getQuestion(questionId: string): Promise<{ question: Quest
     supabase.from("questions").select(COLONNES_QUESTION).eq("id", questionId).maybeSingle(),
     supabase
       .from("answers")
-      .select("id, author_id, body, is_demo, created_at")
+      .select("id, author_id, body, like_count, faq_theme, is_demo, created_at")
       .eq("question_id", questionId)
       .order("created_at", { ascending: true }),
   ]);
@@ -152,7 +163,8 @@ export async function getQuestion(questionId: string): Promise<{ question: Quest
 
   const question = ligne as unknown as LigneQuestion;
   const reponsesBrutes = (lignesReponses ?? []) as {
-    id: string; author_id: string; body: string; is_demo: boolean; created_at: string;
+    id: string; author_id: string; body: string; like_count: number; faq_theme: string | null; is_demo: boolean;
+    created_at: string;
   }[];
   const auteurs = await lireAuteurs([question.author_id, ...reponsesBrutes.map((r) => r.author_id)]);
 
@@ -164,6 +176,8 @@ export async function getQuestion(questionId: string): Promise<{ question: Quest
       authorPseudo: auteurs.get(r.author_id)?.pseudo ?? "?",
       authorAvatar: auteurs.get(r.author_id)?.avatar ?? null,
       body: r.body,
+      likeCount: r.like_count ?? 0,
+      faqTheme: r.faq_theme,
       isDemo: r.is_demo,
       createdAt: r.created_at,
     })),

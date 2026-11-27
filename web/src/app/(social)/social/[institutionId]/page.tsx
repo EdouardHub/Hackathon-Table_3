@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FicheOnglets } from "@/components/etablissement/fiche-onglets";
+import { Pastilles } from "@/components/navigation/onglets";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
+import { OngletCanal } from "@/features/social/components/onglet-canal";
+import { OngletFaq } from "@/features/social/components/onglet-faq";
+import { basculerJAime } from "@/features/social/actions";
+import { LikeButton } from "@/features/social/components/like-button";
 import { QuestionCard } from "@/features/social/components/question-card";
 import { QuestionForm } from "@/features/social/components/question-form";
 import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
 import { SocialSubTabs, type SousOnglet } from "@/features/social/components/social-sub-tabs";
 import { getBadges, isVerifiedFor } from "@/features/social/lib/badges";
-import { QUESTIONS_SANS_COMPTE, getEspace, listQuestions } from "@/features/social/lib/questions";
+import { mesJAime } from "@/features/social/lib/likes";
+import { QUESTIONS_SANS_COMPTE, getEspace, listQuestions, type TriQuestions } from "@/features/social/lib/questions";
 import { textesSocial } from "@/features/social/textes";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +42,7 @@ export default async function SocialPage({ params, searchParams }: PageProps<"/s
   const onglet: SousOnglet = ongletDemande === "faq" || ongletDemande === "canal" ? ongletDemande : "questions";
   const formationDemandee = premier(recherche.formation);
   const formation = espace.formations.find((f) => f.id === formationDemandee);
+  const tri: TriQuestions = premier(recherche.tri) === "utiles" ? "utiles" : "recentes";
 
   const utilisateur = await getCurrentUser();
   const chemin = `/social/${encodeURIComponent(espace.id)}`;
@@ -60,16 +67,24 @@ export default async function SocialPage({ params, searchParams }: PageProps<"/s
 
         <SocialSubTabs institutionId={espace.id} actif={onglet} />
 
-        {onglet === "faq" && <p className="text-base text-muted-foreground">{textes.faqBientot}</p>}
-        {onglet === "canal" && <p className="text-base text-muted-foreground">{textes.canalBientot}</p>}
+        {onglet === "faq" && <OngletFaq institutionId={espace.id} chemin={chemin} />}
+        {onglet === "canal" && (
+          <OngletCanal
+            institutionId={espace.id}
+            chemin={chemin}
+            utilisateurId={utilisateur?.id ?? null}
+            profilComplet={Boolean(utilisateur?.profileComplete)}
+          />
+        )}
         {onglet === "questions" && (
           <OngletQuestions
             institutionId={espace.id}
             formations={espace.formations}
             formation={formation}
             chemin={chemin}
-            connecte={Boolean(utilisateur)}
+            utilisateurId={utilisateur?.id ?? null}
             profilComplet={Boolean(utilisateur?.profileComplete)}
+            tri={tri}
           />
         )}
       </div>
@@ -82,24 +97,42 @@ async function OngletQuestions({
   formations,
   formation,
   chemin,
-  connecte,
+  utilisateurId,
   profilComplet,
+  tri,
 }: {
   institutionId: string;
   formations: { id: string; name: string }[];
   formation?: { id: string; name: string };
   chemin: string;
-  connecte: boolean;
+  utilisateurId: string | null;
   profilComplet: boolean;
+  tri: TriQuestions;
 }) {
   const textesQuestion = textesSocial.question;
+  const textesJAime = textesSocial.jAime;
+  const connecte = Boolean(utilisateurId);
   // Sans compte, on montre quelques questions seulement (D-EQ-05).
   const { questions, total } = await listQuestions(institutionId, {
     programId: formation?.id,
     limit: connecte ? 100 : QUESTIONS_SANS_COMPTE,
+    tri,
   });
-  const badges = await getBadges(questions.map((q) => q.authorId), institutionId);
-  const retour = encodeURIComponent(formation ? `${chemin}?formation=${formation.id}` : chemin);
+  const [badges, votes] = await Promise.all([
+    getBadges(questions.map((q) => q.authorId), institutionId),
+    connecte ? mesJAime("question", questions.map((q) => q.id)) : Promise.resolve(new Set<string>()),
+  ]);
+  const parametres = new URLSearchParams();
+  if (formation) parametres.set("formation", formation.id);
+  if (tri === "utiles") parametres.set("tri", "utiles");
+  const page = parametres.size > 0 ? `${chemin}?${parametres}` : chemin;
+  const retour = encodeURIComponent(page);
+  const lienTri = (valeur: TriQuestions) => {
+    const p = new URLSearchParams(parametres);
+    if (valeur === "utiles") p.set("tri", "utiles");
+    else p.delete("tri");
+    return p.size > 0 ? `${chemin}?${p}` : chemin;
+  };
 
   return (
     <section className="flex flex-col gap-6">
@@ -123,6 +156,16 @@ async function OngletQuestions({
         </p>
       )}
 
+      {questions.length > 1 && (
+        <Pastilles
+          label={textesJAime.tri}
+          elements={[
+            { cle: "recentes", libelle: textesJAime.triRecentes, href: lienTri("recentes"), actif: tri === "recentes" },
+            { cle: "utiles", libelle: textesJAime.triUtiles, href: lienTri("utiles"), actif: tri === "utiles" },
+          ]}
+        />
+      )}
+
       {questions.length === 0 ? (
         <p className="text-base text-muted-foreground">{textes.aucuneQuestion}</p>
       ) : (
@@ -133,6 +176,18 @@ async function OngletQuestions({
               question={question}
               badge={badges.get(question.authorId) ?? { kind: "candidate", isDemo: false }}
               href={`${chemin}/questions/${question.id}`}
+              jAime={
+                <LikeButton
+                  nombre={question.voteCount}
+                  aime={votes.has(question.id)}
+                  objet={textesJAime.question}
+                  action={
+                    profilComplet && question.authorId !== utilisateurId
+                      ? basculerJAime.bind(null, "question", question.id, page)
+                      : undefined
+                  }
+                />
+              }
             />
           ))}
         </ul>

@@ -2,14 +2,14 @@
 
 - **Responsable** : Milyan (@Milyanvk) · **Préfixe** : FRT
 - **Dossiers possédés** : `web/` sauf les dossiers de reco et de social (voir CLAUDE.md), `.github/workflows/`, `README.md`
-- **Autre responsabilité** : garde `main` (intégration, gel du code, vidéo de démo)
+- **Autre responsabilité** : garde `main` (intégration, gel du code, vidéo du pitch)
 - **Renfort de** : social
-- **Dernière mise à jour** : 27/11 21h30 (fin de session 1 : tout est fusionné, voir « Pour reprendre »)
+- **Dernière mise à jour** : 28/11 1h (session 2 : produit d'abord D-FRT-07, avis réels, libellés C2 v1.2, profil en PR #110)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ front`.*
 
 ## Mission
-Faire l'application que voit le jury : le squelette, le design, les pages qui assemblent les briques des autres, le déploiement, et un parcours de démo qui fonctionne du premier au dernier clic. Garder `main` toujours déployable.
+Faire l'application : le squelette, le design, les pages qui assemblent les briques des autres, et un produit qui marche pour n'importe quel élève, établissement ou formation du catalogue (produit d'abord, D-FRT-07). La vidéo du pitch est tournée sur ce produit, sans code écrit pour elle. Garder `main` toujours déployable.
 
 ## Périmètre
 **Je fais** : squelette Next.js dans `web/`, clients Supabase, système de design, layout et navigation, pages communes (accueil, fiche établissement, puis recherche et comparateur après J2), CI (lint, typage, build), README, scénario et enregistrement de la vidéo de démo avec l'équipe, gel du code.
@@ -24,31 +24,36 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 | Place de la reco dans le parcours de démo | reco | point 0 | fait : accueil → `/orientation?niveau=` → `/resultats` → fiche (`?formation=`) |
 | Système de design, emplacement du canal | tous | J0 | fait : `web/DESIGN.md` (couleurs, polices, menus, logo), onglet Social de la fiche |
 | Pages qui accueillent les composants des autres | reco, social | J1 | fait : accueil, recherche, fiche (slots prêts pour les composants de social) |
-| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | v1 validée et fusionnée ; v2 (implémenté, `formation`, `bac`, `tri`, page des avis) en relecture : PR #39 |
+| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | v1 validée et fusionnée ; v2 (implémenté, `formation`, `bac`, `tri`, page des avis) en relecture : PR #39 (conflit réglé le 28/11 0h50, relecture de Nassim demandée) ; `/messages` et `/moderation` à ajouter après la #111 |
+| Libellés des types de diplôme (C2 v1.2, Q-DAT-06) | data | avant le chargement de la #94 | fait (#104) : 3 spécialisations, type inconnu → « Autre diplôme » |
 | Logo What'Sup (`components/marque/logo.tsx`, `public/marque/`) | tous | pitch | fait (D-FRT-06) |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
 |---|---|---|---|
-| data | C1, C2 (+ logos, photos, insertion) | J0 | reçu : C1 v1.1 et C2 v1.1 implémentés, France entière + ONISEP + Mon Master chargés. Manquent : ENS Paris, Paris-Saclay, Rennes ; `institution_media` à charger sur dev (PR #72) |
+| data | C1, C2 (+ logos, photos, insertion) | J0 | reçu : C1 v1.1, C2 v1.1 implémentés, France entière + ONISEP + Mon Master, `institution_media` chargée (1 209 logos et photos, vérifiés sur la fiche) ; C2 v1.2 (#93 approuvée, données #94 à charger) |
 | reco | C5, URL de la page résultats, vitrine `features/reco/index.ts` | J1 | reçu : `/orientation`, `/resultats` en place, liens vers la fiche avec `formation` (#55) |
-| social | C6, C7, C8 | J1 | C6/C7 reçus et branchés (`<LoginButton />`, `<SocialLink>`) ; C8 (`<ReviewsSummary>`, `<ReviewsList>`) dans la PR #64, pas encore fusionnée |
+| social | C6, C7, C8 | J1 | reçus et branchés : `<LoginButton />` (avatar, #91), `<SocialLink>`, `<ReviewsSummary>` + `<ReviewsList>` sur l'onglet École (#106) ; contrats écrits dans la #98 (approuvée par front) |
 
 ## État
 **Fait** :
 - squelette `web/` (Next 16, shadcn, Supabase), CI, `DESIGN.md`, polices locales, logo What'Sup (D-FRT-06), nom What'Sup (D-EQ-06) ;
 - accueil « recherche d'abord » (domaines réels C3 ; stories, questions et parcours encore fictifs, marqués « Exemple ») ;
-- `/recherche` sur la base réelle (pertinence pondérée D-FRT-05, tri, niveau actuel, intitulés harmonisés `lib/data/intitules.ts`) ;
-- fiche `/etablissements/[id]` d'après le schéma de Milyan : en-tête (logo ou monogramme), onglet École (spécificités, photo, chiffres en cartes, avis en maquette), onglet Formations (par niveau, `?bac=`, formation mise en évidence `?formation=`, insertion des masters), onglet Social (page de social) ;
-- règle commune des menus (`components/navigation/onglets.tsx`) et des titres ; page de connexion refaite (#81) ;
-- composants `Avatar` et `AvatarPicker` (Nassim fait la partie profil).
-**En cours** : rien d'entamé.
-**Bloqué** : rien. En attente : PR #64 de social (avis C8), chargement de `institution_media` par data (PR #72), relectures de #39 et #68 par Nassim.
+- `/recherche` sur la base réelle (pertinence pondérée D-FRT-05, tri, niveau actuel, intitulés harmonisés `lib/data/intitules.ts`) ; recherche en langage courant (« j'aime filmer » : mots d'intention ignorés, synonymes affichés, `lib/data/synonymes.ts`, #88) ;
+- fiche `/etablissements/[id]` : en-tête (logo ou monogramme), onglet École (spécificités, photo, chiffres, **vrais avis vérifiés** #106), onglet Formations (par niveau, `?bac=`, `?formation=`, insertion des masters, spécialisations après un bac + 5 #104), onglet Social ; images hors Commons sans optimisation au lieu de planter (#88) ;
+- bouton « Retour » sur toutes les pages sauf l'accueil (#89) ; règle commune des menus et des titres ; page de connexion refaite (#81) ;
+- sous-onglets FAQ / Questions / Canal de social en onglets soulignés (#68, fusionnée le 28/11 0h50) ;
+- produit d'abord (D-FRT-07) : `00-VISION.md` et le scénario de la vidéo (annexe) mis à jour.
+**En cours** :
+- PR #110 · profil en tableau de bord (carte + onglets) et 4 infos facultatives (C6 v3), codée en renfort de social : relecture, fusion et migration par Nassim ;
+- propositions en PNG pour la forme du bouton « Chercher une formation » (T-FRT-20).
+**Bloqué** : rien. En attente : #110 et #39 (relecture de Nassim), #111 de social (messages privés), #94 de data (spécialisations).
 **Pour reprendre** :
-1. Quand #64 est fusionnée : remplacer `AvisMaquette` par `<ReviewsSummary institutionId />` + `<ReviewsList institutionId />` dans `web/src/components/etablissement/onglet-ecole.tsx`, puis supprimer `components/etablissement/avis-maquette.tsx` et `lib/mock/avis.ts` (T-FRT-13).
-2. Quand data a chargé `institution_media` : vérifier logo et photo sur `/etablissements/uai-0353074b` (Rennes) et `ror-00k206f19` (ENSAI).
-3. Jouer tout le parcours de démo (scénario `docs/equipe/front/scenario-demo.md`) et corriger ce qui casse (T-FRT-15), puis mettre le scénario à jour (établissement de démo proposé par data : master `mm-1701347rrjgm`, Université de Rennes).
-4. Piège connu : ne pas lancer `npm run build` pendant que `npm run dev` tourne (cache CSS figé) ; en cas de page « à l'ancienne », supprimer `web/.next` et relancer.
+1. Après la fusion de la #111 : vérifier l'en-tête (icône « Messages » à gauche du pseudo dans `<LoginButton />`), ajouter `/messages` et `/moderation` à `web/src/lib/routes.ts` et à C9 (#39) (T-FRT-21).
+2. Après la fusion de la #110 et la migration : tester `/profil` connecté (enregistrer niveau, ville, domaines, bio ; la carte se met à jour).
+3. Après le chargement de la #94 : vérifier `/recherche?niveau=master` et la fiche d'une école qui a un mastère spécialisé.
+4. Passe de finition sur tout le catalogue (T-FRT-15), pas seulement sur Rennes : établissement sans formation, sans avis, sans logo ; visiteur sans compte ; téléphone ; skill `web-design-guidelines`.
+5. Piège connu : après un changement de branche ou de nom d'export, supprimer `web/.next` avant de relancer `npm run dev` (sinon « Lazy element type… undefined » ou styles figés) ; ne pas lancer `npm run build` pendant `npm run dev`.
 
 ## Prochaines tâches
 - [x] T-FRT-01 · Lancer `demarrage` (entretien de cadrage)
@@ -56,19 +61,23 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] T-FRT-03 · CI GitHub Actions (lint, `tsc --noEmit`, build), puis demander à Edouard de la rendre obligatoire sur `main`
 - [x] T-FRT-04 · ~~Connecter Vercel~~ abandonné : pas de déploiement, démo en local (D-FRT-02)
 - [x] T-FRT-05 · Fiche établissement `/etablissements/[id]` à 3 onglets (Q-SOC-01) : École (en bref, composantes, avis en maquette C8), Formations (groupées par diplôme, C2), Social (lien vers `/social/[id]`) ; lit Supabase si les tables de data existent, sinon la maquette (mêmes identifiants que la maquette de reco)
-- [ ] T-FRT-06 · Scénario de la vidéo de démo : v1 écrite dans `docs/equipe/front/scenario-demo.md` ; à mettre à jour (établissement de démo, comptes Léa et Hugo connectés avant le tournage à cause de la limite d'e-mails de Supabase), répétition à J3, tournage à J4
+- [ ] T-FRT-06 · Scénario de la vidéo (annexe, D-FRT-07) : v2 écrite le 28/11 1h (Rennes, Léa et Hugo, avis, Canal en direct, « j'aime », message privé si #111) ; reste : qui joue Hugo, répétition à J3, tournage à J4
 - [ ] T-FRT-07 · Sélecteur de langue (après J2)
 - [x] T-FRT-08 · Page `/recherche` : filtres niveau et domaine, vues Formations et Établissements, état vide ; Supabase si les tables existent, sinon la maquette (domaines fictifs en attendant C3)
 - [x] T-FRT-09 · Accueil visiteur « recherche d'abord » : niveaux, recherche avec suggestions, stories, domaines, questions, parcours, modale de compte (données fictives dans `web/src/lib/mock/accueil.ts`)
 - [x] T-FRT-10 · `web/DESIGN.md` (système de design commun)
 - [x] T-FRT-11 · Pages d'erreur globales (404, erreur inattendue) et README à jour (lancement local, pages)
 - [x] T-FRT-12 · Brancher `<LoginButton />` et `getCurrentUser()` de social dans l'en-tête (dès qu'ils sont dans `@/features/social`)
-- [ ] T-FRT-13 · `<SocialLink>` branché sur la fiche (fait) ; reste à remplacer `AvisMaquette` par `<ReviewsSummary>` et `<ReviewsList>` quand social les livre (C8, J2)
+- [x] T-FRT-13 · `<SocialLink>` branché sur la fiche ; `<ReviewsSummary>` et `<ReviewsList>` à la place de `AvisMaquette` (#106, maquette supprimée)
 - [x] T-FRT-14 · Fiche et recherche vérifiées sur la base réelle (4 123 établissements, 14 252 formations) : la recherche lit tout le catalogue par pages de 1 000 (limite de Supabase) avec un cache de 10 min, et ne garde que les meilleurs résultats
-- [ ] T-FRT-15 · Passe de finition du parcours de démo avant J3 (mobile, accessibilité avec la skill web-design-guidelines, textes)
+- [ ] T-FRT-15 · Passe de finition de toute l'application avant J3, sur tout le catalogue et pas seulement le parcours de la vidéo (cas vides, sans compte, téléphone, accessibilité avec la skill web-design-guidelines, textes)
 - [x] T-FRT-16 · Recherche : pertinence pondérée et tri visible (D-FRT-05), intitulés harmonisés
 - [x] T-FRT-17 · Logo What'Sup partout (D-FRT-06) ; propositions dans `docs/equipe/front/schemas/`
-- [ ] T-FRT-18 · Accueil : remplacer les stories, questions et parcours fictifs par du contenu de social, ou les garder marqués « Exemple » pour la démo (stories : « on verra plus tard », décision de Milyan)
+- [ ] T-FRT-18 · Accueil : remplacer les stories, questions et parcours fictifs par du contenu de social, ou les garder marqués « Exemple » (stories : « on verra plus tard », décision de Milyan ; « message privé » des parcours : Nassim s'en charge, 28/11)
+- [x] T-FRT-19 · Recherche en langage courant, fiche robuste aux images (#88), bouton « Retour » (#89), libellés des spécialisations C2 v1.2 (#104)
+- [ ] T-FRT-20 · Forme du bouton « Chercher une formation » (vers la reco) : propositions en PNG dans `docs/equipe/front/schemas/`, choix de Milyan, puis intégration
+- [ ] T-FRT-21 · Après la #111 : en-tête vérifié (icône « Messages »), `/messages` et `/moderation` dans `routes.ts` et C9, et dans un menu si utile
+- [ ] T-FRT-22 · Profil en tableau de bord + infos facultatives (PR #110, renfort de social) : tester connecté après la migration
 
 ## Choix techniques locaux
 | Choix | Décision | Raison |
@@ -103,13 +112,19 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] Q-FRT-02 → data · 27/11 14h · Edouard, peux-tu installer l'application Vercel sur le dépôt (tu en es le propriétaire) ? Sur quel compte Vercel vit le projet ? Le dépôt est-il public ou privé ? · Besoin pour : J0 · Sans objet (27/11 15h) : pas de déploiement, D-FRT-02
 - [x] Q-FRT-03 → reco · 27/11 14h · Quelle URL pour la page résultats, et comment l'accueil lui passe le texte de l'élève ? Proposition : `/resultats?q=<texte>`, et chaque résultat renvoie vers `/etablissements/[id]` · Besoin pour : point 0 · Réponse (Q-REC-06) : l'accueil mène au questionnaire `/orientation?projet=…`, puis `/resultats?profil=<encodé>`, chaque résultat renvoie vers `/etablissements/[id]`
 - [x] Q-FRT-04 → social · 27/11 14h · Quelle URL pour la page canal (proposition : `/canal/[etablissementId]`) ? Quelle fonction pour lire l'utilisateur connecté (C6), pour le bouton « Se connecter » de l'en-tête ? · Besoin pour : point 0 · Réponse (Nassim, 27/11 16h10) : URL `/social/[institutionId]`, avec 3 sous-onglets FAQ, Q&R et Canal (au lieu de `/canal/…`) ; pour l'en-tête, `getCurrentUser()` et `<LoginButton />` exportés par `@/features/social`, prévus pour J1
-- [x] Q-FRT-05 → social · 27/11 16h · L'accueil verrouille pour les visiteurs sans compte : canaux, messages privés, contact des ambassadeurs (visibles mais floutés, modale « Crée ton compte pour continuer »). D'accord ? Quelles URL pour la connexion et l'inscription (proposition : `/connexion`, et l'inscription enchaîne sur le questionnaire) ? Plus tard, pourras-tu fournir stories, questions de canaux et parcours d'ambassadeurs au format de `web/src/lib/mock/accueil.ts` ? · Besoin pour : J1 · Réponse : règle d'accès actée (D-EQ-05) ; connexion `/connexion?suivant=` (C9) ; contenu de l'accueil encore fictif (T-FRT-18)
+- [x] Q-FRT-05 → social · 27/11 16h · L'accueil verrouille pour les visiteurs sans compte : canaux, messages privés, contact des ambassadeurs (visibles mais floutés, modale « Crée ton compte pour continuer »). D'accord ? Quelles URL pour la connexion et l'inscription (proposition : `/connexion`, et l'inscription enchaîne sur le questionnaire) ? Plus tard, pourras-tu fournir stories, questions de canaux et parcours d'ambassadeurs au format de `web/src/lib/mock/accueil.ts` ? · Besoin pour : J1 · Réponse : règle d'accès actée (D-EQ-05) ; connexion `/connexion?suivant=` (C9) ; contenu de l'accueil encore fictif (T-FRT-18) · Réponse complète de Nassim (journal de social, 27/11 21h45, notée le 28/11) : d'accord pour flouter le canal et les questions au-delà de 3 ; connexion et inscription sur `/connexion` (fait) ; ne pas présenter « messages privés » ni « ambassadeurs » comme disponibles (« étudiants vérifiés » colle mieux à l'indépendance ; Nassim corrige lui-même l'accueil) ; contenu de démo fourni en base, pas dans `lib/mock`
 - [x] Q-FRT-06 → reco · 27/11 16h · L'accueil devient « recherche d'abord » : le questionnaire s'ouvre par `/orientation?niveau=lycee|prepa|licence|master` (au lieu de `?projet=`). Peux-tu lire `niveau` pour pré-choisir le parcours (lycee/prepa/licence → post-bac, master → master) ? · Besoin pour : J1 · Réponse (reco, 27/11 16h15) : oui, fait ; lycee/prepa/licence → parcours post-bac, master → parcours master, `?projet=` reste accepté
 - [x] Q-FRT-07 → tous · 27/11 16h · Règle d'accès proposée : sans compte, on explore, on cherche et on voit le résumé d'une formation ; avec compte seulement, le détail complet, les canaux, les messages privés et le contact des ambassadeurs. On valide au prochain point ? · Besoin pour : point de 18h · Réponse (équipe, 27/11 17h) : oui, et `/resultats` réservé aux comptes comme le souhaite reco (D-EQ-05)
-- [x] Q-FRT-08 → social · 27/11 19h45 · Avatar des comptes (demande de Milyan) : avatar à choisir pour tous (couleur + icône ou initiale, composants `Avatar` et `AvatarPicker` prêts dans `web/src/components/profil/`), et vraie photo seulement pour les étudiants vérifiés. Proposition pour C6 v2 : colonnes `avatar_color`, `avatar_icon`, `avatar_path` dans `profiles` (exposées par `public_profiles`) ; bucket Storage `avatars` en lecture publique, écriture dans son propre dossier `<uid>/` réservée aux affiliations vérifiées, 2 Mo, JPEG/PNG/WebP ; photo signalable (T-SOC-11). D'accord, et front le code-t-il en renfort par-dessus ta PR #58, ou tu le fais ? · Besoin pour : J2 · Réponse (Milyan, 27/11 20h) : Nassim s'en charge lui-même
+- [x] Q-FRT-08 → social · 27/11 19h45 · Avatar des comptes (demande de Milyan) : avatar à choisir pour tous (couleur + icône ou initiale, composants `Avatar` et `AvatarPicker` prêts dans `web/src/components/profil/`), et vraie photo seulement pour les étudiants vérifiés. Proposition pour C6 v2 : colonnes `avatar_color`, `avatar_icon`, `avatar_path` dans `profiles` (exposées par `public_profiles`) ; bucket Storage `avatars` en lecture publique, écriture dans son propre dossier `<uid>/` réservée aux affiliations vérifiées, 2 Mo, JPEG/PNG/WebP ; photo signalable (T-SOC-11). D'accord, et front le code-t-il en renfort par-dessus ta PR #58, ou tu le fais ? · Besoin pour : J2 · Réponse (Milyan, 27/11 20h) : Nassim s'en charge lui-même · Réponse de Nassim (notée le 28/11) : fait par social dans la #91 (C6 v2), avatar couleur + icône pour tous, photo réservée aux étudiants vérifiés **et majeurs**, contrôlée par la base et par Storage ; ma #90 (doublon) fermée, les infos en plus viennent dans la #110
+- [ ] Q-FRT-09 → social · 28/11 1h · Produit d'abord (D-FRT-07) : peux-tu ajuster `03-PLANNING.md` (critères de J2 à J4 : l'application marche sur tout le catalogue et dans les cas vides ; la vidéo est tournée sur ce produit, scénario en annexe) ? · Besoin pour : point de 9h
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 28/11 1h · Produit d'abord (D-FRT-07, choix de Milyan) : `00-VISION.md` (le parcours ne prime plus sur le reste, critères de réussite sur tout le catalogue), scénario de la vidéo passé en annexe et mis à jour (Rennes, Léa et Hugo, Canal en direct, « j'aime », message privé si #111), Q-FRT-09 à Nassim pour le planning. #68 fusionnée (CI relancée sur `main` à jour, approuvée par Nassim) ; conflit de la #39 réglé ; réponses de Nassim à Q-FRT-05 et Q-FRT-08 notées. Bouton « Chercher une formation » : Milyan veut des propositions en PNG (T-FRT-20).
+- 28/11 0h40 · Point d'équipe publié en commentaire sur la #110 (avancées du profil, bandeau « Aperçu » tant que la migration n'est pas appliquée, ce que chaque rôle peut adapter).
+- 28/11 0h30 · PR #110 : profil en tableau de bord (carte à gauche, onglets Profil public / Photo et avatar / Compte), 4 infos facultatives (niveau, ville, domaines, bio ; migration C6 v3 qui garde les colonnes d'avatar de la #91), `AvatarPanel` de social réutilisé. #90 fermée (doublon de la #91).
+- 28/11 0h20 · #104 (libellés des spécialisations C2 v1.2, type inconnu → « Autre diplôme ») et #106 (vrais avis sur l'onglet École, maquette supprimée, `routes.avisEtablissement`) fusionnées ; #93 et #98 approuvées ; data prévenu sur la #94.
+- 27/11 22h10 · Bouton « Retour » (#89) ; recherche en langage courant et fiche robuste aux images (#88) ; serveur de dev à relancer après #79 (config d'images périmée) ; #64 relue et approuvée.
 - 27/11 21h30 · Fin de session 1 : tout est fusionné sur `main` ; État et « Pour reprendre » à jour. Deux heures du journal et celle de D-FRT-06 corrigées (elles étaient dans le futur).
 - 27/11 21h25 · Logo B choisi par Milyan (D-FRT-06) : en-tête, icône d'onglet (`app/icon.svg`, l'icône Next.js retirée), icône iPhone, fichiers pour les slides dans `web/public/marque/`, règles dans `DESIGN.md`.
 - 27/11 21h15 · Page de connexion refaite (PR #81, fusionnée sur décision de Milyan, Nassim prévenu). 6 propositions de logo en PNG dans `docs/equipe/front/schemas/` (A à F + planche), choix à faire par l'équipe.

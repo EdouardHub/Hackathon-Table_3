@@ -27,6 +27,7 @@ JEUX_ONISEP = {
     "actions-sup": "605344579a7d7",    # actions de formation, univers enseignement supérieur
     "structures-sup": "5fa586da5c4b6", # structures d'enseignement supérieur
     "formations": "5fa591127f501",     # catalogue national des formations (diplômes, sans lieu)
+    "metiers": "5fa5949243f97",        # Idéo-Métiers : fiches métiers et leur indexation (C3 v1.1)
 }
 
 # Écoles dont le diplôme porte le nom officiel plutôt que le nom d'usage (catalogue national ONISEP).
@@ -43,12 +44,20 @@ TYPES_EXCLUS = {
 }
 NIVEAU_MAX = 5  # au-delà (bac + 6 et plus : médecine, mastères…), hors périmètre post-bac
 
+# Spécialisations, souvent après un bac + 5 (question d'Edouard, C2 v1.2) : ajoutées à part, hors du périmètre
+# post-bac mesuré par la couverture. Jamais sur Parcoursup ni sur Mon Master, donc sans risque de doublon.
+TYPES_SPECIALISATION = {"mastère spécialisé", "Master of Science", "diplôme d'ingénieur spécialisé"}
+TYPES_SPECIALISES = {"specialized_master", "master_of_science", "specialized_engineering_degree"}
+
 # Sigles ONISEP ambigus, précisés (« ENS » seul ne dit pas laquelle).
 SIGLES_ONISEP = {"0912423P": "ENS Paris-Saclay"}
 TYPES_MASTER = {"master", "Master of Science"}
 
 TYPES_DIPLOME_ONISEP = {
-    "master": "master", "Master of Science": "master",
+    "master": "master",
+    # Spécialisations (C2 v1.2) : pas des masters au sens du diplôme national.
+    "Master of Science": "master_of_science", "mastère spécialisé": "specialized_master",
+    "diplôme d'ingénieur spécialisé": "specialized_engineering_degree",
     "brevet de technicien supérieur": "bts", "brevet de technicien supérieur agricole": "bts",
     "bachelor universitaire de technologie": "but",
     "licence": "licence", "licence pro": "licence_pro",
@@ -111,11 +120,37 @@ def nom_formation(libelle: str) -> str:
     """« master mention informatique parcours IA » → « Master Informatique - IA », comme les masters de Mon Master ;
     les autres intitulés ONISEP restent tels quels."""
     nom = propre(libelle)
+    ms = re.match(r"mastère spé\. (.+)$", nom, re.I)
+    if ms:
+        return f"Mastère spécialisé {ms.group(1)[:1].upper()}{ms.group(1)[1:]}"
     m = re.match(r"master mention (.+?)(?: parcours (.+))?$", nom, re.I)
     if not m:
         return nom
     mention, parcours = m.group(1), m.group(2)
     return f"Master {mention[:1].upper()}{mention[1:]}" + (f" - {parcours[:1].upper()}{parcours[1:]}" if parcours else "")
+
+
+def niveau_entree(p: dict) -> int | None:
+    """Niveau minimal pour entrer, en années après le bac (C2 v1.2). Parcoursup : après le bac ; Mon Master : M1, après
+    une licence ; spécialisation : niveau de sortie moins durée (mastère spécialisé bac + 6 en 1 an → bac + 5) ;
+    BTS, BUT, DN MADE, DEUST : après le bac ; licence pro : après un bac + 2 ; diplôme d'une ENS : après une prépa.
+    Le reste (licences et masters de l'ONISEP, diplômes d'ingénieur) est inconnu : un M2 peut recruter en 2e année."""
+    sortie, duree = p.get("level_after_bac"), p.get("duration_years")
+    if p["id"].startswith("psup-"):
+        e = 0
+    elif p["id"].startswith("mm-"):
+        e = 3
+    elif p["degree_type"] in TYPES_SPECIALISES:
+        e = int(sortie - float(duree)) if sortie is not None and duree else None
+    elif p["degree_type"] in ("bts", "but", "dn_made", "deust"):
+        e = 0
+    elif p["degree_type"] == "licence_pro":
+        e = 2
+    elif p["id"] in {"onisep-" + c.replace(".", "").lower() for c in DIPLOMES_ENS}:
+        e = 2
+    else:
+        e = None
+    return e if e is not None and (sortie is None or 0 <= e < sortie) else None
 
 
 def jaccard(a: set[str], b: set[str]) -> float:
@@ -183,6 +218,18 @@ def filieres_cpge(libelle: str | None) -> set[str]:
 # Règle C (Q-REC-09) : diplômes nationaux dont la mention suffit à dire les domaines. Une formation sans fiche
 # ONISEP reçoit les étiquettes que partagent au moins la moitié des formations de même diplôme et même mention.
 TYPES_PAR_MENTION = {"master", "licence", "licence_pro", "but", "bts", "dn_made", "deust"}
+
+# Étiquettes corrigées à la main pour toute une mention, à la demande de reco : source « manual », poids 1.
+# Le chargement (--sync) ne purge jamais un lien « manual », et il retire les liens ONISEP enlevés ici.
+# Q-REC-11 (reco, 28/11) : l'ONISEP indexe la mention « Mathématiques appliquées, statistique » en « fabrication,
+# industries » (fonction production), et ni en informatique ni en économie, alors que ses parcours sont de la science
+# des données, de la statistique et de l'économétrie (master de la démo : mm-1701347rrjgm).
+CORRECTIONS_PAR_MENTION = [
+    ("master", "Mathématiques appliquées, statistique",
+     {"mat.fonction-production-generalites", "dom.matieres-premieres-fabrication-industries"},
+     ["dom.informatique-internet", "mat.informatique-generalites", "dom.economie-droit-politique",
+      "mat.sciences-economiques"]),
+]
 
 
 def cle_mention(p: dict) -> tuple[str, str] | None:
@@ -338,6 +385,13 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             continue
         nouvelles.append(a)
 
+    deja = {a["action_de_formation_af_identifiant_onisep"] for a in nouvelles}
+    for a in toutes:
+        af = a["action_de_formation_af_identifiant_onisep"]
+        if (a.get("for_type") or "").strip() in TYPES_SPECIALISATION and af not in actions_reliees and af not in deja:
+            nouvelles.append(a)
+            deja.add(af)
+
     for a in nouvelles:
         uai = a["ens_code_uai"].upper()
         iid = iid_de(uai)
@@ -421,22 +475,34 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                                 for p in programmes.values())}
     def forme(t: str | None) -> str:
         return " " + " ".join(re.findall(r"[a-z0-9]+", sans_accents(t or "").lower())) + " "
-    reperes: dict[str, tuple[list[str], list[str]]] = {}
+    reperes: dict[str, tuple[list[str], list[str], list[str]]] = {}
+    def base(nom: str | None) -> str:
+        return re.split(r" - site | site de | - campus ", nom or "", flags=re.I)[0]
+    # Un nom porté par plusieurs établissements (sites de l'ENSAM…) ne désigne aucun d'eux en particulier.
+    portes = Counter(forme(base(i["name"])) for i in institutions.values())
     for iid in sans_diplome:
         inst = institutions[iid]
-        nom = re.split(r" - site | site de | - campus ", inst["name"] or "", flags=re.I)[0]
-        noms = [nom, NOMS_OFFICIELS.get(iid, "")]
+        nom = base(inst["name"])
+        if portes[forme(nom)] > 1:
+            continue
+        cles = [forme(x) for x in (nom, NOMS_OFFICIELS.get(iid, "")) if len(forme(x).split()) >= 2]
+        # « … de ses applications de Cergy » : l'intitulé ne cite pas la ville. Sans la ville, le nom n'accepte plus de
+        # suite en « de … » : « École nationale supérieure des mines » (Nancy) ne nomme pas celle de Saint-Étienne.
+        sans_ville = []
         ville = forme(inst.get("city"))
-        if ville.strip() and forme(nom).endswith(ville):  # « … de ses applications de Cergy » : l'intitulé ne cite pas la ville
-            noms.append(re.sub(r"\s+(de|d'|à)?\s*" + re.escape(inst["city"]) + r"\s*$", "", nom, flags=re.I))
-        cles = [forme(x) for x in noms if len(forme(x).split()) >= 2]
+        if ville.strip() and forme(nom).endswith(ville):
+            sans_ville = [forme(re.sub(r"\s+(de|d'|à)?\s*" + re.escape(inst["city"]) + r"\s*$", "", nom, flags=re.I))]
         sigle = (inst.get("short_name") or "").strip()
         sigles = [forme(sigle)] if len(re.sub(r"[^A-Za-z]", "", sigle)) >= 4 and " " not in sigle else []
-        if cles or sigles:
-            reperes[iid] = (cles, sigles)
+        if cles or sans_ville or sigles:
+            reperes[iid] = (cles, sans_ville, sigles)
     # L'école doit être le premier établissement cité : « …de l'École nationale supérieure d'informatique et de
     # mathématiques appliquées de l'Institut polytechnique de Grenoble » appartient à l'école, pas au groupe.
     MARQUES = r" (ecole|institut|universite|centre|telecom|conservatoire|faculte|academie) "
+    def nomme_strict(debut: str, cle: str) -> bool:
+        return debut.startswith(cle) and (len(debut) == len(cle)
+                                          or re.match(r"(specialite|en|parcours|option|avec) ", debut[len(cle):]) is not None)
+
     def nomme(debut: str, cle: str) -> bool:
         """Le nom doit être complet : « École nationale vétérinaire » ne nomme pas « École nationale vétérinaire,
         agroalimentaire et de l'alimentation » (Oniris). Après lui, l'intitulé s'arrête ou continue par « de l'… »,
@@ -454,15 +520,17 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             continue
         libelle = forme(f["libelle_formation_principal"])
         debut = premier_etablissement(libelle)
-        ecoles = [iid for iid, (cles, sigles) in reperes.items()
-                  if any(nomme(debut, c) for c in cles) or any(sg in libelle for sg in sigles)]
+        ecoles = [iid for iid, (cles, sans_ville, sigles) in reperes.items()
+                  if any(nomme(debut, c) for c in cles) or any(nomme_strict(debut, c) for c in sans_ville)
+                  or any(sg in libelle for sg in sigles)]
         if len(ecoles) != 1:
             continue
         pid = "onisep-" + code.group(0).replace(".", "").lower()
         nom = propre(f["libelle_formation_principal"])
         programmes[pid] = {
             "id": pid, "institution_id": ecoles[0], "name": nom[:1].upper() + nom[1:],
-            "degree_type": "engineering_degree" if type_f.startswith("diplôme d'ingénieur") else "school_degree",
+            "degree_type": ("specialized_engineering_degree" if type_f.startswith("diplôme d'ingénieur spécialisé")
+                            else "engineering_degree" if type_f.startswith("diplôme d'ingénieur") else "school_degree"),
             "level_after_bac": niveau_onisep(f.get("niveau_de_sortie_indicatif")), "duration_years": duree_onisep(f.get("duree")),
             "admission_platform": "direct", "is_selective": None, "capacity": None, "applicants": None, "access_rate": None,
             "apprenticeship": True if "apprentissage" in nom.lower() or "itii" in nom.lower() else None,
@@ -544,6 +612,28 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                               "parent_id": f"dom.{slug(d)}", "onisep_code": f"{d}/{s}", "source": "onisep",
                               "license": LICENCE_ODBL})
 
+    # Métiers ONISEP (Idéo-Métiers, C3 v1.1, T-DAT-15) : une étiquette « met.onisep-<numéro> » par métier, libellé
+    # ONISEP tel quel, et son indexation par domaine et sous-domaine dans job_tags. Un métier sans indexation
+    # reconnue n'est pas chargé. Un métier revient une fois par publication ONISEP : on fusionne ses lignes.
+    job_tags: dict[tuple[str, str], dict] = {}
+    for r in sorted(charger_onisep("metiers"), key=lambda x: (x.get("lien_site_onisepfr") or "", x.get("nom_publication") or "")):
+        numero = re.search(r"MET\.(\d+)", r.get("lien_site_onisepfr") or "")
+        if not numero:
+            continue
+        jid = f"met.onisep-{numero.group(1)}"
+        cibles = set()
+        for d, sd in sous_domaines(r.get("domainesous-domaine")):
+            if (d, sd) in id_sous_domaine:
+                cibles.add(id_sous_domaine[(d, sd)])
+            if f"dom.{slug(d)}" in tags:
+                cibles.add(f"dom.{slug(d)}")
+        if not cibles:
+            continue
+        tags.setdefault(jid, {"id": jid, "level": "job", "label": propre(r["libelle_metier"]), "parent_id": "",
+                              "onisep_code": f"MET.{numero.group(1)}", "source": "onisep", "license": LICENCE_ODBL})
+        for t in cibles:
+            job_tags[(jid, t)] = {"job_id": jid, "tag_id": t, "source": "onisep"}
+
     liens: dict[tuple[str, str], dict] = {}
     etiquettes_de: dict[str, set[tuple[str, str]]] = {}
     for pid, siennes in lien_action.items():
@@ -582,6 +672,22 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         textes = sorted({s for _, s in garde})
         p["description"] = " · ".join(x for x in [p["description"], "Domaines ONISEP de la même mention : " + ", ".join(textes)] if x)
 
+    # Corrections manuelles par mention (CORRECTIONS_PAR_MENTION), après toutes les règles automatiques.
+    corrigees: Counter = Counter()
+    for diplome, mention, retirer, ajouter in CORRECTIONS_PAR_MENTION:
+        cle = cle_mention({"name": f"Master {mention}" if diplome == "master" else f"- {mention}", "degree_type": diplome})
+        inconnues = [t for t in [*retirer, *ajouter] if t not in tags]
+        if inconnues:
+            raise SystemExit(f"Correction « {mention} » : étiquettes inconnues {inconnues}")
+        for pid, p in sorted(programmes.items()):
+            if cle_mention(p) != cle:
+                continue
+            corrigees[mention] += 1
+            for tid in retirer:
+                liens.pop((pid, tid), None)
+            for tid in ajouter:
+                liens[(pid, tid)] = {"program_id": pid, "tag_id": tid, "weight": 1.0, "source": "manual"}
+
     # 5. Couverture par domaine : formations ONISEP du périmètre, couvertes par Parcoursup seul puis par nous.
     couverture = []
     par_domaine: dict[str, list[dict]] = defaultdict(list)
@@ -595,6 +701,10 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         couverture.append({"domain": d, "onisep_programs": len(ids),
                            "parcoursup_share": round(100 * psup / len(ids)), "our_share": round(100 * nous / len(ids))})
 
+    # Niveau d'entrée (C2 v1.2), seulement quand il est sûr ; sinon null, jamais deviné.
+    for p in programmes.values():
+        p["entry_level"] = niveau_entree(p)
+
     return {
         "institutions": list(institutions.values()),
         "institution_identifiers": [{"institution_id": i, "scheme": s, "value": v}
@@ -603,6 +713,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         "institution_email_domains": sorted(domaines.values(), key=lambda d: d["domain"]),
         "tags": sorted(tags.values(), key=lambda t: t["id"]),
         "program_tags": sorted(liens.values(), key=lambda l: (l["program_id"], l["tag_id"])),
+        "job_tags": sorted(job_tags.values(), key=lambda l: (l["job_id"], l["tag_id"])),
         "couverture_domaines": couverture,
         "_ecartees": ecartees,  # pour l'analyse de la couverture (T-DAT-14), jamais écrit
         "_stats": [{"psup_relies": sum(1 for pid in lien_action if pid.startswith("psup-")),
@@ -610,5 +721,5 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                     "mm_relies": sum(1 for pid in lien_action if pid.startswith("mm-")),
                     "mm_total": sum(1 for pid in programmes if pid.startswith("mm-")),
                     "onisep_ajoutees": len(nouvelles), "actions_perimetre": len(actions),
-                    "etiquettes_deduites": deduites}],
+                    "etiquettes_deduites": deduites, "corrections_mentions": dict(corrigees)}],
     }

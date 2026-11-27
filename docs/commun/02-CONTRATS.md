@@ -14,12 +14,12 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 |---|---|---|---|---|---|
 | C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
 | C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
-| C3 | Taxonomie (domaines, matières, débouchés) | reco définit, data remplit | data, front | à définir | 0 |
+| C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
-| C5 | API de recommandation | reco | front | à définir | 0 |
-| C6 | Utilisateur, profil, statut vérifié | social | front, reco | à définir | 0 |
-| C7 | Composants et canaux exposés par social | social | front | à définir | 0 |
-| C8 | Avis agrégés par établissement (facultatif) | social | reco, front | à définir | 0 |
+| C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
+| C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2 proposée : avatar, PR #91) | 2 |
+| C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
+| C8 | Avis agrégés par établissement et par formation | social | reco, front | proposé (implémenté dans la PR #64) | 1 |
 | C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | implémenté | 2 |
 
 C1 à C7 se fixent pendant la réunion contrats du point 0 (voir [03-PLANNING.md](03-PLANNING.md)). Le fournisseur arrive avec une proposition, la réunion la valide ou la corrige.
@@ -169,10 +169,50 @@ create table public.program_outcomes (
   - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
 
 ### C3 · Taxonomie
-- Définition : reco · Remplissage : data · Consommateurs : front (filtres) · Statut : à définir · Version : 0
-- À décider : niveaux (domaines, matières, débouchés ou métiers), granularité, source de référence, format des étiquettes.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Définition : reco · Remplissage : data · Consommateurs : data, front (filtres), reco (score, questionnaire) · Statut : v1 implémenté ; v1.1 (métiers ONISEP) proposée, relecture de data demandée · Version : 1.1
+- **Définition v1** (migration `20261127183000_reco_taxonomie.sql`, écrite par data d'après la proposition de reco, PR #40) :
+
+```sql
+create table public.tags (
+  id           text primary key,  -- 'dom.sciences', 'mat.mathematiques', 'met.onisep-123', 'spe.maths' ; ^(dom|mat|met|spe)\.[a-z0-9]+(-[a-z0-9]+)*$
+  level        text not null,     -- domain | subject | job | specialty (préfixe dom | mat | met | spe)
+  label        text not null,     -- affiché tel quel
+  parent_id    text references public.tags (id),  -- sous-domaine → son domaine ; null sinon
+  onisep_code  text,              -- libellé ou identifiant ONISEP ; null pour ce qu'ajoute reco
+  synonyms     text[] not null default '{}',
+  is_obsolete  boolean not null default false,
+  source       text not null,     -- 'onisep' | 'manual'
+  license      text               -- 'ODbL 1.0 (Onisep)' pour les étiquettes ONISEP
+);
+create table public.program_tags (
+  program_id  text not null references public.programs (id) on delete cascade,  -- C2
+  tag_id      text not null references public.tags (id),
+  weight      real not null,      -- 0 à 1 : 1 = lien ONISEP direct, 0,8 = déduit de la même mention ailleurs (Q-REC-09)
+  source      text not null,      -- 'onisep' | 'manual' | 'llm:<modèle>'
+  created_at  timestamptz not null default now(),
+  primary key (program_id, tag_id)
+);
+```
+  - Contenu sur dev : 20 domaines `dom.*` et 132 sous-domaines `mat.*` de l'ONISEP, plus de 110 000 liens formation → étiquette. Reco ajoute dans son code, pas en base, 13 spécialités du bac `spe.*` et 17 familles de métiers `met.<famille>` (source `manual`), utilisées pour lire la phrase de projet.
+- **v1.1 · Métiers ONISEP (proposée)** :
+  - Les métiers du jeu [Idéo-Métiers de l'ONISEP](https://www.data.gouv.fr/datasets/ideo-metiers-onisep) (environ 1 000) entrent dans `tags` : `id = 'met.onisep-<numéro>'` (numéro de l'identifiant ONISEP `MET.<numéro>`), `level = 'job'`, `label` = libellé ONISEP tel quel (200 caractères au plus : la limite de `tags.label` passe de 120 à 200 dans la même migration), `parent_id = null`, `onisep_code = 'MET.<numéro>'`, `source = 'onisep'`, `license = 'ODbL 1.0 (Onisep)'`.
+  - Nouvelle table `job_tags` (migration `20261127203000_reco_metiers.sql`, reco) : l'indexation ONISEP de chaque métier par domaine et sous-domaine, dans la même nomenclature que les formations.
+
+```sql
+create table public.job_tags (
+  job_id  text not null references public.tags (id) on delete cascade,  -- métier ONISEP 'met.onisep-*'
+  tag_id  text not null references public.tags (id),                     -- 'dom.*' ou 'mat.*'
+  source  text not null default 'onisep',
+  primary key (job_id, tag_id)
+);
+```
+  - Lecture publique (RLS), écriture par data seulement. Un métier sans aucune indexation n'est pas chargé.
+  - Usage : écran « Quels métiers t'intéressent ? » du questionnaire de reco, dans les deux parcours. On y montre les métiers reliés aux sous-domaines choisis, triés par le LLM dans cette liste fermée ; un métier choisi apporte ses étiquettes au profil (C5 v1.2).
+- **Maquette** : `web/src/features/reco/mocks/onisep-jobs.ts` (8 métiers, reliés à de vrais `mat.*`, marqués maquette).
+- **Garanties** : identifiants stables (un métier retiré par l'ONISEP passe `is_obsolete`, il n'est jamais supprimé) ; libellés ONISEP non modifiés ; chaque ligne garde sa source et sa licence.
+- **Historique** :
+  - v1 · 27/11 19h30 · reco (définition), data (migration et remplissage, PR #40) · domaines et sous-domaines ONISEP, liens avec les formations.
+  - v1.1 · 27/11 20h40 · reco · métiers ONISEP (Idéo-Métiers) et table `job_tags` ; aucune colonne existante ne change.
 
 ### C4 · Domaines e-mail → établissement
 - Fournisseur : data · Consommateur : social · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
@@ -201,26 +241,130 @@ public.institution_for_email(email text) returns text   -- id C1
   - v1 · 27/11 18h · Edouard (data) · fonction proposée en Q-DAT-02 et acceptée par social ; règles d'exclusion des domaines ajoutées après vérification d'un échantillon.
 
 ### C5 · API de recommandation
-- Fournisseur : reco · Consommateur : front · Statut : à définir · Version : 0
-- À décider : route (`POST /api/reco/...`), entrée (texte libre, critères structurés, pondérations), sortie (liste de formations C2 avec score, explication et sources), délai de réponse attendu, comportement si aucun résultat.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Fournisseur : reco · Consommateurs : front, pages de reco · Statut : v1.1 implémenté ; v1.2 proposée · Version : 1.2
+- **Route** : `POST /api/reco` (serveur ; le LLM n'est jamais appelé depuis le navigateur). 400 si l'entrée est invalide, 503 si la base ne répond pas ; un résultat vide n'est jamais une erreur (élargissement automatique, signalé dans `relaxations`).
+- **Définition de référence** : `web/src/features/reco/types.ts`, importable par `import type { RecoRequest, RecoResponse } from "@/features/reco"`. Résumé :
+
+```ts
+type RecoRequest =
+  | { track: "post_bac"; profile: { currentLevel: "seconde" | "premiere" | "terminale" | "bac_plus_1" | "bac_plus_2";
+        bacType: "general" | "technological" | "vocational"; specialties: string[]; favoriteSubjects: string[];
+        interestDomains: string[]; targetJobs?: string[] /* v1.2 */; format: FormatPreferences };
+      project?: string; weights?: Partial<Weights> }
+  | { track: "master"; profile: { currentLevel: "bac_plus_3" | "bac_plus_4" | "bac_plus_5"; currentProgram: string;
+        disciplines: string[]; specialization: string[]; targetJobs: string[];
+        orientation: "professional" | "research" | "any"; format: FormatPreferences };
+      project?: string; weights?: Partial<Weights> };
+// RecoResponse : interpretedProfile, weights, relaxations, results (50 au plus : programId, institutionId, summary,
+// scores, totalScore, explanation { text, source, facts }, otherLocations?, locationCount?), meta { model, durationMs, version, isMock }
+```
+  - Critères : `fit`, `selectivity` (plus sélective = mieux ; taux fragile, sous 5 propositions, compté comme inconnu), `success` (insertion à 18 mois des masters, C2 v1.1), `sector`, `apprenticeship`, `duration`. Donnée manquante : affichée « non renseignée », comptée à la médiane de la liste au classement.
+- **v1.2 (proposée)** : `targetJobs` devient facultatif dans le profil post-bac (absent = aucun métier). Dans les deux parcours, il peut contenir des métiers ONISEP `met.onisep-*` (C3 v1.1) en plus des familles `met.*` de reco ; le moteur remplace chaque métier ONISEP par ses étiquettes (`job_tags`), avec le poids d'un métier visé. Ajout facultatif : rien ne casse.
+- **Maquette** : `web/src/features/reco/mocks/reco-responses.ts` (3 profils, `meta.isMock = true`).
+- **Garanties** : jamais d'invention (toute formation, tout établissement et tout chiffre viennent de C1 et C2) ; chaque chiffre cité dans `facts` avec sa source ; la route répond sans LLM (explications par gabarit).
+- **Historique** :
+  - v1 · 27/11 18h · reco · route sur les vraies données (T-REC-07).
+  - v1.1 · 27/11 18h30 · reco · `otherLocations` et `locationCount` (formations identiques regroupées).
+  - v1.2 · 27/11 20h40 · reco · `targetJobs` facultatif en post-bac, métiers ONISEP acceptés.
 
 ### C6 · Utilisateur, profil, statut vérifié
-- Fournisseur : social · Consommateurs : front, reco · Statut : à définir · Version : 0
-- À décider : champs publics du profil, niveaux de vérification, comment front lit l'utilisateur connecté (fonction ou hook fourni par social).
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v1 implémentée ; v2 (avatar) proposée dans la PR #91, relecture de front demandée · Version : 2
+- **Principe** : pas de rôle global. « Vérifié » vaut toujours *pour un établissement donné* (licence à Rennes 2, candidat à Rennes) : utiliser `getBadge` ou `<VerifiedBadge>`, ne jamais recalculer.
+- **Définition** (migrations `*_social_profiles`, `*_social_affiliations`, `*_social_avatars`) :
 
-### C7 · Composants et canaux exposés par social
-- Fournisseur : social · Consommateur : front · Statut : à définir · Version : 0
-- À décider : liste des composants (`<ChannelPreview>`, `<VerifiedBadge>`…), leurs propriétés, chemins d'import, URL des pages de `(social)`.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+```sql
+-- Lecture par les autres rôles : uniquement la vue publique (jamais la date de naissance ni l'e-mail).
+public.public_profiles (
+  id           uuid,      -- = auth.users.id
+  pseudo       text,      -- 3 à 30 caractères [A-Za-z0-9_.-], unique sans tenir compte de la casse
+  is_demo      boolean,   -- profil fabriqué pour la démo : afficher « Exemple »
+  avatar_color text,      -- v2 · clé de COULEURS_AVATAR (web/src/components/profil/avatar.tsx), null = déduite du pseudo
+  avatar_icon  text,      -- v2 · clé de ICONES_AVATAR, null = initiale du pseudo
+  avatar_path  text       -- v2 · photo « <uid>/<nom>.jpg|png|webp » du bucket public avatars, null = aucune
+)
+-- Statut d'une affiliation (table affiliations, privée : visible seulement par les badges)
+verification_status : 'declared' | 'email_verified' | 'sponsored' | 'manual_pending' | 'manual_verified'
+```
 
-### C8 · Avis agrégés par établissement (facultatif)
-- Fournisseur : social · Consommateurs : reco (critère de classement), front · Statut : à définir · Version : 0
-- À décider si le temps le permet, après le jalon J2.
+```ts
+// import { getCurrentUser, getBadge } from "@/features/social"   (côté serveur)
+export type CurrentUser = {
+  id: string;
+  pseudo: string | null;        // null juste après le premier lien, tant que le profil n'est pas créé
+  profileComplete: boolean;     // false = envoyer vers /profil
+  isAdult: boolean | null;      // calculé côté serveur ; l'âge et la date de naissance ne sortent jamais
+  affiliations: { institutionId: string; programId: string | null; status: VerificationStatus }[];
+  avatar: ChoixAvatar;          // v2 · à passer tel quel à <Avatar choix={…} /> de front
+} | null;                       // null = personne n'est connecté
+export async function getCurrentUser(): Promise<CurrentUser>;
+
+export type Badge = {
+  kind: "verified" | "declared" | "candidate";
+  institutionName?: string;     // présent si kind = "verified" ou "declared"
+  programName?: string;         // selon les réglages de l'utilisateur
+  level?: string;               // « L3 », « M1 »…
+  promoYear?: number;
+  isDemo: boolean;
+};
+export async function getBadge(userId: string, institutionId: string): Promise<Badge>;
+```
+- **Règles** : `verified` si l'utilisateur a une affiliation `email_verified`, `sponsored` ou `manual_verified` à l'établissement, à sa maison mère (`parent_id` de C1) ou à l'une de ses composantes ; `declared` s'il n'a qu'une affiliation déclarée ; sinon `candidate`. La vérification par e-mail utilise C4, sur une adresse prouvée par le lien de connexion ; si l'établissement a un domaine `audience = 'students'`, seul celui-ci vérifie (PR #95). Compte : 17 ans minimum. Photo (v2) : réservée aux étudiants vérifiés **et majeurs**, contrôlée par la base et par Storage (2 Mo, JPEG, PNG ou WebP).
+- **Maquette** : comptes de démo de `web/src/features/social/demo/demo.sql` (Léa candidate, Hugo vérifié à l'Université de Rennes), sur la base dev.
+- **Garanties** : l'`id` d'un utilisateur ne change jamais ; ni l'e-mail ni la date de naissance ne sont lisibles par un autre utilisateur (RLS) ; tout contenu d'un compte de démo est `is_demo` (PR #97) ; `getCurrentUser` lit la base une seule fois par requête.
+- **Historique** :
+  - v1 · 27/11 18h30 · Nassim (social) · profils, affiliations, `getCurrentUser`, `getBadge` (PR #20 et #27). Proposition présentée hors réunion (le point 0 n'a pas eu lieu) ; utilisée par front depuis Q-SOC-04.
+  - v2 · 27/11 22h30 · Nassim (social) · avatar (Q-FRT-08 de front) : 3 colonnes dans `public_profiles`, champ `avatar` de `CurrentUser`. Ajout sans changement cassant.
+
+### C7 · Composants et pages de social
+- Fournisseur : social · Consommateur : front · Statut : implémenté (`<ReviewsSummary>` et `<ReviewsList>` dans la PR #64) · Version : 1
+- **Définition** (`import { … } from "@/features/social"` ; composants serveur, à placer tels quels) :
+
+| Composant | Propriétés | Rendu |
+|---|---|---|
+| `<LoginButton />` | aucune | en-tête : « Se connecter », « Finir mon profil », ou avatar + pseudo (lien vers `/profil`) |
+| `<VerifiedBadge userId institutionId />` | `userId: string`, `institutionId: string` (id C1) | « Étudiant vérifié · établissement · formation · niveau », « Déclaré, non vérifié · … » ou « Candidat » ; « Exemple » si démo |
+| `<SocialLink institutionId />` | `institutionId: string` | lien vers l'onglet Social, avec le nombre de questions |
+| `<ReviewsSummary institutionId programId? />` | `programId?: string` (id C2) | les 4 moyennes et le nombre d'avis ; rien sous 3 avis (PR #64) |
+| `<ReviewsList institutionId limit? />` | `limit?: number` (5 par défaut) | derniers avis vérifiés, et « Donner mon avis » pour un étudiant vérifié (PR #64) |
+
+Pages de `web/src/app/(social)/` (URL tenues dans C9) :
+
+| URL | Contenu |
+|---|---|
+| `/connexion?suivant=&erreur=` | connexion par e-mail + mot de passe ; lien par e-mail pour la première connexion ou le mot de passe oublié |
+| `/auth/confirm` | arrivée depuis le lien de l'e-mail (`token_hash`), puis `/profil` ou `suivant` |
+| `/profil?suivant=` | création du profil, pseudo, avatar et photo, vérification, mot de passe, déconnexion |
+| `/social/[institutionId]?onglet=faq\|questions\|canal&formation=` | onglet Social ; `questions` par défaut |
+| `/social/[institutionId]/questions/[questionId]` | une question et ses réponses, en temps réel |
+| `/social/[institutionId]/avis` | donner, modifier ou supprimer son avis (PR #64) |
+
+- **Maquette** : pas de fausses données à part : les composants lisent la base dev, où `demo.sql` remplit l'espace du master de la démo (`uai-0353074b`).
+- **Garanties** : les propriétés ci-dessus ne changent pas sans nouvelle version ; un composant sans données (Supabase non configuré, aucun avis) s'affiche vide, sans erreur ; aucun ne demande à front de lire une table de social.
+- **Historique** :
+  - v1 · 27/11 22h50 · Nassim (social) · composants et pages réellement en place (proposition du 27/11 16h dans `docs/equipe/social/contrats-proposition.md`, `<ChannelPreview>` abandonné : l'onglet Social est une page de social).
+
+### C8 · Avis agrégés par établissement et par formation
+- Fournisseur : social · Consommateurs : reco (affichage sur les résultats, Q-SOC-02), front (onglet École) · Statut : proposé, implémenté dans la PR #64 · Version : 1
+- **Définition** (migration `*_social_reviews`, lecture publique) :
+
+```sql
+public.review_aggregates (
+  institution_id text,      -- id C1
+  program_id     text,      -- id C2 ; null = tout l'établissement
+  review_count   integer,   -- 3 au minimum : sous 3 avis, aucune ligne
+  avg_atmosphere double precision,  -- Ambiance et entraide (1 à 5, arrondi à une décimale)
+  avg_teaching   double precision,  -- Pédagogie et disponibilité des profs
+  avg_support    double precision,  -- Accompagnement et administration
+  avg_campus     double precision,  -- Organisation et cadre de vie
+  has_demo       boolean    -- au moins un avis de démo dans la moyenne : afficher « Exemple »
+)
+public.review_count(p_institution text) returns integer   -- nombre d'avis visibles, même sous 3
+```
+- **Règles** : un avis par étudiant vérifié et par établissement, modifiable et supprimable par son auteur ; avis masqués par la modération exclus ; 5 est toujours le meilleur ressenti, les moyennes peuvent donc servir telles quelles de critère de classement. Ce sont des ressentis subjectifs, à présenter comme tels (« selon N étudiants vérifiés »). Absence de ligne = pas assez d'avis, pas « mauvais établissement ».
+- **Maquette** : 5 avis de démo sur le Master Mathématiques appliquées, statistique de l'Université de Rennes (`demo.sql`, à relancer après la PR #64).
+- **Garanties** : jamais de moyenne sous 3 avis ; les noms de colonnes ne changent pas sans nouvelle version.
+- **Historique** :
+  - v1 · 27/11 22h50 · Nassim (social) · critères du 27/11 16h30 ; par rapport à la proposition, les deux niveaux sont calculés séparément, et `has_demo` et `review_count()` sont ajoutés.
 
 ### C9 · Pages, URL et paramètres
 - Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : implémenté · Version : 2 (non cassante)

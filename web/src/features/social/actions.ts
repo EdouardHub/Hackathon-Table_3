@@ -8,6 +8,7 @@ import { estCouleurAvatar, estIconeAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { AVATARS_BUCKET, CHEMIN_PHOTO_REGEX } from "./lib/avatars";
 import { getCurrentUser } from "./lib/current-user";
+import { TABLES_JAIME, type CibleJAime } from "./lib/likes";
 import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
 import { textesSocial } from "./textes";
 
@@ -328,6 +329,244 @@ export async function repondre(
     return { statut: "erreur", message: refuse ? textes.erreurReponseRefusee : textes.erreurReponseBase, texte };
   }
 
+  revalidatePath(chemin);
+  return { statut: "initial" };
+}
+
+/* ---------- Canal ---------- */
+
+/** Envoie un message dans le Canal. La base refuse sans profil, et au-delà de 10 messages par minute. */
+export async function envoyerMessageCanal(
+  institutionId: string,
+  _precedent: EtatPublication,
+  formData: FormData,
+): Promise<EtatPublication> {
+  const textes = textesSocial.canal;
+  const chemin = `/social/${encodeURIComponent(institutionId)}`;
+  const retour = encodeURIComponent(`${chemin}?onglet=canal`);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${retour}`);
+  if (!utilisateur.profileComplete) redirect(`/profil?suivant=${retour}`);
+
+  const texte = String(formData.get("message") ?? "").trim();
+  if (texte.length < 1 || texte.length > 500) return { statut: "erreur", message: textes.erreurLongueur, texte };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("channel_messages")
+    .insert({ institution_id: institutionId, author_id: utilisateur.id, body: texte });
+  if (error) {
+    const tropVite = error.hint === "channel_rate_limit" || error.message.includes("Trop de messages");
+    return { statut: "erreur", message: tropVite ? textes.erreurTropVite : textes.erreurBase, texte };
+  }
+
+  revalidatePath(chemin);
+  return { statut: "initial" };
+}
+
+/** Supprime un message du Canal. La base ne laisse supprimer que ses propres messages. */
+export async function supprimerMessageCanal(institutionId: string, messageId: string): Promise<void> {
+  const chemin = `/social/${encodeURIComponent(institutionId)}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(`${chemin}?onglet=canal`)}`);
+  const supabase = await createClient();
+  await supabase.from("channel_messages").delete().eq("id", messageId).eq("author_id", utilisateur.id);
+  revalidatePath(chemin);
+}
+
+/* ---------- « J'aime » ---------- */
+
+/**
+ * Ajoute ou retire le « j'aime » de l'utilisateur connecté sur une question, une réponse ou un avis.
+ * La base décide qui peut aimer quoi (RLS) et tient les compteurs. `chemin` : page à rafraîchir.
+ */
+export async function basculerJAime(cible: CibleJAime, id: string, chemin: string): Promise<void> {
+  // Page affichée (sans les paramètres) : revalidatePath ne rafraîchit tout de suite que la page en cours.
+  const page = pageInterne(chemin);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
+  if (!Object.hasOwn(TABLES_JAIME, cible) || !/^[0-9a-f-]{36}$/i.test(id)) return;
+
+  const { table, colonne } = TABLES_JAIME[cible];
+  const supabase = await createClient();
+  const { data: existant } = await supabase
+    .from(table)
+    .select(colonne)
+    .eq(colonne, id)
+    .eq("user_id", utilisateur.id)
+    .maybeSingle();
+  if (existant) {
+    await supabase.from(table).delete().eq(colonne, id).eq("user_id", utilisateur.id);
+  } else {
+    await supabase.from(table).insert({ [colonne]: id, user_id: utilisateur.id });
+  }
+  revalidatePath(page);
+}
+
+/* ---------- Signalements et modération ---------- */
+
+export type CibleSignalement = "question" | "answer" | "review" | "channel_message" | "private_message";
+export type EtatSignalement = { statut: "initial" } | { statut: "envoye" } | { statut: "erreur"; message: string };
+
+const CIBLES_SIGNALEMENT: CibleSignalement[] = ["question", "answer", "review", "channel_message", "private_message"];
+const MOTIFS_SIGNALEMENT = ["inappropriate", "fake_status", "advertising", "out_of_scope", "other"];
+const UUID_REGEX = /^[0-9a-f-]{36}$/i;
+
+/** Page à rafraîchir après une action (chemin interne de l'appli, sans paramètres). */
+function pageInterne(chemin: string): string {
+  const sansParametres = chemin.split("?")[0];
+  return /^\/(social|etablissements|moderation|messages)(\/|$)/.test(sansParametres) ? sansParametres : "/";
+}
+
+/**
+ * Signale un contenu avec un motif. La base refuse son propre contenu, un double signalement, et
+ * « hors périmètre » à qui n'est pas vérifié pour l'établissement ; elle masque le contenu à 3 signalements.
+ */
+export async function signaler(
+  cible: CibleSignalement,
+  id: string,
+  chemin: string,
+  _precedent: EtatSignalement,
+  formData: FormData,
+): Promise<EtatSignalement> {
+  const textes = textesSocial.signalement;
+  const page = pageInterne(chemin);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
+  if (!utilisateur.profileComplete) redirect(`/profil?suivant=${encodeURIComponent(page)}`);
+
+  const motif = String(formData.get("motif") ?? "");
+  const precisions = String(formData.get("precisions") ?? "").trim();
+  if (!CIBLES_SIGNALEMENT.includes(cible) || !UUID_REGEX.test(id)) return { statut: "erreur", message: textes.erreurBase };
+  if (!MOTIFS_SIGNALEMENT.includes(motif)) return { statut: "erreur", message: textes.erreurMotif };
+  if (precisions.length > 300) return { statut: "erreur", message: textes.erreurPrecisions };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("reports").insert({
+    target_type: cible,
+    target_id: id,
+    reporter_id: utilisateur.id,
+    reason: motif,
+    details: precisions || null,
+  });
+  if (error) {
+    if (error.code === "23505") return { statut: "erreur", message: textes.erreurDeja };
+    if (error.hint === "report_out_of_scope") return { statut: "erreur", message: textes.erreurHorsPerimetre };
+    if (error.hint === "report_own") return { statut: "erreur", message: textes.erreurSien };
+    return { statut: "erreur", message: textes.erreurBase };
+  }
+  revalidatePath(page);
+  return { statut: "envoye" };
+}
+
+/** Action d'un modérateur sur un contenu signalé. La base refuse à qui n'est pas modérateur. */
+export async function moderer(cible: CibleSignalement, id: string, action: "hide" | "restore" | "delete"): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=%2Fmoderation");
+  if (!CIBLES_SIGNALEMENT.includes(cible) || !UUID_REGEX.test(id)) return;
+  const supabase = await createClient();
+  await supabase.rpc("moderate", { p_type: cible, p_id: id, p_action: action });
+  revalidatePath("/moderation");
+}
+
+/** Épingle une réponse en FAQ sous un thème, ou la retire (thème vide). Réservé aux modérateurs. */
+export async function epinglerFaq(answerId: string, chemin: string, formData: FormData): Promise<void> {
+  const page = pageInterne(chemin);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
+  if (!UUID_REGEX.test(answerId)) return;
+  const theme = String(formData.get("theme") ?? "") || null;
+  const supabase = await createClient();
+  await supabase.rpc("pin_faq", { p_answer: answerId, p_theme: theme });
+  revalidatePath(page);
+}
+
+/* ---------- Messages privés ---------- */
+
+export type EtatDemandeContact = { statut: "initial" } | { statut: "erreur"; message: string; texte: string };
+
+/**
+ * Demande le contact d'un étudiant vérifié (le candidat écrit un premier message, que l'étudiant lit
+ * avant d'accepter). La base vérifie l'âge des deux, le statut de chacun et le quota de 2 demandes.
+ */
+export async function demanderContact(
+  institutionId: string,
+  destinataireId: string,
+  _precedent: EtatDemandeContact,
+  formData: FormData,
+): Promise<EtatDemandeContact> {
+  const textes = textesSocial.messages;
+  const retour = `/messages/nouveau?a=${destinataireId}&etablissement=${encodeURIComponent(institutionId)}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(retour)}`);
+  if (!utilisateur.profileComplete) redirect(`/profil?suivant=${encodeURIComponent(retour)}`);
+
+  const texte = String(formData.get("message") ?? "").trim();
+  if (texte.length < 10 || texte.length > 500) return { statut: "erreur", message: textes.erreurLongueurDemande, texte };
+  if (!UUID_REGEX.test(destinataireId)) return { statut: "erreur", message: textes.erreurIndisponible, texte };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("contact_requests")
+    .insert({ requester_id: utilisateur.id, recipient_id: destinataireId, institution_id: institutionId, message: texte })
+    .select("id")
+    .single<{ id: string }>();
+  if (error || !data) {
+    const messages: Record<string, string> = {
+      contact_minor_self: textes.reserveMajeurs,
+      contact_unavailable: textes.erreurIndisponible,
+      contact_already_member: textes.erreurDejaMembre,
+      contact_quota: textes.erreurQuota,
+    };
+    const message = error?.code === "23505" ? textes.erreurDejaDemande : messages[error?.hint ?? ""] ?? textes.erreurBase;
+    return { statut: "erreur", message, texte };
+  }
+  revalidatePath("/messages");
+  redirect(`/messages/${data.id}`);
+}
+
+/** L'étudiant sollicité accepte ou refuse une demande. */
+export async function repondreDemande(requestId: string, accepter: boolean): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(`/messages/${requestId}`)}`);
+  if (!UUID_REGEX.test(requestId)) return;
+  const supabase = await createClient();
+  await supabase.rpc("respond_contact_request", { p_request: requestId, p_accept: accepter });
+  revalidatePath("/messages");
+  revalidatePath(`/messages/${requestId}`);
+}
+
+/** Ferme une conversation, ou retire une demande en attente. */
+export async function fermerConversation(requestId: string): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(`/messages/${requestId}`)}`);
+  if (!UUID_REGEX.test(requestId)) return;
+  const supabase = await createClient();
+  await supabase.rpc("close_contact", { p_request: requestId });
+  revalidatePath("/messages");
+  revalidatePath(`/messages/${requestId}`);
+}
+
+/** Envoie un message dans une conversation acceptée. */
+export async function envoyerMessagePrive(
+  requestId: string,
+  _precedent: EtatPublication,
+  formData: FormData,
+): Promise<EtatPublication> {
+  const textes = textesSocial.messages;
+  const chemin = `/messages/${requestId}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(chemin)}`);
+
+  const texte = String(formData.get("message") ?? "").trim();
+  if (texte.length < 1 || texte.length > 1000) return { statut: "erreur", message: textes.erreurLongueurMessage, texte };
+  if (!UUID_REGEX.test(requestId)) return { statut: "erreur", message: textes.erreurBase, texte };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("private_messages")
+    .insert({ request_id: requestId, author_id: utilisateur.id, body: texte });
+  if (error) return { statut: "erreur", message: error.code === "42501" ? textes.erreurFermee : textes.erreurBase, texte };
   revalidatePath(chemin);
   return { statut: "initial" };
 }
