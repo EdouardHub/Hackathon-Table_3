@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlertIcon, MailCheckIcon } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,8 +14,39 @@ import { textesSocial } from "../textes";
 import { PasswordInput } from "./password-input";
 
 const textes = textesSocial.connexion;
-const classeLien =
-  "self-start rounded-sm text-base font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const classeBoutonPrincipal = "h-12 w-full text-base font-semibold";
+const classeBoutonSecondaire = "h-12 w-full text-base";
+
+/** Titre et introduction du mode affiché. */
+function EnTete({ titre, intro }: { titre: string; intro: string }) {
+  return (
+    <header className="flex flex-col gap-2">
+      <h1 className="text-3xl sm:text-4xl">{titre}</h1>
+      <p className="text-base text-pretty text-muted-foreground">{intro}</p>
+    </header>
+  );
+}
+
+/** Message d'erreur, annoncé aux lecteurs d'écran. */
+function Erreur({ message }: { message: string }) {
+  return (
+    <p role="alert" className="flex gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+      <CircleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span>{message}</span>
+    </p>
+  );
+}
+
+/** Séparateur « ou » entre l'action principale et l'autre mode. */
+function Ou() {
+  return (
+    <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden>
+      <span className="h-px flex-1 bg-border" />
+      {textes.ou}
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
 
 /**
  * Connexion : e-mail + mot de passe par défaut ; lien par e-mail pour la première connexion
@@ -43,7 +75,7 @@ type ChampEmailProps = { email: string; setEmail: (email: string) => void; inval
 function ChampEmail({ email, setEmail, invalide, aide }: ChampEmailProps) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor="email" className="text-base font-semibold">
+      <label htmlFor="email" className="text-sm font-semibold">
         {textes.emailLabel}
       </label>
       <Input
@@ -57,7 +89,8 @@ function ChampEmail({ email, setEmail, invalide, aide }: ChampEmailProps) {
         onChange={(evenement) => setEmail(evenement.target.value)}
         aria-invalid={invalide || undefined}
         aria-describedby={aide ? "email-aide" : undefined}
-        className="h-11 rounded-xl px-3 text-base md:text-base"
+        placeholder="prenom.nom@exemple.fr"
+        className="h-12 rounded-xl px-4 text-base md:text-base"
       />
       {aide && (
         <p id="email-aide" className="text-sm text-muted-foreground">
@@ -86,28 +119,32 @@ function FormulaireMotDePasse({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-lg text-muted-foreground">{textes.intro}</p>
+      <EnTete titre={textes.titre} intro={textes.intro} />
       <form action={connecter} className="flex flex-col gap-5" noValidate>
         <input type="hidden" name="suivant" value={suivant} />
         <ChampEmail email={email} setEmail={setEmail} invalide={Boolean(message)} />
         <div className="flex flex-col gap-2">
-          <label htmlFor="motdepasse" className="text-base font-semibold">
+          <label htmlFor="motdepasse" className="text-sm font-semibold">
             {textes.motDePasseLabel}
           </label>
-          <PasswordInput id="motdepasse" name="motdepasse" required autoComplete="current-password" aria-invalid={Boolean(message) || undefined} />
+          <PasswordInput
+            id="motdepasse"
+            name="motdepasse"
+            required
+            autoComplete="current-password"
+            aria-invalid={Boolean(message) || undefined}
+            className="h-12 pl-4"
+          />
         </div>
-        {message && (
-          <p role="alert" className="text-base text-destructive">
-            {message}
-          </p>
-        )}
-        <Button type="submit" disabled={enCours} className="h-11 self-start px-5 text-base font-semibold">
+        {message && <Erreur message={message} />}
+        <Button type="submit" disabled={enCours} className={classeBoutonPrincipal}>
           {enCours ? textes.connexionEnCours : textes.seConnecter}
         </Button>
       </form>
-      <button type="button" onClick={versLien} className={classeLien}>
-        {textes.premiereFois}
-      </button>
+      <Ou />
+      <Button type="button" variant="outline" onClick={versLien} className={classeBoutonSecondaire}>
+        {textes.premiereFoisBouton}
+      </Button>
     </div>
   );
 }
@@ -131,10 +168,13 @@ function FormulaireLien({
 
   if (etat.statut === "envoye" && !masquerConfirmation) {
     return (
-      <div role="status" className="flex flex-col gap-4 rounded-2xl border border-border bg-muted p-6">
-        <h2 className="text-xl">{textes.envoyeTitre}</h2>
-        <p className="text-base text-muted-foreground">{textes.envoye(etat.email)}</p>
-        <Button variant="outline" className="h-11 self-start px-5 text-base" onClick={() => setMasquerConfirmation(true)}>
+      <div role="status" className="flex flex-col gap-4">
+        <span className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+          <MailCheckIcon aria-hidden className="size-6" />
+        </span>
+        <h1 className="text-3xl">{textes.envoyeTitre}</h1>
+        <p className="text-base text-pretty text-muted-foreground">{textes.envoye(etat.email)}</p>
+        <Button variant="outline" className={classeBoutonSecondaire} onClick={() => setMasquerConfirmation(true)}>
           {textes.autreAdresse}
         </Button>
       </div>
@@ -145,7 +185,7 @@ function FormulaireLien({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-lg text-muted-foreground">{textes.introLien}</p>
+      <EnTete titre={textes.titreLien} intro={textes.introLien} />
       <form
         action={(formData) => {
           setMasquerConfirmation(false);
@@ -156,18 +196,15 @@ function FormulaireLien({
       >
         <input type="hidden" name="suivant" value={suivant} />
         <ChampEmail email={email} setEmail={setEmail} invalide={Boolean(message)} aide />
-        {message && (
-          <p role="alert" className="text-base text-destructive">
-            {message}
-          </p>
-        )}
-        <Button type="submit" disabled={enCours} className="h-11 self-start px-5 text-base font-semibold">
+        {message && <Erreur message={message} />}
+        <Button type="submit" disabled={enCours} className={classeBoutonPrincipal}>
           {enCours ? textes.envoiEnCours : textes.envoyer}
         </Button>
       </form>
-      <button type="button" onClick={versMotDePasse} className={classeLien}>
+      <Ou />
+      <Button type="button" variant="outline" onClick={versMotDePasse} className={classeBoutonSecondaire}>
         {textes.retourMotDePasse}
-      </button>
+      </Button>
     </div>
   );
 }
