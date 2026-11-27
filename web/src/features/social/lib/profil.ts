@@ -15,6 +15,16 @@ export const MOT_DE_PASSE_MAX = 72;
 /** Même règle que la contrainte CHECK de la table profiles. */
 export const PSEUDO_REGEX = /^[A-Za-z0-9_.-]{3,30}$/;
 
+/** Profil enrichi (C6 v2) : mêmes limites que la migration *_social_profil_enrichi.sql. */
+export const VILLE_MAX = 60;
+export const BIO_MAX = 200;
+export const INTERETS_MAX = 3;
+
+/** Photo de profil : bucket Storage, 2 Mo maximum, JPEG, PNG ou WebP (réglages du bucket). */
+export const BUCKET_AVATARS = "avatars";
+export const PHOTO_TAILLE_MAX = 2 * 1024 * 1024;
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
 /** Âge en années révolues à une date donnée. `naissance` au format AAAA-MM-JJ. Renvoie null si la date est invalide. */
 export function calculerAge(naissance: string, aujourdHui: Date = new Date()): number | null {
   const correspondance = /^(\d{4})-(\d{2})-(\d{2})$/.exec(naissance);

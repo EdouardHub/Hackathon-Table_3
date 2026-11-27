@@ -5,7 +5,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { estCouleurAvatar, estIconeAvatar } from "@/components/profil/avatar";
+import { estIdDomaine } from "@/lib/data/domaines";
+import { estNiveau } from "@/lib/niveaux";
 import { getCurrentUser } from "./lib/current-user";
+import { BIO_MAX, BUCKET_AVATARS, INTERETS_MAX, VILLE_MAX } from "./lib/profil";
 import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
 import { textesSocial } from "./textes";
 
@@ -154,6 +158,94 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
   // à recompiler tout le site en développement (45 s d'attente constatées le 27/11).
   revalidatePath("/profil");
   return { statut: "enregistre" };
+}
+
+/* ---------- Profil enrichi : avatar, photo, infos (C6 v2) ---------- */
+
+export type EtatDetailsProfil = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
+
+/** Enregistre l'avatar dessiné et les infos facultatives du profil. La base vérifie aussi chaque valeur. */
+export async function enregistrerDetailsProfil(_precedent: EtatDetailsProfil, formData: FormData): Promise<EtatDetailsProfil> {
+  const textes = textesSocial.profilDetails;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  if (!utilisateur.profileComplete) return { statut: "erreur", message: textes.erreurBase };
+
+  const texte = (cle: string) => String(formData.get(cle) ?? "").trim();
+  const couleur = texte("avatar_color");
+  const icone = texte("avatar_icon");
+  const niveau = texte("niveau");
+  const ville = texte("ville").replace(/\s+/g, " ");
+  const bio = texte("bio");
+  const interets = [...new Set(formData.getAll("interets").map(String))];
+
+  if (couleur && !estCouleurAvatar(couleur)) return { statut: "erreur", message: textes.erreurBase };
+  if (icone && !estIconeAvatar(icone)) return { statut: "erreur", message: textes.erreurBase };
+  if (niveau && !estNiveau(niveau)) return { statut: "erreur", message: textes.erreurBase };
+  if (ville.length > VILLE_MAX) return { statut: "erreur", message: textes.erreurVille };
+  if (bio.length > BIO_MAX) return { statut: "erreur", message: textes.erreurBio };
+  if (interets.length > INTERETS_MAX || !interets.every(estIdDomaine)) {
+    return { statut: "erreur", message: textes.erreurInterets };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      avatar_color: couleur || null,
+      avatar_icon: icone || null,
+      current_level: niveau || null,
+      city: ville || null,
+      interests: interets,
+      bio: bio || null,
+    })
+    .eq("id", utilisateur.id);
+  if (error) {
+    // 42703 / PGRST204 : colonne inconnue, la migration du profil enrichi n'est pas encore appliquée.
+    const pasPrete = error.code === "42703" || error.code === "PGRST204";
+    return { statut: "erreur", message: pasPrete ? textesSocial.profil.erreurBasePasPrete : textes.erreurBase };
+  }
+
+  revalidatePath("/profil");
+  return { statut: "enregistre" };
+}
+
+/**
+ * Enregistre la photo envoyée par le navigateur dans le bucket des avatars (dossier `<uid>/`),
+ * et supprime l'ancienne. Le bucket refuse l'envoi si l'utilisateur n'est pas vérifié.
+ */
+export async function enregistrerPhotoProfil(chemin: string): Promise<{ ok: boolean }> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur?.profileComplete || !chemin.startsWith(`${utilisateur.id}/`)) return { ok: false };
+
+  const supabase = await createClient();
+  const { data: ancien } = await supabase
+    .from("profiles")
+    .select("avatar_path")
+    .eq("id", utilisateur.id)
+    .maybeSingle<{ avatar_path: string | null }>();
+  const { error } = await supabase.from("profiles").update({ avatar_path: chemin }).eq("id", utilisateur.id);
+  if (error) return { ok: false };
+  if (ancien?.avatar_path && ancien.avatar_path !== chemin) {
+    await supabase.storage.from(BUCKET_AVATARS).remove([ancien.avatar_path]);
+  }
+  revalidatePath("/profil");
+  return { ok: true };
+}
+
+/** Retire la photo de profil : l'avatar dessiné reprend sa place. */
+export async function retirerPhotoProfil(): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select("avatar_path")
+    .eq("id", utilisateur.id)
+    .maybeSingle<{ avatar_path: string | null }>();
+  await supabase.from("profiles").update({ avatar_path: null }).eq("id", utilisateur.id);
+  if (data?.avatar_path) await supabase.storage.from(BUCKET_AVATARS).remove([data.avatar_path]);
+  revalidatePath("/profil");
 }
 
 /* ---------- Mot de passe ---------- */
