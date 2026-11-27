@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 28/11 02h00 (session 3 : Q-SOC-08, spécialisations et métiers chargés, relectures)
+- **Dernière mise à jour** : 28/11 02h20 (session 3 : Q-SOC-08, spécialisations, métiers, Q-REC-11)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -48,7 +48,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 **En cours** (rien d'entamé sans être poussé) :
 - Rien sur les spécialisations : terminé (voir État et Journal du 28/11 00h55).
-- Q-REC-11 (étiquettes de la mention « Mathématiques appliquées, statistique », pour J3) puis T-DAT-20 (166 M2 à entrée directe, avant J3).
+- T-DAT-20 (166 M2 à entrée directe, avant J3).
 
 **Bloqué** : rien.
 
@@ -64,7 +64,8 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - **CLI Supabase** : `npx supabase …` (Homebrew refuse de l'installer : Command Line Tools trop anciens) ; `db push` vise la base locale par défaut, il faut `--remote`.
 - **Hook de garde** : depuis `main`, toute commande qui contient un envoi Git est bloquée, même la suppression d'une branche, et même si les mots n'apparaissent que dans un texte ; créer d'abord la branche `data/…` dans une commande séparée.
 - **Questions reçues déjà répondues** (réponses dans le Journal, c'est à leurs auteurs de cocher ; le hook peut encore les afficher) : Q-FRT-01, Q-FRT-02, Q-REC-01, Q-REC-03, Q-REC-04, Q-REC-05, Q-SOC-05. Q-FRT-07 et Q-SOC-03 : tranchées par D-EQ-05, data d'accord.
-- **Prochaine action conseillée** : Q-REC-11 (reco), T-DAT-20 (les 166 masters ONISEP d'1 an = M2 à entrée directe), puis C4 v1.1 et la note `entry_level` de C2 par la skill `contrat`.
+- **Prochaine action conseillée** : T-DAT-20 (les 166 masters ONISEP d'1 an = M2 à entrée directe), puis C4 v1.1 et la note `entry_level` de C2 par la skill `contrat`.
+- **Corrections d'étiquettes à la main** : `CORRECTIONS_PAR_MENTION` dans `data/onisep.py` (mention, étiquettes à retirer, étiquettes à ajouter en source `manual`). Un lien `manual` n'est jamais purgé par `--sync` : si une correction est retirée du code, ses liens restent dans la base et doivent être supprimés à la main.
 - **Cache construit sur une branche** : `data/cache/referentiel/` contient ce que la dernière construction a produit, sur la branche où elle a tourné. Avant un `--sync`, toujours reconstruire depuis la branche voulue (la construction de la PR #94 ajoute 445 spécialisations et 9 établissements, que front ne sait pas encore afficher).
 - **Domaines étudiants** (`data/domaines_etudiants.py`) : réponses DNS en cache dans `data/cache/dns/` (3 700 noms) ; supprimer ce dossier pour tout revérifier. Le DNS du réseau de l'ENSAI donne une vue interne : le script passe par le DNS public de Cloudflare.
 - **Migrations sur dev** (28/11 00h45) : toutes celles de `main` sont appliquées, y compris `…223000_data_niveau_entree` (`db push --remote=<url> --include-all --yes` ; `--db-url` est obsolète). Une migration plus ancienne que la dernière appliquée demande toujours `--include-all`.
@@ -152,6 +153,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 28/11 02h20 · **Réponse à Q-REC-11 (reco), à consigner par Théau** : fait et chargé sur dev. Toute la mention « Mathématiques appliquées, statistique » est corrigée dans le pipeline (`CORRECTIONS_PAR_MENTION`, `data/onisep.py`, ce qui survit au `--sync`) : `mat.fonction-production-generalites` et `dom.matieres-premieres-fabrication-industries` retirées ; `dom.informatique-internet`, `mat.informatique-generalites`, `dom.economie-droit-politique` et `mat.sciences-economiques` ajoutées (source `manual`, poids 1). C'est **28** masters, pas 31 : la base n'en a pas d'autres sous ce nom (les 3 de reco sont à identifier). Master de la démo `mm-1701347rrjgm` : sciences et mathématiques (ONISEP) + informatique et économie (manual). La description garde le texte de l'ONISEP (« Domaines ONISEP : fonction production… »).
 - 28/11 01h55 · Métiers ONISEP chargés sur dev (T-DAT-15, C3 v1.1) : la PR #77 de reco était déjà fusionnée (le message de reco sur le « changements demandés » datait d'avant la réapprobation) ; migration `…203000_reco_metiers` appliquée (`--include-all`) ; PR #80 rebasée (conflits simples dans `README.md`, `onisep.py`, `referentiel.py` : les deux ajouts gardés) puis chargée : 1 138 métiers, 3 589 liens `job_tags`, libellé le plus long 126 caractères ; aucune autre table modifiée. Exemple : « data scientist » → informatique, sciences, mathématiques.
 - 28/11 01h20 · Relectures, à la demande de Nassim (aucune fusion par data) : PR #103 (Canal), #105 (« J'aime », qui reprend la remarque de la #64 : `program_belongs_to`), #109 (signalements, modération, FAQ) et #111 (messages privés) approuvées. Deux remarques laissées à la décision de social : (1) #109 : 3 signalements de n'importe quels comptes masquent un avis, donc le personnel d'une école pourrait masquer un avis négatif avec 3 comptes Gmail ; proposé de ne compter, pour les avis et les réponses, que les signalements d'étudiants vérifiés. (2) #111 : le refus « ne peut pas recevoir de demande » face à un badge vérifié public révèle qu'un étudiant est mineur ; proposé d'accepter la demande sans jamais la montrer au mineur. PR #77 de reco réapprouvée (limite de `tags.label` à 200 corrigée).
 - 28/11 00h55 · Spécialisations après bac + 5 chargées sur dev (T-DAT-21, C2 v1.2) : PR #93 approuvée par reco et front puis fusionnée, migration `…223000_data_niveau_entree` appliquée (`--include-all`), PR #94 rebasée et chargée. +438 formations (313 mastères spécialisés, 100 MSc, 20 ingénieurs spécialisés, 5 diplômes d'ingénieur des nouvelles écoles), 12 diplômes déjà présents rangés en « ingénieur spécialisé », +9 établissements (Mines de Nancy…), +2 domaines ; 4 doublons de la PR #86 retirés (Télécom SudParis Évry, Institut Agro Montpellier : aucune affiliation ni question dessus). `entry_level` : 0 pour 15 749, 2 pour 774, 3 pour 7 532, 4 pour 82, 5 pour 298, inconnu pour 6 298. Front affiche les libellés (#104) ; reco peut faire T-REC-26 (Q-DAT-07).

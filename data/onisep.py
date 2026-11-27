@@ -219,6 +219,18 @@ def filieres_cpge(libelle: str | None) -> set[str]:
 # ONISEP reçoit les étiquettes que partagent au moins la moitié des formations de même diplôme et même mention.
 TYPES_PAR_MENTION = {"master", "licence", "licence_pro", "but", "bts", "dn_made", "deust"}
 
+# Étiquettes corrigées à la main pour toute une mention, à la demande de reco : source « manual », poids 1.
+# Le chargement (--sync) ne purge jamais un lien « manual », et il retire les liens ONISEP enlevés ici.
+# Q-REC-11 (reco, 28/11) : l'ONISEP indexe la mention « Mathématiques appliquées, statistique » en « fabrication,
+# industries » (fonction production), et ni en informatique ni en économie, alors que ses parcours sont de la science
+# des données, de la statistique et de l'économétrie (master de la démo : mm-1701347rrjgm).
+CORRECTIONS_PAR_MENTION = [
+    ("master", "Mathématiques appliquées, statistique",
+     {"mat.fonction-production-generalites", "dom.matieres-premieres-fabrication-industries"},
+     ["dom.informatique-internet", "mat.informatique-generalites", "dom.economie-droit-politique",
+      "mat.sciences-economiques"]),
+]
+
 
 def cle_mention(p: dict) -> tuple[str, str] | None:
     """(« master », « informatique ») pour « Master Informatique - Parcours X » ; (« but », « informatique ») pour
@@ -660,6 +672,22 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         textes = sorted({s for _, s in garde})
         p["description"] = " · ".join(x for x in [p["description"], "Domaines ONISEP de la même mention : " + ", ".join(textes)] if x)
 
+    # Corrections manuelles par mention (CORRECTIONS_PAR_MENTION), après toutes les règles automatiques.
+    corrigees: Counter = Counter()
+    for diplome, mention, retirer, ajouter in CORRECTIONS_PAR_MENTION:
+        cle = cle_mention({"name": f"Master {mention}" if diplome == "master" else f"- {mention}", "degree_type": diplome})
+        inconnues = [t for t in [*retirer, *ajouter] if t not in tags]
+        if inconnues:
+            raise SystemExit(f"Correction « {mention} » : étiquettes inconnues {inconnues}")
+        for pid, p in sorted(programmes.items()):
+            if cle_mention(p) != cle:
+                continue
+            corrigees[mention] += 1
+            for tid in retirer:
+                liens.pop((pid, tid), None)
+            for tid in ajouter:
+                liens[(pid, tid)] = {"program_id": pid, "tag_id": tid, "weight": 1.0, "source": "manual"}
+
     # 5. Couverture par domaine : formations ONISEP du périmètre, couvertes par Parcoursup seul puis par nous.
     couverture = []
     par_domaine: dict[str, list[dict]] = defaultdict(list)
@@ -693,5 +721,5 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                     "mm_relies": sum(1 for pid in lien_action if pid.startswith("mm-")),
                     "mm_total": sum(1 for pid in programmes if pid.startswith("mm-")),
                     "onisep_ajoutees": len(nouvelles), "actions_perimetre": len(actions),
-                    "etiquettes_deduites": deduites}],
+                    "etiquettes_deduites": deduites, "corrections_mentions": dict(corrigees)}],
     }

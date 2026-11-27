@@ -39,6 +39,8 @@ if __name__ == "__main__":
     print(f"Parcoursup ↔ ONISEP : {s['psup_relies']}/{s['psup_total']} formations Parcoursup reliées "
           f"({100 * s['psup_relies'] / s['psup_total']:.0f} %) ; {s['onisep_ajoutees']} formations ONISEP ajoutées "
           f"(sur {s['actions_perimetre']} du périmètre post-bac hors masters)")
+    print("Étiquettes corrigées à la main (par mention) : "
+          + (", ".join(f"{m} ({n} formations)" for m, n in s["corrections_mentions"].items()) or "aucune"))
     print(f"Mon Master ↔ ONISEP : {s['mm_relies']}/{s['mm_total']} masters reliés à une fiche ONISEP "
           f"({100 * s['mm_relies'] / max(1, s['mm_total']):.0f} %)")
     avec_insertion = {o["program_id"] for o in tables["program_outcomes"] if o["months_after"] == 18}
