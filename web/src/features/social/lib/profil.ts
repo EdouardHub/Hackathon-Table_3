@@ -8,6 +8,10 @@ export const AGE_MINIMUM = 17;
 /** Sous cet âge, certaines fonctions sont restreintes (aucun échange privé). */
 export const AGE_MAJORITE = 18;
 
+/** Longueur du mot de passe : 8 au minimum ; 72 au maximum (limite de l'algorithme de hachage de Supabase). */
+export const MOT_DE_PASSE_MIN = 8;
+export const MOT_DE_PASSE_MAX = 72;
+
 /** Même règle que la contrainte CHECK de la table profiles. */
 export const PSEUDO_REGEX = /^[A-Za-z0-9_.-]{3,30}$/;
 

@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 19h45 (test du parcours réel en cours)
+- **Dernière mise à jour** : 27/11 20h30 (connexion par mot de passe)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -49,6 +49,7 @@ P0, avant J1 (ven. 18 h) :
 - [x] T-SOC-04a · Migration `profiles` + RLS + contrôle d'âge (17 ans minimum), vue `public_profiles`
 - [x] T-SOC-04b · Migration `affiliations` + vérification automatique à la création du profil
 - [x] T-SOC-05 · Connexion par lien magique (`/connexion`, `/auth/confirm`), profil (`/profil`), `getCurrentUser`, `<LoginButton>` dans la vitrine (à tester de bout en bout une fois la migration appliquée)
+- [x] T-SOC-05b · Connexion par mot de passe (demande de Nassim après le test réel) : un lien par e-mail à la première connexion (crée le compte, prouve l'adresse, vérifie l'étudiant), mot de passe choisi à la création du profil, puis connexion e-mail + mot de passe ; le lien sert aussi de « mot de passe oublié ». Section « Mot de passe » sur `/profil` pour les comptes créés sans.
 - [x] T-SOC-06 · Vérification par domaine via `institution_for_email`, et `getBadge` / `<VerifiedBadge>`
 - [x] T-SOC-07 · Q&R : migration `questions` + `answers`, page `/social/[institutionId]`, réponse officielle réservée aux vérifiés, `<SocialLink>`, réponses en temps réel (scène Léa et Hugo)
 - [ ] T-SOC-08 · Contenu de démo (`is_demo`) : **la démo porte sur la recherche d'un master** (décision d'équipe, 27/11 18h30). Léa, en licence, est *candidate* pour un master ; Hugo, en M1 de ce master, est *vérifié* dans l'établissement. **Master retenu (proposé par data)** : `mm-1701347rrjgm`, Master mathématiques appliquées, statistique · Science des données (Université de Rennes, `uai-0353074b`, domaine `univ-rennes.fr`, taux d'accès 15,45 %). **Hugo est un compte de démo** (`is_demo`), vérifié à Rennes. 3 questions répondues tout de suite ; 5 avis quand la table `reviews` existera (T-SOC-09). Attention au badge : `short_name = 'UNIVRENNES'` (signalé à data dans la relecture de la PR #34). Bonne illustration des rôles relatifs : Léa est étudiante de sa licence mais candidate pour le master.
@@ -100,6 +101,7 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 20h30 · Test réel réussi (lien reçu, profil créé, vérifié ENSAI par `@eleve.ensai.fr`). Ajout de la connexion par mot de passe, le lien par e-mail ne servant plus qu'à la première connexion et au mot de passe oublié.
 - 27/11 19h45 · Test réel : le lien de connexion arrive bien par e-mail et ouvre la session. L'enregistrement du profil tournait en boucle à cause de Turbopack, qui n'arrive pas à télécharger les polices Google (IPv6 défaillant), et non du code social. Front l'avait déjà réglé en parallèle (polices en `next/font/local`, PR #46). Texte d'aide de la date de naissance clarifié.
 - 27/11 19h15 · PR #27 fusionnée après la correction demandée par data (`on delete set null`) ; migrations `affiliations` et `questions` appliquées sur dev. PR #34 (C1, C2, C4 v1) relue et approuvée. Démo : master `mm-1701347rrjgm` (Rennes), Hugo compte de démo. Appli lancée en local pour le test réel.
 - 27/11 18h40 · PR #24 (C9) relue et approuvée ; paramètre de `/connexion` donné à front : `suivant` (chemin interne). Démo : recherche d'un master (T-SOC-08 et Q-SOC-05 mis à jour). Adresses ENSAI `@eleve.ensai.fr` : déjà reconnues.

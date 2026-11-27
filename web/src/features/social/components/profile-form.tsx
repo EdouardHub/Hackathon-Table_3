@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { enregistrerProfil, type EtatProfil } from "../actions";
 import { textesSocial } from "../textes";
+import { PasswordInput } from "./password-input";
 
 const textes = textesSocial.profil;
 const ETAT_INITIAL: EtatProfil = { statut: "initial" };
@@ -76,6 +77,26 @@ export function ProfileForm({ pseudo, existe, suivant }: Props) {
           />
           <p id="naissance-aide" className="text-sm text-muted-foreground">
             {textes.naissanceAide}
+          </p>
+        </div>
+      )}
+
+      {!existe && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor="motdepasse" className="text-base font-semibold">
+            {textes.motDePasseLabel}
+          </label>
+          <PasswordInput
+            id="motdepasse"
+            name="motdepasse"
+            required
+            minLength={8}
+            autoComplete="new-password"
+            aria-invalid={erreur?.champ === "motdepasse" ? true : undefined}
+            aria-describedby="motdepasse-aide"
+          />
+          <p id="motdepasse-aide" className="text-sm text-muted-foreground">
+            {textes.motDePasseAide}
           </p>
         </div>
       )}

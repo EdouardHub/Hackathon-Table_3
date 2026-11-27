@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "./lib/current-user";
-import { AGE_MINIMUM, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
+import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
 import { textesSocial } from "./textes";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,12 +53,53 @@ export async function envoyerLienConnexion(_precedent: EtatConnexion, formData: 
   return { statut: "envoye", email };
 }
 
+/* ---------- Connexion par mot de passe ---------- */
+
+export type EtatConnexionMotDePasse = { statut: "initial" } | { statut: "erreur"; message: string; email: string };
+
+/**
+ * Connexion habituelle : e-mail + mot de passe. Le mot de passe est choisi à la création du profil,
+ * après un premier lien par e-mail (qui prouve l'adresse et sert à la vérification étudiante).
+ */
+export async function seConnecterAvecMotDePasse(
+  _precedent: EtatConnexionMotDePasse,
+  formData: FormData,
+): Promise<EtatConnexionMotDePasse> {
+  const textes = textesSocial.connexion;
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const motDePasse = String(formData.get("motdepasse") ?? "");
+  const suivant = cheminDeRetour(formData.get("suivant"));
+
+  if (!EMAIL_REGEX.test(email)) return { statut: "erreur", message: textes.erreurEmail, email };
+  if (!motDePasse) return { statut: "erreur", message: textes.erreurMotDePasseVide, email };
+  if (!isSupabaseConfigured) return { statut: "erreur", message: textes.erreurConfig, email };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
+  if (error || !data.user) {
+    if (error?.status === 429) return { statut: "erreur", message: textes.erreurTropDeDemandes, email };
+    // Mauvais identifiants, ou compte créé sans mot de passe : même message, sans dire lequel.
+    const identifiants = error?.code === "invalid_credentials" || error?.status === 400;
+    return { statut: "erreur", message: identifiants ? textes.erreurIdentifiants : textes.erreurConnexion, email };
+  }
+
+  // Même client : il porte déjà la nouvelle session.
+  const { data: profil } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  redirect(profil ? suivant : `/profil?suivant=${encodeURIComponent(suivant)}`);
+}
+
+/** Message d'erreur de Supabase Auth sur un mot de passe refusé (trop faible, identique, etc.). */
+function erreurMotDePasse(code: string | undefined): string {
+  const textes = textesSocial.profil;
+  return code === "weak_password" || code === "same_password" ? textes.erreurMotDePasseRefuse : textes.erreurBase;
+}
+
 /* ---------- Profil ---------- */
 
 export type EtatProfil =
   | { statut: "initial" }
   | { statut: "enregistre" }
-  | { statut: "erreur"; message: string; champ?: "pseudo" | "naissance" };
+  | { statut: "erreur"; message: string; champ?: "pseudo" | "naissance" | "motdepasse" };
 
 /**
  * Crée le profil (pseudo + date de naissance) ou modifie le pseudo.
@@ -83,6 +124,15 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
     const age = calculerAge(naissance);
     if (age === null || age > 120) return { statut: "erreur", message: textes.erreurNaissance, champ: "naissance" };
     if (age < AGE_MINIMUM) return { statut: "erreur", message: textes.erreurAge, champ: "naissance" };
+
+    // Mot de passe des prochaines connexions, enregistré avant le profil : s'il est refusé, rien n'est créé.
+    const motDePasse = String(formData.get("motdepasse") ?? "");
+    if (motDePasse.length < MOT_DE_PASSE_MIN || motDePasse.length > MOT_DE_PASSE_MAX) {
+      return { statut: "erreur", message: textes.erreurMotDePasse, champ: "motdepasse" };
+    }
+    const { error: erreurMdp } = await supabase.auth.updateUser({ password: motDePasse });
+    if (erreurMdp) return { statut: "erreur", message: erreurMotDePasse(erreurMdp.code), champ: "motdepasse" };
+
     ({ error: erreur } = await supabase
       .from("profiles")
       .insert({ id: utilisateur.id, pseudo, birth_date: naissance }));
@@ -103,6 +153,29 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
   // Modification du pseudo : on ne rafraîchit que /profil. Un revalidatePath("/", "layout") forçait Next
   // à recompiler tout le site en développement (45 s d'attente constatées le 27/11).
   revalidatePath("/profil");
+  return { statut: "enregistre" };
+}
+
+/* ---------- Mot de passe ---------- */
+
+export type EtatChangementMotDePasse = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
+
+/** Définit ou change le mot de passe de l'utilisateur connecté (section « Mot de passe » du profil). */
+export async function changerMotDePasse(
+  _precedent: EtatChangementMotDePasse,
+  formData: FormData,
+): Promise<EtatChangementMotDePasse> {
+  const textes = textesSocial.profil;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+
+  const motDePasse = String(formData.get("motdepasse") ?? "");
+  if (motDePasse.length < MOT_DE_PASSE_MIN || motDePasse.length > MOT_DE_PASSE_MAX) {
+    return { statut: "erreur", message: textes.erreurMotDePasse };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: motDePasse });
+  if (error) return { statut: "erreur", message: erreurMotDePasse(error.code) };
   return { statut: "enregistre" };
 }
 
