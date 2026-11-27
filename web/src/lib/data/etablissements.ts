@@ -89,3 +89,20 @@ export async function getFicheEtablissement(id: string): Promise<FicheEtablissem
   if (reel !== undefined && reel !== null) return reel;
   return depuisMaquette(id);
 }
+
+/**
+ * Identifiant actuel d'un établissement fusionné (C1 : un id fusionné reste
+ * valide comme alias, table `institution_identifiers`, scheme = 'alias').
+ * null si l'id n'est pas un alias connu.
+ */
+export async function resoudreAlias(id: string): Promise<string | null> {
+  if (!isSupabaseConfigured) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("institution_identifiers")
+    .select("institution_id")
+    .eq("scheme", "alias")
+    .eq("value", id)
+    .maybeSingle<{ institution_id: string }>();
+  return error || !data ? null : data.institution_id;
+}

@@ -78,8 +78,8 @@ export const fr = {
     siteOfficiel: "Site officiel",
     nouvelOnglet: "(s’ouvre dans un nouvel onglet)",
     rattache: "Rattaché à",
-    sources: "Sources :",
-    importe: "importé le",
+    source: "Source :",
+    sourcesPluriel: "Sources :",
     introuvable: {
       titre: "Établissement introuvable",
       texte: "Cet établissement n’existe pas ou n’est plus référencé. Cherche-le par son nom depuis l’accueil.",

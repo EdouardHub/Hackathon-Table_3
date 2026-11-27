@@ -1,6 +1,5 @@
 import { ChevronDownIcon, ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
-import { SourceDonnees } from "./source-donnees";
 import {
   formaterDuree,
   formaterNombre,
@@ -99,7 +98,6 @@ export function OngletFormations({ fiche }: { fiche: FicheEtablissement }) {
           </div>
         </details>
       ))}
-      <SourceDonnees lignes={fiche.formations} />
     </section>
   );
 }
