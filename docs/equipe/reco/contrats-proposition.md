@@ -15,27 +15,30 @@
 ## C3 · Taxonomie (reco définit, data remplit)
 **Source (révisé le 27/11 15h, réponse à Q-DAT-01)** : on part des **domaines, sous-domaines et métiers de l'ONISEP**, déjà reliés aux formations. On garde notre format d'identifiants stables et on conserve le code ONISEP à côté. Reco ajoute ce que l'ONISEP n'a pas (spécialités du bac `spe.*`). Le LLM ne fait que combler les formations restées sans étiquette. Correspondance prévue, à vérifier avec data sur le vrai jeu : domaine ONISEP → `dom.*`, sous-domaine → `mat.*`, métier → `met.*`.
 
-**Étiquette**
-```ts
-type Etiquette = {
-  id: string;                // stable, jamais renommé : "dom.numerique", "mat.statistiques", "met.data-ia", "spe.maths"
-  niveau: "domaine" | "matiere" | "metier" | "specialite";
-  libelle: string;           // affiché : "Numérique et informatique"
-  parent: string | null;     // matière ou métier → son domaine ; null pour un domaine ou une spécialité
-  codeOnisep: string | null; // code du domaine, sous-domaine ou métier ONISEP ; null pour ce qu'ajoute reco (spe.*)
-  synonymes: string[];       // aide à l'étiquetage et à l'interprétation de la phrase de projet
-};
-```
-**Lien formation ↔ étiquette** (rempli par data à partir du script d'enrichissement)
+*Noms de tables et de colonnes en anglais, alignés sur la proposition de data (`programs`, `program_tags`).*
+
+**Étiquette** (`tags`)
 ```sql
-formation_etiquette (
-  formation_id  text  references formation(id),   -- C2
-  etiquette_id  text  references etiquette(id),   -- C3
-  poids         real  check (poids between 0 and 1),
-  source        text,                             -- "onisep", "llm:qwen3-6-35b-moe" ou "manuel"
-  cree_le       timestamptz default now(),
-  primary key (formation_id, etiquette_id)
-)
+create table tags (
+  id           text primary key,  -- stable, jamais renommé : 'dom.numerique', 'mat.statistiques', 'met.data-ia', 'spe.maths'
+  level        text not null,     -- domain | subject | job | specialty
+  label        text not null,     -- affiché : « Numérique et informatique »
+  parent_id    text references tags(id),  -- matière ou métier → son domaine ; null pour un domaine ou une spécialité
+  onisep_code  text,              -- code ONISEP du domaine, sous-domaine ou métier ; null pour ce qu'ajoute reco (spe.*)
+  synonyms     text[] not null default '{}',  -- aide à l'étiquetage et à l'interprétation de la phrase de projet
+  is_obsolete  boolean not null default false
+);
+```
+**Lien formation ↔ étiquette** (`program_tags`, rempli par data : ONISEP d'abord, script LLM pour les trous)
+```sql
+create table program_tags (
+  program_id  text not null references programs(id),  -- C2
+  tag_id      text not null references tags(id),      -- C3
+  weight      real not null check (weight between 0 and 1),
+  source      text not null,                          -- 'onisep' | 'llm:qwen3-6-35b-moe' | 'manual'
+  created_at  timestamptz not null default now(),
+  primary key (program_id, tag_id)
+);
 ```
 **Garanties** : les identifiants sont en minuscules ASCII avec des tirets, préfixés par le niveau, et ne changent jamais (une étiquette retirée est marquée obsolète, pas supprimée). Reco tient la liste de référence ; data la charge et remplit les liens.
 
@@ -51,6 +54,17 @@ La liste complète arrive avec T-REC-03, établie à partir du jeu ONISEP que da
 
 ## C5 · API de recommandation (fournisseur reco, consommateur front)
 **Route** : `POST /api/reco` (route Next.js côté serveur ; le LLM n'est jamais appelé depuis le navigateur).
+
+**Définition de référence** (mise à jour le 27/11 15h45) : [`web/src/features/reco/types.ts`](../../../web/src/features/reco/types.ts), importable par `import type { RecoRequest, RecoResponse } from "@/features/reco"`. Identifiants passés en anglais pour suivre la règle de `CLAUDE.md` et la proposition de data. Le brouillon ci-dessous, en noms français, est **remplacé** par ce fichier. Correspondance : `parcours` → `track`, `profil` → `profile`, `projet` → `project`, `poids` → `weights`, `resultats` → `results`, `elargissements` → `relaxations`, `explication` → `explanation` (source `template` | `llm` | `cache`), critères `fit`, `selectivity`, `success`, `sector`, `apprenticeship`, `duration`.
+
+Ajouts par rapport au brouillon :
+- `results[].summary` : nom de la formation, de l'établissement, ville, type, durée, plateforme, pour afficher la liste sans une requête par résultat.
+- `weights` dans la réponse : poids réellement utilisés. Un critère de format « indifférent » a un poids de 0 (`weightsForFormat`).
+- `meta.isMock` : `true` pour la maquette, et l'interface doit l'indiquer.
+- **Sélectivité** : le sous-score monte quand la formation est plus sélective (`1 − access_rate / 100`). Il vaut `null` si le taux d'accès est inconnu (formations hors Parcoursup).
+- Fonctions partagées : `computeTotalScore`, `rankResults` (recalcul côté client par les curseurs), `DEFAULT_WEIGHTS` (adéquation 3, sélectivité 2, autres 1).
+
+**Brouillon initial (remplacé par `types.ts`)**
 
 **Entrée**
 ```ts
@@ -117,10 +131,22 @@ type RecoResponse = {
 - Sans LLM disponible, la route répond quand même : explications par gabarit, `viaLlm: false`.
 - Jamais d'invention : toute formation, tout établissement et tout chiffre viennent de la base (C1, C2).
 
-**Maquette** : `docs/equipe/reco/maquettes/reco-response.json` (T-REC-04, avant J0), déplacée dans `web/src/features/reco/mocks/` quand `web/` existera.
+**Maquette** (disponible, T-REC-04) : [`web/src/features/reco/mocks/reco-responses.ts`](../../../web/src/features/reco/mocks/reco-responses.ts), 3 profils (`highSchoolData`, `highSchoolFilm`, `masterEnsai`), importable par `import { MOCK_RECO_REQUESTS, MOCK_RECO_RESPONSES } from "@/features/reco"`. Tout y est fictif (établissements « Exemple », taux d'accès inventés) et marqué `meta.isMock = true`.
 
 ## Ce que reco attend de C1 et C2 (pour data)
-Pour chaque formation : identifiant stable, `etablissement_id` (C1), intitulé, **niveau d'entrée** (post-bac ou master) et niveau de sortie, type de diplôme, durée, statut public/privé, alternance possible, **taux d'accès**, indicateurs d'insertion ou de réussite si disponibles, description texte (pour l'étiquetage et la v2 sémantique), source et licence. Les champs absents restent `null` : reco les affiche « non renseigné ».
+Correspondance avec la proposition de data (PR #2, non validée) :
+
+| Besoin de reco | Champ proposé par data | Critère C5 |
+|---|---|---|
+| Parcours post-bac ou master | `programs.admission_platform` (parcoursup / monmaster / direct) et `level_after_bac` | filtre `track` |
+| Sélectivité | `programs.access_rate`, `is_selective` | `selectivity` |
+| Public / privé | `institutions.sector` | `sector` |
+| Alternance | `programs.apprenticeship` | `apprenticeship` |
+| Durée | `programs.duration_years` | `duration` |
+| Insertion ou réussite | **absent** | `success` reste `null` (« non renseigné ») tant qu'aucune source n'est chargée |
+| Texte pour l'étiquetage | `programs.description` | `fit` (via `program_tags`) |
+
+Les champs absents restent `null` : reco les affiche « non renseigné ».
 
 ## Points à trancher au point 0
 1. Démo en local ou déploiement Vercel (Q-REC-01) : cela change la gestion de la clé LLM.
@@ -128,3 +154,4 @@ Pour chaque formation : identifiant stable, `etablissement_id` (C1), intitulé, 
 3. Accueil → `/orientation` (Q-REC-06), et ajustement de l'étape 1 de `00-VISION.md`.
 4. Où vit la liste de référence C3 : fichier JSON dans `web/src/features/reco/` (lu par le script de data), ou table chargée par une migration `*_reco_*`.
 5. Correspondance exacte entre les niveaux ONISEP (domaine, sous-domaine, métier) et `dom.*` / `mat.*` / `met.*`, à vérifier avec data sur le vrai jeu.
+6. Source pour le critère insertion / réussite (InserSup, indicateurs Mon Master ?), sinon le critère reste « non renseigné ».
