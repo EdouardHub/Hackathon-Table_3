@@ -39,7 +39,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - Cadrage du rôle ; `main` protégée (ruleset « Protection de main » : PR obligatoire, squash, **CI « lint, typage, build » obligatoire**) ; projet Supabase dev créé.
 - Migration `20261127164000_data_referentiel.sql` appliquée sur dev (tables C1, C2, C4, RLS en lecture publique, `institution_for_email`).
 - Référentiel France entière chargé sur dev (27/11 18h) : **5 861 établissements, 30 242 formations** (14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 ONISEP hors Parcoursup), **880 domaines e-mail**, environ 850 composantes (IUT, UFR) rattachées à leur université par `parent_id`.
-- Couverture : liste du ministère 245/245 présents, 222/245 avec des formations (91 %) ; par domaine ONISEP, Parcoursup seul → nous : arts 23 % → 91 %, audiovisuel 23 % → 84 %, santé et social 50 % → 89 % (`data/sorties/couverture_domaines.csv`).
+- Couverture : liste du ministère 245/245 présents, 222/245 avec des formations (91 %) ; par domaine ONISEP, Parcoursup seul → nous : arts 28 % → 97 %, audiovisuel 27 % → 88 %, santé et social 50 % → 89 %, sciences 73 % → 83 % ; tous les domaines entre 75 % et 97 % (`data/sorties/couverture_domaines.csv`, T-DAT-14).
 - Relectures pour social : PR #20 approuvée (fusionnée), PR #27 approuvée après la correction `program_id … on delete set null`.
 
 **En cours** : rien de commencé. Tout est poussé et chargé.
@@ -71,7 +71,8 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [x] T-DAT-08 · ONISEP (`data/onisep.py`) : formations hors Parcoursup, université de rattachement, types d'établissement, domaines
 - [ ] T-DAT-11 · Charger les étiquettes C3 dans `program_tags` dès que la migration de reco existe (liens prêts : `data/cache/referentiel/program_tags_brouillon.csv`, 102 000 lignes ; étiquettes : `data/sorties/tags_brouillon.csv`)
 - [ ] T-DAT-13 · Insertion professionnelle après le master (`fr-esr-insertion_professionnelle-master`, Licence Ouverte, par établissement et discipline) pour le critère « insertion » de reco : proposer d'abord le format à reco (question)
-- [ ] T-DAT-14 · Mieux relier les licences Parcoursup (portails) aux mentions ONISEP : en sciences, lettres et histoire, la part reliée reste vers 40 %
+- [x] T-DAT-14 · Rapprochement Parcoursup ↔ ONISEP : le vrai trou était les prépas (16 % étiquetées, l'ONISEP décrit chaque classe de 1re et 2e année) → 98 % par la filière dans le même lycée ; BUT reliés à toutes leurs fiches de parcours. Couverture par domaine : 75 % à 97 % partout (sciences 40 → 83 %, histoire-psycho-socio 35 → 93 %, lettres 45 → 87 %). Aucune formation ajoutée ni retirée ; liens 102 217 → 110 848
+- [ ] T-DAT-17 · Diplômes d'ingénieur (18 % reliés à l'ONISEP) et diplômes d'école (52 %) : intitulés Parcoursup trop génériques (« Formation d'ingénieur Bac + 5 »), à relier par l'établissement plutôt que par les mots
 - [ ] T-DAT-15 · Métiers ONISEP (`met.*`, jeu Idéo-Métiers) pour reco, si reco les veut
 - [x] T-DAT-16 · Mentions Mon Master sans accents : les 29 mentions sans fiche ONISEP (1 051 masters) prennent l'orthographe de « Trouver mon master » (19) ou une table manuelle (10, surtout M2E 2026) ; première lettre en majuscule ; parcours qui répète la mention retiré (895). Restent 395 parcours sans accents, texte saisi par les établissements, laissé tel quel
 - [ ] T-DAT-10 · Couverture : afficher les chiffres dans l'application (avec front) pour le pitch

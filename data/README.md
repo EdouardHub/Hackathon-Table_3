@@ -38,16 +38,16 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | ONISEP, [data.onisep.fr](https://opendata.onisep.fr/) : domaines et sous-domaines, actions de formation du supérieur, structures du supérieur | Formations hors Parcoursup, domaines des formations, université de rattachement, type d'établissement, sites web | **ODbL 1.0** : citer « Source : Onisep » sur le site ; une base dérivée diffusée reste sous ODbL | 27/11/2026 |
 | ROR, [api.ror.org](https://ror.org/) | ENSAI et ENSAE, absentes de Parcoursup et de la liste du ministère ; leurs domaines e-mail | CC0 1.0 | 27/11/2026 |
 
-## Chiffres (27/11 18h, France entière)
-5 861 établissements, 30 242 formations (14 252 Parcoursup + 7 467 masters Mon Master + 8 523 ONISEP hors Parcoursup), 880 domaines e-mail, environ 850 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 222/245 avec des formations (91 %). Reliées à leur fiche ONISEP (domaines connus) : 80 % des formations Parcoursup, 90 % des masters.
+## Chiffres (27/11 19h30, France entière)
+5 861 établissements, 30 242 formations (14 252 Parcoursup + 7 467 masters Mon Master + 8 523 ONISEP hors Parcoursup), 880 domaines e-mail, environ 850 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 222/245 avec des formations (91 %). Reliées à leur fiche ONISEP (domaines connus) : 86 % des formations Parcoursup (dont 98 % des prépas), 90 % des masters.
 
-Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 23 % → 91 %, audiovisuel 23 % → 84 %, santé et social 50 % → 89 % (détail : `sorties/couverture_domaines.csv`).
+Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 28 % → 97 %, audiovisuel 27 % → 88 %, santé et social 50 % → 89 %, sciences 73 % → 83 % ; tous les domaines entre 75 % et 97 % (détail : `sorties/couverture_domaines.csv`). Une classe prépa de 2e année compte comme couverte quand sa filière de 1re année est dans Parcoursup.
 
 ## Limites connues
 - Taux d'accès des masters = propositions / candidats de la phase principale de Mon Master (`n_prop_pp / n_can_pp`).
-- Quand l'ONISEP n'a pas de fiche master correspondante, la mention garde l'écriture sans accents de Mon Master (« Science des donnees »).
+- Mentions de master : orthographe de l'ONISEP, sinon de « Trouver mon master », sinon accents rétablis à la main (10 mentions). Les parcours gardent le texte saisi par l'établissement (395 sans accents).
 - La construction est reproductible (départage stable à score égal) : deux lancements donnent les mêmes fichiers.
-- En sciences, lettres et histoire, « notre » part reste vers 40 % : l'ONISEP liste chaque mention de licence, Parcoursup les regroupe en portails. Ces formations sont présentes, mais pas reliées à coup sûr : elles ne sont pas comptées.
+- Rapprochement Parcoursup ↔ ONISEP : par les mots de l'intitulé dans la même famille d'établissements ; les prépas par filière dans le même lycée (une MPSI est reliée à ses classes MPSI, MP, MP*, PSI, PSI*) ; un BUT sans parcours précisé à toutes ses fiches de parcours. Restent mal reliés : diplômes d'ingénieur (18 %) et diplômes d'école (52 %). Une licence ONISEP dont un portail Parcoursup de la même famille n'a pas été relié n'est ni ajoutée ni comptée (probable doublon).
 - Domaines e-mail tirés des sites ONISEP : seulement pour les universités, UFR, IUT et écoles (pas les lycées, IFSI, MFR, CFA, associations), et jamais un domaine partagé ou académique.
 - Le type d'établissement vient de l'ONISEP quand il est connu, sinon il est déduit du nom.
 - ENSAI et ENSAE gardent leur id `ror-…` (publié en premier) ; leur UAI et l'id `uai-…` correspondant sont des identifiants (`uai`, `alias`).

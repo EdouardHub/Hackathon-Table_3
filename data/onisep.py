@@ -127,6 +127,34 @@ def charger_onisep(nom: str) -> list[dict]:
     return telecharger_json(f"https://data.onisep.fr/api/v1/downloads/{i}/{i}.json", f"onisep/{nom}")
 
 
+# Prépas : Parcoursup ne connaît que la 1re année (« CPGE - MPSI ») ; l'ONISEP décrit chaque classe, 1re et
+# 2e année (« … (MP*), 2e année »). Une classe de 2e année est la suite d'une ou plusieurs filières de 1re année.
+SIGLES_CPGE = re.compile(r"\b(MPSI|MP2I|MPI|MP|PCSI|PC|PSI|PTSI|PT|BCPST|TSI|TB|TPC|ECG|ECT|ATS)\b")
+SUITE_CPGE = {"MP": {"MPSI", "MP2I"}, "MPI": {"MP2I"}, "PSI": {"MPSI", "PCSI", "PTSI"}, "PC": {"PCSI"}, "PT": {"PTSI"}}
+
+
+def filieres_cpge(libelle: str | None) -> set[str]:
+    """Filières de 1re année auxquelles une classe prépa se rattache : « CPGE - MPSI » → {MPSI} ;
+    « classe préparatoire physique et sciences de l'ingénieur (PSI*), 2e année » → {MPSI, PCSI, PTSI}."""
+    texte = sans_accents(libelle or "").lower()
+    cles: set[str] = set()
+    for sigle in SIGLES_CPGE.findall(libelle or ""):
+        cles |= SUITE_CPGE.get(sigle, {sigle})
+    if "economique et commerciale generale" in texte:
+        cles.add("ECG")
+    if re.search(r"economique et commerciale (option )?technologique", texte):
+        cles.add("ECT")
+    if re.search(r"\bd1\b", texte):  # ENS Rennes D1 (économie, droit et gestion)
+        cles.add("D1")
+    if re.search(r"\bd2\b", texte):  # ENS Paris-Saclay (ex-Cachan) D2 (économie, méthodes quantitatives et gestion)
+        cles.add("D2")
+    if "b/l" in texte or "lettres et sciences sociales" in texte:
+        cles.add("B/L")
+    elif re.search(r"classe preparatoire de lettres|^cpge - lettres", texte):
+        cles.add("Lettres")
+    return cles
+
+
 # --- Enrichissement -----------------------------------------------------------------------
 
 def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
@@ -185,6 +213,14 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         meme_lieu = actions_par_uai.get(iid, [])
         voisines = [a for j in sorted(proches(iid) - {iid}) for a in actions_par_uai.get(j, [])]
         for p in siens:
+            if p["degree_type"] == "cpge" and (fp := filieres_cpge(p["name"])):
+                # Prépa : toutes les classes de la même filière dans le même lycée (1re et 2e année).
+                classes = [a for a in meme_lieu if type_action(a) == "cpge" and filieres_cpge(a["formation_for_libelle"]) & fp]
+                if classes:
+                    for a in sorted(classes, key=lambda x: x["action_de_formation_af_identifiant_onisep"]):
+                        lien_action[p["id"]].append(a)
+                        actions_reliees.add(a["action_de_formation_af_identifiant_onisep"])
+                    continue
             mp = mots(p["name"])
             notes = []
             for a, bonus in [(a, 0.05) for a in meme_lieu] + [(a, 0.0) for a in voisines]:
@@ -202,10 +238,20 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             if meilleur >= 0.3 or (seul_du_type and type_action(a) == p["degree_type"] and meilleur >= 0.1):
                 lien_action[p["id"]].append(a)
                 actions_reliees.add(a["action_de_formation_af_identifiant_onisep"])
+                # L'ONISEP fait une fiche par parcours (« BUT informatique parcours … »). Si Parcoursup ne
+                # précise pas le parcours, la formation les couvre tous : on relie les fiches sœurs du même lieu.
+                tronc = (a["formation_for_libelle"] or "").lower().split(" parcours ")[0].strip()
+                if " parcours " in (a["formation_for_libelle"] or "").lower() and " parcours " not in p["name"].lower():
+                    for _, x in notes[1:]:
+                        if (x["ens_code_uai"] == a["ens_code_uai"] and type_action(x) == type_action(a)
+                                and (x["formation_for_libelle"] or "").lower().split(" parcours ")[0].strip() == tronc):
+                            lien_action[p["id"]].append(x)
+                            actions_reliees.add(x["action_de_formation_af_identifiant_onisep"])
 
     # 2. Formations ONISEP absentes de Parcoursup.
     types_psup_par_uai = {iid: {p["degree_type"] for p in siens} for iid, siens in psup_par_uai.items()}
     nouvelles: list[dict] = []
+    ecartees: list[dict] = []  # ni reliées ni ajoutées (probable doublon d'une formation Parcoursup)
     for a in actions:
         af = a["action_de_formation_af_identifiant_onisep"]
         iid = iid_de(a['ens_code_uai'])
@@ -216,6 +262,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         # probable doublon, on s'abstient.
         types_famille = set().union(*(types_psup_par_uai.get(j, set()) for j in proches(iid)))
         if diplome in types_famille and diplome not in ("other", "school_degree"):
+            ecartees.append(a)
             continue
         nouvelles.append(a)
 
@@ -375,6 +422,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         "tags_brouillon": sorted(tags.values(), key=lambda t: t["id"]),
         "program_tags_brouillon": sorted(liens.values(), key=lambda l: (l["program_id"], l["tag_id"])),
         "couverture_domaines": couverture,
+        "_ecartees": ecartees,  # pour l'analyse de la couverture (T-DAT-14), jamais écrit
         "_stats": [{"psup_relies": sum(1 for pid in lien_action if pid.startswith("psup-")),
                     "psup_total": sum(1 for pid in programmes if pid.startswith("psup-")),
                     "mm_relies": sum(1 for pid in lien_action if pid.startswith("mm-")),
