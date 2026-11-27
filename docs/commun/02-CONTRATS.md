@@ -12,10 +12,10 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 ## Carte des contrats
 | ID | Contrat | Fournisseur | Consommateurs | Statut | Version |
 |---|---|---|---|---|---|
-| C1 | Établissement | data | reco, social, front | à définir | 0 |
-| C2 | Formation | data | reco, front | à définir | 0 |
+| C1 | Établissement | data | reco, social, front | implémenté | 1 |
+| C2 | Formation | data | reco, front, social | implémenté | 1 |
 | C3 | Taxonomie (domaines, matières, débouchés) | reco définit, data remplit | data, front | à définir | 0 |
-| C4 | Domaines e-mail → établissement | data | social | à définir | 0 |
+| C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
 | C5 | API de recommandation | reco | front | à définir | 0 |
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | à définir | 0 |
 | C7 | Composants et canaux exposés par social | social | front | à définir | 0 |
@@ -37,16 +37,82 @@ Pour chaque contrat, on remplit :
 ---
 
 ### C1 · Établissement
-- Fournisseur : data · Consommateurs : reco, social, front · Statut : à définir · Version : 0
-- À décider : format de l'identifiant interne, qui doit être stable puisque social y rattache les canaux ; champs minimaux (nom, pays, ville, type, site web…) ; identifiants externes conservés (UAI, ROR…) ; source et licence par ligne.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Fournisseur : data · Consommateurs : reco, social, front · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- **Définition** (migration `supabase/migrations/20261127164000_data_referentiel.sql`) : un établissement est un **lieu de formation** (université, UFR, IUT, école, lycée qui porte des BTS ou des prépas), avec un lien facultatif vers sa maison mère.
+
+```sql
+create table public.institutions (
+  id            text primary key,          -- 'uai-0353074b' (France, UAI en minuscules), 'ror-00k206f19' (ROR) ; regex ^(uai|ror|demo)-[a-z0-9]+$
+  name          text not null,             -- nom officiel (liste du ministère si connu, sinon Parcoursup, ONISEP ou Mon Master)
+  short_name    text,                      -- sigle : 'ENSAI', 'UNIVRENNES'
+  country_code  char(2) not null,          -- ISO 3166-1 alpha-2 : 'FR'
+  city          text,
+  region        text,
+  latitude      double precision,
+  longitude     double precision,
+  kind          text not null,             -- university | engineering_school | business_school | iut | ufr | lycee | art_school | other
+  sector        text,                      -- public | private | null (inconnu)
+  website       text,
+  parent_id     text references public.institutions (id),  -- composante → université (IUT, UFR), d'après l'ONISEP
+  source        text not null,             -- 'parcoursup-2025', 'parcoursup-2025+mesr', 'mesr', 'onisep', 'monmaster-2026', 'ror'
+  license       text not null,             -- 'Licence Ouverte v2.0 (Etalab)', 'ODbL 1.0 (Onisep)', 'CC0 1.0'
+  imported_at   date not null,
+  is_demo       boolean not null default false
+);
+
+create table public.institution_identifiers (
+  institution_id text not null references public.institutions (id) on delete cascade,
+  scheme         text not null,            -- uai | ror | siret | wikidata | paysage | onisep | openalex | alias
+  value          text not null,            -- scheme = 'alias' : ancien id C1 fusionné dans institution_id
+  primary key (scheme, value)
+);
+```
+- **Contenu** (27/11 18h, base dev) : 5 861 établissements, dont les 245 de la liste du ministère (100 %), 222 avec des formations ; environ 850 composantes rattachées à leur université par `parent_id`.
+- **Maquette** : `supabase/seed/institutions.csv` et `supabase/seed/institution_identifiers.csv` (73 vrais établissements du parcours de démo), chargés par `data/load.py`. Référentiel complet : `data/referentiel.py` puis `data/load.py data/cache/referentiel --sync`.
+- **Garanties** :
+  - un `id` publié **n'est jamais modifié, réutilisé ni supprimé**. Si deux fiches sont fusionnées, l'ancien id reste valide comme alias (`institution_identifiers`, `scheme = 'alias'`) ; front le redirige déjà (`web/src/lib/data/etablissements.ts`). Les tables qui pointent vers `institutions(id)` peuvent donc rester sans `on delete` ;
+  - un établissement d'abord connu par ROR garde son id `ror-…` même quand son UAI est trouvée ensuite (ENSAI `ror-00k206f19`, ENSAE `ror-01fz7mn40`) : l'UAI est ajoutée comme identifiant ;
+  - chaque ligne porte `source`, `license` et `imported_at` ; les lignes ONISEP sont en ODbL : afficher « Source : Onisep » ;
+  - `null` veut dire « inconnu », jamais zéro ou faux ;
+  - lecture publique (RLS : `select` pour `anon` et `authenticated`) ; aucune écriture par l'API ; le schéma ne change que par une migration `*_data_*`.
+- **Historique** :
+  - v1 · 27/11 18h · Edouard (data) · reprend la proposition de `docs/equipe/data/contrats-proposition.md`, acceptée par front et social (Q-DAT-02), telle qu'implémentée par la migration du 27/11 16h40 et chargée sur dev.
 
 ### C2 · Formation
-- Fournisseur : data · Consommateurs : reco, front · Statut : à définir · Version : 0
-- À décider : lien vers C1 ; niveau et type de diplôme ; durée ; sélectivité et autres indicateurs disponibles ; liens vers la taxonomie C3 ; texte de description utilisable pour la recherche sémantique ; source.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Fournisseur : data · Consommateurs : reco, front, social · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- **Définition** (même migration) :
+
+```sql
+create table public.programs (
+  id                 text primary key,     -- 'psup-25184' (Parcoursup), 'mm-1701347rrjgm' (Mon Master), 'onisep-af112855' (ONISEP) ; regex ^(psup|mm|onisep|demo)-[a-z0-9_-]+$
+  institution_id     text not null references public.institutions (id),
+  name               text not null,        -- « BUT - Science des données », « Master mathématiques appliquées, statistique - Science des Données, … »
+  degree_type        text not null,        -- bts | but | licence | licence_pro | cpge | dn_made | deust | master | engineering_degree | school_degree | rncp_title | other
+  level_after_bac    smallint,             -- niveau atteint à la sortie : 2 (BTS), 3 (licence, BUT), 5 (master, ingénieur)
+  duration_years     numeric(3, 1),
+  admission_platform text not null,        -- parcoursup | monmaster | direct (candidature auprès de l'école : formations ONISEP hors Parcoursup)
+  is_selective       boolean,              -- true pour tous les masters ; Parcoursup : « formation sélective »
+  capacity           integer,              -- places (Parcoursup capa_fin, Mon Master col)
+  applicants         integer,              -- candidats (Parcoursup voe_tot ; Mon Master n_can_pp, phase principale)
+  access_rate        numeric(5, 2),        -- en % : Parcoursup taux_acces_ens ; Mon Master 100 × n_prop_pp / n_can_pp
+  apprenticeship     boolean,              -- Mon Master : connu pour tous ; ailleurs true si l'intitulé le dit, sinon null
+  url                text,                 -- fiche officielle (Parcoursup, ONISEP) ; null pour Mon Master
+  description        text,                 -- texte pour la recherche sémantique de reco, avec « Domaines ONISEP : … » quand ils sont connus
+  source             text not null,        -- 'parcoursup-2025', 'monmaster-2026', 'onisep'
+  license            text not null,
+  imported_at        date not null,
+  is_demo            boolean not null default false
+);
+```
+- **Contenu** (27/11 18h, base dev) : 30 242 formations = 14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 formations ONISEP post-bac absentes de Parcoursup (écoles d'art, de cinéma, privées, santé… ; masters exclus pour éviter les doublons). Statistiques d'admission nulles pour les formations ONISEP.
+- **Liens vers C3** : 102 000 liens formation → étiquette (`dom.*`, `mat.*`) prêts dans `data/cache/referentiel/program_tags_brouillon.csv`, à charger dans `program_tags` dès que la migration de reco existe ; brouillon des étiquettes : `data/sorties/tags_brouillon.csv`.
+- **Maquette** : `supabase/seed/programs.csv` (121 vraies formations Parcoursup du parcours de démo : data/stats, maths, cinéma et audiovisuel).
+- **Garanties** :
+  - un `id` de formation n'est **jamais réutilisé** ni modifié ;
+  - une formation **peut être retirée** quand le référentiel est reconstruit (formation fermée, doublon ONISEP remplacé par sa fiche Parcoursup ou Mon Master) : les tables qui pointent vers `programs(id)` doivent utiliser `on delete set null` (ou `cascade` si la ligne n'a pas de sens sans la formation), sinon le chargement de data est refusé en entier ;
+  - mêmes garanties que C1 pour `source`, `license`, `null`, RLS et migrations.
+- **Historique** :
+  - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
 
 ### C3 · Taxonomie
 - Définition : reco · Remplissage : data · Consommateurs : front (filtres) · Statut : à définir · Version : 0
@@ -55,10 +121,30 @@ Pour chaque contrat, on remplit :
 - Maquette : *(à remplir)*
 
 ### C4 · Domaines e-mail → établissement
-- Fournisseur : data · Consommateur : social · Statut : à définir · Version : 0
-- À décider : format du domaine (`ensai.fr`), gestion des sous-domaines (`etudiant.univ-xxx.fr`), plusieurs domaines par établissement, établissements sans domaine.
-- Définition : *(à remplir)*
-- Maquette : *(à remplir)*
+- Fournisseur : data · Consommateur : social · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- **Définition** (même migration) :
+
+```sql
+create table public.institution_email_domains (
+  domain              text primary key,    -- en minuscules, sans '@' : 'ensai.fr', 'univ-rennes.fr'
+  institution_id      text not null references public.institutions (id),
+  includes_subdomains boolean not null default true,  -- 'eleve.ensai.fr' et 'etudiant.univ-rennes.fr' correspondent
+  audience            text not null default 'all',    -- students | staff | all
+  source              text not null        -- 'site-web-mesr', 'site-web-onisep', 'ror'
+);
+
+-- Établissement de l'adresse : domaine exact, ou sous-domaine si includes_subdomains ;
+-- le domaine enregistré le plus long l'emporte ; null si aucun (ou adresse invalide).
+public.institution_for_email(email text) returns text   -- id C1
+-- institution_for_email('prenom.nom@eleve.ensai.fr')        → 'ror-00k206f19'
+-- institution_for_email('x@etudiant.univ-rennes.fr')        → 'uai-0353074b'
+```
+- **Règles** : plusieurs domaines par établissement possibles ; un établissement sans domaine connu n'a pas de ligne (repli : vérification manuelle de social) ; un domaine posé sur une université vaut pour ses composantes par `parent_id` (c'est `is_verified_for` de social qui le prend en compte).
+- **Contenu** (27/11 18h) : 880 domaines, tirés des sites officiels (liste du ministère, ONISEP) et de ROR. Pour éviter les faux « étudiants vérifiés », ne sont **jamais** retenus : les sites des lycées, IFSI, MFR, CFA et associations (souvent un hôpital, une fédération ou un réseau), les domaines académiques ou partagés (`ac-*.fr`, `gouv.fr`, hébergeurs) ; un site partagé entre une fiche officielle et ses antennes va à la fiche officielle.
+- **Maquette** : `supabase/seed/institution_email_domains.csv`.
+- **Garanties** : la signature de `institution_for_email` ne change pas sans nouvelle version ; un domaine n'est jamais rattaché à un établissement s'il est partagé par plusieurs établissements sans fiche officielle commune.
+- **Historique** :
+  - v1 · 27/11 18h · Edouard (data) · fonction proposée en Q-DAT-02 et acceptée par social ; règles d'exclusion des domaines ajoutées après vérification d'un échantillon.
 
 ### C5 · API de recommandation
 - Fournisseur : reco · Consommateur : front · Statut : à définir · Version : 0
