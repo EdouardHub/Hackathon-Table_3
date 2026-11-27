@@ -4,20 +4,28 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { resultsHref } from "../profile-url";
-import { buildRecoRequest, canContinue, initialAnswers, stepsFor, type OrientationAnswers } from "../questionnaire";
+import { buildRecoRequest, canContinue, initialAnswers, stepsFor, type OrientationAnswers, type Track } from "../questionnaire";
 import { recoTextes } from "../textes";
 import { StepContent } from "./orientation-steps";
 
 const t = recoTextes.orientation;
 
+interface OrientationWizardProps {
+  /** Phrase de projet venue de l'accueil (`?projet=`) */
+  initialProject: string;
+  /** Parcours suggéré par l'accueil (`?niveau=`), `null` sinon */
+  suggestedTrack: Track | null;
+}
+
 /** Questionnaire `/orientation` : une question par écran, puis envoi vers `/resultats`. */
-export function OrientationWizard({ initialProject }: { initialProject: string }) {
+export function OrientationWizard({ initialProject, suggestedTrack }: OrientationWizardProps) {
   const router = useRouter();
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hasNavigated = useRef(false);
   const [answers, setAnswers] = useState<OrientationAnswers>(() => initialAnswers(initialProject));
   const [stepIndex, setStepIndex] = useState(0);
+  const [levelTrack, setLevelTrack] = useState<Track | null>(suggestedTrack);
 
   const steps = stepsFor(answers);
   const index = Math.min(stepIndex, steps.length - 1);
@@ -76,7 +84,14 @@ export function OrientationWizard({ initialProject }: { initialProject: string }
       </h1>
 
       <div className="mt-6">
-        <StepContent step={step} answers={answers} onChange={update} headingId={headingId} />
+        <StepContent
+          step={step}
+          answers={answers}
+          onChange={update}
+          headingId={headingId}
+          levelTrack={levelTrack}
+          onShowAllLevels={() => setLevelTrack(null)}
+        />
       </div>
 
       <div className="mt-10 flex items-center justify-between gap-4">

@@ -36,6 +36,22 @@ export const LEVELS = [
 
 export const MAX_SPECIALTIES = 3;
 
+/**
+ * Valeurs de `?niveau=` envoyées par l'accueil de front (Q-FRT-06) et parcours correspondant.
+ * lycee, prepa, licence → post-bac (Parcoursup) ; master → master (Mon Master).
+ */
+const NIVEAU_TO_TRACK: Readonly<Record<string, RecoRequest["track"]>> = {
+  lycee: "post_bac",
+  prepa: "post_bac",
+  licence: "post_bac",
+  master: "master",
+};
+
+/** Parcours suggéré par `?niveau=` ; `null` si absent ou inconnu (tous les niveaux sont proposés). */
+export function trackFromNiveau(niveau: unknown): RecoRequest["track"] | null {
+  return typeof niveau === "string" && Object.hasOwn(NIVEAU_TO_TRACK, niveau) ? NIVEAU_TO_TRACK[niveau] : null;
+}
+
 export interface OrientationAnswers {
   level: Level | null;
   bacType: PostBacProfile["bacType"] | null;
@@ -95,6 +111,12 @@ export function initialAnswers(project: string): OrientationAnswers {
 export function trackOf(level: Level | null): Track | null {
   if (level === null) return null;
   return MASTER_LEVELS.includes(level) ? "master" : "post_bac";
+}
+
+/** Niveaux proposés au premier écran : ceux du parcours suggéré, ou tous. */
+export function levelsFor(track: Track | null): readonly Level[] {
+  if (track === null) return LEVELS;
+  return LEVELS.filter((level) => trackOf(level) === track);
 }
 
 /** Écrans à parcourir. Les spécialités ne concernent que le bac général. */

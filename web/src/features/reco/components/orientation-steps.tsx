@@ -2,7 +2,8 @@
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { LEVELS, MAX_SPECIALTIES, type OrientationAnswers, type StepId } from "../questionnaire";
+import { Button } from "@/components/ui/button";
+import { MAX_SPECIALTIES, levelsFor, type OrientationAnswers, type StepId, type Track } from "../questionnaire";
 import { MAX_PROJECT_LENGTH } from "../request-validation";
 import { DRAFT_DOMAINS, DRAFT_JOBS, DRAFT_SPECIALTIES, DRAFT_SUBJECTS, type TagOption } from "../taxonomy-draft";
 import { recoTextes } from "../textes";
@@ -31,6 +32,9 @@ interface StepContentProps {
   onChange: (patch: Partial<OrientationAnswers>) => void;
   /** id du titre de la question, qui sert de libellé aux champs */
   headingId: string;
+  /** Parcours suggéré par l'accueil (`?niveau=`) : seuls ses niveaux sont proposés */
+  levelTrack: Track | null;
+  onShowAllLevels: () => void;
 }
 
 type TagStep = "favoriteSubjects" | "interestDomains" | "disciplines" | "specialization" | "targetJobs";
@@ -48,7 +52,7 @@ function isTagStep(step: StepId): step is TagStep {
 }
 
 /** Contenu d'un écran du questionnaire (le titre est affiché par l'assistant). */
-export function StepContent({ step, answers, onChange, headingId }: StepContentProps) {
+export function StepContent({ step, answers, onChange, headingId, levelTrack, onShowAllLevels }: StepContentProps) {
   if (isTagStep(step)) {
     return (
       <>
@@ -70,7 +74,12 @@ export function StepContent({ step, answers, onChange, headingId }: StepContentP
       return (
         <>
           <Hint>{q.level.aide}</Hint>
-          <ChoiceGroup layout="list" labelledBy={headingId} options={labelled(o.level, LEVELS)} value={answers.level} onChange={(level) => onChange({ level })} />
+          <ChoiceGroup layout="list" labelledBy={headingId} options={labelled(o.level, levelsFor(levelTrack))} value={answers.level} onChange={(level) => onChange({ level })} />
+          {levelTrack !== null && (
+            <Button type="button" variant="link" onClick={onShowAllLevels} className="mt-3 h-auto px-0">
+              {q.level.autreSituation}
+            </Button>
+          )}
         </>
       );
     case "bacType":
