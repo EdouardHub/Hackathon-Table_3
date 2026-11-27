@@ -1,0 +1,97 @@
+/**
+ * Textes de l'interface de reco, en français. Ils restent dans le dossier de reco
+ * pour ne pas modifier `src/lib/textes/fr.ts` (fichier de front) ; à fusionner
+ * avec les textes de front au moment de la traduction (T-FRT-07).
+ */
+export const recoTextes = {
+  orientation: {
+    metaTitre: "Ton orientation",
+    surtitre: "Questionnaire d'orientation",
+    progression: (numero: number, total: number) => `Question ${numero} sur ${total}`,
+    retour: "Retour",
+    suivant: "Suivant",
+    passer: "Passer",
+    voirResultats: "Voir mes formations",
+    plusieursChoix: "Plusieurs choix possibles.",
+    jusquA: (max: number) => `Jusqu'à ${max} choix.`,
+    provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
+  },
+  questions: {
+    level: { titre: "Où en es-tu ?", aide: "On adapte les questions à ton niveau." },
+    bacType: { titre: "Quel bac prépares-tu, ou as-tu obtenu ?" },
+    specialties: { titre: "Quelles sont tes spécialités ?" },
+    favoriteSubjects: { titre: "Quelles matières aimes-tu ?" },
+    interestDomains: { titre: "Quels domaines t'attirent ?" },
+    currentProgram: {
+      titre: "Quelle formation suis-tu en ce moment ?",
+      exemple: "Ex. : licence de mathématiques, 3e année",
+    },
+    disciplines: { titre: "Quelles sont tes matières fortes ?" },
+    specialization: { titre: "Que veux-tu approfondir ?" },
+    targetJobs: { titre: "Quels métiers t'intéressent ?" },
+    orientation: { titre: "Après tes études, tu vises plutôt…" },
+    format: {
+      titre: "Tes préférences pour la formation",
+      duree: "Durée des études",
+      alternance: "Alternance",
+      statut: "Établissement public ou privé",
+    },
+    project: {
+      titre: "Ton projet en une ou deux phrases",
+      aide: "Facultatif, mais ça aide à mieux cibler.",
+      exemple: "Ex. : je voudrais travailler dans la data, idéalement dans le sport.",
+    },
+  },
+  options: {
+    level: {
+      seconde: "En seconde",
+      premiere: "En première",
+      terminale: "En terminale",
+      bac_plus_1: "Bac+1, je veux me réorienter",
+      bac_plus_2: "Bac+2, je veux me réorienter",
+      bac_plus_3: "Bac+3 (licence, BUT…), je vise un master",
+      bac_plus_4: "Bac+4 (M1, 2e année d'école…)",
+      bac_plus_5: "Bac+5 ou plus",
+    },
+    bacType: { general: "Général", technological: "Technologique", vocational: "Professionnel" },
+    duration: { short: "Courtes (2 à 3 ans)", long: "Longues (5 ans ou plus)", any: "Peu importe" },
+    apprenticeship: { yes: "Oui", no: "Non", any: "Peu importe" },
+    sector: { public: "Public", private: "Privé", any: "Peu importe" },
+    orientation: {
+      professional: "Un métier rapidement",
+      research: "La recherche (doctorat)",
+      any: "Je ne sais pas encore",
+    },
+  },
+  resultats: {
+    metaTitre: "Tes formations",
+    titre: "Des formations pour toi",
+    intro: "Classées selon ton projet et tes préférences. Chaque chiffre affiché vient d'une source citée.",
+    maquette: "Données fictives de maquette : les vraies formations arrivent avec la base de données.",
+    elargi: "Pour te proposer assez de formations, on a élargi :",
+    score: (pourcentage: number) => `${pourcentage} % de correspondance`,
+    annees: (nombre: number) => (nombre > 1 ? `${nombre} ans` : `${nombre} an`),
+    rang: (numero: number) => `n° ${numero}`,
+    nonRenseigne: "Non renseigné :",
+    voirEtablissement: "Voir l'établissement",
+    modifier: "Modifier mes réponses",
+    profilInvalideTitre: "On n'a pas retrouvé tes réponses",
+    profilInvalide: "Le lien est incomplet ou abîmé. Refais le questionnaire, ça prend une minute.",
+    recommencer: "Refaire le questionnaire",
+  },
+  criteres: {
+    fit: "adéquation au projet",
+    selectivity: "sélectivité",
+    success: "insertion et réussite",
+    sector: "public ou privé",
+    apprenticeship: "alternance",
+    duration: "durée",
+  },
+  champs: {
+    access_rate: "Taux d'accès",
+    sector: "Statut",
+    duration_years: "Durée",
+    apprenticeship: "Alternance",
+    admission_platform: "Admission",
+  } as Record<string, string>,
+} as const;
