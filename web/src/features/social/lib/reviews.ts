@@ -28,6 +28,8 @@ export type Avis = {
   notes: Record<Critere, number>;
   comment: string | null;
   programId: string | null;
+  /** Nombre de « j'aime » d'étudiants vérifiés (tenu par la base). */
+  likeCount: number;
   isDemo: boolean;
   createdAt: string;
 };
@@ -80,11 +82,12 @@ type LigneAvis = {
   support: number;
   campus: number;
   comment: string | null;
+  like_count: number;
   is_demo: boolean;
   created_at: string;
 };
 
-const COLONNES_AVIS = "id, user_id, program_id, atmosphere, teaching, support, campus, comment, is_demo, created_at";
+const COLONNES_AVIS = "id, user_id, program_id, atmosphere, teaching, support, campus, comment, like_count, is_demo, created_at";
 
 function versAvis(ligne: LigneAvis, auteur: ProfilPublic | undefined, badge: Badge): Avis {
   return {
@@ -96,6 +99,7 @@ function versAvis(ligne: LigneAvis, auteur: ProfilPublic | undefined, badge: Bad
     notes: { atmosphere: ligne.atmosphere, teaching: ligne.teaching, support: ligne.support, campus: ligne.campus },
     comment: ligne.comment,
     programId: ligne.program_id,
+    likeCount: ligne.like_count ?? 0,
     isDemo: ligne.is_demo,
     createdAt: ligne.created_at,
   };
@@ -140,6 +144,7 @@ export async function getMonAvis(institutionId: string): Promise<Omit<Avis, "pse
     notes: { atmosphere: data.atmosphere, teaching: data.teaching, support: data.support, campus: data.campus },
     comment: data.comment,
     programId: data.program_id,
+    likeCount: data.like_count ?? 0,
     isDemo: data.is_demo,
     createdAt: data.created_at,
   };
