@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DemoBadge } from "@/components/accueil/demo-badge";
+import { Avatar } from "@/components/profil/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { isVerifiedFor } from "../lib/badges";
@@ -27,6 +28,7 @@ export async function ReviewsList({ institutionId, limit = 5 }: { institutionId:
           {avis.map((un) => (
             <li key={un.id} className="rounded-2xl bg-muted p-5">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                <Avatar pseudo={un.pseudo} choix={un.avatar} taille="sm" />
                 <span className="font-semibold text-foreground">{un.pseudo}</span>
                 <BadgeLabel badge={{ ...un.badge, isDemo: false }} />
                 {un.isDemo && <DemoBadge className="ml-auto" />}

@@ -1,6 +1,8 @@
 import "server-only";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import type { ChoixAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
+import { lireProfilsPublics, type ProfilPublic } from "./avatars";
 
 /** Nombre de questions et de réponses lisibles sans compte (D-EQ-05 : « quelques questions-réponses »). */
 export const QUESTIONS_SANS_COMPTE = 3;
@@ -22,6 +24,7 @@ export type Question = {
   programName: string | null;
   authorId: string;
   authorPseudo: string;
+  authorAvatar: ChoixAvatar | null;
   body: string;
   answerCount: number;
   isDemo: boolean;
@@ -32,6 +35,7 @@ export type Reponse = {
   id: string;
   authorId: string;
   authorPseudo: string;
+  authorAvatar: ChoixAvatar | null;
   body: string;
   isDemo: boolean;
   createdAt: string;
@@ -79,24 +83,20 @@ type LigneQuestion = {
 const COLONNES_QUESTION =
   "id, institution_id, program_id, author_id, body, is_demo, created_at, programs(name), answers(count)";
 
-/** Pseudos publics (vue public_profiles, jamais la date de naissance). */
-async function lirePseudos(ids: string[]): Promise<Map<string, string>> {
-  const pseudos = new Map<string, string>();
-  if (ids.length === 0) return pseudos;
-  const supabase = await createClient();
-  const { data } = await supabase.from("public_profiles").select("id, pseudo").in("id", [...new Set(ids)]);
-  for (const ligne of (data ?? []) as { id: string; pseudo: string }[]) pseudos.set(ligne.id, ligne.pseudo);
-  return pseudos;
+/** Pseudos et avatars publics des auteurs (vue public_profiles, jamais la date de naissance). */
+async function lireAuteurs(ids: string[]): Promise<Map<string, ProfilPublic>> {
+  return lireProfilsPublics(await createClient(), ids);
 }
 
-function versQuestion(ligne: LigneQuestion, pseudos: Map<string, string>): Question {
+function versQuestion(ligne: LigneQuestion, auteurs: Map<string, ProfilPublic>): Question {
   return {
     id: ligne.id,
     institutionId: ligne.institution_id,
     programId: ligne.program_id,
     programName: ligne.programs?.name ?? null,
     authorId: ligne.author_id,
-    authorPseudo: pseudos.get(ligne.author_id) ?? "?",
+    authorPseudo: auteurs.get(ligne.author_id)?.pseudo ?? "?",
+    authorAvatar: auteurs.get(ligne.author_id)?.avatar ?? null,
     body: ligne.body,
     answerCount: ligne.answers?.[0]?.count ?? 0,
     isDemo: ligne.is_demo,
@@ -121,8 +121,8 @@ export async function listQuestions(
 
   const { data, count } = await requete;
   const lignes = (data ?? []) as unknown as LigneQuestion[];
-  const pseudos = await lirePseudos(lignes.map((l) => l.author_id));
-  return { questions: lignes.map((l) => versQuestion(l, pseudos)), total: count ?? lignes.length };
+  const auteurs = await lireAuteurs(lignes.map((l) => l.author_id));
+  return { questions: lignes.map((l) => versQuestion(l, auteurs)), total: count ?? lignes.length };
 }
 
 /** Nombre de questions d'un établissement (pour <SocialLink>). */
@@ -154,14 +154,15 @@ export async function getQuestion(questionId: string): Promise<{ question: Quest
   const reponsesBrutes = (lignesReponses ?? []) as {
     id: string; author_id: string; body: string; is_demo: boolean; created_at: string;
   }[];
-  const pseudos = await lirePseudos([question.author_id, ...reponsesBrutes.map((r) => r.author_id)]);
+  const auteurs = await lireAuteurs([question.author_id, ...reponsesBrutes.map((r) => r.author_id)]);
 
   return {
-    question: versQuestion(question, pseudos),
+    question: versQuestion(question, auteurs),
     reponses: reponsesBrutes.map((r) => ({
       id: r.id,
       authorId: r.author_id,
-      authorPseudo: pseudos.get(r.author_id) ?? "?",
+      authorPseudo: auteurs.get(r.author_id)?.pseudo ?? "?",
+      authorAvatar: auteurs.get(r.author_id)?.avatar ?? null,
       body: r.body,
       isDemo: r.is_demo,
       createdAt: r.created_at,

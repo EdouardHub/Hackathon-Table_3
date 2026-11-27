@@ -66,7 +66,12 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
             {question.isDemo && <DemoBadge />}
           </div>
           <h1 className="text-2xl md:text-3xl">{question.body}</h1>
-          <Signature pseudo={question.authorPseudo} badge={badges.get(question.authorId) ?? CANDIDAT} date={question.createdAt} />
+          <Signature
+            pseudo={question.authorPseudo}
+            avatar={question.authorAvatar}
+            badge={badges.get(question.authorId) ?? CANDIDAT}
+            date={question.createdAt}
+          />
         </article>
 
         <section aria-labelledby="titre-reponses" className="flex flex-col gap-4">

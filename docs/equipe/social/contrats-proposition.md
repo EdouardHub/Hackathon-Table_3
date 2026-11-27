@@ -44,7 +44,9 @@ create table affiliations (                  -- un utilisateur peut en avoir plu
   unique (user_id, institution_id)
 );
 ```
-Lecture publique par la vue `public_profiles` (id, pseudo, is_demo) ; les affiliations ne sont visibles qu'à travers les badges.
+Lecture publique par la vue `public_profiles` (id, pseudo, is_demo, et depuis C6 v2 avatar_color, avatar_icon, avatar_path) ; les affiliations ne sont visibles qu'à travers les badges.
+
+**C6 v2 · Avatar** (Q-FRT-08, migration `*_social_avatars`) : `profiles.avatar_color` et `avatar_icon` (clés de `web/src/components/profil/avatar.tsx`, null = défaut), `avatar_path` (photo dans le bucket Storage public `avatars`, dossier `<uid>/`, 2 Mo, JPEG/PNG/WebP). Photo réservée aux étudiants vérifiés **et majeurs** (décision de Nassim, 27/11), contrôlée par la base.
 
 **Fonctions exposées** (`@/features/social`, côté serveur) :
 ```ts
@@ -54,6 +56,7 @@ export type CurrentUser = {
   profileComplete: boolean;         // false = renvoyer vers /profil
   isAdult: boolean | null;          // calculé côté serveur, l'âge n'est jamais renvoyé
   affiliations: { institutionId: string; programId: string | null; status: VerificationStatus }[];
+  avatar: ChoixAvatar;              // C6 v2 : à passer tel quel à <Avatar choix={…} /> de front
 } | null;
 
 export async function getCurrentUser(): Promise<CurrentUser>;   // null si non connecté · IMPLÉMENTÉ (affiliations vides pour l'instant)
