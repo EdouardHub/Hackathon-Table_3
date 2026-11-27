@@ -1,13 +1,15 @@
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { signaler, supprimerMessageCanal } from "../actions";
+import { envoyerMessageCanal, signaler, supprimerMessageCanal } from "../actions";
 import { getBadges, isVerifiedFor } from "../lib/badges";
-import { MESSAGES_CANAL, listMessagesCanal } from "../lib/canal";
+import { MESSAGES_CANAL, MESSAGE_CANAL_MAX, listMessagesCanal } from "../lib/canal";
+import { estMajeur } from "../lib/messages";
 import { textesSocial } from "../textes";
 import { CanalFil } from "./canal-fil";
-import { CanalForm } from "./canal-form";
+import { ChatForm } from "./chat-form";
 import { ConfirmDeleteButton } from "./confirm-delete-button";
 import { Signature } from "./question-card";
 import { RealtimeRefresh } from "./realtime-refresh";
@@ -43,9 +45,10 @@ export async function OngletCanal({ institutionId, chemin, utilisateurId, profil
   }
 
   const messages = await listMessagesCanal(institutionId);
-  const [badges, verifie] = await Promise.all([
+  const [badges, verifie, majeur] = await Promise.all([
     getBadges(messages.map((m) => m.authorId), institutionId),
     isVerifiedFor(utilisateurId, institutionId),
+    estMajeur(),
   ]);
   const page = `${chemin}?onglet=canal`;
 
@@ -89,6 +92,15 @@ export async function OngletCanal({ institutionId, chemin, utilisateurId, profil
                     ) : (
                       <ReportButton action={signaler.bind(null, "channel_message", message.id, page)} verifie={verifie} />
                     )}
+                    {!mien && majeur && !verifie && badges.get(message.authorId)?.kind === "verified" && (
+                      <Link
+                        href={`/messages/nouveau?a=${message.authorId}&etablissement=${encodeURIComponent(institutionId)}`}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <Mail aria-hidden className="size-4" />
+                        {textesSocial.messages.ecrire}
+                      </Link>
+                    )}
                   </div>
                 </li>
               );
@@ -97,7 +109,11 @@ export async function OngletCanal({ institutionId, chemin, utilisateurId, profil
         )}
       </CanalFil>
 
-      <CanalForm institutionId={institutionId} />
+      <ChatForm
+        action={envoyerMessageCanal.bind(null, institutionId)}
+        maxLength={MESSAGE_CANAL_MAX}
+        textes={{ label: textes.messageLabel, aide: textes.messageAide, envoyer: textes.envoyer, envoiEnCours: textes.envoiEnCours }}
+      />
       <RealtimeRefresh table="channel_messages" filtre={`institution_id=eq.${institutionId}`} />
     </section>
   );

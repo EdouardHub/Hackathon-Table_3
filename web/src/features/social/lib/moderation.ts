@@ -9,7 +9,7 @@ export const THEMES_FAQ = ["logement", "admission", "cout", "debouches", "campus
 export type ThemeFaq = (typeof THEMES_FAQ)[number];
 
 export type Signalement = {
-  targetType: "question" | "answer" | "review" | "channel_message";
+  targetType: "question" | "answer" | "review" | "channel_message" | "private_message";
   targetId: string;
   institutionId: string;
   institutionName: string;

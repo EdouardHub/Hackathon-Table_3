@@ -1,7 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useTransition } from "react";
+import { useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { textesSocial } from "../textes";
 
@@ -11,10 +11,12 @@ type Props = {
   libelle: string;
   /** Question posée avant de supprimer (suppression définitive). */
   confirmation: string;
+  /** Icône à la place de la corbeille (ex. pour « Fermer la conversation »). */
+  icone?: ReactNode;
 };
 
 /** Bouton « Supprimer » qui demande confirmation avant d'appeler l'action. */
-export function ConfirmDeleteButton({ action, libelle, confirmation }: Props) {
+export function ConfirmDeleteButton({ action, libelle, confirmation, icone }: Props) {
   const [enCours, demarrer] = useTransition();
   return (
     <Button
@@ -26,7 +28,7 @@ export function ConfirmDeleteButton({ action, libelle, confirmation }: Props) {
       }}
       className="h-10 gap-1.5 self-start px-3 text-sm font-semibold text-muted-foreground hover:text-destructive"
     >
-      <Trash2 aria-hidden className="size-4" />
+      {icone ?? <Trash2 aria-hidden className="size-4" />}
       {enCours ? textesSocial.suppression.enCours : libelle}
     </Button>
   );

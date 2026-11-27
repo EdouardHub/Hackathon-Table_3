@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoBadge } from "@/components/accueil/demo-badge";
@@ -14,6 +15,7 @@ import { ReportButton } from "@/features/social/components/report-button";
 import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
 import { getBadges, isVerifiedFor } from "@/features/social/lib/badges";
 import { mesJAime } from "@/features/social/lib/likes";
+import { estMajeur } from "@/features/social/lib/messages";
 import { estModerateur } from "@/features/social/lib/moderation";
 import { REPONSES_SANS_COMPTE, getEspace, getQuestion } from "@/features/social/lib/questions";
 import { textesSocial } from "@/features/social/textes";
@@ -43,13 +45,19 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
 
   const { question, reponses } = resultat;
   const vide = Promise.resolve(new Set<string>());
-  const [badges, verifie, votes, jAimeReponses, moderateur] = await Promise.all([
+  const [badges, verifie, votes, jAimeReponses, moderateur, majeur] = await Promise.all([
     getBadges([question.authorId, ...reponses.map((r) => r.authorId)], institutionId),
     utilisateur ? isVerifiedFor(utilisateur.id, institutionId) : Promise.resolve(false),
     utilisateur ? mesJAime("question", [question.id]) : vide,
     utilisateur ? mesJAime("answer", reponses.map((r) => r.id)) : vide,
     utilisateur ? estModerateur() : Promise.resolve(false),
+    utilisateur?.profileComplete ? estMajeur() : Promise.resolve(false),
   ]);
+  // Messages privés : un candidat majeur écrit à un étudiant vérifié, jamais l'inverse.
+  const lienPrive = (auteur: string) =>
+    majeur && !verifie && utilisateur?.id !== auteur && badges.get(auteur)?.kind === "verified"
+      ? `/messages/nouveau?a=${auteur}&etablissement=${encodeURIComponent(institutionId)}`
+      : null;
   const textesJAime = textesSocial.jAime;
   // Signaler : tout membre ayant un profil, sauf sur son propre contenu.
   const peutSignaler = (auteur: string) => Boolean(utilisateur?.profileComplete && utilisateur.id !== auteur);
@@ -140,6 +148,15 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
                           action={signaler.bind(null, "answer", reponse.id, cheminQuestion)}
                           verifie={verifie}
                         />
+                      )}
+                      {lienPrive(reponse.authorId) && (
+                        <Link
+                          href={lienPrive(reponse.authorId)!}
+                          className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                          <Mail aria-hidden className="size-4" />
+                          {textesSocial.messages.ecrire}
+                        </Link>
                       )}
                       {moderateur && <FaqPinForm answerId={reponse.id} chemin={cheminQuestion} theme={reponse.faqTheme} />}
                     </>
