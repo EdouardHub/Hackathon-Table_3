@@ -20,9 +20,18 @@ const classeLien =
  * Connexion : e-mail + mot de passe par défaut ; lien par e-mail pour la première connexion
  * (création du compte, vérification de l'adresse) ou un mot de passe oublié.
  */
-export function LoginForm({ suivant, erreurInitiale }: { suivant: string; erreurInitiale?: string }) {
+export function LoginForm({
+  suivant,
+  erreurInitiale,
+  modeInitial = "motdepasse",
+}: {
+  suivant: string;
+  erreurInitiale?: string;
+  /** « lien » : création de compte ou mot de passe oublié (`/connexion?mode=inscription`). */
+  modeInitial?: "motdepasse" | "lien";
+}) {
   // Un lien expiré ramène ici avec une erreur : on propose directement d'en recevoir un nouveau.
-  const [mode, setMode] = useState<"motdepasse" | "lien">(erreurInitiale ? "lien" : "motdepasse");
+  const [mode, setMode] = useState<"motdepasse" | "lien">(erreurInitiale ? "lien" : modeInitial);
   const [email, setEmail] = useState("");
 
   return mode === "motdepasse" ? (

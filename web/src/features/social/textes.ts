@@ -10,6 +10,7 @@ export const textesSocial = {
   },
   connexion: {
     titre: "Se connecter",
+    titreInscription: "Créer ton compte",
     intro: "Connecte-toi avec ton adresse e-mail et ton mot de passe.",
     introLien:
       "On t’envoie un lien de connexion par e-mail. C’est ainsi qu’on crée ton compte, qu’on vérifie ton adresse étudiante et qu’on récupère un mot de passe oublié.",
