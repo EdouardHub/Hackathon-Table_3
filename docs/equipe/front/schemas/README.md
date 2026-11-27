@@ -9,10 +9,10 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
    - `recherche-filtres.jpg`
    - `fiche-onglet-ecole.png`
    - `social-canal.jpg` (écran de social : on transmet à Nassim, on ne modifie pas son code)
-3. Formats : PNG, JPG ou WebP, 2 Mo au plus par image (une photo de téléphone se réduit facilement).
+3. Formats : PNG, JPG, WebP ou PDF, 2 Mo au plus par fichier (une photo de téléphone se réduit facilement). Évite les espaces et les accents dans le nom : sous Windows, Git ne voit plus le fichier.
 4. Si besoin, ajoute une ligne dans le tableau ci-dessous.
 
 ## Liste
 | Fichier | Écran | Notes |
 |---|---|---|
-| *(vide pour l'instant)* | | |
+| [schema-hackathon.pdf](schema-hackathon.pdf) | Fiche établissement | Onglets École, Formations, Social. École : nom, localisation, site officiel, logo, statistiques et infos sur l'école « pas sous forme de tableau ». Formations : triées par niveau et parcours. Social : FAQ, questions-réponses, canal, contacts. |
