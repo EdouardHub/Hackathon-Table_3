@@ -54,7 +54,9 @@ function profileTagStrength(tagId: string, normalizedName: string, normalizedDes
 /**
  * Adéquation = part pondérée du profil retrouvée dans la formation, chaque étiquette comptant
  * selon la force de sa correspondance (mot fort ou faible, intitulé ou description seule,
- * étiquette ONISEP confirmée ou non par l'intitulé).
+ * étiquette ONISEP confirmée ou non par l'intitulé). Essayé le 27/11 : donner 70 % à la
+ * meilleure correspondance par type d'étiquette fait chuter l'évaluation (23 → 18 attendus
+ * sur 47) : l'adéquation ne départage plus et la sélectivité décide seule.
  */
 export function fitScore(
   profile: readonly ProfileTag[],
