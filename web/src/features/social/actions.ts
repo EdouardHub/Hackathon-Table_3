@@ -256,6 +256,64 @@ export async function repondre(
   return { statut: "initial" };
 }
 
+/* ---------- Avis (C8) ---------- */
+
+export type EtatAvis = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
+
+const CRITERES_AVIS = ["atmosphere", "teaching", "support", "campus"] as const;
+
+/** Crée ou modifie l'avis de l'utilisateur connecté. La base refuse s'il n'est pas vérifié pour l'établissement. */
+export async function enregistrerAvis(institutionId: string, _precedent: EtatAvis, formData: FormData): Promise<EtatAvis> {
+  const textes = textesSocial.avis;
+  const chemin = `/social/${encodeURIComponent(institutionId)}/avis`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(chemin)}`);
+
+  const notes = Object.fromEntries(CRITERES_AVIS.map((c) => [c, Number(formData.get(c))]));
+  if (CRITERES_AVIS.some((c) => !Number.isInteger(notes[c]) || notes[c] < 1 || notes[c] > 5)) {
+    return { statut: "erreur", message: textes.erreurNotes };
+  }
+  const commentaire = String(formData.get("commentaire") ?? "").trim();
+  if (commentaire.length > 500) return { statut: "erreur", message: textes.erreurCommentaire };
+
+  const supabase = await createClient();
+  const { data: existant } = await supabase
+    .from("reviews")
+    .select("id")
+    .eq("institution_id", institutionId)
+    .eq("user_id", utilisateur.id)
+    .maybeSingle<{ id: string }>();
+
+  const champs = { ...notes, comment: commentaire || null };
+  const { error } = existant
+    ? await supabase.from("reviews").update({ ...champs, updated_at: new Date().toISOString() }).eq("id", existant.id)
+    : await supabase.from("reviews").insert({ ...champs, user_id: utilisateur.id, institution_id: institutionId });
+  if (error) return { statut: "erreur", message: error.code === "42501" ? textes.erreurRefuse : textes.erreurBase };
+
+  revalidatePath(chemin);
+  return { statut: "enregistre" };
+}
+
+/** Supprime l'avis de l'utilisateur connecté pour cet établissement (la base ne laisse supprimer que le sien). */
+export async function supprimerAvis(institutionId: string): Promise<void> {
+  const chemin = `/social/${encodeURIComponent(institutionId)}/avis`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(chemin)}`);
+  const supabase = await createClient();
+  await supabase.from("reviews").delete().eq("institution_id", institutionId).eq("user_id", utilisateur.id);
+  revalidatePath(chemin);
+}
+
+/** Supprime une réponse. La base ne laisse supprimer que ses propres réponses. */
+export async function supprimerReponse(institutionId: string, questionId: string, answerId: string): Promise<void> {
+  const chemin = `/social/${encodeURIComponent(institutionId)}/questions/${questionId}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(chemin)}`);
+  const supabase = await createClient();
+  await supabase.from("answers").delete().eq("id", answerId).eq("author_id", utilisateur.id);
+  revalidatePath(chemin);
+}
+
 /* ---------- Déconnexion ---------- */
 
 export async function seDeconnecter(): Promise<void> {

@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 20h30 (connexion par mot de passe)
+- **Dernière mise à jour** : 27/11 21h30 (avis et suppression codés, PR ouverte)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -57,7 +57,8 @@ P0, avant J1 (ven. 18 h) :
 - [ ] T-SOC-08c · Tester le parcours complet avec un vrai e-mail (connexion, profil, vérification, question, réponse en direct)
 
 P1, avant J2 (sam. 0 h) :
-- [ ] T-SOC-09 · Avis : migration `reviews`, vue `review_aggregates` (C8), `<ReviewsSummary>`, `<ReviewsList>`
+- [x] T-SOC-09 · Avis : migration `reviews` (un avis par vérifié et par établissement, modifiable et supprimable), vue `review_aggregates` (C8, à partir de 3 avis) et `review_count`, page `/social/[institutionId]/avis`, `<ReviewsSummary>` et `<ReviewsList>` dans la vitrine (même rendu que la maquette de front)
+- [x] T-SOC-09b · Suppression de ses propres réponses et de son avis (demande de Nassim) ; la suppression par un modérateur viendra avec T-SOC-11
 - [ ] T-SOC-10 · Votes sur les questions
 - [ ] T-SOC-11 · Signalements avec motifs (dont « hors périmètre »), masquage automatique après 3 signalements, table `moderators`
 
@@ -98,9 +99,11 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 - [x] Q-SOC-04 → front · 27/11 17h30 · `<LoginButton />` est prêt dans `@/features/social` (composant serveur) : peux-tu l'utiliser dans `SiteHeader` à la place du lien « Se connecter », et faire pointer la modale « J'ai déjà un compte » vers `/connexion?suivant=<page actuelle>` ? · Besoin pour : J1 · Réponse : fait par front, « J'ai déjà un compte » mène à `/connexion?suivant=<page en cours>` (27/11 20h30)
 - [x] Q-SOC-05 → data · 27/11 18h30 · Les composantes (IUT, UFR…) n'ont pas de `parent_id` : un étudiant vérifié par l'adresse de son université ne sera donc pas « vérifié » dans l'espace de sa composante. La démo portant sur un master, l'important est que l'établissement du master de la démo soit celui du domaine e-mail (ou relié par `parent_id`). Peux-tu le vérifier pour cet établissement, et renseigner `parent_id` des composantes si tu as le temps ? · Besoin pour : J2 · Réponse : réglé, 190/197 IUT et 457/471 UFR rattachés à leur université (de data, 27/11 17h45)
 - [x] Q-SOC-06 → front · 27/11 19h45 · Turbopack n'arrivait pas à télécharger les polices Google (IPv6 défaillant : police de secours et compilations bloquées) · Réponse : déjà réglé par front, polices en `next/font/local` (PR #46)
+- [ ] Q-SOC-07 → front · 27/11 21h30 · Les avis sont prêts : `<ReviewsSummary institutionId />` et `<ReviewsList institutionId />` dans `@/features/social` (même rendu que ta `AvisMaquette`, et « Donner mon avis » pour un étudiant vérifié). Peux-tu les mettre à la place de `AvisMaquette` sur l'onglet École, et ajouter à C9 / `routes.ts` la page `/social/[institutionId]/avis` (donner, modifier, supprimer son avis) ? · Besoin pour : J2
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 21h30 · Avis (T-SOC-09) et suppression de ses propres réponses et avis. Migration essayée sur la base dev dans une transaction annulée (18/18). Q-SOC-07 posée à front (intégrer les composants d'avis). Connexion par mot de passe fusionnée (#58).
 - 27/11 20h40 · Limite d'envoi d'e-mails de Supabase atteinte (`over_email_send_rate_limit`) : il faut un SMTP perso (Brevo) et une limite plus haute ; la connexion par mot de passe (PR #58) réduit les envois à un seul par compte. Q-SOC-04 réglée par front.
 - 27/11 20h30 · Test réel réussi (lien reçu, profil créé, vérifié ENSAI par `@eleve.ensai.fr`). Ajout de la connexion par mot de passe, le lien par e-mail ne servant plus qu'à la première connexion et au mot de passe oublié.
 - 27/11 19h45 · Test réel : le lien de connexion arrive bien par e-mail et ouvre la session. L'enregistrement du profil tournait en boucle à cause de Turbopack, qui n'arrive pas à télécharger les polices Google (IPv6 défaillant), et non du code social. Front l'avait déjà réglé en parallèle (polices en `next/font/local`, PR #46). Texte d'aide de la date de naissance clarifié.

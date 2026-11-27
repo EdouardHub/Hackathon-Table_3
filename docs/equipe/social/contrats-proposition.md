@@ -95,6 +95,8 @@ Tous sont des composants serveur, sauf mention contraire, et utilisent `@/compon
 Réponse à Q-FRT-04 : `/social/[institutionId]` plutôt que `/canal/[etablissementId]`, parce que l'onglet Social compte trois sous-onglets, dont le Canal. L'identifiant est l'`id` de C1.
 
 ## C8 · Avis agrégés par établissement et par formation
+
+**Implémenté** le 27/11 (migration `20261127210000_social_reviews.sql`, PR des avis). Différences avec la proposition ci-dessous : les deux niveaux sont calculés séparément (pas de `grouping sets`, qui aurait produit deux lignes « tout l'établissement »), une colonne `has_demo` signale la présence d'avis de démo, et la fonction `review_count(institution_id)` donne le nombre d'avis même sous 3.
 Fournisseur : social · Consommateurs : reco (critère de classement), front
 
 ```sql
