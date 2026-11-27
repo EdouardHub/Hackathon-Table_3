@@ -1,7 +1,7 @@
 import { rankResults, weightsForFormat } from "../scoring";
 import { recoTextes } from "../textes";
 import type { RecoRequest, RecoResponse, RecoResult, Relaxation, Weights } from "../types";
-import type { Candidate, ProgramRepository } from "./candidates";
+import type { Candidate, ProgramOutcome, ProgramRepository } from "./candidates";
 import { buildExplanation } from "./explain";
 import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
@@ -41,9 +41,16 @@ interface Scored {
   result: RecoResult;
 }
 
-function toResult(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest): RecoResult {
+/** Données annexes, communes à toutes les formations d'une recommandation. */
+interface Annexes {
+  /** Insertion à 18 mois par formation (masters, C2 v1.1) */
+  outcomes: ReadonlyMap<string, ProgramOutcome>;
+}
+
+function toResult(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest, annexes: Annexes): RecoResult {
   const bacType = request.track === "post_bac" ? request.profile.bacType : null;
-  const { scores, matchedTagIds, gap } = scoreCandidate(candidate, profile, request.profile.format, bacType);
+  const outcome = annexes.outcomes.get(candidate.id) ?? null;
+  const { scores, matchedTagIds, gap } = scoreCandidate(candidate, profile, { format: request.profile.format, bacType, outcome });
   return {
     programId: candidate.id,
     institutionId: candidate.institutionId,
@@ -57,12 +64,17 @@ function toResult(candidate: Candidate, profile: readonly ProfileTag[], request:
     },
     scores,
     totalScore: 0, // calculé par rankResults avec les poids de la réponse
-    explanation: buildExplanation(candidate, matchedTagIds, gap),
+    explanation: buildExplanation(candidate, matchedTagIds, gap, outcome),
   };
 }
 
-function scoreAll(candidates: readonly Candidate[], profile: readonly ProfileTag[], request: RecoRequest): Scored[] {
-  return candidates.map((candidate) => ({ candidate, result: toResult(candidate, profile, request) }));
+function scoreAll(
+  candidates: readonly Candidate[],
+  profile: readonly ProfileTag[],
+  request: RecoRequest,
+  annexes: Annexes,
+): Scored[] {
+  return candidates.map((candidate) => ({ candidate, result: toResult(candidate, profile, request, annexes) }));
 }
 
 /** Classe, puis regroupe les formations de même intitulé (la mieux classée représente le groupe). */
@@ -120,7 +132,13 @@ export async function recommend(
   const relaxations: Relaxation[] = [];
   const keywords = keywordsForTags(profile.map((tag) => tag.id));
 
-  let scored = scoreAll(await findProfileCandidates(repository, request.track, profile, keywords), profile, request)
+  // L'insertion ne concerne que les masters : pas de lecture pour le parcours post-bac.
+  const [candidates, outcomes] = await Promise.all([
+    findProfileCandidates(repository, request.track, profile, keywords),
+    request.track === "master" ? repository.findOutcomes() : Promise.resolve(new Map<string, ProgramOutcome>()),
+  ]);
+  const annexes: Annexes = { outcomes };
+  let scored = scoreAll(candidates, profile, request, annexes)
     .filter(({ result }) => (result.scores.fit ?? 0) > 0);
   let groups = rankAndGroup(scored, weights);
 
@@ -128,7 +146,7 @@ export async function recommend(
     const known = new Set(scored.map(({ candidate }) => candidate.id));
     const extraCandidates = (await repository.findCandidates({ track: request.track, keywords: [], limit: RELAXATION_LIMIT }))
       .filter((candidate) => !known.has(candidate.id));
-    scored = [...scored, ...scoreAll(extraCandidates, profile, request)];
+    scored = [...scored, ...scoreAll(extraCandidates, profile, request, annexes)];
     groups = rankAndGroup(scored, weights);
     if (groups.length === 0 && request.track === "master") {
       relaxations.push({ criterion: "domain", message: messages.masterIndisponible });
@@ -144,7 +162,7 @@ export async function recommend(
     const known = new Set(scored.map(({ candidate }) => candidate.id));
     const sameNames = (await repository.findCandidates({ track: request.track, keywords: [], names: shownNames, limit: LOCATION_LIMIT }))
       .filter((candidate) => !known.has(candidate.id));
-    scored = [...scored, ...scoreAll(sameNames, profile, request)];
+    scored = [...scored, ...scoreAll(sameNames, profile, request, annexes)];
     groups = rankAndGroup(scored, weights);
   }
 

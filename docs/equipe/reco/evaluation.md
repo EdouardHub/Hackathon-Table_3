@@ -1,9 +1,9 @@
 # Évaluation de la reco (T-REC-11)
 
-*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 27/11/2026 19:56:33, sur la base dev. Ne pas modifier à la main : relancer le script.*
+*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 27/11/2026 20:20:20, sur la base dev. Ne pas modifier à la main : relancer le script.*
 
-**Score global : 22 attendus sur 47 trouvés dans les 10 premières formations (47 %).**
-Dans toute la liste renvoyée (50 formations au plus) : 36 sur 47 (77 %).
+**Score global : 21 attendus sur 47 trouvés dans les 10 premières formations (45 %).**
+Dans toute la liste renvoyée (50 formations au plus) : 37 sur 47 (79 %).
 
 Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par défaut. Un attendu est un type de formation qu'un conseiller d'orientation proposerait ; il compte s'il apparaît dans les 10 premières formations distinctes (les formations de même intitulé sont regroupées). Profils et attendus : `profiles.json`.
 
@@ -11,13 +11,13 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 |---|---|---|---|---|---|---|
 | `lycee-data` | manuel | 2 / 5 | 4 / 5 | 2 | 5 / 10 | oui |
 | `lycee-cinema` | manuel | 2 / 5 | 4 / 5 | 1 | 5 / 10 | oui |
-| `master-ensai` | manuel | 5 / 5 | 5 / 5 | 1 | 2 / 10 | oui |
+| `master-ensai` | manuel | 5 / 5 | 5 / 5 | 1 | 4 / 10 | oui |
 | `lycee-sante` | manuel | 4 / 5 | 5 / 5 | 2 | 4 / 10 | oui |
 | `bac-pro-auto` | manuel | 2 / 5 | 2 / 5 | 1 | 6 / 10 | oui |
 | `lycee-applis` | llm:qwen3-6-35b-moe (relu) | 1 / 4 | 3 / 4 | 4 | 10 / 10 | oui |
 | `reorientation-social` | llm:qwen3-6-35b-moe (relu) | 2 / 5 | 3 / 5 | 1 | 1 / 10 | oui |
 | `bac-techno-environnement` | llm:qwen3-6-35b-moe (relu) | 1 / 5 | 3 / 5 | 8 | 6 / 10 | oui |
-| `master-droit` | llm:qwen3-6-35b-moe (relu) | 2 / 4 | 3 / 4 | 1 | 0 / 10 | oui |
+| `master-droit` | llm:qwen3-6-35b-moe (relu) | 1 / 4 | 4 / 4 | 1 | 0 / 10 | oui |
 | `bts-hotellerie` | llm:qwen3-6-35b-moe (relu) | 1 / 4 | 4 / 4 | 1 | 8 / 10 | oui |
 
 ## Détail par profil
@@ -26,7 +26,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'aime les maths et je voudrais travailler dans la data. »
 - Attendus (2 / 5) : BUT Science des données : rang 2 · Licence MIASHS ou maths appliquées : rang 18 · Prépa MPSI ou MP2I : absent · Formation en statistique : rang 12 · Licence ou BUT informatique : rang 3
-- 50 formations renvoyées en 2.7 s
+- 50 formations renvoyées en 2.8 s
 
 1. **86 %** · cycle pluridisciplinaire d'études supérieures - Sciences des données, arts et cultures (school_degree) · Université Paris sciences et lettres, Paris 6e Arrondissement, 2 établissements · adéquation 91 %, sélectivité n. r. · direct
 2. **83 %** · BUT - Science des données (but) · I.U.T LUMIERE Lyon 2, Bron, 15 établissements · adéquation 81 %, sélectivité 89 % · parcoursup
@@ -43,7 +43,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'aime filmer et monter des vidéos, je voudrais travailler dans le cinéma. »
 - Attendus (2 / 5) : BTS audiovisuel : rang 48 · Licence cinéma ou arts du spectacle : rang 23 · DN MADE image ou animation : rang 1 · BUT Métiers du multimédia et de l'internet : absent · École ou formation de cinéma : rang 1
-- 50 formations renvoyées en 1.9 s
+- 50 formations renvoyées en 2.1 s
 
 1. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'animation 3D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement · adéquation 89 %, sélectivité 99 % · parcoursup
 2. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'Animation 2D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement, 2 établissements · adéquation 89 %, sélectivité 99 % · parcoursup
@@ -59,19 +59,19 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 ### `master-ensai` · Élève ingénieur en statistique (bac+4), vise la data dans la finance (profil de démo)
 
 - Phrase de projet : « Je veux devenir data scientist dans la finance, idéalement en alternance. »
-- Attendus (5 / 5) : Master de statistique : rang 1 · Master d'actuariat : rang 1 · Master de science des données : rang 1 · Master de finance quantitative ou d'économétrie : rang 2 · Master de maths appliquées : rang 2
-- 50 formations renvoyées en 1.1 s
+- Attendus (5 / 5) : Master de statistique : rang 3 · Master d'actuariat : rang 1 · Master de science des données : rang 2 · Master de finance quantitative ou d'économétrie : rang 1 · Master de maths appliquées : rang 1
+- 50 formations renvoyées en 1.3 s
 
-1. **85 %** · Master Statistique et économie du risque - Data Science et Actuariat (DSA) (master) · Université Paris Nanterre, Nanterre, 2 établissements · adéquation 71 %, sélectivité 99 % · monmaster
-2. **85 %** · Master Mathématiques et informatique appliquées aux sciences humaines et sociales - miashs - Ingénierie de la donnée et actuariat-finance en alternance (master) · Facultés libres de l'Ouest, Angers · adéquation 71 %, sélectivité n. r. · monmaster
-3. **84 %** · Master Mathématiques et informatique appliquées aux sciences humaines et sociales - miashs - Ingénierie continue pour les écosystèmes logiciels et données (ICE-LD) (master) · Université Toulouse - Jean Jaurès, Toulouse · adéquation 71 %, sélectivité 97 % · monmaster
-4. **81 %** · Master Informatique - Informatique et ingénierie des données (IID) (master) · Université Paris 8, Saint-Denis, 3 établissements · adéquation 63 %, sélectivité 99 % · monmaster
-5. **80 %** · Master Méthodes informatiques appliquées à la gestion des entreprises - MIAGE - M1 MIAGE - Ingénierie Logicielle pour la Science des Données - Apprentissage (PR707) (master) · Université Paris-Saclay, Palaiseau · adéquation 63 %, sélectivité 97 % · monmaster
-6. **78 %** · Master Statistique et économie du risque - Gestion du Risque et Actuariat (GRA) (master) · Université Paris Nanterre, Nanterre, 2 établissements · adéquation 57 %, sélectivité 99 % · monmaster
-7. **77 %** · Master Mathématiques appliquées, statistique - MIASHS - Modélisation des données - Alternance (Contrat Pro + Apprentissage) (master) · Université de Lille, Lille · adéquation 54 %, sélectivité n. r. · monmaster
-8. **76 %** · Master Mathématiques et applications - M1 Ingénierie Statistique, Actuariat et Data science (ISADS) (PR1221) (master) · Université Paris-Saclay, Palaiseau · adéquation 89 %, sélectivité 94 % · monmaster
-9. **75 %** · Master Mathématiques appliquées, statistique - Ingénierie des risques économiques et financiers - Finance, Actuariat, Economic Risks and Data Science (master) · Université de Bordeaux, Talence · adéquation 89 %, sélectivité 93 % · monmaster
-10. **74 %** · Master Science des données (master) · Université Bretagne Sud, Lorient, 2 établissements · adéquation 49 %, sélectivité 99 % · monmaster
+1. **85 %** · Master Mathématiques et informatique appliquées aux sciences humaines et sociales - miashs - Ingénierie de la donnée et actuariat-finance en alternance (master) · Facultés libres de l'Ouest, Angers · adéquation 71 %, sélectivité n. r. · monmaster
+2. **83 %** · Master Mathématiques et informatique appliquées aux sciences humaines et sociales - miashs - Ingénierie continue pour les écosystèmes logiciels et données (ICE-LD) (master) · Université Toulouse - Jean Jaurès, Toulouse · adéquation 71 %, sélectivité 97 % · monmaster
+3. **80 %** · Master Statistique et économie du risque - Data Science et Actuariat (DSA) (master) · Université Paris Nanterre, Nanterre, 2 établissements · adéquation 71 %, sélectivité 99 % · monmaster
+4. **79 %** · Master Méthodes informatiques appliquées à la gestion des entreprises - MIAGE - M1 MIAGE - Ingénierie Logicielle pour la Science des Données - Apprentissage (PR707) (master) · Université Paris-Saclay, Palaiseau · adéquation 63 %, sélectivité 97 % · monmaster
+5. **78 %** · Master Informatique - Informatique et ingénierie des données (IID) (master) · Université Paris 8, Saint-Denis, 3 établissements · adéquation 63 %, sélectivité 99 % · monmaster
+6. **76 %** · Master Mathématiques appliquées, statistique - MIASHS - Modélisation des données - Alternance (Contrat Pro + Apprentissage) (master) · Université de Lille, Lille · adéquation 54 %, sélectivité n. r. · monmaster
+7. **75 %** · Master Mathématiques appliquées, statistique - Ingénierie des risques économiques et financiers - Finance, Actuariat, Economic Risks and Data Science (master) · Université de Bordeaux, Talence · adéquation 89 %, sélectivité 93 % · monmaster
+8. **74 %** · Master Statistique et économie du risque - Gestion du Risque et Actuariat (GRA) (master) · Université Paris Nanterre, Nanterre, 2 établissements · adéquation 57 %, sélectivité 99 % · monmaster
+9. **74 %** · Master Informatique - Data Sciences For Societal Challenges (master) · Université de Tours, Tours, 2 établissements · adéquation 47 %, sélectivité n. r. · monmaster
+10. **73 %** · Master Informatique - Web et Science de Données (WeSciD) (master) · Université du Littoral Côte d'Opale, Dunkerque, 2 établissements · adéquation 46 %, sélectivité n. r. · monmaster
 
 ### `lycee-sante` · Lycéen SVT et physique-chimie, veut soigner
 
@@ -94,7 +94,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je répare des voitures et des motos, je veux continuer dans l'entretien des véhicules. »
 - Attendus (2 / 5) : BTS Maintenance des véhicules : rang 2 · BTS Maintenance des matériels : absent · Formation moto ou motocycles : rang 1 · Carrosserie : absent · Après-vente automobile : absent
-- 50 formations renvoyées en 1.2 s
+- 50 formations renvoyées en 1.3 s
 
 1. **79 %** · BTS - Production - Motorisations toutes énergies - parcours Marine Nationale/Maistrance-Défense (bts) · Lycée Vauban, Brest · adéquation 65 %, sélectivité 90 % · parcoursup
 2. **74 %** · BTS - Production - Maintenance des véhicules option motocycles (bts) · Lycée François de Mahy, Saint-Pierre, 5 établissements · adéquation 61 %, sélectivité 81 % · parcoursup
@@ -111,7 +111,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je rêve de créer des applications mobiles innovantes qui simplifient la vie quotidienne. Je veux allier logique et créativité dans un secteur en pleine expansion. »
 - Attendus (1 / 4) : BUT Informatique : rang 38 · Licence Informatique : rang 41 · BTS Services informatiques aux organisations : rang 4 · Prépa MP2I ou MPSI : absent
-- 50 formations renvoyées en 1.5 s
+- 50 formations renvoyées en 1.6 s
 
 1. **82 %** · bachelor développeur informatique - jeu vidéo (school_degree) · Gaming Campus Paris, Puteaux · adéquation 79 %, sélectivité n. r. · direct
 2. **76 %** · concepteur développeur de solutions informatiques (school_degree) · 42 - Campus de Paris, Paris, 2 établissements · adéquation 69 %, sélectivité n. r. · direct
@@ -128,7 +128,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'ai réalisé que mon ancienne voie ne me plaisait pas. Je veux maintenant aider les personnes vulnérables et travailler dans le secteur médico-social avec empathie. »
 - Attendus (2 / 5) : BUT Carrières sociales : rang 1 · Licence de sociologie : absent · Licence de sciences de l'éducation : absent · Licence de psychologie : rang 42 · Diplôme d'État du travail social (éducateur, assistant de service social) : rang 1
-- 50 formations renvoyées en 1.5 s
+- 50 formations renvoyées en 1.6 s
 
 1. **68 %** · BUT - Carrières sociales Parcours éducation spécialisée (but) · I.U.T. 2 de Grenoble, Grenoble, 7 établissements · adéquation 54 %, sélectivité 90 % · parcoursup
 2. **66 %** · BUT - Carrières sociales Parcours assistance sociale (but) · I.U.T de la Réunion, Saint-Pierre, 6 établissements · adéquation 54 %, sélectivité 85 % · parcoursup
@@ -161,25 +161,25 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 ### `master-droit` · Licence de droit (bac+3), veut le conseil juridique des entreprises ou le notariat
 
 - Phrase de projet : « Après trois ans de droit général, je souhaite me spécialiser pour exercer dans le conseil juridique des entreprises ou devenir notaire. »
-- Attendus (2 / 4) : Master Droit des affaires : rang 10 · Master Droit public : rang 1 · Master Droit notarial : rang 18 · Master Droit international : absent
-- 50 formations renvoyées en 0.6 s
+- Attendus (1 / 4) : Master Droit des affaires : rang 13 · Master Droit public : rang 1 · Master Droit notarial : rang 44 · Master Droit international : rang 49
+- 50 formations renvoyées en 1.0 s
 
 1. **82 %** · Master Droit public - Droit du sport/Professions juridiques du sport (master) · Université Bourgogne Europe, Dijon · adéquation 78 %, sélectivité 89 % · monmaster
-2. **82 %** · Master Droit privé - Justice, procès et procédures (master) · Université de Strasbourg, Strasbourg · adéquation 78 %, sélectivité 89 % · monmaster
-3. **81 %** · Master Droit public - Droit public des affaires (master) · Université de Bordeaux, Talence, 3 établissements · adéquation 72 %, sélectivité 93 % · monmaster
-4. **80 %** · Master Droit privé - Commissaire de justice (master) · Université Lumière - Lyon 2, Lyon 7e Arrondissement · adéquation 78 %, sélectivité 84 % · monmaster
+2. **81 %** · Master Droit public - Droit public des affaires (master) · Université de Bordeaux, Talence, 3 établissements · adéquation 72 %, sélectivité 93 % · monmaster
+3. **81 %** · Master Droit privé - Justice, procès et procédures (master) · Université de Strasbourg, Strasbourg · adéquation 78 %, sélectivité 89 % · monmaster
+4. **81 %** · Master Droit privé - Métiers du droit et de la justice (master) · Université Savoie Mont Blanc, Jacob-Bellecombette · adéquation 78 %, sélectivité 83 % · monmaster
 5. **80 %** · Master Droit public - Carrières juridiques et affaires publiques (master) · Université Paris-Est Créteil, Créteil · adéquation 78 %, sélectivité 84 % · monmaster
-6. **80 %** · Master Droit privé - Métiers du droit et de la justice (master) · Université Savoie Mont Blanc, Jacob-Bellecombette · adéquation 78 %, sélectivité 83 % · monmaster
-7. **80 %** · Master Droit public des affaires - Contrats publics et partenariats (master) · Université de Montpellier, Montpellier · adéquation 72 %, sélectivité 91 % · monmaster
-8. **80 %** · Master Droit public des affaires (master) · Université Paris 1 - Panthéon Sorbonne, Paris 5e Arrondissement, 4 établissements · adéquation 72 %, sélectivité 91 % · monmaster
-9. **79 %** · Master Droit public des affaires - Droit de l'énergie (master) · Université Paris 1 - Panthéon Sorbonne, Paris 5e Arrondissement · adéquation 72 %, sélectivité 90 % · monmaster
-10. **79 %** · Master Droit des affaires - Juriste d'entreprise et management juridique des entreprises - En apprentissage (master) · Université de Lille, Lille · adéquation 67 %, sélectivité 98 % · monmaster
+6. **79 %** · Master Droit public des affaires - Contrats publics et partenariats (master) · Université de Montpellier, Montpellier · adéquation 72 %, sélectivité 91 % · monmaster
+7. **79 %** · Master Droit public des affaires (master) · Université Jean Moulin - Lyon 3, Lyon 8e Arrondissement, 4 établissements · adéquation 72 %, sélectivité 90 % · monmaster
+8. **79 %** · Master Droit public - Affaires et politiques publiques locales (master) · Le Mans Université, Le Mans · adéquation 61 %, sélectivité 95 % · monmaster
+9. **78 %** · Master Droit public - Histoire de la pensée juridique moderne (HPJM) (master) · Université Paris 1 - Panthéon Sorbonne, Paris 5e Arrondissement · adéquation 78 %, sélectivité 79 % · monmaster
+10. **78 %** · Master Droit privé - Commissaire de justice (master) · Université Lumière - Lyon 2, Lyon 7e Arrondissement · adéquation 78 %, sélectivité 84 % · monmaster
 
 ### `bts-hotellerie` · En BTS hôtellerie-restauration (bac+1, bac techno), vise la direction d'hôtel
 
 - Phrase de projet : « Je suis passionné par le service client et la gestion d'établissement. Je vise une formation d'excellence pour diriger un grand hôtel ou un groupe touristique. »
-- Attendus (1 / 4) : BTS Tourisme : rang 36 · Bachelor en management hôtelier : rang 27 · Licence professionnelle hôtellerie-tourisme : rang 1 · Licence Économie et gestion : rang 28
-- 50 formations renvoyées en 1.3 s
+- Attendus (1 / 4) : BTS Tourisme : rang 39 · Bachelor en management hôtelier : rang 30 · Licence professionnelle hôtellerie-tourisme : rang 1 · Licence Économie et gestion : rang 31
+- 50 formations renvoyées en 5.2 s
 
 1. **65 %** · licence pro mention métiers du tourisme : commercialisation des produits touristiques (licence_pro) · I.U.T. de Lens, Lens, 5 établissements · adéquation 46 %, sélectivité n. r. · direct
 2. **63 %** · Licence professionnelle - Métier du commerce international - Parcours Trilingue Tourisme international (other) · CY Cergy Paris Université, Cergy · adéquation 42 %, sélectivité 95 % · parcoursup
@@ -190,4 +190,4 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 7. **60 %** · manager des entreprises de l'hôtellerie, du tourisme et de la restauration (school_degree) · École de Savignac, Savignac-les-Églises · adéquation 39 %, sélectivité n. r. · direct
 8. **58 %** · vendeur conseil en voyages d'affaires et tourisme (school_degree) · École internationale Tunon, Bordeaux, 16 établissements · adéquation 35 %, sélectivité n. r. · direct
 9. **58 %** · bachelor tourisme (school_degree) · École de diététique et nutrition humaine, Lille, 8 établissements · adéquation 35 %, sélectivité n. r. · direct
-10. **57 %** · Formation des écoles de commerce et de management (school_degree) · ESCE Courbevoie, Courbevoie, 60 établissements · adéquation 31 %, sélectivité 96 % · parcoursup
+10. **57 %** · Formation des écoles de commerce et de management (school_degree) · ESCE Courbevoie, Courbevoie, 59 établissements · adéquation 31 %, sélectivité 96 % · parcoursup

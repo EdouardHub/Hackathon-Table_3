@@ -1,7 +1,7 @@
 import { ONISEP_ATTRIBUTION, ONISEP_SUBJECTS, TAG_LABELS } from "../taxonomy";
 import { recoTextes } from "../textes";
 import type { Fact, RecoResult } from "../types";
-import type { Candidate } from "./candidates";
+import type { Candidate, ProgramOutcome } from "./candidates";
 import type { PrerequisiteGap } from "./prerequisites";
 import { isFragileAccessRate } from "./subscores";
 
@@ -41,10 +41,24 @@ function prerequisitePhrase(gap: PrerequisiteGap): string {
   return t.intituleViseBacs(gap.targeted.map((bac) => t.bacs[bac]).join(t.ou));
 }
 
+/** Ligne « Insertion » (C2 v1.1, libellés convenus avec data) : jamais de chiffre sans sa source. */
+function outcomeFact(outcome: ProgramOutcome): Fact {
+  const format = (value: number) => percentFormat.format(value);
+  const stable = outcome.stableEmploymentRate === null ? "" : t.dontStable(format(outcome.stableEmploymentRate));
+  const scope = outcome.scope === "mention" ? t.toutesParcours : "";
+  const cohort = outcome.cohortYear === null ? "" : t.promotion(outcome.cohortYear);
+  return {
+    field: "employment_rate",
+    value: `${t.emploiSalarie(format(outcome.employmentRate))}${stable}${scope}`,
+    source: `InserSup${cohort} (${outcome.license})`,
+  };
+}
+
 export function buildExplanation(
   candidate: Candidate,
   matchedTagIds: readonly string[],
   gap: PrerequisiteGap | null = null,
+  outcome: ProgramOutcome | null = null,
 ): RecoResult["explanation"] {
   const source = `${SOURCE_LABELS[candidate.source] ?? candidate.source} (${candidate.license})`;
   // Un domaine n'est pas cité quand l'un de ses sous-domaines l'est déjà (plus précis).
@@ -72,6 +86,7 @@ export function buildExplanation(
     const value = candidate.accessRate === 0 ? t.aucuneProposition : t.pourcentage(percentFormat.format(candidate.accessRate));
     facts.push({ field: "access_rate", value, source });
   }
+  if (outcome !== null) facts.push(outcomeFact(outcome));
   if (candidate.sector !== null) {
     parts.push(candidate.sector === "public" ? t.public : t.prive);
     facts.push({ field: "sector", value: candidate.sector === "public" ? t.secteurPublic : t.secteurPrive, source });

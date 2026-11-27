@@ -1,7 +1,14 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import type { Track } from "../questionnaire";
-import { parseCandidateRow, type Candidate, type ProgramRepository, type TagLink } from "./candidates";
+import {
+  parseCandidateRow,
+  parseOutcomeRow,
+  type Candidate,
+  type ProgramOutcome,
+  type ProgramRepository,
+  type TagLink,
+} from "./candidates";
 import { likePattern } from "./text-match";
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -64,6 +71,28 @@ function chunks<T>(values: readonly T[], size: number): T[][] {
   return Array.from({ length: Math.ceil(values.length / size) }, (_, index) => values.slice(index * size, (index + 1) * size));
 }
 
+type Page = (from: number, withCount: boolean) => PromiseLike<RowsResult & { count: number | null }>;
+
+/** Lit toutes les pages d'une requête triée (la première donne le total), `maxRows` lignes au plus. */
+async function readPages(page: Page, maxRows: number, label: string): Promise<unknown[]> {
+  const first = await page(0, true);
+  const count = first.count ?? 0;
+  if (count > maxRows) console.warn(`[reco] ${count} lignes de ${label}, lecture tronquée à ${maxRows}`);
+  const total = Math.min(count, maxRows);
+  const starts = Array.from({ length: Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) }, (_, index) => (index + 1) * PAGE_SIZE);
+  const rest = await Promise.all(starts.map((from) => page(from, false)));
+  return [first, ...rest].flatMap(checked);
+}
+
+/** Insertion à 18 mois : le critère « insertion » de reco (Q-DAT-04). */
+const OUTCOME_MONTHS = 18;
+/** Toute la table tient en mémoire (environ 5 000 masters) : lue une fois, gardée 15 minutes. */
+const OUTCOMES_TTL_MS = 15 * 60_000;
+/** Table absente ou en panne : nouvel essai une minute plus tard. */
+const OUTCOMES_RETRY_MS = 60_000;
+const MAX_OUTCOMES = 20_000;
+let outcomesCache: { outcomes: ReadonlyMap<string, ProgramOutcome>; expiresAt: number } | null = null;
+
 /** Lecture des formations dans Supabase (lecture publique, RLS de data). Toujours avec une limite. */
 export function createSupabaseProgramRepository(client: ServerClient): ProgramRepository {
   return {
@@ -102,16 +131,34 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
           .order("program_id")
           .order("tag_id")
           .range(from, from + PAGE_SIZE - 1);
-      const first = await page(0, true);
-      const count = first.count ?? 0;
-      if (count > MAX_TAG_LINKS) console.warn(`[reco] ${count} liens d'étiquettes, lecture tronquée à ${MAX_TAG_LINKS}`);
-      const total = Math.min(count, MAX_TAG_LINKS);
-      const starts = Array.from({ length: Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) }, (_, index) => (index + 1) * PAGE_SIZE);
-      const rest = await Promise.all(starts.map((from) => page(from, false)));
-      const rows = [first, ...rest].flatMap(checked);
+      const rows = await readPages(page, MAX_TAG_LINKS, "liens d'étiquettes");
       const links = rows.map(toTagLink).filter((link): link is TagLink => link !== null);
       if (links.length < rows.length) console.warn(`[reco] ${rows.length - links.length} liens d'étiquettes illisibles écartés`);
       return links;
+    },
+
+    async findOutcomes(): Promise<ReadonlyMap<string, ProgramOutcome>> {
+      if (outcomesCache !== null && outcomesCache.expiresAt > Date.now()) return outcomesCache.outcomes;
+      const page: Page = (from, withCount) =>
+        client
+          .from("program_outcomes")
+          .select(
+            "program_id,employment_rate,stable_employment_rate,graduates,cohort_year,scope,source,license",
+            withCount ? { count: "exact" } : undefined,
+          )
+          .eq("months_after", OUTCOME_MONTHS)
+          .order("program_id")
+          .range(from, from + PAGE_SIZE - 1);
+      try {
+        const rows = await readPages(page, MAX_OUTCOMES, "insertion");
+        const outcomes = new Map(rows.map(parseOutcomeRow).filter((entry): entry is [string, ProgramOutcome] => entry !== null));
+        outcomesCache = { outcomes, expiresAt: Date.now() + OUTCOMES_TTL_MS };
+      } catch (error: unknown) {
+        // Avant le chargement par data (C2 v1.1), la table n'existe pas : le critère reste « non renseigné ».
+        console.warn("[reco] insertion des masters indisponible :", error instanceof Error ? error.message : error);
+        outcomesCache = { outcomes: new Map(), expiresAt: Date.now() + OUTCOMES_RETRY_MS };
+      }
+      return outcomesCache.outcomes;
     },
   };
 }

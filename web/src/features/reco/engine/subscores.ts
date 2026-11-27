@@ -1,5 +1,5 @@
 import type { CriterionScores, FormatPreferences } from "../types";
-import type { Candidate } from "./candidates";
+import type { Candidate, ProgramOutcome } from "./candidates";
 import { tagMatchStrength } from "./keywords";
 import { PREREQUISITE_FIT_FACTOR, prerequisiteGap, type BacType, type PrerequisiteGap } from "./prerequisites";
 import type { ProfileTag } from "./profile";
@@ -114,15 +114,28 @@ export function durationScore(preference: FormatPreferences["duration"], years: 
   return round(clamp01(1 - (years - SHORT_STUDIES_YEARS) / SHORT_STUDIES_SPAN));
 }
 
+/** Insertion (0 à 1) : part des diplômés en emploi salarié 18 mois après ; `null` sans chiffre. */
+export function successScore(outcome: ProgramOutcome | null): number | null {
+  return outcome === null ? null : round(clamp01(outcome.employmentRate / 100));
+}
+
+/** Ce que le score d'une formation doit savoir de l'élève et des données annexes. */
+export interface ScoringContext {
+  format: FormatPreferences;
+  /** `null` pour le parcours master (pas de prérequis du bac) */
+  bacType: BacType | null;
+  /** Insertion des diplômés de cette formation (C2 v1.1), `null` sans chiffre */
+  outcome: ProgramOutcome | null;
+}
+
 /**
  * Tous les sous-scores d'une formation, les étiquettes du profil qu'elle reprend et l'éventuel
- * écart avec le bac de l'élève (`bacType` : `null` pour le parcours master), qui divise l'adéquation.
+ * écart avec le bac de l'élève, qui divise l'adéquation.
  */
 export function scoreCandidate(
   candidate: Candidate,
   profile: readonly ProfileTag[],
-  format: FormatPreferences,
-  bacType: BacType | null = null,
+  { format, bacType, outcome }: ScoringContext,
 ): { scores: CriterionScores; matchedTagIds: string[]; gap: PrerequisiteGap | null } {
   const normalizedName = normalizeText(candidate.name);
   const fit = fitScore(profile, normalizedName, normalizeText(candidate.description ?? ""), candidate.tagIds);
@@ -133,7 +146,7 @@ export function scoreCandidate(
     scores: {
       fit: fit.score !== null && gap !== null ? round(fit.score * PREREQUISITE_FIT_FACTOR) : fit.score,
       selectivity: selectivityScore(candidate.accessRate, candidate.applicants),
-      success: null,
+      success: successScore(outcome),
       sector: sectorScore(format.sector, candidate.sector),
       apprenticeship: apprenticeshipScore(format.apprenticeship, candidate.apprenticeship),
       duration: durationScore(format.duration, candidate.durationYears),
