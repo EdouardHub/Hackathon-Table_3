@@ -5,6 +5,7 @@ import { Monogramme } from "./fiche-entete";
 import { formaterNombre, formaterTaux, LIBELLE_PLATEFORME, LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT, libelleNiveauSortie } from "@/lib/data/libelles";
 import { statistiques } from "@/lib/data/statistiques";
 import type { FicheEtablissement } from "@/lib/data/types";
+import { nomEtablissement } from "@/lib/data/intitules";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 
@@ -79,7 +80,7 @@ export function OngletEcole({ fiche }: { fiche: FicheEtablissement }) {
               <div>
                 <dt className="text-sm text-muted-foreground">{textes.nom}</dt>
                 <dd className="mt-0.5 font-semibold text-pretty text-foreground">
-                  {e.name}
+                  {nomEtablissement(e.name)}
                   {e.shortName && e.shortName !== e.name && <span className="font-normal text-muted-foreground"> ({e.shortName})</span>}
                 </dd>
               </div>

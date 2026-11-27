@@ -11,6 +11,7 @@ import {
   LIBELLE_TYPE_ETABLISSEMENT,
 } from "@/lib/data/libelles";
 import type { CriteresRecherche, ResultatEtablissement, ResultatFormation } from "@/lib/data/recherche";
+import { decouperIntitule, nomEtablissement } from "@/lib/data/intitules";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
@@ -21,8 +22,10 @@ const lienCarte =
 
 /** Carte de formation : toute la carte mène à l'onglet Formations de la fiche. */
 export function CarteFormationResultat({ formation: f }: { formation: ResultatFormation }) {
+  const { titre, precision } = decouperIntitule(f.name);
   const faits = [
-    LIBELLE_DIPLOME[f.degreeType],
+    // Le type de diplôme n'est rappelé que s'il n'ouvre pas déjà le titre (« BTS Métiers… »).
+    titre.toLowerCase().startsWith(LIBELLE_DIPLOME[f.degreeType].toLowerCase()) ? null : LIBELLE_DIPLOME[f.degreeType],
     formaterDuree(f.durationYears),
     LIBELLE_PLATEFORME[f.admissionPlatform],
     f.accessRate === null ? null : `Taux d’accès ${formaterTaux(f.accessRate)}`,
@@ -33,11 +36,12 @@ export function CarteFormationResultat({ formation: f }: { formation: ResultatFo
     <article className="relative flex h-full flex-col gap-3 rounded-2xl border border-border bg-background p-5 transition-colors hover:border-primary/50 hover:bg-accent/40">
       <h3 className="font-heading text-lg leading-snug font-bold text-pretty">
         <Link href={routes.etablissement(f.institutionId, "formations", { formation: f.id })} className={lienCarte}>
-          {f.name}
+          {titre}
         </Link>
       </h3>
+      {precision && <p className="-mt-2 text-sm text-pretty text-muted-foreground">{precision}</p>}
       <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">{f.etablissement.name}</span>
+        <span className="font-medium text-foreground">{nomEtablissement(f.etablissement.name)}</span>
         {f.etablissement.city && (
           <>
             <MapPinIcon aria-hidden className="ml-1 size-3.5" />
@@ -65,7 +69,7 @@ export function CarteEtablissementResultat({ etablissement: e }: { etablissement
       </p>
       <h3 className="font-heading text-lg leading-snug font-bold text-pretty">
         <Link href={routes.etablissement(e.id)} className={lienCarte}>
-          {e.name}
+          {nomEtablissement(e.name)}
         </Link>
       </h3>
       <p className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">

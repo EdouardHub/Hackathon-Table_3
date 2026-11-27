@@ -10,6 +10,7 @@ import {
   libelleNiveauSortie,
   ORDRE_DIPLOMES,
 } from "@/lib/data/libelles";
+import { decouperIntitule } from "@/lib/data/intitules";
 import type { FicheEtablissement, Formation } from "@/lib/data/types";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
@@ -23,6 +24,7 @@ const lien =
 const cleNiveau = (f: Formation) => (f.levelAfterBac && f.levelAfterBac > 0 ? f.levelAfterBac : 0);
 
 function CarteFormation({ formation: f, miseEnAvant }: { formation: Formation; miseEnAvant: boolean }) {
+  const { titre, precision } = decouperIntitule(f.name);
   const faits = [
     { terme: textes.duree, valeur: formaterDuree(f.durationYears) },
     { terme: textes.admission, valeur: LIBELLE_PLATEFORME[f.admissionPlatform] },
@@ -41,7 +43,8 @@ function CarteFormation({ formation: f, miseEnAvant }: { formation: Formation; m
       )}
     >
       {miseEnAvant && <p className="mb-2 text-xs font-semibold text-primary">{textes.selectionnee}</p>}
-      <h4 className="font-heading text-lg leading-snug font-bold text-pretty">{f.name}</h4>
+      <h4 className="font-heading text-lg leading-snug font-bold text-pretty">{titre}</h4>
+      {precision && <p className="mt-1 text-sm text-pretty text-muted-foreground">{precision}</p>}
       <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {faits.map(({ terme, valeur }) => (
           <div key={terme}>

@@ -20,8 +20,8 @@ const AuthModalContext = createContext<((demande?: DemandeCompte) => void) | nul
 
 /**
  * Modale « Crée ton compte pour continuer », ouverte par tout élément verrouillé.
- * L'inscription relève de social (C6) : « Créer mon compte » et « J'ai déjà un
- * compte » reviennent tous deux sur la page en cours après la connexion (Q-SOC-04).
+ * Un seul bouton « Se connecter » (social, C6) : la page de connexion propose
+ * aussi la première connexion, qui crée le compte. Retour sur la page en cours (Q-SOC-04).
  */
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [demande, setDemande] = useState<DemandeCompte | null>(null);
@@ -52,20 +52,14 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
               {t.compte.description}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-2 sm:flex-row-reverse">
-            {/* Création de compte (social), puis retour sur la page en cours. */}
-            <Link
-              href={routes.inscription(pageActuelle)}
-              className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}
-            >
-              {t.compte.creer}
-            </Link>
+          <div className="flex flex-col gap-3">
             <Link
               href={routes.connexionPuis(pageActuelle)}
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 px-5 text-base")}
+              className={cn(buttonVariants({ size: "lg" }), "h-11 self-start px-5 text-base font-semibold")}
             >
-              {t.compte.dejaInscrit}
+              {t.compte.seConnecter}
             </Link>
+            <p className="text-sm text-muted-foreground">{t.compte.premiereFois}</p>
           </div>
         </DialogContent>
       </Dialog>
