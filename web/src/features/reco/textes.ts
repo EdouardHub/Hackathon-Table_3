@@ -86,6 +86,10 @@ export const recoTextes = {
     indisponibleTitre: "Les formations ne se chargent pas",
     indisponible: "La base de données ne répond pas pour l'instant. Réessaie dans quelques minutes.",
     aucunResultat: "Aucune formation ne correspond pour l'instant. Modifie tes réponses pour élargir la recherche.",
+    aussiDans: (nombre: number) =>
+      nombre > 1 ? `Aussi proposée dans ${nombre} autres établissements` : "Aussi proposée dans 1 autre établissement",
+    etAutres: (nombre: number) => `Et ${nombre} autres établissements, non affichés.`,
+    tauxAcces: (valeur: string) => `taux d'accès ${valeur} %`,
   },
   criteres: {
     fit: "adéquation au projet",

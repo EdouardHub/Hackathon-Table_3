@@ -102,6 +102,25 @@ export interface RecoResult {
     source: "template" | "llm" | "cache";
     facts: Fact[];
   };
+  /**
+   * Même formation (même intitulé) proposée par d'autres établissements, du mieux classé
+   * au moins bien classé, 30 au plus. Ajout facultatif (C5 v1.1) : absent = aucun regroupement.
+   */
+  otherLocations?: ProgramLocation[];
+  /** Nombre total d'établissements qui proposent cette formation, celui-ci compris */
+  locationCount?: number;
+}
+
+/** Un autre établissement qui propose la même formation. */
+export interface ProgramLocation {
+  /** C2 `programs.id` dans cet établissement */
+  programId: string;
+  /** C1 `institutions.id` */
+  institutionId: string;
+  institutionName: string;
+  city: string | null;
+  /** Taux d'accès en %, `null` si inconnu */
+  accessRate: number | null;
 }
 
 /** Contrainte élargie automatiquement parce qu'il y avait moins de 5 résultats. */
