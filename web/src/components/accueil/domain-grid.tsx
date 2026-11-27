@@ -13,7 +13,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useNiveau } from "./niveau-context";
-import { domaines, type IdDomaine } from "@/lib/mock/accueil";
+import { Suspense, use } from "react";
+import { DOMAINES, type IdDomaine } from "@/lib/data/domaines";
+import type { NombresParDomaine } from "@/lib/data/recherche";
+import { domaines as maquette } from "@/lib/mock/accueil";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 
@@ -31,17 +34,23 @@ const ICONES: Record<IdDomaine, LucideIcon> = {
 const nombre = new Intl.NumberFormat("fr-FR");
 const textes = t.accueil.domaines;
 
-export function DomainGrid() {
+/** Grille des 8 grands domaines ; `nombres` null pendant le chargement. */
+function Grille({ nombres }: { nombres: NombresParDomaine | null | undefined }) {
   const { niveau } = useNiveau();
+  // Vraies données (C3) si disponibles ; sinon les nombres fictifs de la maquette.
+  const reels = nombres && !nombres.isDemo ? nombres.nombres : null;
 
   return (
-    <section aria-labelledby="titre-domaines" className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-      <h2 id="titre-domaines" className="text-2xl font-bold tracking-tight sm:text-3xl">
-        {textes.titre}
-      </h2>
+    <>
       <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {domaines.map((domaine) => {
+        {DOMAINES.map((domaine) => {
           const Icone = ICONES[domaine.id];
+          const n =
+            nombres === undefined
+              ? null
+              : reels
+                ? reels[domaine.id][niveau]
+                : (maquette.find((d) => d.id === domaine.id)?.nombreFormations[niveau] ?? 0);
           return (
             <li key={domaine.id}>
               <Link
@@ -50,11 +59,11 @@ export function DomainGrid() {
               >
                 <Icone aria-hidden strokeWidth={1.6} className="size-7 text-foreground" />
                 <span>
-                  <span className="block font-heading text-base leading-snug font-bold text-foreground sm:text-lg">
+                  <span className="block font-heading text-base leading-snug font-bold text-pretty text-foreground sm:text-lg">
                     {domaine.nom}
                   </span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground tabular-nums">
-                    {textes.formations(nombre.format(domaine.nombreFormations[niveau]))}
+                  <span className="mt-0.5 block min-h-5 text-sm text-muted-foreground tabular-nums">
+                    {n === null ? <span className="inline-block h-3.5 w-24 animate-pulse rounded bg-muted" /> : textes.formations(nombre.format(n))}
                   </span>
                 </span>
               </Link>
@@ -62,7 +71,24 @@ export function DomainGrid() {
           );
         })}
       </ul>
-      <p className="mt-3 text-sm text-muted-foreground">{textes.note}</p>
+      <p className="mt-3 text-sm text-muted-foreground">{reels ? textes.source : nombres === undefined ? " " : textes.note}</p>
+    </>
+  );
+}
+
+function GrilleChargee({ nombres }: { nombres: Promise<NombresParDomaine | null> }) {
+  return <Grille nombres={use(nombres)} />;
+}
+
+export function DomainGrid({ nombres }: { nombres: Promise<NombresParDomaine | null> }) {
+  return (
+    <section aria-labelledby="titre-domaines" className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <h2 id="titre-domaines" className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {textes.titre}
+      </h2>
+      <Suspense fallback={<Grille nombres={undefined} />}>
+        <GrilleChargee nombres={nombres} />
+      </Suspense>
     </section>
   );
 }

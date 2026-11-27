@@ -52,6 +52,7 @@ export const fr = {
       titre: "Explorer par domaine",
       formations: (n: string) => `${n} formations`,
       note: "Nombres indicatifs, issus des données de démonstration.",
+      source: "Formations classées par domaine par l’Onisep. Source : Onisep (licence ODbL 1.0).",
     },
     questions: {
       titre: "Les questions qu’on n’ose pas poser",

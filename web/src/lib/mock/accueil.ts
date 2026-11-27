@@ -180,15 +180,8 @@ export const stories: Story[] = [
 
 // ─── Domaines ───────────────────────────────────────────────────────────────
 
-export type IdDomaine =
-  | "sante"
-  | "ingenierie"
-  | "droit"
-  | "commerce"
-  | "sciences"
-  | "lettres"
-  | "arts"
-  | "numerique";
+import type { IdDomaine } from "@/lib/data/domaines";
+export type { IdDomaine };
 
 export type Domaine = {
   id: IdDomaine;

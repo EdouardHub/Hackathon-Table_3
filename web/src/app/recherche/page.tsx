@@ -5,7 +5,7 @@ import { SourceDonnees } from "@/components/etablissement/source-donnees";
 import { BarreRecherche, FiltresRecherche, urlRecherche } from "@/components/recherche/filtres";
 import { CarteEtablissementResultat, CarteFormationResultat, EtatVide } from "@/components/recherche/resultats";
 import { rechercher, type CriteresRecherche } from "@/lib/data/recherche";
-import { domaines, type IdDomaine } from "@/lib/mock/accueil";
+import { DOMAINES, estIdDomaine } from "@/lib/data/domaines";
 import { estNiveau } from "@/lib/niveaux";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ function lireCriteres(params: Record<string, string | string[] | undefined>): Cr
   return {
     q: premier(params.q).slice(0, 200),
     type: type === "formation" || type === "ecole" || type === "ville" ? type : null,
-    domaine: domaines.some((d) => d.id === domaine) ? (domaine as IdDomaine) : null,
+    domaine: estIdDomaine(domaine) ? domaine : null,
     niveau: estNiveau(niveau) ? niveau : null,
   };
 }
@@ -38,7 +38,7 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
     await rechercher(criteres);
 
   const vueEtablissements = criteres.type === "ecole";
-  const nomDomaine = domaines.find((d) => d.id === criteres.domaine)?.nom;
+  const nomDomaine = DOMAINES.find((d) => d.id === criteres.domaine)?.nom;
   const titre = criteres.q
     ? textes.titre(criteres.q)
     : nomDomaine && domaineDisponible
@@ -117,7 +117,11 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         <p className="mt-8 text-sm text-muted-foreground">{textes.demo}</p>
       ) : (
         <SourceDonnees
-          lignes={vueEtablissements ? etablissements : formations.flatMap((f) => [f, f.etablissement])}
+          lignes={[
+            ...(vueEtablissements ? etablissements : formations.flatMap((f) => [f, f.etablissement])),
+            // Le classement par domaine vient des étiquettes ONISEP (C3) : attribution ODbL.
+            ...(criteres.domaine ? [{ source: "onisep", license: "ODbL 1.0 (Onisep)", isDemo: false }] : []),
+          ]}
           className="mt-8"
         />
       )}
