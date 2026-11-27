@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 16h (pages `/orientation` et `/resultats` sur la maquette : T-REC-05 fait)
+- **Dernière mise à jour** : 27/11 16h15 (`?niveau=` lu par `/orientation`, réponses à Q-FRT-06, Q-FRT-07, Q-SOC-02 et Q-SOC-03)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -28,10 +28,11 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | data | C1, C2 et un échantillon, avec les champs utiles au score | J0 | champs proposés par data (PR #2) : tout est là sauf insertion/réussite ; échantillon en attente |
 | data | Mon Master chargé pour le parcours master | J2 | en attente (Q-REC-04) |
 | data | Accord pour écrire l'étiquetage C3 en Python dans `data/enrichissement/` | J1 | en attente (Q-REC-05) |
-| équipe | Décision : démo en local ou application déployée sur Vercel | point 0 | en attente (Q-REC-01) |
+| équipe | Décision : démo en local ou application déployée sur Vercel | point 0 | réglé : local (D-FRT-02) |
+| social | C6 : fonction « utilisateur connecté », pour réserver `/resultats` aux comptes | J1 | en attente (C6 proposé par social) |
 | front | Variables `LLM_*` dans `web/.env.example` | J0 | fait (Q-REC-02) |
 | front | Accueil → `/orientation` au lieu du champ texte libre ; liens vers `/etablissements/[id]` | point 0 | fait (Q-REC-06) |
-| social | Avis agrégés (C8), seulement si utile au classement | après J2 | facultatif |
+| social | Avis agrégés (C8) : **affichage seulement** sur les résultats pour J2, pas dans le score (réponse à Q-SOC-02) | J2 | facultatif |
 
 ## État
 **Fait** : démarrage, entretien de cadrage, propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, test de l'API LLM du SSP Cloud (résultats dans « Choix techniques locaux », ligne LLM), maquette C5 avec types et fonction de score dans `web/src/features/reco/` (typage et lint OK, comportement vérifié par un script d'assertions), questionnaire `/orientation` (une question par écran, deux parcours) et page `/resultats` minimale branchée sur la maquette (typage, lint et 33 assertions de logique OK ; pages vérifiées en rendu serveur sur `npm run dev`).
@@ -48,6 +49,9 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [ ] T-REC-07 · Route `POST /api/reco` sur la maquette C1/C2 de data, explications par gabarit (J1)
 - [ ] T-REC-08 · Résultats : page `/resultats` minimale faite (liste, explications, sources, « non renseigné », critères élargis, maquette choisie par `pickMockResponse`). Reste : curseurs de poids avec recalcul côté client (`rankResults`) et `<SimilarFormations>` pour la fiche de front (J1)
 - [ ] T-REC-14 · Remplacer `taxonomy-draft.ts` par la vraie liste C3 quand T-REC-03 est fait
+- [ ] T-REC-15 · Réserver `/resultats` aux comptes (questionnaire public) dès que la fonction C6 de social existe ; si l'élève n'est pas connecté, le renvoyer vers la connexion puis vers ses résultats. À valider au point de 18h (Q-FRT-07, Q-SOC-03)
+- [ ] T-REC-16 · Afficher la synthèse des avis C8 sur chaque résultat (sans l'utiliser dans le score), quand C8 est disponible (J2)
+- [x] T-REC-17 · `/orientation?niveau=lycee|prepa|licence|master` pré-choisit le parcours : seuls les niveaux correspondants sont proposés, avec un lien « Je suis dans une autre situation » (Q-FRT-06)
 - [ ] T-REC-09 · Script d'étiquetage C3 par LLM dans `data/enrichissement/`, seulement pour les formations sans étiquette ONISEP (binôme avec T-DAT-11), avec l'accord de data (J1 → J2)
 - [ ] T-REC-10 · Interprétation LLM de la phrase de projet, explications LLM, cache (J2)
 - [ ] T-REC-11 · Évaluation : 5 profils écrits à la main (dont le profil « filière discrète », par exemple « j'aime filmer »), 5 générés par LLM puis relus, script « attendus trouvés dans le top 10 » (J2)
@@ -69,7 +73,10 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | LLM | Qwen3.6-35B-A3B (`qwen3-6-35b-moe`) du SSP Cloud de l'ENSAI. Une clé API par membre, dans `web/.env.local` (à la racine du dépôt tant que `web/` n'existe pas), appel côté serveur uniquement. Client interchangeable dans `features/reco/llm/`. Voir D-REC-01 | Clé gratuite fournie par l'école |
 | API du SSP Cloud (testée le 27/11 15h) | Open WebUI au format OpenAI : `LLM_BASE_URL=https://llm.lab.sspcloud.fr/api`, puis `/chat/completions`, `/embeddings`, `/models`, clé en `Authorization: Bearer`. Utilisable avec le SDK `openai` (TypeScript et Python) en passant cette `baseURL`. **Thinking à couper** avec `chat_template_kwargs: {"enable_thinking": false}` : 0,5 s au lieu de 2,4 s pour une phrase. **Sortie JSON imposée** par `response_format: {type: "json_schema", strict: true}`, et un `enum` d'identifiants C3 est respecté (doublons possibles : dédupliquer). 5 requêtes en parallèle passent sans refus, environ 2 s chacune. Sous Windows, envoyer les corps avec accents depuis un fichier UTF-8 (`curl --data-binary @fichier`). Autres modèles disponibles : `qwen3-8-27b`, `gemma4-26b-moe`, `qwen3-vl`, `chandra-ocr-2`, `qwen3-embedding-8b` | Format standard, donc pas de code propre à l'école ; le JSON imposé garantit des identifiants C3 valides |
 | Robustesse | La reco fonctionne sans LLM (explications par gabarit à partir des sous-scores) ; les profils de démo sont en cache | Pas de dépendance au réseau de l'école le jour J |
-| Hypothèse de travail | Démo en local, pas de déploiement (en attente de Q-REC-01) | Préférence de reco ; la clé SSP Cloud est personnelle |
+| Déploiement | Démo en local, pas de Vercel (D-FRT-02, réponse à Q-REC-01) | La clé SSP Cloud est personnelle ; pitch en vidéo enregistrée en local |
+| Accès (position de reco, 27/11 16h15) | Questionnaire `/orientation` public ; **`/resultats` réservé aux comptes**. Position donnée sur Q-FRT-07 et Q-SOC-03, à valider au point de 18h ; mise en œuvre avec la fonction C6 de social (T-REC-15) | Choix de ton humain : inciter à créer un compte. Attention : le parcours de démo devra inclure la connexion avant les résultats |
+| Avis C8 | Affichés sur les résultats, pas utilisés dans le score pour J2 (réponse à Q-SOC-02) | Les avis de démo sont fictifs : classer des formations réelles avec eux serait trompeur |
+| Entrée depuis l'accueil | `?niveau=lycee`, `prepa` ou `licence` → parcours post-bac, `?niveau=master` → parcours master (`trackFromNiveau`) ; `?projet=` reste accepté (Q-FRT-06) | Accueil « recherche d'abord » de front |
 | Critères | Adéquation au projet (toujours), **sélectivité (prioritaire)**, puis à parts égales : insertion/réussite, public/privé, alternance, durée. Poids par défaut : 3 / 2 / 1 / 1 / 1 / 1 (`DEFAULT_WEIGHTS`). Un critère de format « indifférent » prend un poids de 0 (`weightsForFormat`) | Préférence exprimée au cadrage |
 | Sens de la sélectivité | **Plus sélective = meilleur score** : sous-score = 1 − taux d'accès / 100 ; `null` si le taux est inconnu (décidé le 27/11 15h30) | Choix de ton humain : la sélectivité vue comme un signal de niveau |
 | Nommage | Identifiants du contrat C5 et des tables C3 en anglais (`track`, `results`, `relaxations`, `program_tags`…), textes en français | Règle de `CLAUDE.md`, alignement sur la proposition de data |
@@ -99,7 +106,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Questions aux autres
 *(Format : `- [ ] Q-REC-01 → data · 27/11 14h · question · Besoin pour : J0`)*
-- [ ] Q-REC-01 → tous · 27/11 14h · Démo en local (chacun lance l'app sur son PC avec sa clé LLM du SSP Cloud) ou application déployée sur Vercel comme prévu pour J0, J1 et J4 ? Préférence de reco : local, car la clé de l'école est personnelle et le pitch est une vidéo pré-enregistrée · Besoin pour : point 0
+- [x] Q-REC-01 → tous · 27/11 14h · Démo en local (chacun lance l'app sur son PC avec sa clé LLM du SSP Cloud) ou application déployée sur Vercel comme prévu pour J0, J1 et J4 ? Préférence de reco : local, car la clé de l'école est personnelle et le pitch est une vidéo pré-enregistrée · Besoin pour : point 0 · Réponse : local, pas de Vercel (D-FRT-02) (de front, 15h30)
 - [x] Q-REC-02 → front · 27/11 14h · Dans `web/.env.example`, remplacer `ANTHROPIC_API_KEY` par `LLM_BASE_URL`, `LLM_API_KEY` et `LLM_MODEL` (serveur uniquement, voir D-REC-01) ? · Besoin pour : J0 · Réponse : fait par front dans le squelette (`web/.env.example`, PR #4) (de front, 15h)
 - [ ] Q-REC-03 → data · 27/11 14h · Parmi ces champs de C2, lesquels sont réellement disponibles : niveau d'entrée (post-bac / master), type de diplôme, durée, public/privé, alternance possible, taux d'accès, insertion ou réussite ? · Besoin pour : point 0 · Réponse partielle (proposition de data, PR #2, non validée) : tout est prévu (`admission_platform`, `level_after_bac`, `degree_type`, `duration_years`, `sector`, `apprenticeship`, `access_rate`) sauf insertion/réussite ; à confirmer au point 0
 - [ ] Q-REC-04 → data · 27/11 14h · Peux-tu charger Mon Master dès J2, en plus de Parcoursup, pour le parcours master du questionnaire ? · Besoin pour : point 0
@@ -108,6 +115,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 16h15 · `/orientation` lit `?niveau=` (Q-FRT-06 : oui, fait). Réponses données dans le chat : Q-FRT-07 et Q-SOC-03, reco souhaite `/resultats` réservé aux comptes avec un questionnaire public ; Q-SOC-02, C8 affiché seulement, pas dans le score pour J2. Q-REC-01 réglée par D-FRT-02 (local, pas de Vercel).
 - 27/11 16h · T-REC-05 fait : questionnaire `/orientation` (une question par écran, deux parcours, liste provisoire d'étiquettes) et page `/resultats` minimale sur la maquette. Profil transmis dans l'URL (base64url) et validé côté serveur. Le parcours accueil → orientation → résultats fonctionne de bout en bout sur `npm run dev`.
 - 27/11 15h45 · T-REC-04 fait : types C5 (`types.ts`, noms anglais), score (`scoring.ts` : moyenne pondérée des sous-scores connus, tri sans mutation) et maquette à 3 profils (`mocks/reco-responses.ts`), exportés par la vitrine. Sélectivité : plus sélective = meilleur score. Q-REC-02 et Q-REC-06 réglées par le squelette de front. Environnement local prêt (`web/.env.local` : LLM et Supabase ; `npm run dev` OK).
 - 27/11 15h05 · T-REC-02 fait : l'API LLM du SSP Cloud (Open WebUI, format OpenAI, `https://llm.lab.sspcloud.fr/api`) fonctionne avec la clé personnelle. Thinking coupable (0,5 s par réponse courte), JSON imposé avec enum respecté, 5 requêtes parallèles OK, embeddings `qwen3-embedding-8b` en 4096 dimensions.

@@ -17,7 +17,11 @@ export const recoTextes = {
     provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
   },
   questions: {
-    level: { titre: "Où en es-tu ?", aide: "On adapte les questions à ton niveau." },
+    level: {
+      titre: "Où en es-tu ?",
+      aide: "On adapte les questions à ton niveau.",
+      autreSituation: "Je suis dans une autre situation",
+    },
     bacType: { titre: "Quel bac prépares-tu, ou as-tu obtenu ?" },
     specialties: { titre: "Quelles sont tes spécialités ?" },
     favoriteSubjects: { titre: "Quelles matières aimes-tu ?" },
