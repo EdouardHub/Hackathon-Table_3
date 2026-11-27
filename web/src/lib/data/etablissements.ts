@@ -1,5 +1,6 @@
 import "server-only";
 import type { Etablissement, FicheEtablissement, Formation, Insertion, MediaEtablissement } from "./types";
+import { versTypeDiplome } from "./libelles";
 import { etablissementsMaquette, formationsMaquette } from "@/lib/mock/etablissements";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +12,8 @@ export type LigneInstitution = {
   parent_id: string | null; source: string; license: string; imported_at: string; is_demo: boolean;
 };
 export type LigneProgramme = {
-  id: string; institution_id: string; name: string; degree_type: Formation["degreeType"];
+  // Texte libre côté base : un type que front ne connaît pas encore devient « other » (versTypeDiplome).
+  id: string; institution_id: string; name: string; degree_type: string;
   level_after_bac: number | null; duration_years: number | null; admission_platform: Formation["admissionPlatform"];
   is_selective: boolean | null; capacity: number | null; applicants: number | null; access_rate: number | null;
   apprenticeship: boolean | null; url: string | null; source: string; license: string; imported_at: string; is_demo: boolean;
@@ -32,7 +34,7 @@ export function versEtablissement(l: LigneInstitution): Etablissement {
 
 export function versFormation(l: LigneProgramme): Formation {
   return {
-    id: l.id, institutionId: l.institution_id, name: l.name, degreeType: l.degree_type,
+    id: l.id, institutionId: l.institution_id, name: l.name, degreeType: versTypeDiplome(l.degree_type),
     levelAfterBac: l.level_after_bac, durationYears: l.duration_years === null ? null : Number(l.duration_years),
     admissionPlatform: l.admission_platform, isSelective: l.is_selective, capacity: l.capacity,
     applicants: l.applicants, accessRate: l.access_rate === null ? null : Number(l.access_rate),

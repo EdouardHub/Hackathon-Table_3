@@ -51,7 +51,8 @@ const DIPLOMES_VISES: Record<Niveau, TypeDiplome[]> = {
   lycee: ["bts", "but", "licence", "cpge", "dn_made", "deust", "engineering_degree", "school_degree", "other"],
   prepa: ["engineering_degree", "school_degree", "licence"],
   licence: ["licence_pro", "master", "engineering_degree", "school_degree"],
-  master: ["master", "rncp_title", "school_degree"],
+  // Après un master ou un bac + 5 : aussi les spécialisations (C2 v1.2).
+  master: ["master", "rncp_title", "school_degree", "specialized_master", "master_of_science", "specialized_engineering_degree"],
 };
 
 const MOTS_VIDES = new Set(["a", "au", "aux", "de", "des", "du", "en", "et", "la", "le", "les", "l", "d", "un", "une", "sur", "pour", "dans"]);

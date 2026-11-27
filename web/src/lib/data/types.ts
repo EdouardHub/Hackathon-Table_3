@@ -46,7 +46,11 @@ export type TypeDiplome =
   | "engineering_degree"
   | "school_degree"
   | "rncp_title"
-  | "other";
+  | "other"
+  // C2 v1.2 : spécialisations après un bac + 5 (Q-DAT-06).
+  | "specialized_master"
+  | "master_of_science"
+  | "specialized_engineering_degree";
 
 /**
  * Insertion après le diplôme (table `program_outcomes` de data, source InserSup,
