@@ -198,7 +198,7 @@ public.institution_for_email(email text) returns text   -- id C1
 |---|---|---|---|
 | `/` | front | `niveau` = `lycee` \| `prepa` \| `licence` \| `master` (défaut `lycee`) | public |
 | `/recherche` | front | `q` (texte, 200 car. max) · `type` = `formation` \| `ecole` \| `ville` · `domaine` = id de domaine (provisoire, puis C3) · `niveau` | public |
-| `/etablissements/[id]` | front | `id` = C1 `institutions.id` ; un ancien id fusionné (alias C1) redirige (308) vers l'id actuel · `onglet` = `formations` (absent = École) | public |
+| `/etablissements/[id]` | front | `id` = C1 `institutions.id` ; un ancien id fusionné (alias C1) redirige (308) vers l'id actuel · `onglet` = `formations` (absent = École) · `formation` = C2 `programs.id` : ouvre l'onglet Formations et met la formation en évidence (ancre `#formation-<id>`) · `bac` = 0 à 8, filtre l'onglet Formations sur un niveau de sortie (0 = non renseigné) | public |
 | `/orientation` | reco | `niveau` (`lycee`, `prepa`, `licence` → parcours post-bac ; `master` → parcours master) · `projet` (texte, accepté) | public |
 | `/resultats` | reco | `profil` = profil encodé par reco (`resultsHref` dans `web/src/features/reco/profile-url.ts` ; à exporter par `@/features/reco` si un autre rôle en a besoin) | **compte requis** (D-EQ-05) |
 | `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) | public |
@@ -213,6 +213,8 @@ import { routes } from "@/lib/routes";
 routes.orientation("master");                         // "/orientation?niveau=master"
 routes.recherche({ q: "BTS audiovisuel", niveau: "lycee" });
 routes.etablissement("uai-0350000x", "formations");   // "/etablissements/uai-0350000x?onglet=formations"
+routes.etablissement("uai-0350000x", "formations", { formation: "psup-1234" });
+// "/etablissements/uai-0350000x?onglet=formations&formation=psup-1234#formation-psup-1234"
 routes.social("uai-0350000x", { onglet: "canal", formation: "psup-1234" });
 routes.question("uai-0350000x", "8b1c…");           // id de question = UUID
 routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2Fsocial%2Fuai-0350000x"
@@ -227,4 +229,4 @@ routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2
 - **Historique** :
   - v1 · 27/11 17h · Milyan (front) · première version : URL réellement en place sur `main` et URL annoncées par social (C7) et reco.
   - v1 · 27/11 17h45 · relue par social (Nassim) : paramètres `suivant` et `erreur` de `/connexion`, `/profil?suivant=`, route `/auth/confirm`, `routes.connexionPuis()`. Statut : validé.
-  - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1).
+  - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1) ; nouveaux paramètres `formation` et `bac` de la fiche (schéma de Milyan, #53).
