@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 21h30 (avis et suppression codés, PR ouverte)
+- **Dernière mise à jour** : 27/11 21h45 (fin de session)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -37,9 +37,10 @@ Conception détaillée : [social/conception.md](social/conception.md) · Proposi
 **Fait** : cadrage du rôle ; conception de l'espace social ; propositions C6, C7 et C8 ; branche `social/connexion-profil` : migration `profiles` (RLS, 17 ans minimum, vue `public_profiles`), pages `/connexion` et `/profil`, route `/auth/confirm`, `getCurrentUser` et `<LoginButton>` exportés. Lint, typage et build (Webpack) passent en local.
 Branche `social/verification-qr` (empilée sur la précédente) : migration `affiliations` (vérification automatique par le domaine de l'adresse de connexion, maison mère et composantes comprises), fonctions `is_verified_for` et `badges_for` ; migration `questions` + `answers` (RLS : tout membre pose, seul un vérifié répond ; temps réel) ; pages `/social/[institutionId]` et `/social/[institutionId]/questions/[questionId]` (réponses en direct, lecture limitée sans compte) ; `<VerifiedBadge>`, `<SocialLink>`, `getBadge` exportés. Les 3 migrations ont été essayées sur la base dev dans une transaction annulée : 20 scénarios sur 20 passent (âge, pseudo, vérification, droit de réponse, confidentialité).
 PR #20 et #27 fusionnées ; les 3 migrations social sont **appliquées sur la base dev** (27/11 19h).
-**En cours** : test du parcours complet avec un vrai e-mail (Nassim, `@eleve.ensai.fr`).
-**À ne pas oublier** : les adresses étudiantes de l'ENSAI sont en `@eleve.ensai.fr`. Déjà couvert : data a enregistré `ensai.fr` avec ses sous-domaines, et `institution_for_email('…@eleve.ensai.fr')` renvoie bien `ror-00k206f19` (testé le 27/11 18h40). À revérifier quand data mettra à jour ses domaines.
-**Bloqué** : test de bout en bout impossible tant que la migration n'est pas appliquée sur la base dev, que `http://localhost:3000/**` n'est pas dans les Redirect URLs de Supabase Auth, et que l'envoi d'e-mails n'est pas réglé (l'envoi par défaut de Supabase est très limité).
+**En cours** : PR #64 (avis vérifiés C8 + suppression de ses avis et réponses), CI verte, **en attente de la relecture d'Edouard** (migration `20261127210000_social_reviews.sql`). Après fusion : appliquer la migration sur dev (`npx supabase db push --db-url "$SUPABASE_DB_URL"` depuis la racine, avec `supabase/.env.local` ; toujours faire `--dry-run` d'abord), puis tester donner / modifier / supprimer un avis et supprimer une réponse.
+**État de la base dev** : migrations social `profiles`, `affiliations`, `questions` (+ `answers`) appliquées ; `reviews` pas encore. Compte de test : Nassim (`@eleve.ensai.fr`, vérifié ENSAI, avec mot de passe).
+**À ne pas oublier** : les adresses étudiantes de l'ENSAI sont en `@eleve.ensai.fr` (déjà reconnues par `institution_for_email`, testé le 27/11). Lancer l'appli avec `npm run dev` (Turbopack) : Webpack ne génère pas les styles Tailwind dans ce projet. Après un changement de branche ou un `npm ci`, supprimer `web/.next` avant de relancer.
+**Bloqué** : envoi d'e-mails. Le SMTP intégré de Supabase est limité à quelques e-mails par heure pour tout le projet (`over_email_send_rate_limit`). Nassim configure Brevo (Authentication → Emails → SMTP Settings, `smtp-relay.brevo.com:587`) puis relève la limite (Authentication → Rate Limits). Ensuite : envoyer un lien de test. Grâce au mot de passe (#58), un compte ne reçoit qu'un e-mail, à la première connexion.
 
 ## Prochaines tâches
 P0, avant J1 (ven. 18 h) :
@@ -59,6 +60,8 @@ P0, avant J1 (ven. 18 h) :
 P1, avant J2 (sam. 0 h) :
 - [x] T-SOC-09 · Avis : migration `reviews` (un avis par vérifié et par établissement, modifiable et supprimable), vue `review_aggregates` (C8, à partir de 3 avis) et `review_count`, page `/social/[institutionId]/avis`, `<ReviewsSummary>` et `<ReviewsList>` dans la vitrine (même rendu que la maquette de front)
 - [x] T-SOC-09b · Suppression de ses propres réponses et de son avis (demande de Nassim) ; la suppression par un modérateur viendra avec T-SOC-11
+- [ ] T-SOC-08d · Après Brevo : envoyer un lien de test, puis laisser Milyan se connecter normalement (plus besoin de lien fabriqué ni de clé secrète)
+- [ ] T-SOC-12a · Répondre à Q-FRT-05 (verrous de l'accueil) et Q-FRT-08 (avatars, C6 v2) : propositions de réponse dans le journal du 27/11 21h45
 - [ ] T-SOC-10 · Votes sur les questions
 - [ ] T-SOC-11 · Signalements avec motifs (dont « hors périmètre »), masquage automatique après 3 signalements, table `moderators`
 
@@ -95,7 +98,7 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 ## Questions aux autres
 - [x] Q-SOC-01 → front · 27/11 16h · Fiche établissement : peux-tu prévoir trois onglets, École (présentation et `<ReviewsSummary>` + `<ReviewsList>`), Formations (menus déroulants par niveau pour les universités, C2) et Social (via `<SocialLink>` vers `/social/[institutionId]`), à la place du seul bouton « Parler aux étudiants » ? · Besoin pour : point 0 · Réponse : oui, fiche à 3 onglets livrée par front (PR #16, 27/11 17h), avis en maquette en attendant <ReviewsSummary>
 - [x] Q-SOC-02 → reco · 27/11 16h · C8 (`review_aggregates` : 4 moyennes, nombre d'avis, rien sous 3 avis) te sert-il de critère de classement ? Les 4 moyennes (`avg_atmosphere`, `avg_teaching`, `avg_support`, `avg_campus`) sont des ressentis de 1 à 5, où 5 est toujours le meilleur · Besoin pour : J2 · Réponse : C8 affiché sur les résultats, pas utilisé dans le score pour J2, car les avis de démo sont fictifs (de reco, 27/11 16h15)
-- [ ] Q-SOC-03 → tous · 27/11 16h · Accès sans connexion : présentation de l'école, formations, avis (synthèse) et quelques Q&R lisibles ; il faut un compte pour lire la suite, pour le Canal, poser une question, voter, donner un avis. Ça vous va (notamment pour la page `/resultats` de reco, qui reste publique) ? · Besoin pour : point 0
+- [x] Q-SOC-03 → tous · 27/11 16h · Accès sans connexion : présentation de l'école, formations, avis (synthèse) et quelques Q&R lisibles ; il faut un compte pour lire la suite, pour le Canal, poser une question, voter, donner un avis. Ça vous va (notamment pour la page `/resultats` de reco, qui reste publique) ? · Besoin pour : point 0 · Réponse : décision d'équipe D-EQ-05 (27/11 17h) : ma proposition, plus `/resultats` réservé aux comptes
 - [x] Q-SOC-04 → front · 27/11 17h30 · `<LoginButton />` est prêt dans `@/features/social` (composant serveur) : peux-tu l'utiliser dans `SiteHeader` à la place du lien « Se connecter », et faire pointer la modale « J'ai déjà un compte » vers `/connexion?suivant=<page actuelle>` ? · Besoin pour : J1 · Réponse : fait par front, « J'ai déjà un compte » mène à `/connexion?suivant=<page en cours>` (27/11 20h30)
 - [x] Q-SOC-05 → data · 27/11 18h30 · Les composantes (IUT, UFR…) n'ont pas de `parent_id` : un étudiant vérifié par l'adresse de son université ne sera donc pas « vérifié » dans l'espace de sa composante. La démo portant sur un master, l'important est que l'établissement du master de la démo soit celui du domaine e-mail (ou relié par `parent_id`). Peux-tu le vérifier pour cet établissement, et renseigner `parent_id` des composantes si tu as le temps ? · Besoin pour : J2 · Réponse : réglé, 190/197 IUT et 457/471 UFR rattachés à leur université (de data, 27/11 17h45)
 - [x] Q-SOC-06 → front · 27/11 19h45 · Turbopack n'arrivait pas à télécharger les polices Google (IPv6 défaillant : police de secours et compilations bloquées) · Réponse : déjà réglé par front, polices en `next/font/local` (PR #46)
@@ -103,6 +106,7 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 21h45 · Fin de session. Questions de front en attente de la décision de Nassim : **Q-FRT-05** (proposition : d'accord pour flouter le canal et les questions au-delà de 3 ; connexion et inscription sur `/connexion`, déjà fait ; pas de « messages privés » ni d'« ambassadeurs » montrés comme disponibles, puisqu'ils sont pour le pitch et que « étudiants vérifiés » colle mieux à notre argument d'indépendance ; le contenu de démo sera fourni en base, pas dans `lib/mock`) ; **Q-FRT-08** (proposition : d'accord pour les avatars couleur + icône pour tous et photo réservée aux vérifiés, photo facultative pour préserver l'anonymat du pseudo ; front le code en renfort, migration `*_social_avatars` relue par Nassim).
 - 27/11 21h30 · Avis (T-SOC-09) et suppression de ses propres réponses et avis. Migration essayée sur la base dev dans une transaction annulée (18/18). Q-SOC-07 posée à front (intégrer les composants d'avis). Connexion par mot de passe fusionnée (#58).
 - 27/11 20h40 · Limite d'envoi d'e-mails de Supabase atteinte (`over_email_send_rate_limit`) : il faut un SMTP perso (Brevo) et une limite plus haute ; la connexion par mot de passe (PR #58) réduit les envois à un seul par compte. Q-SOC-04 réglée par front.
 - 27/11 20h30 · Test réel réussi (lien reçu, profil créé, vérifié ENSAI par `@eleve.ensai.fr`). Ajout de la connexion par mot de passe, le lien par e-mail ne servant plus qu'à la première connexion et au mot de passe oublié.
