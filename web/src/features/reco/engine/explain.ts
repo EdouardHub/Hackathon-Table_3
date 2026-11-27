@@ -2,6 +2,7 @@ import { ONISEP_ATTRIBUTION, ONISEP_SUBJECTS, TAG_LABELS } from "../taxonomy";
 import { recoTextes } from "../textes";
 import type { Fact, RecoResult } from "../types";
 import type { Candidate } from "./candidates";
+import type { PrerequisiteGap } from "./prerequisites";
 import { isFragileAccessRate } from "./subscores";
 
 /**
@@ -33,7 +34,18 @@ function selectivityPhrase(accessRate: number): string {
   return t.accessible;
 }
 
-export function buildExplanation(candidate: Candidate, matchedTagIds: readonly string[]): RecoResult["explanation"] {
+/** Phrase de la carte quand la formation recrute surtout d'autres bacs (T-REC-22). */
+function prerequisitePhrase(gap: PrerequisiteGap): string {
+  if (gap.kind === "generalTrack") return t.cursusBacGeneral;
+  if (gap.kind === "engineering") return t.ingenieurBacPro;
+  return t.intituleViseBacs(gap.targeted.map((bac) => t.bacs[bac]).join(t.ou));
+}
+
+export function buildExplanation(
+  candidate: Candidate,
+  matchedTagIds: readonly string[],
+  gap: PrerequisiteGap | null = null,
+): RecoResult["explanation"] {
   const source = `${SOURCE_LABELS[candidate.source] ?? candidate.source} (${candidate.license})`;
   // Un domaine n'est pas cité quand l'un de ses sous-domaines l'est déjà (plus précis).
   const citedParents = new Set(
@@ -45,6 +57,7 @@ export function buildExplanation(candidate: Candidate, matchedTagIds: readonly s
   const join = (ids: readonly string[]) =>
     ids.map(labelOf).filter((label): label is string => label !== undefined).join(LABEL_SEPARATOR);
   const parts = [cited.length > 0 ? t.enLien(join(cited)) : t.horsSujet];
+  if (gap !== null) parts.push(prerequisitePhrase(gap));
   const facts: Fact[] = [];
 
   const onisepCited = cited.filter(isOnisepTag);
