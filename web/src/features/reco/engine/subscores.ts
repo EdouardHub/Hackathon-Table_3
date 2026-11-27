@@ -82,7 +82,10 @@ export const MIN_RELIABLE_OFFERS = 5;
 
 /** Vrai si le taux d'accès repose sur moins de 5 propositions (510 masters, dont les 159 à 0 %). */
 export function isFragileAccessRate(accessRate: number | null, applicants: number | null): boolean {
-  return accessRate !== null && applicants !== null && (accessRate * applicants) / 100 < MIN_RELIABLE_OFFERS;
+  if (accessRate === null) return false;
+  // 0 % = aucune proposition : toujours fragile, même sans nombre de candidats.
+  if (accessRate === 0) return true;
+  return applicants !== null && (accessRate * applicants) / 100 < MIN_RELIABLE_OFFERS;
 }
 
 /**

@@ -1,6 +1,6 @@
 # Évaluation de la reco (T-REC-11)
 
-*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 27/11/2026 19:34:02, sur la base dev. Ne pas modifier à la main : relancer le script.*
+*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 27/11/2026 19:36:45, sur la base dev. Ne pas modifier à la main : relancer le script.*
 
 **Score global : 23 attendus sur 47 trouvés dans les 10 premières formations (49 %).**
 Dans toute la liste renvoyée (50 formations au plus) : 35 sur 47 (74 %).
@@ -26,7 +26,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'aime les maths et je voudrais travailler dans la data. »
 - Attendus (3 / 5) : BUT Science des données : rang 3 · Licence MIASHS ou maths appliquées : rang 15 · Prépa MPSI ou MP2I : absent · Formation en statistique : rang 2 · Licence ou BUT informatique : rang 4
-- 50 formations renvoyées en 4.1 s
+- 50 formations renvoyées en 3.0 s
 
 1. **86 %** · cycle pluridisciplinaire d'études supérieures - Sciences des données, arts et cultures (school_degree) · Université Paris sciences et lettres, Paris 6e Arrondissement, 2 établissements · adéquation 91 %, sélectivité n. r. · direct
 2. **86 %** · diplôme de statisticien de l'Institut de statistique mention statisticien ingénierie statistique et data sciences (other) · UFR de mathématiques, Paris · adéquation 91 %, sélectivité n. r. · direct
@@ -43,7 +43,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'aime filmer et monter des vidéos, je voudrais travailler dans le cinéma. »
 - Attendus (2 / 5) : BTS audiovisuel : rang 48 · Licence cinéma ou arts du spectacle : rang 23 · DN MADE image ou animation : rang 1 · BUT Métiers du multimédia et de l'internet : absent · École ou formation de cinéma : rang 1
-- 50 formations renvoyées en 2.7 s
+- 50 formations renvoyées en 1.6 s
 
 1. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'animation 3D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement · adéquation 89 %, sélectivité 99 % · parcoursup
 2. **90 %** · DN MADE - Animation - Spécialité : Cinéma d'Animation 2D (dn_made) · Lycée Estienne Esaig, Paris 13e Arrondissement, 2 établissements · adéquation 89 %, sélectivité 99 % · parcoursup
@@ -71,13 +71,13 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 7. **77 %** · Master Mathématiques appliquées, statistique - MIASHS - Modélisation des données - Alternance (Contrat Pro + Apprentissage) (master) · Université de Lille, Lille · adéquation 54 %, sélectivité n. r. · monmaster
 8. **74 %** · Master Science des données (master) · Université Bretagne Sud, Lorient, 2 établissements · adéquation 49 %, sélectivité 99 % · monmaster
 9. **73 %** · Master Informatique - Cyber sécurité et sciences de données (CSSD) (master) · Université Paris 8, Saint-Denis, 2 établissements · adéquation 47 %, sélectivité 100 % · monmaster
-10. **73 %** · Master Sociologie - Etudes numériques, statistique et data - En contrat pro (master) · Université de Lille, Lille · adéquation 47 %, sélectivité n. r. · monmaster
+10. **73 %** · Master Informatique - Data Sciences For Societal Challenges (master) · Université de Tours, Tours, 2 établissements · adéquation 47 %, sélectivité n. r. · monmaster
 
 ### `lycee-sante` · Lycéen SVT et physique-chimie, veut soigner
 
 - Phrase de projet : « Je veux soigner les gens, peut-être devenir médecin ou kiné. »
 - Attendus (4 / 5) : PASS (accès santé) : rang 33 · L.AS (licence accès santé) : rang 6 · Formation en soins infirmiers : rang 2 · Masso-kinésithérapie : rang 3 · Licence de biologie ou sciences de la vie : rang 7
-- 50 formations renvoyées en 1.8 s
+- 50 formations renvoyées en 1.9 s
 
 1. **76 %** · C.M.I - Cursus Master en Ingénierie - Biologie-Santé (other) · Université de Poitiers, Poitiers · adéquation 50 %, sélectivité 91 % · parcoursup
 2. **72 %** · diplôme d'État infirmier en pratique avancée mention psychiatrie et santé mentale (other) · UFR de sciences médicales Faculté de médecine Hyacinthe Bastaraud, Pointe-à-Pitre, 12 établissements · adéquation 62 %, sélectivité n. r. · direct
@@ -94,7 +94,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je répare des voitures et des motos, je veux continuer dans l'entretien des véhicules. »
 - Attendus (2 / 5) : BTS Maintenance des véhicules : rang 6 · BTS Maintenance des matériels : absent · Formation moto ou motocycles : rang 2 · Carrosserie : absent · Après-vente automobile : absent
-- 50 formations renvoyées en 1.2 s
+- 50 formations renvoyées en 1.1 s
 
 1. **84 %** · cycle préparatoire intégré CY Tech / ISAE-Supméca - Cycle pré-ingénieur mécanique (engineering_degree) · ISAE-Supméca, Saint-Ouen-sur-Seine · adéquation 80 %, sélectivité n. r. · direct
 2. **79 %** · BTS - Production - Motorisations toutes énergies - parcours Marine Nationale/Maistrance-Défense (bts) · Lycée Vauban, Brest · adéquation 65 %, sélectivité 90 % · parcoursup
@@ -111,7 +111,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je rêve de créer des applications mobiles innovantes qui simplifient la vie quotidienne. Je veux allier logique et créativité dans un secteur en pleine expansion. »
 - Attendus (1 / 4) : BUT Informatique : absent · Licence Informatique : rang 41 · BTS Services informatiques aux organisations : rang 4 · Prépa MP2I ou MPSI : absent
-- 50 formations renvoyées en 1.5 s
+- 50 formations renvoyées en 2.1 s
 
 1. **82 %** · bachelor développeur informatique - jeu vidéo (school_degree) · Gaming Campus Paris, Puteaux · adéquation 79 %, sélectivité n. r. · direct
 2. **76 %** · concepteur développeur de solutions informatiques (school_degree) · 42 - Campus de Paris, Paris, 2 établissements · adéquation 69 %, sélectivité n. r. · direct
@@ -128,10 +128,10 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'ai réalisé que mon ancienne voie ne me plaisait pas. Je veux maintenant aider les personnes vulnérables et travailler dans le secteur médico-social avec empathie. »
 - Attendus (2 / 5) : BUT Carrières sociales : rang 1 · Licence de sociologie : absent · Licence de sciences de l'éducation : absent · Licence de psychologie : rang 42 · Diplôme d'État du travail social (éducateur, assistant de service social) : rang 1
-- 50 formations renvoyées en 1.4 s
+- 50 formations renvoyées en 1.5 s
 
-1. **68 %** · BUT - Carrières sociales Parcours éducation spécialisée (but) · I.U.T de la Réunion, Saint-Pierre, 7 établissements · adéquation 54 %, sélectivité 90 % · parcoursup
-2. **66 %** · BUT - Carrières sociales Parcours assistance sociale (but) · I.U.T. de Bobigny - Université Sorbonne Paris Nord, Paris XIII (93), Bobigny, 6 établissements · adéquation 54 %, sélectivité 85 % · parcoursup
+1. **68 %** · BUT - Carrières sociales Parcours éducation spécialisée (but) · I.U.T. 2 de Grenoble, Grenoble, 7 établissements · adéquation 54 %, sélectivité 90 % · parcoursup
+2. **66 %** · BUT - Carrières sociales Parcours assistance sociale (but) · I.U.T de la Réunion, Saint-Pierre, 6 établissements · adéquation 54 %, sélectivité 85 % · parcoursup
 3. **66 %** · Licence - Portail Sciences sanitaires et sociales (licence) · Université Sorbonne Paris Nord - Antenne de Bobigny, Bobigny, 6 établissements · adéquation 48 %, sélectivité 93 % · parcoursup
 4. **66 %** · BUT - Carrières sociales Parcours animation sociale et socioculturelle (but) · I.U.T. de Bobigny - Université Sorbonne Paris Nord, Paris XIII (93), Bobigny, 18 établissements · adéquation 54 %, sélectivité 84 % · parcoursup
 5. **65 %** · licence pro mention gestion des structures sanitaires et sociales (licence_pro) · Institut francilien d'ingénierie des services, Serris, 5 établissements · adéquation 48 %, sélectivité n. r. · direct
@@ -145,7 +145,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je veux protéger la biodiversité et comprendre les enjeux écologiques. Mon but est de travailler dans une ONG ou une administration publique dédiée à l'environnement. »
 - Attendus (1 / 5) : BTSA Gestion et protection de la nature : rang 41 · Licence de biologie ou d'écologie : rang 7 · BUT Génie biologique : rang 39 · Licence de géographie : absent · BTSA Aménagements paysagers : absent
-- 50 formations renvoyées en 2.2 s
+- 50 formations renvoyées en 2.1 s
 
 1. **71 %** · Diplôme d'Etablissement - Cadre technique génie de l'environnement marin (school_degree) · CNAM-INTECHMER, Cherbourg-en-Cotentin · adéquation 56 %, sélectivité 93 % · parcoursup
 2. **64 %** · diplôme d'ingénieur de l'Institut Agro Rennes-Angers de l'institut national d'enseignement supérieur pour l'agriculture, l'alimentation et l'environnement (Institut Agro) spécialité agronomie (engineering_degree) · Institut Agro Rennes-Angers - campus de Rennes, Rennes · adéquation 53 %, sélectivité n. r. · direct

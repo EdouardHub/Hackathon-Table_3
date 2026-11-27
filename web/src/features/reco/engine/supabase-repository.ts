@@ -80,10 +80,12 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
         if (names && names.length > 0) query = query.in("name", [...names]);
         return query;
       };
-      // Les plus sélectives d'abord (critère prioritaire), puis, à part, celles sans taux d'accès.
+      // Les plus sélectives d'abord (critère prioritaire), puis, à part, celles sans taux d'accès
+      // ou à 0 % (taux fragile, compté comme inconnu : en tête du tri, il prenait des places).
+      // Renvoie donc au plus `limit` + 40 % de lignes.
       const [rated, unrated] = await Promise.all([
-        baseQuery().not("access_rate", "is", null).order("access_rate", { ascending: true }).limit(limit),
-        baseQuery().is("access_rate", null).order("id").limit(Math.ceil(limit * UNRATED_SHARE)),
+        baseQuery().gt("access_rate", 0).order("access_rate", { ascending: true }).limit(limit),
+        baseQuery().or("access_rate.is.null,access_rate.eq.0").order("id").limit(Math.ceil(limit * UNRATED_SHARE)),
       ]);
       return [...toCandidates(rated), ...toCandidates(unrated)];
     },
@@ -101,10 +103,15 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
           .order("tag_id")
           .range(from, from + PAGE_SIZE - 1);
       const first = await page(0, true);
-      const total = Math.min(first.count ?? 0, MAX_TAG_LINKS);
+      const count = first.count ?? 0;
+      if (count > MAX_TAG_LINKS) console.warn(`[reco] ${count} liens d'étiquettes, lecture tronquée à ${MAX_TAG_LINKS}`);
+      const total = Math.min(count, MAX_TAG_LINKS);
       const starts = Array.from({ length: Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) }, (_, index) => (index + 1) * PAGE_SIZE);
       const rest = await Promise.all(starts.map((from) => page(from, false)));
-      return [first, ...rest].flatMap(checked).map(toTagLink).filter((link): link is TagLink => link !== null);
+      const rows = [first, ...rest].flatMap(checked);
+      const links = rows.map(toTagLink).filter((link): link is TagLink => link !== null);
+      if (links.length < rows.length) console.warn(`[reco] ${rows.length - links.length} liens d'étiquettes illisibles écartés`);
+      return links;
     },
   };
 }

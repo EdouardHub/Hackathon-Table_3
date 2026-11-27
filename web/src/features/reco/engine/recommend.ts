@@ -83,7 +83,11 @@ async function findProfileCandidates(
 ): Promise<Candidate[]> {
   const [byKeywords, links] = await Promise.all([
     keywords.length > 0 ? repository.findCandidates({ track, keywords, limit: CANDIDATE_LIMIT }) : Promise.resolve([]),
-    repository.findTagLinks({ track, tagIds: retrievalTags(profile) }),
+    // Les étiquettes enrichissent la liste ; si leur lecture échoue, les mots-clés suffisent.
+    repository.findTagLinks({ track, tagIds: retrievalTags(profile) }).catch((error: unknown) => {
+      console.error("[reco] lecture des étiquettes impossible, mots-clés seuls :", error instanceof Error ? error.message : error);
+      return [];
+    }),
   ]);
   const known = new Set(byKeywords.map((candidate) => candidate.id));
   const ids = topTaggedPrograms(links, profile, TAG_CANDIDATE_LIMIT).filter((id) => !known.has(id));
@@ -148,6 +152,7 @@ export async function recommend(
     weights,
     relaxations,
     // Reclassée seule, comme le fera le navigateur (médianes calculées sur cette liste) : même ordre des deux côtés.
+    // Les 50 ont été choisies avec les médianes de tous les candidats : écart possible près du 50e, sans effet visible.
     results: rankResults(groups.slice(0, MAX_RESULTS), weights),
     meta: { model: llm?.model ?? null, durationMs: Date.now() - startedAt, version: 1, isMock: false },
   };
