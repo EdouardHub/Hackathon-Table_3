@@ -10,7 +10,19 @@ import { AVATARS_BUCKET, CHEMIN_PHOTO_REGEX } from "./lib/avatars";
 import { getCurrentUser } from "./lib/current-user";
 import { anneesDePromo, estNiveauCursus } from "./lib/cursus";
 import { TABLES_JAIME, type CibleJAime } from "./lib/likes";
-import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
+import {
+  AGE_MINIMUM,
+  BIO_MAX,
+  INTERETS_MAX,
+  MOT_DE_PASSE_MAX,
+  MOT_DE_PASSE_MIN,
+  PSEUDO_REGEX,
+  VILLE_MAX,
+  calculerAge,
+  cheminDeRetour,
+} from "./lib/profil";
+import { estIdDomaine } from "@/lib/data/domaines";
+import { estNiveau } from "@/lib/niveaux";
 import { textesSocial } from "./textes";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -156,6 +168,44 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
   if (suivant) redirect(suivant);
   // Modification du pseudo : on ne rafraîchit que /profil. Un revalidatePath("/", "layout") forçait Next
   // à recompiler tout le site en développement (45 s d'attente constatées le 27/11).
+  revalidatePath("/profil");
+  return { statut: "enregistre" };
+}
+
+/* ---------- Infos facultatives du profil (C6 v3) ---------- */
+
+export type EtatInfosProfil = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
+
+/** Enregistre le niveau actuel, la ville, les domaines d'intérêt et la présentation. La base vérifie aussi chaque valeur. */
+export async function enregistrerInfosProfil(_precedent: EtatInfosProfil, formData: FormData): Promise<EtatInfosProfil> {
+  const textes = textesSocial.profilInfos;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  if (!utilisateur.profileComplete) return { statut: "erreur", message: textes.erreurBase };
+
+  const texte = (cle: string) => String(formData.get(cle) ?? "").trim();
+  const niveau = texte("niveau");
+  const ville = texte("ville").replace(/\s+/g, " ");
+  const bio = texte("bio");
+  const interets = [...new Set(formData.getAll("interets").map(String))];
+  if (niveau && !estNiveau(niveau)) return { statut: "erreur", message: textes.erreurBase };
+  if (ville.length > VILLE_MAX) return { statut: "erreur", message: textes.erreurVille };
+  if (bio.length > BIO_MAX) return { statut: "erreur", message: textes.erreurBio };
+  if (interets.length > INTERETS_MAX || !interets.every(estIdDomaine)) {
+    return { statut: "erreur", message: textes.erreurInterets };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ current_level: niveau || null, city: ville || null, interests: interets, bio: bio || null })
+    .eq("id", utilisateur.id);
+  if (error) {
+    // 42703 / PGRST204 : colonne inconnue, la migration *_social_profil_infos n'est pas encore appliquée.
+    const pasPrete = error.code === "42703" || error.code === "PGRST204";
+    return { statut: "erreur", message: pasPrete ? textes.basePasPrete : textes.erreurBase };
+  }
+
   revalidatePath("/profil");
   return { statut: "enregistre" };
 }
