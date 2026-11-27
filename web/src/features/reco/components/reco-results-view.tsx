@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { criteriaWithData, rankResults } from "../scoring";
 import { recoTextes } from "../textes";
+import type { ResultReviews } from "../reviews/review-summaries";
 import { CRITERIA, type Criterion, type RecoResponse, type Weights } from "../types";
 import { RecoResultsList } from "./reco-results-list";
 import { WeightSliders } from "./weight-sliders";
@@ -13,8 +14,9 @@ const t = recoTextes.resultats;
 /**
  * Page de résultats interactive : curseurs d'importance et classement recalculé
  * dans le navigateur (`rankResults`), sans rappeler l'API ni le LLM (T-REC-08).
+ * `reviews` : avis vérifiés (C8) par formation, affichés sans entrer dans le classement (T-REC-16).
  */
-export function RecoResultsView({ response }: { response: RecoResponse }) {
+export function RecoResultsView({ response, reviews = {} }: { response: RecoResponse; reviews?: Readonly<Record<string, ResultReviews>> }) {
   const [weights, setWeights] = useState<Weights>(response.weights);
   const criteria = useMemo(() => criteriaWithData(response.results), [response.results]);
   const ranked = useMemo(() => rankResults(response.results, weights), [response.results, weights]);
@@ -58,7 +60,7 @@ export function RecoResultsView({ response }: { response: RecoResponse }) {
       {ranked.length === 0 ? (
         <p className="text-base text-muted-foreground">{t.aucunResultat}</p>
       ) : (
-        <RecoResultsList results={ranked} weights={weights} isMock={response.meta.isMock} />
+        <RecoResultsList results={ranked} weights={weights} isMock={response.meta.isMock} reviews={reviews} />
       )}
     </div>
   );

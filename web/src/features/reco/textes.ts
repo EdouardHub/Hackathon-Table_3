@@ -163,6 +163,21 @@ export const recoTextes = {
       nombre === 1 ? "Aussi dans 1 autre établissement" : `Aussi dans ${nombre} autres établissements`,
     chargement: "Recherche des formations proches…",
   },
+  /** Synthèse des avis vérifiés (C8) sur chaque résultat (T-REC-16) : affichage seulement */
+  avis: {
+    surFormation: (nombre: number) => `Ressenti de ${nombre} étudiants vérifiés sur cette formation`,
+    surEtablissement: (nombre: number) => `Ressenti de ${nombre} étudiants vérifiés sur l'établissement`,
+    /** Mêmes libellés que l'onglet École de la fiche (C8) */
+    criteres: {
+      atmosphere: "Ambiance et entraide",
+      teaching: "Pédagogie et disponibilité des profs",
+      support: "Accompagnement et administration",
+      campus: "Organisation et cadre de vie",
+    },
+    surCinq: "/ 5",
+    horsClassement: "Notes de 1 à 5, sans effet sur le classement.",
+    lire: "Lire les avis",
+  },
   champs: {
     access_rate: "Taux d'accès",
     sector: "Statut",
