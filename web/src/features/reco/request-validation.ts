@@ -79,9 +79,19 @@ function parsePostBacProfile(value: unknown): PostBacProfile | null {
   const specialties = tagList(value.specialties);
   const favoriteSubjects = tagList(value.favoriteSubjects);
   const interestDomains = tagList(value.interestDomains);
+  // C5 v1.2 : facultatif (absent = aucun métier) ; invalide s'il est présent et mal formé.
+  const targetJobs = value.targetJobs === undefined ? [] : tagList(value.targetJobs);
   const format = parseFormat(value.format);
-  if (!currentLevel || !bacType || !specialties || !favoriteSubjects || !interestDomains || !format) return null;
-  return { currentLevel, bacType, specialties, favoriteSubjects, interestDomains, format };
+  if (!currentLevel || !bacType || !specialties || !favoriteSubjects || !interestDomains || !targetJobs || !format) return null;
+  return {
+    currentLevel,
+    bacType,
+    specialties,
+    favoriteSubjects,
+    interestDomains,
+    ...(targetJobs.length > 0 ? { targetJobs } : {}),
+    format,
+  };
 }
 
 function parseMasterProfile(value: unknown): MasterProfile | null {
