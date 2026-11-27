@@ -12,11 +12,11 @@ export const fr = {
   accueil: {
     titre: "Qu'est-ce qui te plaît ?",
     intro:
-      "Raconte-le avec tes mots : tes matières préférées, ce que tu fais le week-end, le métier dont tu rêves. On te propose des formations, et des étudiants qui y sont répondent à tes questions.",
-    champLabel: "Décris tes goûts et ton projet",
+      "Réponds à quelques questions courtes sur tes goûts et ton projet. On te propose des formations, et des étudiants qui y sont répondent à tes questions.",
+    champLabel: "Ton projet en une phrase (facultatif)",
     champExemple:
-      "J'aime les maths et le sport, je voudrais travailler dehors, je ne veux pas faire 8 ans d'études…",
-    bouton: "Voir les formations",
+      "J'aime les maths et le sport, je voudrais travailler dehors…",
+    bouton: "Commencer",
     exemplesTitre: "Pas d'idée ? Pars d'un exemple :",
     exemples: [
       "J'aime filmer mes potes et monter des vidéos",

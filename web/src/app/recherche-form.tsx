@@ -1,30 +1,40 @@
 "use client";
 
-import { useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/lib/textes";
 
 /**
- * Formulaire de l'accueil. Il envoie le texte de l'élève à la page résultats
- * de reco. URL proposée : /resultats?q=<texte> (en attente de Q-FRT-03).
+ * Formulaire de l'accueil. Il mène au questionnaire de reco (`/orientation`) ;
+ * la phrase facultative pré-remplit la phrase de projet via `?projet=` (Q-REC-06).
  */
 export function RechercheForm() {
+  const router = useRouter();
   const champ = useRef<HTMLTextAreaElement>(null);
 
+  function commencer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const projet = champ.current?.value.trim() ?? "";
+    router.push(
+      projet ? `/orientation?projet=${encodeURIComponent(projet)}` : "/orientation",
+    );
+  }
+
   return (
-    <form action="/resultats" method="get" className="flex flex-col gap-4">
-      <label htmlFor="q" className="sr-only">
+    <form action="/orientation" method="get" onSubmit={commencer} className="flex flex-col gap-4">
+      <label htmlFor="projet" className="text-sm font-medium text-foreground">
         {t.accueil.champLabel}
       </label>
       <Textarea
         ref={champ}
-        id="q"
-        name="q"
-        required
-        rows={4}
+        id="projet"
+        name="projet"
+        rows={2}
+        maxLength={300}
         placeholder={t.accueil.champExemple}
-        className="min-h-32 resize-y bg-card px-4 py-3 text-base leading-relaxed shadow-none md:text-lg"
+        className="min-h-20 resize-y bg-card px-4 py-3 text-base leading-relaxed shadow-none md:text-lg"
       />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
@@ -47,7 +57,7 @@ export function RechercheForm() {
             ))}
           </ul>
         </div>
-        <Button type="submit" size="lg" className="h-11 shrink-0 px-5 text-base">
+        <Button type="submit" size="lg" className="h-11 shrink-0 px-6 text-base font-semibold">
           {t.accueil.bouton}
         </Button>
       </div>

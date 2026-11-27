@@ -48,7 +48,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Bleu ENSAI : --primary. C'est la seule couleur forte du site (voir docs/equipe/front.md). */
+/* Bleu ENSAI (#2d87cc) : --primary. C'est la seule couleur forte du site (voir docs/equipe/front.md). */
 :root {
   --background: oklch(0.988 0.004 250);
   --foreground: oklch(0.22 0.03 262);
@@ -56,7 +56,7 @@
   --card-foreground: oklch(0.22 0.03 262);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.03 262);
-  --primary: oklch(0.38 0.115 258);
+  --primary: #2d87cc;
   --primary-foreground: oklch(0.985 0.005 250);
   --secondary: oklch(0.955 0.012 252);
   --secondary-foreground: oklch(0.3 0.08 258);
@@ -67,7 +67,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.9 0.014 252);
   --input: oklch(0.88 0.016 252);
-  --ring: oklch(0.55 0.13 258);
+  --ring: #2d87cc;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

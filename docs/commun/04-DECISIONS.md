@@ -43,3 +43,8 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : squelette `web/` en Next.js 16.4 (App Router, `src/`, Tailwind 4, shadcn/ui style base-nova sur Base UI) et `@supabase/ssr`. L'option Cache Components, activée par défaut par `create-next-app`, est désactivée.
 **Pourquoi** : avec Cache Components, lire `cookies()` (donc la session Supabase) hors d'un `<Suspense>` fait échouer la build : un piège pour social et pour toute page qui lit l'utilisateur. Le rendu dynamique classique suffit pour la démo.
 **Impact** : tous. Next 16 diffère de ce que connaissent les LLM : `middleware` s'appelle `proxy` (`web/src/proxy.ts`), et la doc de la version installée est dans `web/node_modules/next/dist/docs/`. Conventions dans `web/README.md`.
+
+### D-FRT-02 · 27/11 15h30 · Milyan (front, garde de `main`)
+**Décision** : pas de déploiement Vercel. L'application tourne en local (`npm run dev` dans `web/`) avec le projet Supabase dev, et la vidéo de démo est enregistrée en local.
+**Pourquoi** : la clé LLM du SSP Cloud est personnelle (Q-REC-01, D-REC-01), le pitch est une vidéo pré-enregistrée, et on gagne le temps de configuration.
+**Impact** : tous. Les critères « URL déployée » de J0, J1 et J4 dans `03-PLANNING.md` deviennent « en local sur `main` » (à reporter par Nassim). La CI (lint, typage, build) reste le garde-fou de `main`.
