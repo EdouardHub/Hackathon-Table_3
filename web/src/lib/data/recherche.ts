@@ -21,7 +21,12 @@ export type CriteresRecherche = {
   type: "formation" | "ecole" | "ville" | null;
   domaine: IdDomaine | null;
   niveau: Niveau | null;
+  /** Ordre des résultats ; « pertinence » par défaut. */
+  tri: TriRecherche;
 };
+
+export type TriRecherche = "pertinence" | "selectives" | "accessibles" | "nom";
+export const TRIS: TriRecherche[] = ["pertinence", "selectives", "accessibles", "nom"];
 
 export type ResultatFormation = Formation & { etablissement: Etablissement };
 export type ResultatEtablissement = Etablissement & { nombreFormations: number };
@@ -58,10 +63,38 @@ function motsCles(q: string) {
     .filter((mot) => mot.length > 1 && !MOTS_VIDES.has(mot));
 }
 
-/** Nombre de mots de la requête présents dans le texte (0 = ne correspond pas). */
-function score(mots: string[], texte: string) {
-  const cible = normaliser(texte);
-  return mots.reduce((total, mot) => total + (cible.includes(mot) ? 1 : 0), 0);
+/**
+ * Pertinence d'un résultat (D-FRT-05). Pour chaque mot de la recherche, on garde
+ * sa meilleure correspondance dans les champs du résultat :
+ * mot exact = 3, début de mot = 2, bout de mot = 1 (seulement pour les mots de
+ * 5 lettres et plus : « ens » ne trouve pas « enseignement »), multiplié par le
+ * poids du champ (sigle > intitulé > nom de l'établissement > ville).
+ * Un bonus récompense les résultats qui contiennent tous les mots.
+ */
+type Champ = { texte: string | null | undefined; poids: number };
+
+function qualite(mot: string, mots: string[], texte: string) {
+  if (mots.includes(mot)) return 3;
+  if (mots.some((m) => m.startsWith(mot))) return 2;
+  if (mot.length >= 5 && texte.includes(mot)) return 1;
+  return 0;
+}
+
+function pertinence(requete: string[], champs: Champ[]) {
+  const prepares = champs
+    .filter((c) => c.texte)
+    .map((c) => {
+      const texte = normaliser(c.texte as string);
+      return { texte, mots: texte.split(/[^a-z0-9]+/).filter(Boolean), poids: c.poids };
+    });
+  let score = 0;
+  let trouves = 0;
+  for (const mot of requete) {
+    const meilleur = Math.max(0, ...prepares.map((c) => qualite(mot, c.mots, c.texte) * c.poids));
+    if (meilleur > 0) trouves += 1;
+    score += meilleur;
+  }
+  return { score: score + (trouves === requete.length ? 5 : 0), tous: trouves === requete.length, aucun: trouves === 0 };
 }
 
 type Catalogue = {
@@ -166,11 +199,21 @@ async function lireCatalogue(): Promise<Catalogue> {
   };
 }
 
-/** Garde le meilleur palier : les éléments qui contiennent le plus de mots de la recherche. */
-function meilleurPalier<T extends { pertinence: number }>(liste: T[], avecMots: boolean): T[] {
-  if (!avecMots || liste.length === 0) return liste;
-  const max = Math.max(...liste.map((x) => x.pertinence));
-  return liste.filter((x) => x.pertinence === max);
+/** Si certains résultats contiennent tous les mots de la recherche, on ne garde qu'eux. */
+function filtrerComplets<T extends { tous: boolean }>(liste: T[]): T[] {
+  return liste.some((x) => x.tous) ? liste.filter((x) => x.tous) : liste;
+}
+
+/** Ordre des formations : pertinence (puis nom), taux d'accès croissant ou décroissant, nom. */
+function comparerFormations(tri: TriRecherche) {
+  const nom = (a: ResultatFormation, b: ResultatFormation) => a.name.localeCompare(b.name, "fr");
+  const taux = (f: ResultatFormation, inconnu: number) => f.accessRate ?? inconnu;
+  return (a: { resultat: ResultatFormation; score: number }, b: { resultat: ResultatFormation; score: number }) => {
+    if (tri === "selectives") return taux(a.resultat, 999) - taux(b.resultat, 999) || b.score - a.score || nom(a.resultat, b.resultat);
+    if (tri === "accessibles") return taux(b.resultat, -1) - taux(a.resultat, -1) || b.score - a.score || nom(a.resultat, b.resultat);
+    if (tri === "nom") return nom(a.resultat, b.resultat);
+    return b.score - a.score || nom(a.resultat, b.resultat);
+  };
 }
 
 export async function rechercher(criteres: CriteresRecherche): Promise<ResultatsRecherche> {
@@ -186,21 +229,25 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
       if (criteres.niveau && !DIPLOMES_VISES[criteres.niveau].includes(f.degreeType)) return null;
       if (criteres.domaine && domaineDisponible && !domaines.get(f.id)?.has(criteres.domaine)) return null;
 
-      let pertinence = 1;
-      if (mots.length > 0) {
-        const texte =
-          criteres.type === "ville"
-            ? `${etablissement.city ?? ""} ${etablissement.region ?? ""}`
-            : `${f.name} ${LIBELLE_DIPLOME[f.degreeType]} ${etablissement.name} ${etablissement.shortName ?? ""} ${etablissement.city ?? ""}`;
-        pertinence = score(mots, texte);
-        if (pertinence === 0) return null;
-      }
-      return { resultat: { ...f, etablissement }, pertinence };
+      if (mots.length === 0) return { resultat: { ...f, etablissement }, score: 0, tous: true };
+      const champs: Champ[] =
+        criteres.type === "ville"
+          ? [{ texte: etablissement.city, poids: 3 }, { texte: etablissement.region, poids: 2 }]
+          : [
+              { texte: etablissement.shortName, poids: 3 },
+              { texte: f.name, poids: 2 },
+              { texte: etablissement.name, poids: 1.5 },
+              { texte: LIBELLE_DIPLOME[f.degreeType], poids: 1 },
+              { texte: etablissement.city, poids: 1 },
+            ];
+      const p = pertinence(mots, champs);
+      if (p.aucun) return null;
+      return { resultat: { ...f, etablissement }, score: p.score, tous: p.tous };
     })
     .filter((x) => x !== null);
 
-  const resultatsFormations = meilleurPalier(candidates, mots.length > 0)
-    .sort((a, b) => a.resultat.name.localeCompare(b.resultat.name, "fr"))
+  const resultatsFormations = filtrerComplets(candidates)
+    .sort(comparerFormations(criteres.tri))
     .map((x) => x.resultat);
 
   // Un établissement sort s'il a une formation retenue, ou si son nom ou sa ville correspond.
@@ -211,19 +258,31 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
   const candidatsEtablissements = etablissements
     .map((e) => {
       const nombreFormations = compte.get(e.id) ?? 0;
-      const texte =
+      const champs: Champ[] =
         criteres.type === "ville"
-          ? `${e.city ?? ""} ${e.region ?? ""}`
-          : `${e.name} ${e.shortName ?? ""} ${e.city ?? ""} ${LIBELLE_TYPE_ETABLISSEMENT[e.kind]}`;
-      const pertinence = mots.length > 0 ? score(mots, texte) : 0;
-      const visible = nombreFormations > 0 || (pertinence > 0 && !filtresActifs) || (mots.length === 0 && !filtresActifs);
-      return visible ? { resultat: { ...e, nombreFormations }, pertinence: Math.max(pertinence, nombreFormations > 0 ? mots.length : 0) } : null;
+          ? [{ texte: e.city, poids: 3 }, { texte: e.region, poids: 2 }]
+          : [
+              { texte: e.shortName, poids: 3 },
+              { texte: e.name, poids: 2 },
+              { texte: LIBELLE_TYPE_ETABLISSEMENT[e.kind], poids: 1 },
+              { texte: e.city, poids: 1 },
+            ];
+      const p = mots.length > 0 ? pertinence(mots, champs) : { score: 0, tous: true, aucun: true };
+      const parNom = mots.length > 0 && !p.aucun;
+      const visible = nombreFormations > 0 || (parNom && !filtresActifs) || (mots.length === 0 && !filtresActifs);
+      if (!visible) return null;
+      // Une formation retenue vaut au moins « tous les mots trouvés » pour son établissement.
+      return { resultat: { ...e, nombreFormations }, score: p.score, tous: p.tous || nombreFormations > 0 };
     })
     .filter((e) => e !== null);
 
-  const resultatsEtablissements = meilleurPalier(candidatsEtablissements, mots.length > 0)
-    .map((x) => x.resultat)
-    .sort((a, b) => b.nombreFormations - a.nombreFormations || a.name.localeCompare(b.name, "fr"));
+  const resultatsEtablissements = filtrerComplets(candidatsEtablissements)
+    .sort((a, b) =>
+      criteres.tri === "nom"
+        ? a.resultat.name.localeCompare(b.resultat.name, "fr")
+        : b.score - a.score || b.resultat.nombreFormations - a.resultat.nombreFormations || a.resultat.name.localeCompare(b.resultat.name, "fr"),
+    )
+    .map((x) => x.resultat);
 
   return {
     formations: resultatsFormations.slice(0, MAX_RESULTATS),

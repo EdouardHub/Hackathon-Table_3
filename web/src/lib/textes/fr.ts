@@ -153,10 +153,22 @@ export const fr = {
     titreVide: "Toutes les formations",
     champ: "Chercher une formation, une école ou une ville",
     bouton: "Rechercher",
-    niveau: "Niveau",
+    niveau: "Niveau actuel",
     tousNiveaux: "Tous",
     domaine: "Domaine",
     tousDomaines: "Tous",
+    tris: {
+      label: "Trier par",
+      noms: { pertinence: "Pertinence", selectives: "Plus sélectives", accessibles: "Plus accessibles", nom: "Nom (A à Z)" },
+      explicationPertinence: (q: string) =>
+        `D’abord les résultats où « ${q} » est un sigle ou un mot entier (établissement, puis intitulé), ensuite ceux où c’est un début de mot.`,
+      explicationSansMot: "Sans mot-clé, les résultats sont classés par ordre alphabétique.",
+      explications: {
+        selectives: "Du taux d’accès le plus bas au plus haut (Parcoursup, Mon Master). Les formations sans taux connu sont à la fin.",
+        accessibles: "Du taux d’accès le plus haut au plus bas (Parcoursup, Mon Master). Les formations sans taux connu sont à la fin.",
+        nom: "Par ordre alphabétique de l’intitulé.",
+      },
+    },
     domaineBientot: "Le filtre par domaine arrive avec la classification des formations.",
     vues: { label: "Type de résultats", formations: "Formations", etablissements: "Établissements" },
     compteFormations: (n: number) => (n <= 1 ? `${n} formation` : `${n.toLocaleString("fr-FR")} formations`),
