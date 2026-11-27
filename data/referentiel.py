@@ -1,7 +1,9 @@
-"""Référentiel France entière (T-DAT-07, T-DAT-08) : Parcoursup 2025 + Mon Master 2026 + liste du ministère + ONISEP.
+"""Référentiel France entière (T-DAT-07, T-DAT-08, T-DAT-13) : Parcoursup 2025 + Mon Master 2026 + liste du ministère
++ ONISEP + InserSup.
 
 Sorties :
-  data/cache/referentiel/  tables C1, C2, C4 et C3 (tags, program_tags) complètes (plusieurs Mo, non versionnées) ;
+  data/cache/referentiel/  tables C1, C2 (dont program_outcomes : insertion), C3 (tags, program_tags) et C4,
+                           complètes (plusieurs Mo, non versionnées) ;
   data/sorties/            petits fichiers versionnés : étiquettes C3 (tags.csv, à relire par reco)
                            et couverture par domaine (couverture_domaines.csv).
 Chargement :  uv run --project data data/load.py data/cache/referentiel
@@ -11,15 +13,16 @@ Lancer depuis la racine du dépôt :  python3 data/referentiel.py
 
 from commun import (CACHE, CHAMPS_PSUP, JEU_PARCOURSUP, RACINE, construire, ecrire, export_mesr,
                     liste_ministere)
+from insersup import ajouter as ajouter_insertion
 from monmaster import ajouter as ajouter_masters
 from onisep import enrichir
 
 TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "institution_email_domains",
-                   "tags", "program_tags"]
+                   "tags", "program_tags", "program_outcomes"]
 
 if __name__ == "__main__":
     formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")
-    tables = enrichir(ajouter_masters(construire(formations, tout_le_ministere=True)))
+    tables = ajouter_insertion(enrichir(ajouter_masters(construire(formations, tout_le_ministere=True))))
 
     ecrire(CACHE / "referentiel", {n: tables[n] for n in TABLES_CHARGEES})
     ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags", "couverture_domaines"]})
@@ -30,6 +33,9 @@ if __name__ == "__main__":
           f"(sur {s['actions_perimetre']} du périmètre post-bac hors masters)")
     print(f"Mon Master ↔ ONISEP : {s['mm_relies']}/{s['mm_total']} masters reliés à une fiche ONISEP "
           f"({100 * s['mm_relies'] / max(1, s['mm_total']):.0f} %)")
+    avec_insertion = {o["program_id"] for o in tables["program_outcomes"] if o["months_after"] == 18}
+    print(f"Insertion (InserSup) : {len(avec_insertion)}/{s['mm_total']} masters avec un taux d'emploi à 18 mois "
+          f"({100 * len(avec_insertion) / max(1, s['mm_total']):.0f} %)")
 
     # Couverture de la liste du ministère : établissements présents, et ceux qui ont déjà des formations.
     presents = {i["id"] for i in tables["institutions"]}
