@@ -57,7 +57,10 @@ function ResultCard({ result, rank, weights, isMock }: ResultCardProps) {
             </p>
             <CardTitle className="mt-1 text-lg leading-snug">{summary.programName}</CardTitle>
             <CardDescription className="mt-1">
-              <Link href={routes.etablissement(result.institutionId)} className="font-medium text-primary underline-offset-4 hover:underline">
+              <Link
+                href={routes.etablissement(result.institutionId, "formations", { formation: result.programId })}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
                 {summary.institutionName}
               </Link>
               {details && ` · ${details}`}
@@ -110,7 +113,10 @@ function OtherLocations({ locations, total }: { locations: readonly ProgramLocat
           ].filter((detail): detail is string => detail !== null);
           return (
             <li key={location.programId} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2">
-              <Link href={routes.etablissement(location.institutionId)} className="text-primary underline-offset-4 hover:underline">
+              <Link
+                href={routes.etablissement(location.institutionId, "formations", { formation: location.programId })}
+                className="text-primary underline-offset-4 hover:underline"
+              >
                 {location.institutionName}
               </Link>
               <span className="text-muted-foreground">{details.join(" · ")}</span>
