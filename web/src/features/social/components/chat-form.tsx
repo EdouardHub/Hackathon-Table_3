@@ -1,36 +1,42 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useActionState, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { envoyerMessageCanal, type EtatPublication } from "../actions";
-import { textesSocial } from "../textes";
+import type { EtatPublication } from "../actions";
 
-const textes = textesSocial.canal;
 const ETAT_INITIAL: EtatPublication = { statut: "initial" };
 
-/** Zone d'envoi du Canal. Entrée envoie, Maj + Entrée passe à la ligne. */
-export function CanalForm({ institutionId }: { institutionId: string }) {
-  const [etat, envoyer, enCours] = useActionState(envoyerMessageCanal.bind(null, institutionId), ETAT_INITIAL);
+type Props = {
+  /** Server Action déjà liée à sa discussion, ex. envoyerMessageCanal.bind(null, institutionId). */
+  action: (precedent: EtatPublication, formData: FormData) => Promise<EtatPublication>;
+  textes: { label: string; aide: string; envoyer: string; envoiEnCours: string };
+  maxLength: number;
+};
+
+/** Zone d'envoi d'une discussion (Canal, messages privés). Entrée envoie, Maj + Entrée passe à la ligne. */
+export function ChatForm({ action, textes, maxLength }: Props) {
+  const [etat, envoyer, enCours] = useActionState(action, ETAT_INITIAL);
   const erreur = etat.statut === "erreur" ? etat : null;
   const formulaire = useRef<HTMLFormElement>(null);
+  const id = useId();
 
   return (
     <form ref={formulaire} action={envoyer} className="flex flex-col gap-2" noValidate>
-      <label htmlFor="message-canal" className="sr-only">
-        {textes.messageLabel}
+      <label htmlFor={`${id}-message`} className="sr-only">
+        {textes.label}
       </label>
       <div className="flex items-end gap-2">
         <Textarea
-          id="message-canal"
+          id={`${id}-message`}
           name="message"
           required
-          maxLength={500}
+          maxLength={maxLength}
           rows={2}
-          placeholder={textes.messageLabel}
+          placeholder={textes.label}
           defaultValue={erreur?.texte}
           aria-invalid={erreur ? true : undefined}
-          aria-describedby="message-canal-aide"
+          aria-describedby={`${id}-aide`}
           onKeyDown={(evenement) => {
             if (evenement.key === "Enter" && !evenement.shiftKey && !evenement.nativeEvent.isComposing) {
               evenement.preventDefault();
@@ -43,8 +49,8 @@ export function CanalForm({ institutionId }: { institutionId: string }) {
           {enCours ? textes.envoiEnCours : textes.envoyer}
         </Button>
       </div>
-      <p id="message-canal-aide" className="text-sm text-muted-foreground">
-        {textes.messageAide}
+      <p id={`${id}-aide`} className="text-sm text-muted-foreground">
+        {textes.aide}
       </p>
       {erreur && (
         <p role="alert" className="text-base text-destructive">

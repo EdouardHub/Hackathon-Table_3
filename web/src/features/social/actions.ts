@@ -405,17 +405,17 @@ export async function basculerJAime(cible: CibleJAime, id: string, chemin: strin
 
 /* ---------- Signalements et modération ---------- */
 
-export type CibleSignalement = "question" | "answer" | "review" | "channel_message";
+export type CibleSignalement = "question" | "answer" | "review" | "channel_message" | "private_message";
 export type EtatSignalement = { statut: "initial" } | { statut: "envoye" } | { statut: "erreur"; message: string };
 
-const CIBLES_SIGNALEMENT: CibleSignalement[] = ["question", "answer", "review", "channel_message"];
+const CIBLES_SIGNALEMENT: CibleSignalement[] = ["question", "answer", "review", "channel_message", "private_message"];
 const MOTIFS_SIGNALEMENT = ["inappropriate", "fake_status", "advertising", "out_of_scope", "other"];
 const UUID_REGEX = /^[0-9a-f-]{36}$/i;
 
 /** Page à rafraîchir après une action (chemin interne de l'appli, sans paramètres). */
 function pageInterne(chemin: string): string {
   const sansParametres = chemin.split("?")[0];
-  return /^\/(social|etablissements|moderation)(\/|$)/.test(sansParametres) ? sansParametres : "/";
+  return /^\/(social|etablissements|moderation|messages)(\/|$)/.test(sansParametres) ? sansParametres : "/";
 }
 
 /**
@@ -479,6 +479,96 @@ export async function epinglerFaq(answerId: string, chemin: string, formData: Fo
   const supabase = await createClient();
   await supabase.rpc("pin_faq", { p_answer: answerId, p_theme: theme });
   revalidatePath(page);
+}
+
+/* ---------- Messages privés ---------- */
+
+export type EtatDemandeContact = { statut: "initial" } | { statut: "erreur"; message: string; texte: string };
+
+/**
+ * Demande le contact d'un étudiant vérifié (le candidat écrit un premier message, que l'étudiant lit
+ * avant d'accepter). La base vérifie l'âge des deux, le statut de chacun et le quota de 2 demandes.
+ */
+export async function demanderContact(
+  institutionId: string,
+  destinataireId: string,
+  _precedent: EtatDemandeContact,
+  formData: FormData,
+): Promise<EtatDemandeContact> {
+  const textes = textesSocial.messages;
+  const retour = `/messages/nouveau?a=${destinataireId}&etablissement=${encodeURIComponent(institutionId)}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(retour)}`);
+  if (!utilisateur.profileComplete) redirect(`/profil?suivant=${encodeURIComponent(retour)}`);
+
+  const texte = String(formData.get("message") ?? "").trim();
+  if (texte.length < 10 || texte.length > 500) return { statut: "erreur", message: textes.erreurLongueurDemande, texte };
+  if (!UUID_REGEX.test(destinataireId)) return { statut: "erreur", message: textes.erreurIndisponible, texte };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("contact_requests")
+    .insert({ requester_id: utilisateur.id, recipient_id: destinataireId, institution_id: institutionId, message: texte })
+    .select("id")
+    .single<{ id: string }>();
+  if (error || !data) {
+    const messages: Record<string, string> = {
+      contact_minor_self: textes.reserveMajeurs,
+      contact_unavailable: textes.erreurIndisponible,
+      contact_already_member: textes.erreurDejaMembre,
+      contact_quota: textes.erreurQuota,
+    };
+    const message = error?.code === "23505" ? textes.erreurDejaDemande : messages[error?.hint ?? ""] ?? textes.erreurBase;
+    return { statut: "erreur", message, texte };
+  }
+  revalidatePath("/messages");
+  redirect(`/messages/${data.id}`);
+}
+
+/** L'étudiant sollicité accepte ou refuse une demande. */
+export async function repondreDemande(requestId: string, accepter: boolean): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(`/messages/${requestId}`)}`);
+  if (!UUID_REGEX.test(requestId)) return;
+  const supabase = await createClient();
+  await supabase.rpc("respond_contact_request", { p_request: requestId, p_accept: accepter });
+  revalidatePath("/messages");
+  revalidatePath(`/messages/${requestId}`);
+}
+
+/** Ferme une conversation, ou retire une demande en attente. */
+export async function fermerConversation(requestId: string): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(`/messages/${requestId}`)}`);
+  if (!UUID_REGEX.test(requestId)) return;
+  const supabase = await createClient();
+  await supabase.rpc("close_contact", { p_request: requestId });
+  revalidatePath("/messages");
+  revalidatePath(`/messages/${requestId}`);
+}
+
+/** Envoie un message dans une conversation acceptée. */
+export async function envoyerMessagePrive(
+  requestId: string,
+  _precedent: EtatPublication,
+  formData: FormData,
+): Promise<EtatPublication> {
+  const textes = textesSocial.messages;
+  const chemin = `/messages/${requestId}`;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(chemin)}`);
+
+  const texte = String(formData.get("message") ?? "").trim();
+  if (texte.length < 1 || texte.length > 1000) return { statut: "erreur", message: textes.erreurLongueurMessage, texte };
+  if (!UUID_REGEX.test(requestId)) return { statut: "erreur", message: textes.erreurBase, texte };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("private_messages")
+    .insert({ request_id: requestId, author_id: utilisateur.id, body: texte });
+  if (error) return { statut: "erreur", message: error.code === "42501" ? textes.erreurFermee : textes.erreurBase, texte };
+  revalidatePath(chemin);
+  return { statut: "initial" };
 }
 
 /* ---------- Avis (C8) ---------- */
