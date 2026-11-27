@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { RecoResultsView } from "@/features/reco/components/reco-results-view";
-import { pickMockResponse } from "@/features/reco/mocks/pick-mock";
+import { recommend } from "@/features/reco/engine/recommend";
+import { createSupabaseProgramRepository } from "@/features/reco/engine/supabase-repository";
 import { PROFILE_PARAM, decodeProfile } from "@/features/reco/profile-url";
 import { recoTextes } from "@/features/reco/textes";
+import type { RecoRequest, RecoResponse } from "@/features/reco/types";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: recoTextes.resultats.metaTitre };
 
@@ -14,28 +17,41 @@ interface ResultatsPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-/**
- * `/resultats?profil=…` : formations classées pour le profil reçu.
- * Pour l'instant, la réponse vient de la maquette C5 ; l'API `POST /api/reco` la remplacera (T-REC-07).
- */
+/** Même moteur que `POST /api/reco`, appelé directement côté serveur (pas d'appel HTTP à soi-même). */
+async function loadRecommendation(request: RecoRequest): Promise<RecoResponse | null> {
+  try {
+    return await recommend(request, createSupabaseProgramRepository(await createClient()));
+  } catch (error: unknown) {
+    console.error("[resultats] recommandation impossible :", error);
+    return null;
+  }
+}
+
+function Message({ title, text, linkLabel }: { title: string; text: string; linkLabel: string }) {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+      <p className="mt-4 text-base text-muted-foreground">{text}</p>
+      <Link href="/orientation" className={buttonVariants({ size: "lg", className: "mt-8 h-11 px-6 text-base font-semibold" })}>
+        {linkLabel}
+      </Link>
+    </div>
+  );
+}
+
+/** `/resultats?profil=…` : formations réelles classées pour le profil reçu, avec curseurs. */
 export default async function ResultatsPage({ searchParams }: ResultatsPageProps) {
   const params = await searchParams;
   const param = params[PROFILE_PARAM];
   const request = decodeProfile(typeof param === "string" ? param : null);
-
   if (!request) {
-    return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t.profilInvalideTitre}</h1>
-        <p className="mt-4 text-muted-foreground">{t.profilInvalide}</p>
-        <Link href="/orientation" className={buttonVariants({ size: "lg", className: "mt-8 h-11 px-6 text-base font-semibold" })}>
-          {t.recommencer}
-        </Link>
-      </div>
-    );
+    return <Message title={t.profilInvalideTitre} text={t.profilInvalide} linkLabel={t.recommencer} />;
   }
 
-  const response = pickMockResponse(request);
+  const response = await loadRecommendation(request);
+  if (!response) {
+    return <Message title={t.indisponibleTitre} text={t.indisponible} linkLabel={t.modifier} />;
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 md:py-16">
