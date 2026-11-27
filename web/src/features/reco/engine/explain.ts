@@ -1,4 +1,4 @@
-import { DRAFT_DOMAINS, DRAFT_JOBS, DRAFT_SUBJECTS } from "../taxonomy-draft";
+import { ONISEP_ATTRIBUTION, ONISEP_SUBJECTS, TAG_LABELS } from "../taxonomy";
 import { recoTextes } from "../textes";
 import type { Fact, RecoResult } from "../types";
 import type { Candidate } from "./candidates";
@@ -9,9 +9,10 @@ import type { Candidate } from "./candidates";
  */
 
 const t = recoTextes.explication;
-const TAG_LABELS: ReadonlyMap<string, string> = new Map(
-  [...DRAFT_DOMAINS, ...DRAFT_SUBJECTS, ...DRAFT_JOBS].map((tag) => [tag.id, tag.label.toLowerCase()]),
-);
+/** Étiquettes ONISEP (domaines `dom.*`, sous-domaines `mat.*`) : mention « Source : Onisep » obligatoire. */
+function isOnisepTag(tagId: string): boolean {
+  return tagId.startsWith("dom.") || tagId.startsWith("mat.");
+}
 const SOURCE_LABELS: Readonly<Record<string, string>> = {
   parcoursup: "Parcoursup",
   monmaster: "Mon Master",
@@ -23,6 +24,7 @@ const VERY_SELECTIVE_BELOW = 30;
 const SELECTIVE_BELOW = 60;
 
 const percentFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const LABEL_SEPARATOR = " · ";
 
 function selectivityPhrase(accessRate: number): string {
   if (accessRate < VERY_SELECTIVE_BELOW) return t.tresSelective;
@@ -32,9 +34,22 @@ function selectivityPhrase(accessRate: number): string {
 
 export function buildExplanation(candidate: Candidate, matchedTagIds: readonly string[]): RecoResult["explanation"] {
   const source = `${SOURCE_LABELS[candidate.source] ?? candidate.source} (${candidate.license})`;
-  const labels = matchedTagIds.map((id) => TAG_LABELS.get(id)).filter((label): label is string => label !== undefined);
-  const parts = [labels.length > 0 ? t.enLien(labels.join(", ")) : t.horsSujet];
+  // Un domaine n'est pas cité quand l'un de ses sous-domaines l'est déjà (plus précis).
+  const citedParents = new Set(
+    ONISEP_SUBJECTS.filter((subject) => matchedTagIds.includes(subject.id)).map((subject) => subject.parentId),
+  );
+  const cited = matchedTagIds.filter((id) => !citedParents.has(id));
+  const labelOf = (id: string) => TAG_LABELS.get(id)?.toLowerCase();
+  // Les libellés ONISEP contiennent des virgules (« Informatique, Internet ») : séparateur « · ».
+  const join = (ids: readonly string[]) =>
+    ids.map(labelOf).filter((label): label is string => label !== undefined).join(LABEL_SEPARATOR);
+  const parts = [cited.length > 0 ? t.enLien(join(cited)) : t.horsSujet];
   const facts: Fact[] = [];
+
+  const onisepCited = cited.filter(isOnisepTag);
+  if (onisepCited.length > 0) {
+    facts.push({ field: "onisep_tags", value: join(onisepCited), source: ONISEP_ATTRIBUTION });
+  }
 
   if (candidate.accessRate !== null) {
     parts.push(selectivityPhrase(candidate.accessRate));

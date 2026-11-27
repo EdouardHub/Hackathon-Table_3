@@ -27,13 +27,13 @@ export const recoTextes = {
     },
     bacType: { titre: "Quel bac prépares-tu, ou as-tu obtenu ?" },
     specialties: { titre: "Quelles sont tes spécialités ?" },
-    favoriteSubjects: { titre: "Quelles matières aimes-tu ?" },
+    favoriteSubjects: { titre: "Qu'est-ce qui te plaît le plus dans ces domaines ?" },
     interestDomains: { titre: "Quels domaines t'attirent ?" },
     currentProgram: {
       titre: "Quelle formation suis-tu en ce moment ?",
       exemple: "Ex. : licence de mathématiques, 3e année",
     },
-    disciplines: { titre: "Quelles sont tes matières fortes ?" },
+    disciplines: { titre: "Dans quels domaines as-tu étudié ?" },
     specialization: { titre: "Que veux-tu approfondir ?" },
     targetJobs: { titre: "Quels métiers t'intéressent ?" },
     orientation: { titre: "Après tes études, tu vises plutôt…" },
@@ -143,5 +143,6 @@ export const recoTextes = {
     duration_years: "Durée",
     apprenticeship: "Alternance",
     admission_platform: "Admission",
+    onisep_tags: "Domaines (ONISEP)",
   } as Record<string, string>,
 } as const;
