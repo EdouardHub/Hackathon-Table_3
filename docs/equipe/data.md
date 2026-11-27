@@ -73,7 +73,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [ ] T-DAT-13 · Insertion professionnelle après le master (`fr-esr-insertion_professionnelle-master`, Licence Ouverte, par établissement et discipline) pour le critère « insertion » de reco : proposer d'abord le format à reco (question)
 - [ ] T-DAT-14 · Mieux relier les licences Parcoursup (portails) aux mentions ONISEP : en sciences, lettres et histoire, la part reliée reste vers 40 %
 - [ ] T-DAT-15 · Métiers ONISEP (`met.*`, jeu Idéo-Métiers) pour reco, si reco les veut
-- [ ] T-DAT-16 · Mentions Mon Master sans accents quand l'ONISEP n'a pas de fiche (« Science des donnees ») : corriger avec le jeu « Trouver mon master », mentions
+- [x] T-DAT-16 · Mentions Mon Master sans accents : les 29 mentions sans fiche ONISEP (1 051 masters) prennent l'orthographe de « Trouver mon master » (19) ou une table manuelle (10, surtout M2E 2026) ; première lettre en majuscule ; parcours qui répète la mention retiré (895). Restent 395 parcours sans accents, texte saisi par les établissements, laissé tel quel
 - [ ] T-DAT-10 · Couverture : afficher les chiffres dans l'application (avec front) pour le pitch
 - [ ] T-DAT-09 · Domaines e-mail de la démo : vérifier le domaine réel des adresses de l'équipe (`@eleve.ensai.fr` déjà reconnu)
 - [ ] T-DAT-12 · Couche mondiale ROR (nom, pays, ville, site web), après J2
