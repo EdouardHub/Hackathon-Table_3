@@ -1,6 +1,8 @@
 import "server-only";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import type { ChoixAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
+import { lireProfilsPublics, type ProfilPublic } from "./avatars";
 import { getBadges, type Badge } from "./badges";
 import { getCurrentUser } from "./current-user";
 
@@ -21,6 +23,7 @@ export type Avis = {
   id: string;
   userId: string;
   pseudo: string;
+  avatar: ChoixAvatar | null;
   badge: Badge;
   notes: Record<Critere, number>;
   comment: string | null;
@@ -83,11 +86,12 @@ type LigneAvis = {
 
 const COLONNES_AVIS = "id, user_id, program_id, atmosphere, teaching, support, campus, comment, is_demo, created_at";
 
-function versAvis(ligne: LigneAvis, pseudo: string, badge: Badge): Avis {
+function versAvis(ligne: LigneAvis, auteur: ProfilPublic | undefined, badge: Badge): Avis {
   return {
     id: ligne.id,
     userId: ligne.user_id,
-    pseudo,
+    pseudo: auteur?.pseudo ?? "?",
+    avatar: auteur?.avatar ?? null,
     badge,
     notes: { atmosphere: ligne.atmosphere, teaching: ligne.teaching, support: ligne.support, campus: ligne.campus },
     comment: ligne.comment,
@@ -112,18 +116,14 @@ export async function listAvis(institutionId: string, limit = 5): Promise<Avis[]
   if (lignes.length === 0) return [];
 
   const ids = lignes.map((l) => l.user_id);
-  const [{ data: profils }, badges] = await Promise.all([
-    supabase.from("public_profiles").select("id, pseudo").in("id", ids),
-    getBadges(ids, institutionId),
-  ]);
-  const pseudos = new Map(((profils ?? []) as { id: string; pseudo: string }[]).map((p) => [p.id, p.pseudo]));
+  const [auteurs, badges] = await Promise.all([lireProfilsPublics(supabase, ids), getBadges(ids, institutionId)]);
   return lignes.map((l) =>
-    versAvis(l, pseudos.get(l.user_id) ?? "?", badges.get(l.user_id) ?? { kind: "candidate", isDemo: false }),
+    versAvis(l, auteurs.get(l.user_id), badges.get(l.user_id) ?? { kind: "candidate", isDemo: false }),
   );
 }
 
 /** Avis de l'utilisateur connecté pour cet établissement, ou null. */
-export async function getMonAvis(institutionId: string): Promise<Omit<Avis, "pseudo" | "badge"> | null> {
+export async function getMonAvis(institutionId: string): Promise<Omit<Avis, "pseudo" | "avatar" | "badge"> | null> {
   const utilisateur = await getCurrentUser();
   if (!utilisateur) return null;
   const supabase = await createClient();

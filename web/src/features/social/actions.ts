@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { estCouleurAvatar, estIconeAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
+import { AVATARS_BUCKET, CHEMIN_PHOTO_REGEX } from "./lib/avatars";
 import { getCurrentUser } from "./lib/current-user";
 import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
 import { textesSocial } from "./textes";
@@ -177,6 +179,80 @@ export async function changerMotDePasse(
   const { error } = await supabase.auth.updateUser({ password: motDePasse });
   if (error) return { statut: "erreur", message: erreurMotDePasse(error.code) };
   return { statut: "enregistre" };
+}
+
+/* ---------- Avatar ---------- */
+
+export type EtatAvatar = { statut: "initial" } | { statut: "enregistre"; message: string } | { statut: "erreur"; message: string };
+
+/** Couleur et icône de l'avatar (champs avatar_color et avatar_icon de <AvatarPicker> ; icône vide = initiale). */
+export async function enregistrerAvatar(_precedent: EtatAvatar, formData: FormData): Promise<EtatAvatar> {
+  const textes = textesSocial.profil;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  if (!utilisateur.profileComplete) redirect("/profil");
+
+  const couleur = String(formData.get("avatar_color") ?? "");
+  const icone = String(formData.get("avatar_icon") ?? "");
+  if (!estCouleurAvatar(couleur) || (icone !== "" && !estIconeAvatar(icone))) {
+    return { statut: "erreur", message: textes.avatarErreur };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ avatar_color: couleur, avatar_icon: icone || null })
+    .eq("id", utilisateur.id);
+  if (error) return { statut: "erreur", message: textes.avatarErreur };
+  revalidatePath("/profil");
+  return { statut: "enregistre", message: textes.avatarEnregistre };
+}
+
+/** Chemin de la photo enregistrée de l'utilisateur connecté, ou null. */
+async function cheminPhotoActuel(userId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("avatar_path").eq("id", userId).maybeSingle<{ avatar_path: string | null }>();
+  return data?.avatar_path ?? null;
+}
+
+/**
+ * Enregistre la photo que le navigateur vient d'envoyer dans Storage (bucket avatars, dossier de
+ * l'utilisateur), puis supprime l'ancienne. La base refuse la photo à qui n'est pas vérifié et majeur.
+ */
+export async function enregistrerPhotoAvatar(chemin: string): Promise<EtatAvatar> {
+  const textes = textesSocial.profil;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  if (!CHEMIN_PHOTO_REGEX.test(chemin) || !chemin.startsWith(`${utilisateur.id}/`)) {
+    return { statut: "erreur", message: textes.photoErreurEnvoi };
+  }
+
+  const supabase = await createClient();
+  const ancien = await cheminPhotoActuel(utilisateur.id);
+  const { error } = await supabase.from("profiles").update({ avatar_path: chemin }).eq("id", utilisateur.id);
+  if (error) {
+    // Photo refusée par la base : on ne laisse pas le fichier envoyé dans Storage.
+    await supabase.storage.from(AVATARS_BUCKET).remove([chemin]);
+    return { statut: "erreur", message: error.code === "P0001" ? textes.photoReservee : textes.photoErreurEnvoi };
+  }
+  if (ancien && ancien !== chemin) await supabase.storage.from(AVATARS_BUCKET).remove([ancien]);
+  revalidatePath("/profil");
+  return { statut: "enregistre", message: textes.photoEnregistree };
+}
+
+/** Retire la photo : l'avatar revient à la couleur et à l'icône choisies. */
+export async function retirerPhotoAvatar(): Promise<EtatAvatar> {
+  const textes = textesSocial.profil;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+
+  const supabase = await createClient();
+  const ancien = await cheminPhotoActuel(utilisateur.id);
+  const { error } = await supabase.from("profiles").update({ avatar_path: null }).eq("id", utilisateur.id);
+  if (error) return { statut: "erreur", message: textes.photoErreurEnvoi };
+  if (ancien) await supabase.storage.from(AVATARS_BUCKET).remove([ancien]);
+  revalidatePath("/profil");
+  return { statut: "enregistre", message: textes.photoRetiree };
 }
 
 /* ---------- Vérification étudiante ---------- */

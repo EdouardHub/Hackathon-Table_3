@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
 import { seDeconnecter } from "@/features/social/actions";
+import { AvatarPanel } from "@/features/social/components/avatar-panel";
 import { PasswordPanel } from "@/features/social/components/password-panel";
 import { ProfileForm } from "@/features/social/components/profile-form";
 import { VerificationPanel } from "@/features/social/components/verification-panel";
-import { getOwnEmail, getOwnVerifiedInstitutionName } from "@/features/social/lib/current-user";
+import { getOwnEmail, getOwnVerifiedInstitutionName, peutMettrePhoto } from "@/features/social/lib/current-user";
 import { cheminDeRetour } from "@/features/social/lib/profil";
 import { textesSocial } from "@/features/social/textes";
 
@@ -35,6 +36,17 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
         {/* Création : retour vers la page d'origine (accueil par défaut). Modification : on reste ici. */}
         <ProfileForm pseudo={utilisateur.pseudo ?? undefined} existe={existe} suivant={existe ? "" : suivant || "/"} />
       </section>
+
+      {existe && utilisateur.pseudo && (
+        <AvatarPanel
+          userId={utilisateur.id}
+          pseudo={utilisateur.pseudo}
+          couleur={utilisateur.avatar.couleur}
+          icone={utilisateur.avatar.icone}
+          photoUrl={utilisateur.avatar.photoUrl ?? null}
+          peutMettrePhoto={peutMettrePhoto(utilisateur)}
+        />
+      )}
 
       {existe && <VerificationPanel etablissementVerifie={await getOwnVerifiedInstitutionName()} />}
 
