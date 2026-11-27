@@ -22,6 +22,8 @@ export type Etablissement = {
   countryCode: string;
   city: string | null;
   region: string | null;
+  latitude: number | null;
+  longitude: number | null;
   kind: TypeEtablissement;
   sector: "public" | "private" | null;
   website: string | null;

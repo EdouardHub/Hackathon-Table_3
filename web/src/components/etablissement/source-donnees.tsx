@@ -8,6 +8,8 @@ const lien =
   "underline underline-offset-2 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 function Source({ source }: { source: SourceAffichee }) {
+  // « Licence Ouverte 2.0 » contient déjà le mot ; « ODbL 1.0 » devient « licence ODbL 1.0 ».
+  const licence = /^licence/i.test(source.licence) ? source.licence : `licence ${source.licence}`;
   return (
     <>
       {source.url ? (
@@ -20,10 +22,10 @@ function Source({ source }: { source: SourceAffichee }) {
       (
       {source.urlLicence ? (
         <a href={source.urlLicence} target="_blank" rel="noopener noreferrer" className={lien}>
-          {`licence ${source.licence}`}
+          {licence}
         </a>
       ) : (
-        `licence ${source.licence}`
+        licence
       )}
       )
     </>

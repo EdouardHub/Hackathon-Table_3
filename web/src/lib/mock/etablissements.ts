@@ -7,7 +7,7 @@
 import type { Etablissement, Formation } from "@/lib/data/types";
 import type { IdDomaine } from "@/lib/mock/accueil";
 
-const commun = { countryCode: "FR", source: "demo", license: "Données fictives", importedAt: "2026-11-27", isDemo: true };
+const commun = { countryCode: "FR", latitude: null, longitude: null, source: "demo", license: "Données fictives", importedAt: "2026-11-27", isDemo: true };
 
 export const etablissementsMaquette: Etablissement[] = [
   { ...commun, id: "uai-maquette-22", name: "Université de Port-Exemple", shortName: null, city: "Port-Exemple", region: "Bretagne", kind: "university", sector: "public", website: null, parentId: null },

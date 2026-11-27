@@ -29,9 +29,24 @@ export const routes = {
     return chaine ? `/recherche?${chaine}` : "/recherche";
   },
 
-  /** Fiche établissement (front) ; l'onglet École est la page par défaut. `id` = C1 `institutions.id`. */
-  etablissement: (id: string, onglet?: Exclude<OngletFiche, "social" | "ecole">) =>
-    `/etablissements/${encodeURIComponent(id)}${onglet ? `?onglet=${onglet}` : ""}`,
+  /**
+   * Fiche établissement (front) ; l'onglet École est la page par défaut. `id` = C1 `institutions.id`.
+   * Avec `formation` (C2 `programs.id`) : onglet Formations, formation mise en évidence et ancre pour y défiler.
+   * `bac` filtre l'onglet Formations sur un niveau de sortie (Bac + N ; 0 = niveau non renseigné).
+   */
+  etablissement: (
+    id: string,
+    onglet?: Exclude<OngletFiche, "social" | "ecole">,
+    options?: { formation?: string; bac?: number },
+  ) => {
+    const query = new URLSearchParams();
+    if (onglet || options?.formation) query.set("onglet", "formations");
+    if (options?.bac !== undefined) query.set("bac", String(options.bac));
+    if (options?.formation) query.set("formation", options.formation);
+    const chaine = query.toString();
+    const ancre = options?.formation ? `#formation-${encodeURIComponent(options.formation)}` : "";
+    return `/etablissements/${encodeURIComponent(id)}${chaine ? `?${chaine}` : ""}${ancre}`;
+  },
 
   /** Onglet Social de l'établissement (social) ; `formation` = C2 `programs.id`. */
   social: (institutionId: string, options?: { onglet?: OngletSocial; formation?: string }) => {

@@ -69,3 +69,13 @@ export const LIBELLE_DIPLOME: Record<TypeDiplome, string> = {
   rncp_title: "Titre RNCP",
   other: "Autre diplôme",
 };
+
+/** « Bac + 3 » ; `null` → « Niveau non renseigné ». */
+export function libelleNiveauSortie(niveau: number | null) {
+  return niveau === null || niveau <= 0 ? "Niveau non renseigné" : `Bac + ${niveau}`;
+}
+
+/** Ordre d'affichage des types de diplôme à l'intérieur d'un même niveau. */
+export const ORDRE_DIPLOMES: TypeDiplome[] = [
+  "bts", "but", "deust", "dn_made", "cpge", "licence", "licence_pro", "engineering_degree", "master", "school_degree", "rncp_title", "other",
+];
