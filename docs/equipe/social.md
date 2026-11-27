@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/src/features/social/`, `web/src/app/(social)/`, `web/src/app/api/social/`, migrations `supabase/migrations/*_social_*` (y compris les politiques RLS)
 - **Autre responsabilité** : animateur des points d'équipe, tient `docs/commun/03-PLANNING.md`
 - **Renfort désigné** : front (@Milyanvk)
-- **Dernière mise à jour** : 27/11 16h (cadrage fait)
+- **Dernière mise à jour** : 27/11 17h30 (connexion et profil codés, PR ouverte)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ social`.*
 
@@ -29,21 +29,23 @@ Conception détaillée : [social/conception.md](social/conception.md) · Proposi
 |---|---|---|---|
 | data | C1 et C2 : identifiants stables des établissements et des formations, `parent_id` | point 0 | proposé par data, me convient |
 | data | C4 : `institution_for_email(email)` et domaines de la démo, dont celui des adresses ENSAI de l'équipe | J1 | proposé par data, me convient |
-| front | Onglets École, Formations et Social sur la fiche établissement (Q-SOC-01) | point 0 | en attente |
+| front | Onglets École, Formations et Social sur la fiche établissement (Q-SOC-01) | point 0 | fait par front (PR #16) |
+| front | Remplacer le lien « Se connecter » de `SiteHeader` par `<LoginButton />` (Q-SOC-04) | J1 | en attente |
 | équipe | Accès sans connexion (Q-SOC-03) | point 0 | en attente |
 
 ## État
-**Fait** : cadrage du rôle ; conception de l'espace social ; propositions C6, C7 et C8.
-**En cours** : —
-**Bloqué** : —
+**Fait** : cadrage du rôle ; conception de l'espace social ; propositions C6, C7 et C8 ; branche `social/connexion-profil` : migration `profiles` (RLS, 17 ans minimum, vue `public_profiles`), pages `/connexion` et `/profil`, route `/auth/confirm`, `getCurrentUser` et `<LoginButton>` exportés. Lint, typage et build (Webpack) passent en local.
+**En cours** : PR de `social/connexion-profil`, en attente d'une relecture (la migration est un fichier partagé).
+**Bloqué** : test de bout en bout impossible tant que la migration n'est pas appliquée sur la base dev, que `http://localhost:3000/**` n'est pas dans les Redirect URLs de Supabase Auth, et que l'envoi d'e-mails n'est pas réglé (l'envoi par défaut de Supabase est très limité).
 
 ## Prochaines tâches
 P0, avant J1 (ven. 18 h) :
 - [x] T-SOC-01 · Lancer `demarrage` (entretien de cadrage)
 - [ ] T-SOC-02 · Animer le point 0 (réunion contrats) dès que les 4 sont prêts (passage au local reporté dans 03-PLANNING le 27/11 à 16h)
 - [ ] T-SOC-03 · Après le point 0 : reporter C6, C7 et C8 dans 02-CONTRATS avec la skill `contrat`
-- [ ] T-SOC-04 · Migration `profiles` + `affiliations` + RLS, avec un contrôle d'âge à l'inscription (17 ans minimum)
-- [ ] T-SOC-05 · Connexion par lien magique (`/connexion`), `getCurrentUser`, `<LoginButton>` dans la vitrine
+- [x] T-SOC-04a · Migration `profiles` + RLS + contrôle d'âge (17 ans minimum), vue `public_profiles`
+- [ ] T-SOC-04b · Migration `affiliations` (dès que la table `institutions` de data existe)
+- [x] T-SOC-05 · Connexion par lien magique (`/connexion`, `/auth/confirm`), profil (`/profil`), `getCurrentUser`, `<LoginButton>` dans la vitrine (à tester de bout en bout une fois la migration appliquée)
 - [ ] T-SOC-06 · Vérification par domaine via `institution_for_email`, et `getBadge` / `<VerifiedBadge>`
 - [ ] T-SOC-07 · Q&R : migration `questions` + `answers`, page `/social/[institutionId]`, réponse officielle réservée aux vérifiés, `<SocialLink>`
 - [ ] T-SOC-08 · Contenu de démo (`is_demo`) sur les établissements du parcours de démo
@@ -84,12 +86,14 @@ Pitch seulement : messages privés (candidat → vérifié, sas d'acceptation, q
 - [x] Identité affichée ? · Réponse : pseudonyme, badge réglable.
 
 ## Questions aux autres
-- [ ] Q-SOC-01 → front · 27/11 16h · Fiche établissement : peux-tu prévoir trois onglets, École (présentation et `<ReviewsSummary>` + `<ReviewsList>`), Formations (menus déroulants par niveau pour les universités, C2) et Social (via `<SocialLink>` vers `/social/[institutionId]`), à la place du seul bouton « Parler aux étudiants » ? · Besoin pour : point 0
-- [ ] Q-SOC-02 → reco · 27/11 16h · C8 (`review_aggregates` : 4 moyennes, nombre d'avis, rien sous 3 avis) te sert-il de critère de classement ? Les 4 moyennes (`avg_atmosphere`, `avg_teaching`, `avg_support`, `avg_campus`) sont des ressentis de 1 à 5, où 5 est toujours le meilleur · Besoin pour : J2
+- [x] Q-SOC-01 → front · 27/11 16h · Fiche établissement : peux-tu prévoir trois onglets, École (présentation et `<ReviewsSummary>` + `<ReviewsList>`), Formations (menus déroulants par niveau pour les universités, C2) et Social (via `<SocialLink>` vers `/social/[institutionId]`), à la place du seul bouton « Parler aux étudiants » ? · Besoin pour : point 0 · Réponse : oui, fiche à 3 onglets livrée par front (PR #16, 27/11 17h), avis en maquette en attendant <ReviewsSummary>
+- [x] Q-SOC-02 → reco · 27/11 16h · C8 (`review_aggregates` : 4 moyennes, nombre d'avis, rien sous 3 avis) te sert-il de critère de classement ? Les 4 moyennes (`avg_atmosphere`, `avg_teaching`, `avg_support`, `avg_campus`) sont des ressentis de 1 à 5, où 5 est toujours le meilleur · Besoin pour : J2 · Réponse : C8 affiché sur les résultats, pas utilisé dans le score pour J2, car les avis de démo sont fictifs (de reco, 27/11 16h15)
 - [ ] Q-SOC-03 → tous · 27/11 16h · Accès sans connexion : présentation de l'école, formations, avis (synthèse) et quelques Q&R lisibles ; il faut un compte pour lire la suite, pour le Canal, poser une question, voter, donner un avis. Ça vous va (notamment pour la page `/resultats` de reco, qui reste publique) ? · Besoin pour : point 0
+- [ ] Q-SOC-04 → front · 27/11 17h30 · `<LoginButton />` est prêt dans `@/features/social` (composant serveur) : peux-tu l'utiliser dans `SiteHeader` à la place du lien « Se connecter », et faire pointer la modale « J'ai déjà un compte » vers `/connexion?suivant=<page actuelle>` ? · Besoin pour : J1
 
 ## Journal
 *(Le plus récent en haut.)*
+- 27/11 17h30 · Code : migration `profiles`, connexion par lien magique, création du profil (pseudo, date de naissance, 17 ans minimum), `getCurrentUser`, `<LoginButton>`. Node installé sur le Mac de Nassim. Réponses reçues à Q-SOC-01 (front) et Q-SOC-02 (reco) ; Q-SOC-04 posée à front.
 - 27/11 16h30 · Nouveaux critères d'avis, plus subjectifs : Ambiance et entraide, Pédagogie et disponibilité des profs, Accompagnement et administration, Organisation et cadre de vie (C8 mis à jour).
 - 27/11 16h · 03-PLANNING : jalons en local sans Vercel (D-FRT-02), questions d'équipe sur le LLM et Vercel tranchées.
 - 27/11 16h · Cadrage du rôle avec Nassim : conception de l'espace social, propositions C6, C7 et C8, alignées sur les propositions C1, C2 et C4 de data et sur les conventions de `web/`. Réponses proposées à Q-DAT-02 (oui aux deux) et à Q-FRT-04 (`/social/[institutionId]`, `getCurrentUser`).
