@@ -49,14 +49,19 @@ export type TypeDiplome =
   | "other";
 
 /**
- * Insertion après le diplôme (table `program_outcomes` de data, source InserSup ;
- * Q-DAT-04, Q-DAT-05). `portee` = « discipline » quand le chiffre ne porte pas
- * sur la formation seule.
+ * Insertion après le diplôme (table `program_outcomes` de data, source InserSup,
+ * C2 v1.1). `portee` = « mention » quand le chiffre vaut pour tous les parcours
+ * de la mention, et pas pour ce parcours seul.
  */
 export type Insertion = {
+  /** % en emploi salarié en France. */
   tauxEmploi: number;
+  /** % en emploi stable, parmi ceux qui ont un emploi salarié. */
+  tauxStable: number | null;
   moisApres: number;
-  portee: "formation" | "discipline";
+  diplomes: number | null;
+  promotion: number | null;
+  portee: "formation" | "mention";
   source: string;
   license: string;
 };

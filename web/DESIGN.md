@@ -45,7 +45,12 @@ Les tokens vivent dans `web/src/app/globals.css` ; ce fichier dit **comment s'en
 | Contenu réservé aux membres | `<LockedOverlay>` ou bouton avec cadenas qui appelle `useAuthModal()` | Visible mais flouté ; le clic ouvre « Crée ton compte pour continuer ». |
 | Contenu fictif | `<DemoBadge />` | Obligatoire. |
 | Choix exclusif court | groupe radio en pilules (voir `level-chips.tsx`) | Flèches du clavier pour changer. |
+| Passer d'une section à l'autre d'une page | `<OngletsSoulignes>` (`@/components/navigation/onglets`) | Onglets soulignés, partout : fiche (École / Formations / Social), onglet Social (FAQ / Questions / Canal), recherche (Formations / Établissements). Liens, l'URL garde l'onglet. |
+| Filtrer une liste | `<Pastilles>` (même fichier) | Pastilles à bordure, la pastille active en bleu plein : niveaux, domaines. Jamais de pastilles pleines grises pour naviguer. |
 | Chargement | `<Skeleton>` | Même silhouette que le contenu final. |
+
+## Titres
+Règle globale (`globals.css`) : `h1` à `h4` en Bricolage Grotesque, gras et resserrés ; `h1` en extra-gras. Une page choisit la taille, jamais une graisse plus fine. Le texte courant reste en Atkinson Hyperlegible Next.
 
 ## Ton
 Tutoiement, phrases courtes, voix active. Les erreurs disent quoi faire, sans s'excuser. Pas d'emoji décoratif. Ponctuation française : espace insécable avant `? ! :` et à l'intérieur des guillemets `« »`. Textes : ceux de front dans `src/lib/textes/fr.ts`, ceux de reco et de social dans `src/features/<rôle>/textes.ts` (même format, un seul rédacteur par fichier, Q-REC-07).

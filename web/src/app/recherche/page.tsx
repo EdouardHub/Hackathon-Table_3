@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { SourceDonnees } from "@/components/etablissement/source-donnees";
+import { OngletsSoulignes } from "@/components/navigation/onglets";
 import { BarreRecherche, FiltresRecherche, urlRecherche } from "@/components/recherche/filtres";
 import { CarteEtablissementResultat, CarteFormationResultat, EtatVide } from "@/components/recherche/resultats";
 import { rechercher, type CriteresRecherche } from "@/lib/data/recherche";
 import { DOMAINES, estIdDomaine } from "@/lib/data/domaines";
 import { estNiveau } from "@/lib/niveaux";
 import { t } from "@/lib/textes";
-import { cn } from "@/lib/utils";
 
 const textes = t.recherche;
-const nombreFr = new Intl.NumberFormat("fr-FR");
 
 export const metadata: Metadata = { title: textes.titreMeta };
 
@@ -62,28 +60,11 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         <FiltresRecherche criteres={criteres} domaineDisponible={domaineDisponible} />
       </div>
 
-      <nav aria-label={textes.vues.label} className="mt-8 border-b border-border">
-        <ul className="flex gap-1">
-          {vues.map((vue) => (
-            <li key={vue.cle}>
-              <Link
-                href={vue.href}
-                aria-current={vue.actif ? "page" : undefined}
-                scroll={false}
-                className={cn(
-                  "relative flex h-11 items-center px-3 text-base font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                  vue.actif
-                    ? "text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {vue.libelle}
-                <span className="ml-1.5 font-medium tabular-nums">({nombreFr.format(vue.n)})</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <OngletsSoulignes
+        label={textes.vues.label}
+        className="mt-8"
+        elements={vues.map((vue) => ({ cle: vue.cle, libelle: vue.libelle, compte: vue.n, href: vue.href, actif: vue.actif }))}
+      />
 
       <div className="mt-4 flex min-h-8 flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-muted-foreground">
