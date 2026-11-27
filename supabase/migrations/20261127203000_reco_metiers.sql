@@ -7,6 +7,10 @@
 -- Accès : lecture publique (anon et authenticated) ; aucune écriture par l'API.
 -- Data charge avec une connexion Postgres directe (data/load.py), qui contourne la RLS.
 
+-- Un libellé de métier ONISEP fait 126 caractères : la limite de tags.label passe de 120 à 200 (demande de data, PR #77).
+alter table public.tags drop constraint tags_label_check;
+alter table public.tags add constraint tags_label_check check (char_length(label) between 1 and 200);
+
 create table public.job_tags (
   -- « on delete cascade » : un métier retiré emporte ses liens (en pratique il passe is_obsolete, C3).
   job_id  text not null references public.tags (id) on delete cascade

@@ -195,7 +195,7 @@ create table public.program_tags (
 ```
   - Contenu sur dev : 20 domaines `dom.*` et 132 sous-domaines `mat.*` de l'ONISEP, plus de 110 000 liens formation → étiquette. Reco ajoute dans son code, pas en base, 13 spécialités du bac `spe.*` et 17 familles de métiers `met.<famille>` (source `manual`), utilisées pour lire la phrase de projet.
 - **v1.1 · Métiers ONISEP (proposée)** :
-  - Les métiers du jeu [Idéo-Métiers de l'ONISEP](https://www.data.gouv.fr/datasets/ideo-metiers-onisep) (environ 1 000) entrent dans `tags` : `id = 'met.onisep-<numéro>'` (numéro de l'identifiant ONISEP `MET.<numéro>`), `level = 'job'`, `label` = libellé ONISEP tel quel, `parent_id = null`, `onisep_code = 'MET.<numéro>'`, `source = 'onisep'`, `license = 'ODbL 1.0 (Onisep)'`.
+  - Les métiers du jeu [Idéo-Métiers de l'ONISEP](https://www.data.gouv.fr/datasets/ideo-metiers-onisep) (environ 1 000) entrent dans `tags` : `id = 'met.onisep-<numéro>'` (numéro de l'identifiant ONISEP `MET.<numéro>`), `level = 'job'`, `label` = libellé ONISEP tel quel (200 caractères au plus : la limite de `tags.label` passe de 120 à 200 dans la même migration), `parent_id = null`, `onisep_code = 'MET.<numéro>'`, `source = 'onisep'`, `license = 'ODbL 1.0 (Onisep)'`.
   - Nouvelle table `job_tags` (migration `20261127203000_reco_metiers.sql`, reco) : l'indexation ONISEP de chaque métier par domaine et sous-domaine, dans la même nomenclature que les formations.
 
 ```sql
