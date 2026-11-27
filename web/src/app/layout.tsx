@@ -1,23 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { t } from "@/lib/textes";
 import "./globals.css";
 
+// Polices dans le dépôt (src/app/fonts, licence OFL) : aucun accès réseau au
+// développement ni à la build. Avec next/font/google, Turbopack restait bloqué
+// sur les machines qui n'atteignent pas Google Fonts (retour de social).
+
 // Texte courant : très lisible, pensé pour tous les lecteurs.
-const body = Atkinson_Hyperlegible_Next({
+const body = localFont({
+  src: "./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
-  // Next ne connaît pas les métriques de cette police : repli système simple.
-  adjustFontFallback: false,
+  weight: "200 800",
+  display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
 
 // Titres : une grotesque expressive, plus jeune que le texte courant.
-const display = Bricolage_Grotesque({
+const display = localFont({
+  src: "./fonts/bricolage-grotesque-latin-wght-normal.woff2",
   variable: "--font-display",
-  subsets: ["latin"],
+  weight: "200 800",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {
