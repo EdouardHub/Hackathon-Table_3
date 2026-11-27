@@ -13,8 +13,8 @@ colors:
   border: "#dee3e9"
   input: "#ced0d4"
 typography:
-  heading: Bricolage Grotesque (h1 à h3, appliquée d'office ; graisses 700 à 800)
-  body: Atkinson Hyperlegible Next (texte courant, 16 px minimum)
+  heading: Bricolage Grotesque (h1 à h3, appliquée d'office ; graisses 700 à 800) · fichier local web/src/app/fonts (OFL)
+  body: Atkinson Hyperlegible Next (texte courant, 16 px minimum) · fichier local web/src/app/fonts (OFL)
   scale: h1 36/48/60 px · h2 24/30 px · h3 18 px · texte 16-18 px · légende 14 px
 rounded:
   button: full (pilule)
