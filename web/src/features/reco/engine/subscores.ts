@@ -1,6 +1,6 @@
 import type { CriterionScores, FormatPreferences } from "../types";
 import type { Candidate } from "./candidates";
-import { textMatchesTag } from "./keywords";
+import { tagMatchStrength } from "./keywords";
 import type { ProfileTag } from "./profile";
 import { normalizeText } from "./text-match";
 
@@ -24,13 +24,26 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-/** Adéquation = part pondérée du profil retrouvée dans l'intitulé et la description. */
-export function fitScore(profile: readonly ProfileTag[], normalizedText: string): { score: number | null; matchedTagIds: string[] } {
+/** En dessous de cette force, une étiquette compte dans le score mais n'est pas citée dans l'explication. */
+const CITED_MATCH_STRENGTH = 0.5;
+
+/**
+ * Adéquation = part pondérée du profil retrouvée dans la formation, chaque étiquette comptant
+ * selon la force de sa correspondance (mot fort ou faible, intitulé ou description seule).
+ */
+export function fitScore(
+  profile: readonly ProfileTag[],
+  normalizedName: string,
+  normalizedDescription: string,
+): { score: number | null; matchedTagIds: string[] } {
   const totalWeight = profile.reduce((sum, tag) => sum + tag.weight, 0);
   if (totalWeight === 0) return { score: null, matchedTagIds: [] };
-  const matched = profile.filter((tag) => textMatchesTag(normalizedText, tag.id));
-  const matchedWeight = matched.reduce((sum, tag) => sum + tag.weight, 0);
-  return { score: round(matchedWeight / totalWeight), matchedTagIds: matched.map((tag) => tag.id) };
+  const strengths = profile.map((tag) => ({ tag, strength: tagMatchStrength(normalizedName, normalizedDescription, tag.id) }));
+  const matchedWeight = strengths.reduce((sum, { tag, strength }) => sum + tag.weight * strength, 0);
+  return {
+    score: round(matchedWeight / totalWeight),
+    matchedTagIds: strengths.filter(({ strength }) => strength >= CITED_MATCH_STRENGTH).map(({ tag }) => tag.id),
+  };
 }
 
 /** Plus la formation est sélective, plus le score est haut (décision du 27/11). */
@@ -60,8 +73,7 @@ export function scoreCandidate(
   profile: readonly ProfileTag[],
   format: FormatPreferences,
 ): { scores: CriterionScores; matchedTagIds: string[] } {
-  const text = normalizeText(`${candidate.name} ${candidate.description ?? ""}`);
-  const fit = fitScore(profile, text);
+  const fit = fitScore(profile, normalizeText(candidate.name), normalizeText(candidate.description ?? ""));
   return {
     matchedTagIds: fit.matchedTagIds,
     scores: {
