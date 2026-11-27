@@ -2,35 +2,18 @@ import { MapPinIcon, MessagesSquareIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SocialLink } from "@/features/social";
+import { LogoOuMonogramme } from "./medias";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getFicheEtablissement } from "@/lib/data/etablissements";
 import { LIBELLE_SECTEUR, LIBELLE_TYPE_ETABLISSEMENT } from "@/lib/data/libelles";
-import { monogramme } from "@/lib/data/statistiques";
-import type { Etablissement, FicheEtablissement } from "@/lib/data/types";
+import type { FicheEtablissement } from "@/lib/data/types";
 import { nomEtablissement } from "@/lib/data/intitules";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
 
 const textes = t.fiche;
-
-/** Pastille du « logo » : aucune source ouverte de logos, on affiche le sigle ou les initiales. */
-export function Monogramme({ etablissement: e, className }: { etablissement: Etablissement; className?: string }) {
-  const lettres = monogramme(e.name, e.shortName);
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-full border border-border bg-background font-heading font-extrabold tracking-tight text-primary",
-        lettres.length > 3 ? "text-base" : "text-xl",
-        className,
-      )}
-    >
-      {lettres}
-    </span>
-  );
-}
 
 /**
  * En-tête commun aux 3 onglets de la fiche (École, Formations, Social) :
@@ -44,7 +27,7 @@ export function FicheEntete({ fiche }: { fiche: FicheEtablissement }) {
     <header className="border-b border-border bg-muted/60">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-7 sm:px-6 md:flex-row md:items-end md:justify-between md:pt-10">
         <div className="flex min-w-0 items-start gap-4 sm:gap-5">
-          <Monogramme etablissement={e} className="size-16 sm:size-20" />
+          <LogoOuMonogramme etablissement={e} logo={fiche.logo} className="size-16 sm:size-20" />
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
               <span>{LIBELLE_TYPE_ETABLISSEMENT[e.kind]}</span>

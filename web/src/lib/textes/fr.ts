@@ -86,6 +86,13 @@ export const fr = {
       texte: "Cet établissement n’existe pas ou n’est plus référencé. Cherche-le par son nom depuis l’accueil.",
       bouton: "Retour à l’accueil",
     },
+    medias: {
+      logoDe: (nom: string) => `Logo de ${nom}`,
+      photoDe: (nom: string) => `Photo de ${nom}`,
+      creditLogo: "Logo :",
+      creditPhoto: "Photo :",
+      marque: "marque déposée",
+    },
     onglets: { label: "Sections de la fiche", ecole: "École", formations: "Formations", social: "Social" },
     ecole: {
       specificites: "Spécificités",

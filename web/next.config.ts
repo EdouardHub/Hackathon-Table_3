@@ -5,6 +5,13 @@ import type { NextConfig } from "next";
 // l'auth Supabase de social et les pages des autres rôles. Rendu dynamique
 // classique, plus simple pour un hackathon.
 const nextConfig: NextConfig = {
+  // Logos et photos des établissements (C1 v1.1, `institution_media`) : Wikimedia Commons uniquement.
+  images: {
+    remotePatterns: [
+      new URL("https://upload.wikimedia.org/wikipedia/commons/**"),
+      new URL("https://thumb.wikimedia.org/wikipedia/commons/**"),
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {
