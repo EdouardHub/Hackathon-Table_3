@@ -34,8 +34,10 @@ CHAMPS_PSUP = [
     "detail_forma", "select_form", "capa_fin", "voe_tot", "taux_acces_ens", "lien_form_psup",
 ]
 
-# Écoles absentes de Parcoursup (recrutement sur concours), prises dans ROR.
-ROR_HORS_PARCOURSUP = ["00k206f19", "01fz7mn40"]  # ENSAI, ENSAE Paris
+# Écoles absentes de Parcoursup (recrutement sur concours), prises dans ROR, avec leur UAI trouvée dans
+# les structures de l'ONISEP le 27/11. Leur id reste « ror-… » (publié en premier, utilisé par social) ;
+# l'UAI et l'id « uai-… » correspondant sont enregistrés comme identifiant et comme alias.
+ROR_HORS_PARCOURSUP = {"00k206f19": "0352480F", "01fz7mn40": "0912381U"}  # ENSAI, ENSAE Paris
 
 
 # --- Téléchargement (avec cache local, ignoré par Git) ---------------------------------
@@ -309,9 +311,10 @@ def construire(formations_psup: Iterable[dict], tout_le_ministere: bool = False)
             domaines[d] = {"domain": d, "institution_id": inst["id"], "includes_subdomains": True,
                            "audience": "all", "source": "site-web-mesr"}
 
-    for ror in ROR_HORS_PARCOURSUP:
+    for ror, uai in ROR_HORS_PARCOURSUP.items():
         o = telecharger_json(f"https://api.ror.org/v2/organizations/{ror}", f"ror-{ror}")
         iid = f"ror-{ror}"
+        identifiants |= {(iid, "uai", uai), (iid, "alias", f"uai-{uai.lower()}")}
         loc = o["locations"][0]["geonames_details"]
         institutions[iid] = {
             "id": iid,

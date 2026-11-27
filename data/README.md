@@ -11,7 +11,7 @@ Propriétaire : rôle **data** (Edouard). Pipeline Python hors ligne qui constru
 python3 data/echantillon.py                                 # échantillon versionné → supabase/seed/*.csv
 python3 data/referentiel.py                                 # France entière → data/cache/referentiel/*.csv (non versionné)
 uv run --project data data/load.py                          # charge l'échantillon (DATABASE_URL dans data/.env)
-uv run --project data data/load.py data/cache/referentiel   # charge la France entière
+uv run --project data data/load.py data/cache/referentiel --sync   # charge la France entière et retire les lignes périmées
 ```
 `data/.env` (ignoré par Git) contient une seule ligne : `DATABASE_URL=…`. On la prend dans Supabase → bouton « Connect » → **Session pooler** (la connexion directe passe uniquement par IPv6). Le chargement est un upsert : on peut le relancer sans créer de doublon.
 
@@ -20,7 +20,10 @@ uv run --project data data/load.py data/cache/referentiel   # charge la France e
 |---|---|
 | `commun.py` | Règles communes : téléchargement (avec cache), conversion vers C1, C2 et C4, écriture des CSV |
 | `echantillon.py` | Échantillon versionné (T-DAT-05) : formations du parcours de démo + filière discrète cinéma/audiovisuel |
-| `referentiel.py` | France entière (T-DAT-07) : toutes les formations Parcoursup + tous les établissements de la liste du ministère ; affiche la couverture |
+| `referentiel.py` | France entière (T-DAT-07, T-DAT-08) : Parcoursup + liste du ministère + ONISEP ; affiche la couverture |
+| `onisep.py` | Enrichissement ONISEP : lien Parcoursup ↔ ONISEP, formations hors Parcoursup, université de rattachement, brouillon C3 pour reco, couverture par domaine |
+| `sorties/tags_brouillon.csv` | Brouillon de la taxonomie C3 (20 domaines `dom.*`, 132 sous-domaines `mat.*`) tiré de l'ONISEP, à valider par reco |
+| `sorties/couverture_domaines.csv` | Par domaine ONISEP : part des formations présentes dans Parcoursup seul, puis dans notre référentiel |
 | `load.py` | Chargement des CSV de `supabase/seed/` dans les tables C1, C2 et C4 |
 | `pyproject.toml`, `uv.lock` | Environnement Python (uv) |
 
@@ -29,14 +32,16 @@ uv run --project data data/load.py data/cache/referentiel   # charge la France e
 |---|---|---|---|
 | Parcoursup 2025, `fr-esr-parcoursup` ([portail du ministère](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup/)) | Formations, établissements d'accueil (UAI, ville, GPS, public ou privé), places, candidats, taux d'accès | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
 | Principaux établissements d'enseignement supérieur, `fr-esr-principaux-etablissements-enseignement-superieur` (245 établissements) | Nom officiel, sigle, site web, ROR, SIRET, Wikidata, Paysage ; future mesure de la couverture | Licence Ouverte v2.0 (Etalab) | 27/11/2026 |
+| ONISEP, [data.onisep.fr](https://opendata.onisep.fr/) : domaines et sous-domaines, actions de formation du supérieur, structures du supérieur | Formations hors Parcoursup, domaines des formations, université de rattachement, type d'établissement, sites web | **ODbL 1.0** : citer « Source : Onisep » sur le site ; une base dérivée diffusée reste sous ODbL | 27/11/2026 |
 | ROR, [api.ror.org](https://ror.org/) | ENSAI et ENSAE, absentes de Parcoursup et de la liste du ministère ; leurs domaines e-mail | CC0 1.0 | 27/11/2026 |
 
-## Chiffres (27/11, France entière)
-4 123 établissements, 14 252 formations, 243 domaines e-mail. Liste du ministère : 245/245 établissements présents (100 %), 182/245 avec des formations (74 %). Les 63 sans formations sont surtout des écoles recrutant sur concours, hors Parcoursup (Ponts et Chaussées, HEC, ISAE, La Fémis, Louis-Lumière…) : leurs formations viendront de l'ONISEP.
+## Chiffres (27/11 17h45, France entière)
+5 857 établissements, 22 776 formations (14 252 Parcoursup + 8 524 ONISEP hors Parcoursup), 879 domaines e-mail, 854 établissements rattachés à leur université. Liste du ministère : 245/245 présents, 208/245 avec des formations (85 %). 80 % des formations Parcoursup sont reliées à leur fiche ONISEP (domaines connus).
+
+Couverture des formations ONISEP du supérieur (hors masters), Parcoursup seul → notre référentiel : arts 23 % → 91 %, audiovisuel 23 % → 84 %, santé et social 50 % → 89 % (détail : `sorties/couverture_domaines.csv`).
 
 ## Limites connues
-- Le type d'établissement (`kind`) est déduit du nom et de la filière : environ 930 établissements restent « other » (instituts de formation, écoles diverses).
-- Environ 1 300 formations « other » n'ont pas de niveau (intitulé sans « Bac + N ») : à compléter avec l'ONISEP.
-- `parent_id` n'est pas encore rempli : le lien IUT → université viendra du référentiel Paysage.
-- Les domaines e-mail viennent des sites web officiels (domaine du site = domaine des adresses, sous-domaines compris) : vrai pour la plupart des universités, à vérifier établissement par établissement.
-- ENSAI et ENSAE n'ont pas encore de formations : elles viendront de l'ONISEP (T-DAT-08).
+- En sciences, lettres et histoire, « notre » part reste vers 40 % : l'ONISEP liste chaque mention de licence, Parcoursup les regroupe en portails. Ces formations sont présentes, mais pas reliées à coup sûr : elles ne sont pas comptées.
+- Domaines e-mail tirés des sites ONISEP : seulement pour les universités, UFR, IUT et écoles (pas les lycées, IFSI, MFR, CFA, associations), et jamais un domaine partagé ou académique.
+- Le type d'établissement vient de l'ONISEP quand il est connu, sinon il est déduit du nom.
+- ENSAI et ENSAE gardent leur id `ror-…` (publié en premier) ; leur UAI et l'id `uai-…` correspondant sont des identifiants (`uai`, `alias`).
