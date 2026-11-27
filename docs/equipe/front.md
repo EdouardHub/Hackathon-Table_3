@@ -34,7 +34,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## État
 **Fait** : démarrage, entretien de cadrage, proposition de contrats côté front, squelette `web/` (Next 16, shadcn, Supabase, thème bleu ENSAI, accueil).
-**En cours** : accueil « recherche d'abord » (T-FRT-09), branche `front/accueil`.
+**En cours** : fiche établissement (T-FRT-05), branche `front/fiche-etablissement`. Ensuite : page `/recherche` (T-FRT-08).
 **Bloqué** : —
 
 ## Prochaines tâches
@@ -42,7 +42,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] T-FRT-02 · Squelette Next.js dans `web/` (`create-next-app` : TypeScript, Tailwind, ESLint, App Router, `src/`, alias `@/*`, npm), `npx shadcn init`, dossiers `app/(reco)/`, `app/(social)/`, fichiers vitrines vides `features/reco/index.ts` et `features/social/index.ts`, `web/.env.example`, pousser
 - [x] T-FRT-03 · CI GitHub Actions (lint, `tsc --noEmit`, build), puis demander à Edouard de la rendre obligatoire sur `main`
 - [x] T-FRT-04 · ~~Connecter Vercel~~ abandonné : pas de déploiement, démo en local (D-FRT-02)
-- [ ] T-FRT-05 · Maquette du parcours : pages vides reliées entre elles (Accueil → Résultats → Fiche établissement → lien vers la page canal)
+- [x] T-FRT-05 · Fiche établissement `/etablissements/[id]` à 3 onglets (Q-SOC-01) : École (en bref, composantes, avis en maquette C8), Formations (groupées par diplôme, C2), Social (lien vers `/social/[id]`) ; lit Supabase si les tables de data existent, sinon la maquette (mêmes identifiants que la maquette de reco)
 - [ ] T-FRT-06 · Scénario de la vidéo de démo (pitch de ~3 min commenté en direct)
 - [ ] T-FRT-07 · Sélecteur de langue (après J2)
 - [ ] T-FRT-08 · Page `/recherche` (résultats filtrés par `q`, `type`, `domaine`, `niveau`), sur maquette puis sur C2 : l'accueil y renvoie déjà
@@ -88,6 +88,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 18h · Fiche établissement (T-FRT-05) : `src/lib/data/` (types C1/C2, lecture Supabase avec repli sur la maquette `src/lib/mock/etablissements.ts`), avis en maquette C8 (`AvisMaquette`, à remplacer par `<ReviewsSummary>`/`<ReviewsList>` de social). Accueil : 1re réponse lisible sans compte (Q-SOC-03). PR #10 (accueil) fusionnée.
 - 27/11 17h15 · Réponse de social à Q-FRT-04 notée : `/social/[institutionId]` (FAQ, Q&R, Canal), `getCurrentUser()` et `<LoginButton />` à J1. `routes.social()` ajouté ; l'en-tête garde un lien « Se connecter » provisoire jusqu'à `<LoginButton />`.
 - 27/11 17h · Accueil « recherche d'abord » (D-FRT-03) sur données fictives : SearchHero, LevelChips, StoriesBar, StoryViewer, DomainGrid, QuestionCard, PathCard, LockedOverlay, AuthModal ; `web/DESIGN.md` ; relu avec web-design-guidelines. Skills perso de Milyan : web-design-guidelines, design-md-library (taste-skill écartée : faite pour des sites vitrines statiques).
 - 27/11 16h · PR #4 (squelette) fusionnée. CI `.github/workflows/ci.yml` : lint, `npm run typecheck` (`next typegen` puis `tsc`), build, sur chaque PR et sur `main`. À faire ensuite : demander à Edouard de rendre la vérification « lint, typage, build » obligatoire.
