@@ -1,5 +1,5 @@
 import { MAX_PROJECT_LENGTH, parseRecoRequest } from "./request-validation";
-import { keepSubjectsOf } from "./taxonomy";
+import { JOBS, ONISEP_DOMAINS, ONISEP_SUBJECTS, keepSubjectsOf } from "./taxonomy";
 import type { FormatPreferences, MasterProfile, PostBacProfile, RecoRequest } from "./types";
 
 /**
@@ -53,6 +53,52 @@ export function trackFromNiveau(niveau: unknown): RecoRequest["track"] | null {
   return typeof niveau === "string" && Object.hasOwn(NIVEAU_TO_TRACK, niveau) ? NIVEAU_TO_TRACK[niveau] : null;
 }
 
+/**
+ * Étiquettes suggérées d'après la formation actuelle du parcours master (T-REC-24) :
+ * affichées en tête de liste avec un repère, jamais cochées d'office.
+ */
+export interface ProgramSuggestions {
+  /** Intitulé lu : on ne relit qu'après un changement */
+  program: string;
+  domains: string[];
+  subjects: string[];
+  jobs: string[];
+}
+
+const DOMAIN_IDS = new Set(ONISEP_DOMAINS.map((tag) => tag.id));
+const SUBJECT_IDS = new Set(ONISEP_SUBJECTS.map((tag) => tag.id));
+const JOB_IDS = new Set(JOBS.map((tag) => tag.id));
+
+function knownIds(value: unknown, allowed: ReadonlySet<string>): string[] {
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && allowed.has(id)) : [];
+}
+
+/** Réponse de `POST /api/reco/formation-actuelle` → suggestions ; identifiants inconnus écartés. */
+export function parseProgramSuggestions(program: string, data: unknown): ProgramSuggestions | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { domains, subjects, jobs } = data as Record<string, unknown>;
+  return {
+    program,
+    domains: knownIds(domains, DOMAIN_IDS),
+    subjects: knownIds(subjects, SUBJECT_IDS),
+    jobs: knownIds(jobs, JOB_IDS),
+  };
+}
+
+/**
+ * Sous-domaines gardés : ceux des domaines choisis, plus les sous-domaines suggérés que
+ * l'étudiant a cochés même sans cocher leur domaine.
+ */
+export function keepSpecialization(
+  specialization: readonly string[],
+  disciplines: readonly string[],
+  suggestions: ProgramSuggestions | null,
+): string[] {
+  const kept = new Set(keepSubjectsOf(specialization, disciplines));
+  const suggested = new Set(suggestions?.subjects ?? []);
+  return specialization.filter((id) => kept.has(id) || suggested.has(id));
+}
+
 export interface OrientationAnswers {
   level: Level | null;
   bacType: PostBacProfile["bacType"] | null;
@@ -66,6 +112,8 @@ export interface OrientationAnswers {
   orientation: MasterProfile["orientation"];
   format: FormatPreferences;
   project: string;
+  /** Suggestions tirées de la formation actuelle (parcours master), `null` tant qu'elle n'est pas lue */
+  suggestions: ProgramSuggestions | null;
 }
 
 const MASTER_LEVELS: readonly Level[] = ["bac_plus_3", "bac_plus_4", "bac_plus_5"];
@@ -106,6 +154,7 @@ export function initialAnswers(project: string): OrientationAnswers {
     orientation: "any",
     format: { duration: "any", apprenticeship: "any", sector: "any" },
     project: project.slice(0, MAX_PROJECT_LENGTH),
+    suggestions: null,
   };
 }
 
@@ -123,11 +172,13 @@ export function levelsFor(track: Track | null): readonly Level[] {
 
 /**
  * Écrans à parcourir. Les spécialités ne concernent que le bac général ; l'écran des
- * sous-domaines n'apparaît que si au moins un domaine a été choisi.
+ * sous-domaines n'apparaît que si au moins un domaine a été choisi (ou, en master,
+ * si des sous-domaines sont suggérés d'après la formation actuelle).
  */
 export function stepsFor(answers: OrientationAnswers): readonly StepId[] {
   if (trackOf(answers.level) === "master") {
-    return answers.disciplines.length > 0 ? MASTER_STEPS : MASTER_STEPS.filter((step) => step !== "specialization");
+    const hasSubjects = answers.disciplines.length > 0 || (answers.suggestions?.subjects.length ?? 0) > 0;
+    return hasSubjects ? MASTER_STEPS : MASTER_STEPS.filter((step) => step !== "specialization");
   }
   return POST_BAC_STEPS.filter((step) => {
     if (step === "specialties") return answers.bacType === null || answers.bacType === "general";
@@ -162,7 +213,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             currentLevel: answers.level,
             currentProgram: answers.currentProgram,
             disciplines: answers.disciplines,
-            specialization: keepSubjectsOf(answers.specialization, answers.disciplines),
+            specialization: keepSpecialization(answers.specialization, answers.disciplines, answers.suggestions),
             targetJobs: answers.targetJobs,
             orientation: answers.orientation,
             format: answers.format,
