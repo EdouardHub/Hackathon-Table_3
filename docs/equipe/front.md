@@ -94,6 +94,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 19h15 · Fiche établissement refaite d'après `docs/equipe/front/schemas/schema-hackathon.pdf` : en-tête commun (monogramme), onglet École (Spécificités, chiffres en cartes, composantes, avis), onglet Formations trié par niveau de sortie puis par diplôme, filtres `?bac=`, formation cliquée mise en évidence (`?formation=` + ancre). `FicheEnteteParId` exporté pour la page Social.
 - 27/11 18h55 · Polices passées en `next/font/local` (fichiers woff2 et licences OFL dans `web/src/app/fonts`) : plus d'accès à Google Fonts, qui bloquait `npm run dev` (Turbopack) chez social.
 - 27/11 18h30 · `<LoginButton />` dans l'en-tête et `<SocialLink>` sur la fiche (C7), après la fusion des PR #20 et #27 de social ; tables de social présentes sur dev.
 - 27/11 18h · Attribution des sources sur la fiche et la recherche (« Source : Onisep (licence ODbL 1.0) », Parcoursup et ministère en Licence Ouverte, ROR en CC0), demandée par data. Les id fusionnés par data (alias C1, ex. ENSAI `uai-0352480f` → `ror-00k206f19`) redirigent vers la fiche actuelle. PR #20 et #27 de social relues (OK) ; branche `front/integration-social` prête (`<LoginButton />`, `<SocialLink>`).

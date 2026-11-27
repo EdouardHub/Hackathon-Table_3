@@ -32,7 +32,7 @@ export function CarteFormationResultat({ formation: f }: { formation: ResultatFo
   return (
     <article className="relative flex h-full flex-col gap-3 rounded-2xl border border-border bg-background p-5 transition-colors hover:border-primary/50 hover:bg-accent/40">
       <h3 className="font-heading text-lg leading-snug font-bold text-pretty">
-        <Link href={routes.etablissement(f.institutionId, "formations")} className={lienCarte}>
+        <Link href={routes.etablissement(f.institutionId, "formations", { formation: f.id })} className={lienCarte}>
           {f.name}
         </Link>
       </h3>

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 /* Lignes telles que renvoyées par Supabase (colonnes de C1 et C2). */
 export type LigneInstitution = {
   id: string; name: string; short_name: string | null; country_code: string; city: string | null;
-  region: string | null; kind: Etablissement["kind"]; sector: Etablissement["sector"]; website: string | null;
+  region: string | null; latitude: number | null; longitude: number | null; kind: Etablissement["kind"]; sector: Etablissement["sector"]; website: string | null;
   parent_id: string | null; source: string; license: string; imported_at: string; is_demo: boolean;
 };
 export type LigneProgramme = {
@@ -18,14 +18,14 @@ export type LigneProgramme = {
 };
 
 export const COLONNES_INSTITUTION =
-  "id, name, short_name, country_code, city, region, kind, sector, website, parent_id, source, license, imported_at, is_demo";
+  "id, name, short_name, country_code, city, region, latitude, longitude, kind, sector, website, parent_id, source, license, imported_at, is_demo";
 export const COLONNES_PROGRAMME =
   "id, institution_id, name, degree_type, level_after_bac, duration_years, admission_platform, is_selective, capacity, applicants, access_rate, apprenticeship, url, source, license, imported_at, is_demo";
 
 export function versEtablissement(l: LigneInstitution): Etablissement {
   return {
     id: l.id, name: l.name, shortName: l.short_name, countryCode: l.country_code, city: l.city, region: l.region,
-    kind: l.kind, sector: l.sector, website: l.website, parentId: l.parent_id, source: l.source,
+    latitude: l.latitude, longitude: l.longitude, kind: l.kind, sector: l.sector, website: l.website, parentId: l.parent_id, source: l.source,
     license: l.license, importedAt: l.imported_at, isDemo: l.is_demo,
   };
 }
