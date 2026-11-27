@@ -51,7 +51,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 - [x] T-FRT-11 · Pages d'erreur globales (404, erreur inattendue) et README à jour (lancement local, pages)
 - [ ] T-FRT-12 · Brancher `<LoginButton />` et `getCurrentUser()` de social dans l'en-tête (dès qu'ils sont dans `@/features/social`)
 - [ ] T-FRT-13 · Remplacer `AvisMaquette` par `<ReviewsSummary>` et `<ReviewsList>`, ajouter `<SocialLink>` sur la fiche
-- [ ] T-FRT-14 · Vérifier fiche et recherche sur l'échantillon réel de data dès qu'il est chargé (T-DAT-05)
+- [x] T-FRT-14 · Fiche et recherche vérifiées sur la base réelle (4 123 établissements, 14 252 formations) : la recherche lit tout le catalogue par pages de 1 000 (limite de Supabase) avec un cache de 10 min, et ne garde que les meilleurs résultats
 - [ ] T-FRT-15 · Passe de finition du parcours de démo avant J3 (mobile, accessibilité, textes)
 
 ## Choix techniques locaux
@@ -93,6 +93,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 17h45 · Base réelle branchée (clés dans `.env.local`) : la recherche ne voyait que 1 000 lignes (limite de Supabase), corrigé par une lecture paginée en cache ; « ENSAI », « BTS audiovisuel », « Licence de psycho à Lyon » donnent des résultats justes. Pas de trace écrite de la réunion contrats (02-CONTRATS inchangé, T-SOC-02 et T-DAT-04 non cochés).
 - 27/11 17h10 · Pages d'erreur globales, README à jour, scénario de démo v1 (`docs/equipe/front/scenario-demo.md`).
 - 27/11 16h40 · Page `/recherche` (T-FRT-08) : `src/lib/data/recherche.ts` (catalogue Supabase ou maquette, mots-clés sans accents, niveau → diplômes visés), filtres en liens, vues Formations/Établissements. Fiche établissement (PR #16) fusionnée.
 - 27/11 16h25 · Fiche établissement (T-FRT-05) : `src/lib/data/` (types C1/C2, lecture Supabase avec repli sur la maquette `src/lib/mock/etablissements.ts`), avis en maquette C8 (`AvisMaquette`, à remplacer par `<ReviewsSummary>`/`<ReviewsList>` de social). Accueil : 1re réponse lisible sans compte (Q-SOC-03). PR #10 (accueil) fusionnée.

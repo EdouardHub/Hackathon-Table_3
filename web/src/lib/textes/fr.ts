@@ -133,11 +133,12 @@ export const fr = {
     tousDomaines: "Tous",
     domaineBientot: "Le filtre par domaine arrive avec la classification des formations.",
     vues: { label: "Type de résultats", formations: "Formations", etablissements: "Établissements" },
-    compteFormations: (n: number) => (n <= 1 ? `${n} formation` : `${n} formations`),
-    compteEtablissements: (n: number) => (n <= 1 ? `${n} établissement` : `${n} établissements`),
+    compteFormations: (n: number) => (n <= 1 ? `${n} formation` : `${n.toLocaleString("fr-FR")} formations`),
+    compteEtablissements: (n: number) => (n <= 1 ? `${n} établissement` : `${n.toLocaleString("fr-FR")} établissements`),
     formationsCorrespondantes: (n: number) =>
-      n === 0 ? "Aucune formation ne correspond aux filtres" : n === 1 ? "1 formation correspond" : `${n} formations correspondent`,
+      n === 0 ? "Aucune formation ne correspond aux filtres" : n === 1 ? "1 formation correspond" : `${n.toLocaleString("fr-FR")} formations correspondent`,
     voirFiche: "Voir la fiche",
+    premiers: (n: number) => `${n} premiers affichés, précise ta recherche pour affiner`,
     vide: {
       titre: "Aucun résultat",
       texte: "Essaie un mot plus court, retire un filtre, ou laisse-toi guider par le questionnaire.",
