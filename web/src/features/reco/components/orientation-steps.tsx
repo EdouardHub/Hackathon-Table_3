@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { DemoBadge } from "@/components/accueil/demo-badge";
 import { MAX_SPECIALTIES, keepSpecialization, levelsFor, type OrientationAnswers, type StepId, type Track } from "../questionnaire";
 import { MAX_PROGRAM_LENGTH, MAX_PROJECT_LENGTH } from "../request-validation";
 import {
@@ -104,13 +105,46 @@ function tagStepPatch(step: TagStep, value: string[], answers: OrientationAnswer
   return { [step]: value };
 }
 
+/**
+ * Écran des métiers (D-REC-02) : métiers officiels de l'ONISEP reliés aux centres d'intérêt choisis,
+ * triés par le LLM ; badge « Exemple » tant que la base n'a que la maquette. Sans métier ONISEP,
+ * l'écran retombe sur les familles de métiers de reco (rendu générique des étiquettes).
+ */
+function OnisepJobsStep({ answers, onChange, headingId }: Pick<StepContentProps, "answers" | "onChange" | "headingId">) {
+  const jobOptions = answers.jobOptions;
+  if (jobOptions === null) return null;
+  return (
+    <>
+      <Hint>{recoTextes.orientation.plusieursChoix}</Hint>
+      <p className="mb-4 flex flex-wrap items-center gap-2 text-base text-muted-foreground">
+        {recoTextes.orientation.metiersOnisep}
+        {jobOptions.isMock && <DemoBadge />}
+      </p>
+      <ChoiceGroup
+        multiple
+        labelledBy={headingId}
+        options={jobOptions.jobs.map((job) => ({ value: job.id, label: job.label }))}
+        value={answers.targetJobs}
+        onChange={(targetJobs) => onChange({ targetJobs })}
+      />
+      <p className="mt-4 text-sm text-muted-foreground">{ONISEP_ATTRIBUTION}</p>
+    </>
+  );
+}
+
 /** Contenu d'un écran du questionnaire (le titre est affiché par l'assistant). */
 export function StepContent({ step, answers, onChange, headingId, levelTrack, onShowAllLevels }: StepContentProps) {
+  if (step === "targetJobs" && answers.jobOptions !== null && answers.jobOptions.jobs.length > 0) {
+    return <OnisepJobsStep answers={answers} onChange={onChange} headingId={headingId} />;
+  }
   if (isTagStep(step)) {
     const suggestedIds = suggestedIdsFor(step, answers);
     return (
       <>
         <Hint>{recoTextes.orientation.plusieursChoix}</Hint>
+        {step === "targetJobs" && answers.jobOptions !== null && (
+          <p className="mb-4 text-base text-muted-foreground">{recoTextes.orientation.aucunMetier}</p>
+        )}
         {suggestedIds.length > 0 && answers.suggestions !== null && (
           <p className="mb-4 text-base text-muted-foreground">{recoTextes.orientation.suggestionsDapres(answers.suggestions.program)}</p>
         )}

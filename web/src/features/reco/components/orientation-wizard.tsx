@@ -5,10 +5,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { resultsHref } from "../profile-url";
+import type { JobOptions } from "../jobs";
 import {
   buildRecoRequest,
   canContinue,
+  currentJobOptionsKey,
   initialAnswers,
+  jobInterests,
+  keepTargetJobs,
+  parseJobOptions,
   parseProgramSuggestions,
   stepsFor,
   type OrientationAnswers,
@@ -20,6 +25,8 @@ import { StepContent } from "./orientation-steps";
 const t = recoTextes.orientation;
 /** Lecture de la formation actuelle : le serveur attend le LLM 10 s au plus. */
 const PROGRAM_READ_TIMEOUT_MS = 12_000;
+/** Métiers ONISEP : lecture de la base puis tri par le LLM (10 s au plus). */
+const JOBS_TIMEOUT_MS = 15_000;
 
 interface OrientationWizardProps {
   /** Phrase de projet venue de l'accueil (`?projet=`) */
@@ -40,6 +47,8 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
   const [stepIndex, setStepIndex] = useState(0);
   const [levelTrack, setLevelTrack] = useState<Track | null>(suggestedTrack);
   const [isReading, setIsReading] = useState(false);
+  const [isLoadingJobs, setIsLoadingJobs] = useState(false);
+  const busyLabel = isReading ? t.lectureFormation : isLoadingJobs ? t.rechercheMetiers : null;
 
   const steps = stepsFor(answers);
   const index = Math.min(stepIndex, steps.length - 1);
@@ -80,8 +89,33 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
     }
   }
 
+  /**
+   * Métiers ONISEP pour les centres d'intérêt choisis (D-REC-02), relus seulement s'ils ont changé.
+   * En cas d'échec, liste vide : l'écran retombe sur les familles de métiers.
+   */
+  async function loadJobs(): Promise<void> {
+    const interests = jobInterests(answers);
+    const key = currentJobOptionsKey(answers);
+    if (interests === null || key === null || answers.jobOptions?.key === key) return;
+    let jobOptions: JobOptions = { key, jobs: [], isMock: false, viaLlm: false };
+    try {
+      const program = interests.track === "master" ? answers.currentProgram.trim() : "";
+      const project = answers.project.trim();
+      const response = await fetch("/api/reco/metiers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...interests, ...(program ? { program } : {}), ...(project ? { project } : {}) }),
+        signal: AbortSignal.timeout(JOBS_TIMEOUT_MS),
+      });
+      if (response.ok) jobOptions = parseJobOptions(key, await response.json()) ?? jobOptions;
+    } catch {
+      // Réseau, base ou LLM indisponible : familles de métiers en repli.
+    }
+    setAnswers((previous) => ({ ...previous, jobOptions, targetJobs: keepTargetJobs(previous.targetJobs, jobOptions) }));
+  }
+
   async function next(): Promise<void> {
-    if (!canGoOn || isReading) return;
+    if (!canGoOn || busyLabel !== null) return;
     if (step === "currentProgram") {
       const program = answers.currentProgram.trim();
       if (answers.suggestions?.program !== program) {
@@ -89,6 +123,11 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
         await readProgram(program);
         setIsReading(false);
       }
+    }
+    if (steps[index + 1] === "targetJobs") {
+      setIsLoadingJobs(true);
+      await loadJobs();
+      setIsLoadingJobs(false);
     }
     if (!isLast) {
       goTo(index + 1);
@@ -144,8 +183,8 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
         <Button type="button" variant="ghost" onClick={() => goTo(index - 1)} disabled={index === 0}>
           {t.retour}
         </Button>
-        <Button type="button" size="lg" onClick={() => void next()} disabled={!canGoOn || isReading} className="h-11 px-6 text-base font-semibold">
-          {isReading ? t.lectureFormation : nextLabel}
+        <Button type="button" size="lg" onClick={() => void next()} disabled={!canGoOn || busyLabel !== null} className="h-11 px-6 text-base font-semibold">
+          {busyLabel ?? nextLabel}
         </Button>
       </div>
     </section>
