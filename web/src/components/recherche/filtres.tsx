@@ -2,7 +2,7 @@ import { SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { CriteresRecherche } from "@/lib/data/recherche";
-import { domaines } from "@/lib/mock/accueil";
+import { DOMAINES } from "@/lib/data/domaines";
 import { LIBELLES_NIVEAU, NIVEAUX } from "@/lib/niveaux";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
@@ -101,7 +101,7 @@ export function FiltresRecherche({ criteres, domaineDisponible }: { criteres: Cr
                 {textes.tousDomaines}
               </Pastille>
             </li>
-            {domaines.map((d) => (
+            {DOMAINES.map((d) => (
               <li key={d.id}>
                 <Pastille href={urlRecherche(criteres, { domaine: d.id })} actif={criteres.domaine === d.id}>
                   {d.nom}
