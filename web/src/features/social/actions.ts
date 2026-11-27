@@ -98,8 +98,11 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
     return { statut: "erreur", message: textes.erreurBase };
   }
 
-  revalidatePath("/", "layout");
+  // Création : la page d'arrivée est rendue à neuf (toutes les pages lisent la session à chaque requête).
   if (suivant) redirect(suivant);
+  // Modification du pseudo : on ne rafraîchit que /profil. Un revalidatePath("/", "layout") forçait Next
+  // à recompiler tout le site en développement (45 s d'attente constatées le 27/11).
+  revalidatePath("/profil");
   return { statut: "enregistre" };
 }
 
@@ -116,7 +119,7 @@ export async function verifierMonAdresse(): Promise<EtatVerification> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("verify_my_email_affiliation");
   if (error || !data) return { statut: "aucune" };
-  revalidatePath("/", "layout");
+  revalidatePath("/profil");
   return { statut: "verifie" };
 }
 
@@ -187,6 +190,6 @@ export async function seDeconnecter(): Promise<void> {
     const supabase = await createClient();
     await supabase.auth.signOut();
   }
-  revalidatePath("/", "layout");
+  // Pas de revalidatePath global : l'accueil est rendu à neuf après la redirection.
   redirect("/");
 }
