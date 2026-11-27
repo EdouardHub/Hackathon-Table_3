@@ -1,0 +1,15 @@
+# Seuls les fichiers PARTAGÉS ont des propriétaires : une PR qui les touche demande
+# la relecture d'un autre membre (règle « relecture CODEOWNERS » de la protection de main).
+# Les dossiers propres à un rôle n'apparaissent pas ici : leur responsable fusionne seul une fois la CI verte.
+
+/CLAUDE.md                        @EdouardHub @theauclt @NassimTahri @Milyanvk
+/.claude/                         @EdouardHub @theauclt @NassimTahri @Milyanvk
+/.github/                         @EdouardHub @theauclt @NassimTahri @Milyanvk
+/docs/commun/                     @EdouardHub @theauclt @NassimTahri @Milyanvk
+/supabase/migrations/             @EdouardHub @theauclt @NassimTahri @Milyanvk
+/web/src/lib/types/               @EdouardHub @theauclt @NassimTahri @Milyanvk
+/scripts/                         @EdouardHub @theauclt @NassimTahri @Milyanvk
+
+# Exceptions sans relecture obligatoire : planning (tenu par l'animateur) et journal des décisions (ajout seulement)
+/docs/commun/03-PLANNING.md
+/docs/commun/04-DECISIONS.md

@@ -1,0 +1,7 @@
+# Fins de ligne normalisées (l'équipe mélange macOS et Windows)
+* text=auto
+*.sh text eol=lf
+.claude/hooks/* text eol=lf
+
+# Journal des décisions en ajout seulement : Git garde les deux ajouts au lieu de créer un conflit
+docs/commun/04-DECISIONS.md merge=union

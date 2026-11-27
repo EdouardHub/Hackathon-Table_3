@@ -1,0 +1,35 @@
+# Secrets : jamais dans Git
+.env
+.env.*
+!.env.example
+
+# Fichiers locaux de Claude Code (propres à chaque membre)
+.claude/role.local
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Données brutes téléchargées (trop lourdes, retéléchargeables)
+data/raw/
+data/cache/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
