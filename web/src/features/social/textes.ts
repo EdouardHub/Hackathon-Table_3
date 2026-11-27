@@ -38,7 +38,7 @@ export const textesSocial = {
     pseudoLabel: "Pseudo",
     pseudoAide: "3 à 30 caractères : lettres sans accent, chiffres, tiret, point ou tiret bas.",
     naissanceLabel: "Date de naissance",
-    naissanceAide: "Il faut avoir au moins 17 ans. Elle n’est jamais affichée.",
+    naissanceAide: "Il faut avoir au moins 17 ans. Personne d’autre que toi ne voit ta date de naissance.",
     naissanceFigee: "Ta date de naissance est enregistrée et ne peut plus être modifiée.",
     enregistrer: "Enregistrer mon profil",
     enregistrementEnCours: "Enregistrement…",
