@@ -26,7 +26,12 @@ JEUX_ONISEP = {
     "domaines": "5fa58d750a60c",       # nomenclature domaines / sous-domaines
     "actions-sup": "605344579a7d7",    # actions de formation, univers enseignement supérieur
     "structures-sup": "5fa586da5c4b6", # structures d'enseignement supérieur
+    "formations": "5fa591127f501",     # catalogue national des formations (diplômes, sans lieu)
 }
+
+# Diplôme propre de chaque ENS (catalogue national ONISEP) → UAI de l'ENS. Le catalogue ne le rattache à aucun
+# lieu de formation : ni Parcoursup ni les actions de formation ONISEP ne le portent.
+DIPLOMES_ENS = {"FOR.12294": "0694123G", "FOR.12293": "0912423P", "FOR.12297": "0352440M", "FOR.12298": "0753455Y"}
 
 # Types ONISEP hors périmètre : masters (Mon Master), formations après bac + 3 ou après concours.
 TYPES_EXCLUS = {
@@ -381,6 +386,27 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             "is_demo": False,
         }
         lien_action[pid].append(a)
+
+    # Diplôme de chaque ENS (« diplôme de l'École normale supérieure de Rennes », 4 ans, bac + 5) : ce que vise un
+    # élève de prépa ; sans lui, une ENS n'avait que des masters et disparaissait d'une recherche au niveau prépa.
+    for f in charger_onisep("formations"):
+        code = re.search(r"FOR\.\d+", f.get("url_et_id_onisep") or "")
+        if not code or code.group(0) not in DIPLOMES_ENS or iid_de(DIPLOMES_ENS[code.group(0)]) not in institutions:
+            continue
+        pid = "onisep-" + code.group(0).replace(".", "").lower()  # « onisep-for12297 »
+        nom = propre(f["libelle_formation_principal"])
+        programmes[pid] = {
+            "id": pid, "institution_id": iid_de(DIPLOMES_ENS[code.group(0)]), "name": nom[:1].upper() + nom[1:],
+            "degree_type": "school_degree", "level_after_bac": niveau_onisep(f.get("niveau_de_sortie_indicatif")),
+            "duration_years": duree_onisep(f.get("duree")), "admission_platform": "direct", "is_selective": None,
+            "capacity": None, "applicants": None, "access_rate": None, "apprenticeship": None,
+            "url": f.get("url_et_id_onisep"), "description": None, "source": "onisep", "license": LICENCE_ODBL,
+            "imported_at": AUJOURDHUI, "is_demo": False,
+        }
+        # Même forme qu'une action de formation, pour que l'étape 4 lui donne ses étiquettes ONISEP.
+        lien_action[pid].append({"action_de_formation_af_identifiant_onisep": code.group(0), "ens_code_uai": DIPLOMES_ENS[code.group(0)],
+                                 "for_indexation_domaine_web_onisep": f.get("domainesous-domaine"),
+                                 "for_niveau_de_sortie": f.get("niveau_de_sortie_indicatif"), "formation_for_libelle": nom})
 
     # 3. Établissements : type, université de rattachement, identifiant et site web ONISEP.
     sites: dict[str, str] = {}
