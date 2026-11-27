@@ -1,10 +1,9 @@
 """Référentiel France entière (T-DAT-07, T-DAT-08) : Parcoursup 2025 + Mon Master 2026 + liste du ministère + ONISEP.
 
 Sorties :
-  data/cache/referentiel/  tables C1, C2, C4 complètes (plusieurs Mo, non versionnées) et liens
-                           formation → étiquette (program_tags_brouillon.csv) ;
-  data/sorties/            petits fichiers versionnés : brouillon de la taxonomie C3 pour reco
-                           (tags_brouillon.csv) et couverture par domaine (couverture_domaines.csv).
+  data/cache/referentiel/  tables C1, C2, C4 et C3 (tags, program_tags) complètes (plusieurs Mo, non versionnées) ;
+  data/sorties/            petits fichiers versionnés : étiquettes C3 (tags.csv, à relire par reco)
+                           et couverture par domaine (couverture_domaines.csv).
 Chargement :  uv run --project data data/load.py data/cache/referentiel
 
 Lancer depuis la racine du dépôt :  python3 data/referentiel.py
@@ -15,14 +14,15 @@ from commun import (CACHE, CHAMPS_PSUP, JEU_PARCOURSUP, RACINE, construire, ecri
 from monmaster import ajouter as ajouter_masters
 from onisep import enrichir
 
-TABLES_C1_C2_C4 = ["institutions", "institution_identifiers", "programs", "institution_email_domains"]
+TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "institution_email_domains",
+                   "tags", "program_tags"]
 
 if __name__ == "__main__":
     formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")
     tables = enrichir(ajouter_masters(construire(formations, tout_le_ministere=True)))
 
-    ecrire(CACHE / "referentiel", {n: tables[n] for n in TABLES_C1_C2_C4 + ["program_tags_brouillon"]})
-    ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags_brouillon", "couverture_domaines"]})
+    ecrire(CACHE / "referentiel", {n: tables[n] for n in TABLES_CHARGEES})
+    ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags", "couverture_domaines"]})
 
     s = tables["_stats"][0]
     print(f"Parcoursup ↔ ONISEP : {s['psup_relies']}/{s['psup_total']} formations Parcoursup reliées "

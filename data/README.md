@@ -22,10 +22,10 @@ uv run --project data data/load.py data/cache/referentiel --sync   # charge la F
 | `echantillon.py` | Échantillon versionné (T-DAT-05) : formations du parcours de démo + filière discrète cinéma/audiovisuel |
 | `referentiel.py` | France entière (T-DAT-07, T-DAT-08) : Parcoursup + liste du ministère + ONISEP ; affiche la couverture |
 | `monmaster.py` | Masters de Mon Master 2026 (capacité, candidats, taux d'accès, alternance), rattachés à l'établissement porteur |
-| `onisep.py` | Enrichissement ONISEP : lien Parcoursup ↔ ONISEP, formations hors Parcoursup, université de rattachement, brouillon C3 pour reco, couverture par domaine |
-| `sorties/tags_brouillon.csv` | Brouillon de la taxonomie C3 (20 domaines `dom.*`, 132 sous-domaines `mat.*`) tiré de l'ONISEP, à valider par reco |
+| `onisep.py` | Enrichissement ONISEP : lien Parcoursup ↔ ONISEP, formations hors Parcoursup, université de rattachement, étiquettes C3 (`tags`, `program_tags`), couverture par domaine |
+| `sorties/tags.csv` | Étiquettes C3 chargées dans `tags` (20 domaines `dom.*`, 132 sous-domaines `mat.*`) tirées de l'ONISEP, à relire par reco ; les liens formation → étiquette (`program_tags`, environ 102 000) sont dans `cache/referentiel/` |
 | `sorties/couverture_domaines.csv` | Par domaine ONISEP : part des formations présentes dans Parcoursup seul, puis dans notre référentiel |
-| `load.py` | Chargement des CSV de `supabase/seed/` dans les tables C1, C2 et C4 |
+| `load.py` | Chargement des CSV (échantillon `supabase/seed/` ou référentiel complet) dans les tables C1, C2, C4 et C3 ; avec `--sync`, une étiquette ONISEP disparue passe obsolète au lieu d'être supprimée |
 | `pyproject.toml`, `uv.lock` | Environnement Python (uv) |
 
 ## Sources
