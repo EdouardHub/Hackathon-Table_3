@@ -72,8 +72,8 @@ On ne stocke que le **domaine** utilisé, jamais l'adresse e-mail dans les table
 - Masquage automatique après 3 signalements, en attendant une décision.
 - Modérateurs : les 4 membres de l'équipe (table `moderators`). Pas d'interface d'administration avant P2 : on passe par le tableau de bord Supabase.
 
-## Feuille de route des messages privés (après le gel J3, pitch seulement)
-Seul le candidat peut demander un contact à un étudiant vérifié, jamais l'inverse. Un sas montre un aperçu de la demande, que l'étudiant accepte ou refuse. Un quota limite les demandes actives (par exemple 2), éventuellement débloquées après une question publique, pour que le Canal reste vivant. Impossible pour les moins de 18 ans.
+## Messages privés (dans l'appli depuis le 28/11, décision de Nassim ; PR #111)
+Seul le candidat peut demander un contact à un étudiant vérifié, jamais l'inverse. Un sas montre un aperçu de la demande, que l'étudiant accepte ou refuse. Un quota limite les demandes en attente à 2 ; une seule demande par paire de personnes. Impossible pour les moins de 18 ans, dans les deux sens, sans révéler l'âge de l'autre. La conversation n'est lisible que par ses deux participants ; chacun peut la fermer ; un message signalé arrive dans la file de modération.
 
 ## Priorités
 | Niveau | Échéance | Contenu |
@@ -81,4 +81,4 @@ Seul le candidat peut demander un contact à un étudiant vérifié, jamais l'in
 | **P0** | J1 (ven. 18 h) | Connexion par lien e-mail, profil (pseudo, date de naissance) et affiliations, vérification par domaine, Q&R (question, puis réponse officielle), badges, `is_demo`, `getCurrentUser` et `<LoginButton>` pour l'en-tête |
 | **P1** | J2 (sam. 0 h) | Avis et composants pour l'onglet École, vue C8, votes, signalements et masquage automatique |
 | **P2** | J3 (sam. 11 h) | Canal temps réel, FAQ par épinglage, filtre par formation, parrainage, demande de vérification manuelle |
-| Pitch | — | Messages privés avec sas et quota |
+| P2 bis | J3 (sam. 11 h) | Messages privés avec sas et quota (avancés du pitch à l'appli le 28/11) |
