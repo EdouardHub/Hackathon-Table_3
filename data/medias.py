@@ -8,8 +8,8 @@ d'une école (droits d'auteur et de marque). Pour chaque fichier, on garde la li
 Correspondance établissement → élément Wikidata, par ordre de confiance : identifiant ROR (P6782), puis UAI
 (P3202), puis l'identifiant Wikidata de la liste du ministère (parfois périmé : pour l'Université de Rennes,
 il désigne l'université d'avant 1969). À confiance égale, l'élément le plus récent (numéro Q le plus grand).
-Une composante sans logo (IUT, UFR) reprend celui de sa maison mère (inherited_from) ; jamais une photo,
-qui montrerait un autre bâtiment.
+Une composante sans logo (IUT, UFR seulement) reprend celui de sa maison mère (inherited_from) ; jamais une école
+rattachée (elle a sa propre identité), jamais une photo (elle montrerait un autre bâtiment).
 """
 
 from __future__ import annotations
@@ -177,9 +177,11 @@ def ajouter(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             if m and not (m["attribution_required"] and not m["author"]):  # créditer est impossible sans auteur
                 lignes[(iid, genre)] = {"institution_id": iid, "kind": genre, **m, "inherited_from": None,
                                         "source": "wikidata+commons"}
+    # Seules les composantes (IUT, UFR) reprennent le logo de leur maison mère : une école rattachée (ENS Rennes,
+    # Centrale Nantes, Télécom Paris, un Sciences Po…) a sa propre identité, le logo d'un autre la tromperait.
     for iid, inst in sorted(institutions.items()):
         parent = inst.get("parent_id")
-        if (iid, "logo") not in lignes and parent and (parent, "logo") in lignes:
+        if (iid, "logo") not in lignes and parent and (parent, "logo") in lignes and inst.get("kind") in ("iut", "ufr"):
             lignes[(iid, "logo")] = {**lignes[(parent, "logo")], "institution_id": iid, "inherited_from": parent}
 
     return {**tables, "institution_media": [lignes[k] for k in sorted(lignes)],
