@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 15h (réponses à front et reco)
+- **Dernière mise à jour** : 27/11 16h (réponse de social)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -31,7 +31,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | reco | Définition de la taxonomie (C3) | point 0 | reçu : 3 niveaux `dom.*`, `mat.*`, `met.*` alignés sur l'ONISEP (champ `code_onisep`) + spécialités du bac `spe.*`, voir `docs/equipe/reco.md` |
 | reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | J1 | en attente |
 | front | Champs affichés sur la fiche établissement | point 0 | reçu : proposition de front (`docs/equipe/front/contrats-proposition.md`), couverte par C1/C2 |
-| social | Format attendu pour C4 (sous-domaines, plusieurs domaines) | J0 | en attente (Q-DAT-02) |
+| social | Format attendu pour C4 (sous-domaines, plusieurs domaines) | J0 | reçu : `institution_for_email` et composantes via `parent_id` acceptés (Q-DAT-02) ; C1, C2 et C4 conviennent à social |
 | équipe | Un 2e profil de démo « formation discrète » | point 0 | accepté par reco (Q-DAT-03) ; avis de social et front à confirmer au point 0 |
 
 ## État
@@ -99,11 +99,12 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 ## Questions aux autres
 *(Format : `- [ ] Q-DAT-01 → reco · 27/11 14h · question · Besoin pour : J0`)*
 - [x] Q-DAT-01 → reco · 27/11 14h · Taxonomie C3 : peut-on partir des domaines et sous-domaines de l'ONISEP (déjà reliés aux formations et aux métiers), avec 2 ou 3 niveaux (domaine, matière, métier) ? Préférence de data : oui, parce que l'essentiel des étiquettes viendrait alors de l'ONISEP et pas du LLM · Besoin pour : point 0 · Réponse : oui, C3 part de l'ONISEP avec les identifiants stables de reco et un champ `code_onisep` ; LLM pour les trous (de reco, 27/11 15h)
-- [ ] Q-DAT-02 → social · 27/11 14h · C4 : une fonction SQL `institution_for_email(email)` fournie par data (elle renvoie l'établissement du domaine le plus long qui correspond, sous-domaines compris, ou null) te convient-elle ? Et un domaine posé sur une université vaut-il aussi pour ses composantes (IUT, UFR) ? Préférence de data : oui aux deux · Besoin pour : J0
+- [x] Q-DAT-02 → social · 27/11 14h · C4 : une fonction SQL `institution_for_email(email)` fournie par data (elle renvoie l'établissement du domaine le plus long qui correspond, sous-domaines compris, ou null) te convient-elle ? Et un domaine posé sur une université vaut-il aussi pour ses composantes (IUT, UFR) ? Préférence de data : oui aux deux · Besoin pour : J0 · Réponse : oui aux deux ; social ne stocke que le domaine, jamais l'adresse (de social, `docs/equipe/social.md`, 27/11 16h)
 - [x] Q-DAT-03 → tous · 27/11 14h · Ajoute-t-on au parcours de démo un 2e profil « formation discrète » (par exemple « j'aime filmer » → BTS audiovisuel, licence cinéma, écoles hors Parcoursup) pour montrer qu'aucune filière n'est oubliée ? Préférence de data : oui, en profil secondaire de la vidéo · Besoin pour : point 0 · Réponse : oui pour reco (2e profil dans la démo et l'évaluation, 27/11 15h) ; à confirmer par social et front au point 0
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 16h · Social accepte C1, C2 et C4 tels que proposés (Q-DAT-02 répondue). Signalé à social : le service d'e-mail par défaut de Supabase n'envoie qu'aux membres de l'organisation, avec peu d'envois par heure (à vérifier), donc à prévoir pour la vérification en direct avec des adresses ENSAI.
 - 27/11 15h · Réponses de data aux questions reçues (c'est à leurs auteurs de les noter dans leur fichier) :
   - Q-FRT-01 (front) : les champs de la fiche sont couverts par C1/C2, sauf le logo (aucune source ouverte fiable). Échantillon C1/C2 en vraies données Parcoursup vers 16h, une fois les contrats validés au point 0.
   - Q-FRT-02 (front) : pas de déploiement Vercel ; la démo se fait en local (même avis que reco dans Q-REC-01).
