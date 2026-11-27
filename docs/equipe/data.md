@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 27/11 17h45 (ONISEP chargé sur dev)
+- **Dernière mise à jour** : 27/11 18h (Mon Master chargé sur dev)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -21,7 +21,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 | C1 Établissement | reco, social, front | proposition au point 0, maquette à J0 | proposé (note : [data/contrats-proposition.md](data/contrats-proposition.md)) |
 | C2 Formation | reco, front | proposition au point 0, maquette à J0 | proposé (même note) |
 | C3 Taxonomie, remplissage | reco, front | J1 | accord avec reco (27/11 15h) : étiquettes ONISEP d'abord (data), script LLM de reco pour les trous, sortie chargée dans `program_tags` |
-| Mon Master | reco | J2 | engagé (réponse à Q-REC-04) |
+| Mon Master | reco | J2 | fait : 7 467 masters sur dev, 90 % avec leurs domaines ONISEP |
 | C4 Domaines e-mail → établissement | social | maquette à J1 | proposé (même note) |
 | Projet Supabase « dev » | tous | J0 | créé le 27/11 14h (`hackathon-table3-dev`, Paris) ; invitations à envoyer |
 
@@ -36,7 +36,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## État
 **Fait** : cadrage du rôle ; `main` protégée (ruleset « Protection de main » actif, fusion en squash uniquement, branches supprimées après fusion) ; projet Supabase dev créé ; propositions C1, C2 et C4 rédigées.
-**En cours** : attendre la validation par reco du brouillon C3 (`data/sorties/tags_brouillon.csv`) et sa migration `tags` / `program_tags`, puis charger les 83 000 liens formation → étiquette. Ensuite Mon Master (promis pour J2).
+**En cours** : reporter C1, C2 et C4 dans `docs/commun/02-CONTRATS.md` (skill `contrat`). En attente : migration `tags` / `program_tags` de reco pour charger les 102 000 liens formation → étiquette ; correction `on delete set null` dans la PR #27 de social avant de l'approuver.
 **Bloqué** : —
 **Pour reprendre** : après le point 0, reporter C1, C2 et C4 dans `docs/commun/02-CONTRATS.md` (skill `contrat`), puis T-DAT-05 (maquette en vraies données).
 
@@ -47,7 +47,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [ ] T-DAT-04 · Présenter C1, C2 et C4 au point 0, puis les écrire dans `02-CONTRATS.md` avec la skill `contrat`
 - [x] T-DAT-05 · Maquette en vraies données : ~50 établissements et ~200 formations tirés de Parcoursup (pôle data/stats de la démo + quelques formations discrètes, par exemple l'audiovisuel), au format C1/C2, dans `supabase/seed/`
 - [x] T-DAT-06 · Migration `supabase/migrations/<horodatage>_data_referentiel.sql` : tables C1, C2, C4, lecture publique (RLS), écriture par la clé service, fonction `institution_for_email`
-- [ ] T-DAT-07 · Pipeline Parcoursup et Mon Master, chargement par `data/load.py` · Parcoursup France entière fait (`data/referentiel.py`, 14 252 formations, chargé sur dev le 27/11 17h20) ; Mon Master promis à reco pour J2
+- [x] T-DAT-07 · Pipeline Parcoursup et Mon Master, chargement par `data/load.py` · Mon Master 2026 fait (`data/monmaster.py`, 7 467 masters, chargé sur dev le 27/11 18h) ; Parcoursup France entière fait (`data/referentiel.py`, 14 252 formations, chargé sur dev le 27/11 17h20) ; Mon Master promis à reco pour J2
 - [x] T-DAT-08 · Import ONISEP : formations hors Parcoursup (écoles privées, art, audiovisuel…), domaines et métiers · 8 524 formations ajoutées, université de rattachement, chargé sur dev le 27/11 17h45 ; métiers pas encore utilisés
 - [ ] T-DAT-09 · C4 : domaines e-mail (liste Hipolabs + saisie à la main des établissements de la démo, dont les adresses ENSAI réelles de l'équipe)
 - [ ] T-DAT-10 · Mesure de la couverture (liste du ministère pour les établissements, catalogue ONISEP par domaine pour les formations) · premier chiffre : liste du ministère 245/245 présents, 182/245 avec des formations (affiché par `data/referentiel.py`) ; reste la partie ONISEP
@@ -97,6 +97,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - [x] Qui crée le projet Supabase (proposition : toi) ? · Réponse : Edouard, fait le 27/11 14h
 
 ## Questions aux autres
+*Réponses données par data aux questions reçues : voir le Journal.*
 *(Format : `- [ ] Q-DAT-01 → reco · 27/11 14h · question · Besoin pour : J0`)*
 - [x] Q-DAT-01 → reco · 27/11 14h · Taxonomie C3 : peut-on partir des domaines et sous-domaines de l'ONISEP (déjà reliés aux formations et aux métiers), avec 2 ou 3 niveaux (domaine, matière, métier) ? Préférence de data : oui, parce que l'essentiel des étiquettes viendrait alors de l'ONISEP et pas du LLM · Besoin pour : point 0 · Réponse : oui, C3 part de l'ONISEP avec les identifiants stables de reco et un champ `code_onisep` ; LLM pour les trous (de reco, 27/11 15h)
 - [x] Q-DAT-02 → social · 27/11 14h · C4 : une fonction SQL `institution_for_email(email)` fournie par data (elle renvoie l'établissement du domaine le plus long qui correspond, sous-domaines compris, ou null) te convient-elle ? Et un domaine posé sur une université vaut-il aussi pour ses composantes (IUT, UFR) ? Préférence de data : oui aux deux · Besoin pour : J0 · Réponse : oui aux deux ; social ne stocke que le domaine, jamais l'adresse (de social, `docs/equipe/social.md`, 27/11 16h)
@@ -104,6 +105,9 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 18h · Mon Master 2026 chargé sur dev : 7 467 masters (capacité, candidats, taux d'accès, alternance), rattachés à l'établissement porteur (dont le domaine e-mail sert à la vérification), 90 % reliés à une fiche master ONISEP. Total : 30 242 formations, 5 861 établissements, 880 domaines. Construction rendue reproductible (départage stable). Candidat pour la démo master : `mm-1701347rrjgm`, Université de Rennes, « Science des données, statistique et économétrie », 20 places, 15 % d'accès, domaine `univ-rennes.fr` reconnu.
+- 27/11 18h · Réponse à Q-SOC-05 (social) : `parent_id` est rempli depuis le chargement ONISEP de 17h45 pour 190/197 IUT et 457/471 UFR ; `is_verified_for` de social s'en sert déjà. Relecture des PR de social : #20 approuvée ; #27 : correction demandée (`program_id … on delete set null` dans `affiliations` et `questions`, sinon `load.py --sync` échoue quand une formation disparaît).
+- 27/11 18h · Pour reco (critère insertion, Q-REC-03) : le ministère publie l'insertion professionnelle après le master par établissement et discipline (`fr-esr-insertion_professionnelle-master`, Licence Ouverte). Pas encore chargé.
 - 27/11 17h45 · ONISEP chargé sur dev : 22 776 formations (dont 8 524 hors Parcoursup : écoles d'art, de cinéma, privées…), 5 857 établissements, 854 rattachés à leur université, 879 domaines e-mail (sites ONISEP limités au supérieur identifié pour éviter les faux « vérifiés »). Brouillon C3 pour reco dans `data/sorties/tags_brouillon.csv`. Couverture par domaine : arts 23 % → 91 %, audiovisuel 23 % → 84 %. ENSAI et ENSAE : un doublon créé puis fusionné, l'id `ror-…` reste. `load.py --sync` retire les lignes périmées.
 - 27/11 17h20 · France entière chargée sur dev : 4 123 établissements (dont les 245 de la liste du ministère, y compris les écoles hors Parcoursup comme La Fémis et Louis-Lumière), 14 252 formations Parcoursup 2025, 243 domaines e-mail. Couverture : 100 % de la liste du ministère présente, 74 % avec des formations. Code réorganisé : `data/commun.py` partagé par `echantillon.py` et `referentiel.py`. Pas de lien IUT → université dans Parcoursup : `parent_id` reste vide pour l'instant.
 - 27/11 17h30 · T-DAT-05 : `data/echantillon.py` produit `supabase/seed/*.csv` en vraies données : 73 établissements, 121 formations Parcoursup 2025 (data/stats, MIASHS, maths en Bretagne et Île-de-France, cinéma et audiovisuel), 27 domaines e-mail, plus ENSAI et ENSAE prises dans ROR (absentes de Parcoursup et de la liste du ministère : premier exemple concret de trou de couverture). `data/load.py` charge en upsert. Testés ensemble sur un Postgres local avec la migration. Migration T-DAT-06 fusionnée (PR #18, relue par front).
