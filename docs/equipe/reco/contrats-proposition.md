@@ -13,14 +13,17 @@
 - L'étape 1 du parcours de démo (`00-VISION.md`) devient : « Un lycéen répond à quelques questions rapides et décrit son projet en une phrase ».
 
 ## C3 · Taxonomie (reco définit, data remplit)
+**Source (révisé le 27/11 15h, réponse à Q-DAT-01)** : on part des **domaines, sous-domaines et métiers de l'ONISEP**, déjà reliés aux formations. On garde notre format d'identifiants stables et on conserve le code ONISEP à côté. Reco ajoute ce que l'ONISEP n'a pas (spécialités du bac `spe.*`). Le LLM ne fait que combler les formations restées sans étiquette. Correspondance prévue, à vérifier avec data sur le vrai jeu : domaine ONISEP → `dom.*`, sous-domaine → `mat.*`, métier → `met.*`.
+
 **Étiquette**
 ```ts
 type Etiquette = {
-  id: string;            // stable, jamais renommé : "dom.numerique", "mat.statistiques", "met.data-ia", "spe.maths"
+  id: string;                // stable, jamais renommé : "dom.numerique", "mat.statistiques", "met.data-ia", "spe.maths"
   niveau: "domaine" | "matiere" | "metier" | "specialite";
-  libelle: string;       // affiché : "Numérique et informatique"
-  parent: string | null; // matière ou métier → son domaine ; null pour un domaine ou une spécialité
-  synonymes: string[];   // aide à l'étiquetage et à l'interprétation de la phrase de projet
+  libelle: string;           // affiché : "Numérique et informatique"
+  parent: string | null;     // matière ou métier → son domaine ; null pour un domaine ou une spécialité
+  codeOnisep: string | null; // code du domaine, sous-domaine ou métier ONISEP ; null pour ce qu'ajoute reco (spe.*)
+  synonymes: string[];       // aide à l'étiquetage et à l'interprétation de la phrase de projet
 };
 ```
 **Lien formation ↔ étiquette** (rempli par data à partir du script d'enrichissement)
@@ -29,14 +32,14 @@ formation_etiquette (
   formation_id  text  references formation(id),   -- C2
   etiquette_id  text  references etiquette(id),   -- C3
   poids         real  check (poids between 0 and 1),
-  source        text,                             -- "llm:qwen3-6-35b-moe" ou "manuel"
+  source        text,                             -- "onisep", "llm:qwen3-6-35b-moe" ou "manuel"
   cree_le       timestamptz default now(),
   primary key (formation_id, etiquette_id)
 )
 ```
 **Garanties** : les identifiants sont en minuscules ASCII avec des tirets, préfixés par le niveau, et ne changent jamais (une étiquette retirée est marquée obsolète, pas supprimée). Reco tient la liste de référence ; data la charge et remplit les liens.
 
-**Domaines proposés (v1, environ 15)** : `dom.sciences` (maths, physique, chimie), `dom.numerique`, `dom.ingenierie`, `dom.sante`, `dom.vivant-environnement`, `dom.economie-gestion`, `dom.commerce-marketing`, `dom.droit-science-po`, `dom.lettres-langues`, `dom.sciences-humaines`, `dom.arts-design`, `dom.communication-medias`, `dom.education-social`, `dom.sport`, `dom.architecture-btp`, `dom.tourisme-hotellerie`.
+**Domaines indicatifs (v1, environ 15, à remplacer par la liste ONISEP réelle)** : `dom.sciences` (maths, physique, chimie), `dom.numerique`, `dom.ingenierie`, `dom.sante`, `dom.vivant-environnement`, `dom.economie-gestion`, `dom.commerce-marketing`, `dom.droit-science-po`, `dom.lettres-langues`, `dom.sciences-humaines`, `dom.arts-design`, `dom.communication-medias`, `dom.education-social`, `dom.sport`, `dom.architecture-btp`, `dom.tourisme-hotellerie`.
 
 **Exemples de matières** (environ 60 en v1) : `mat.mathematiques`, `mat.statistiques`, `mat.informatique`, `mat.physique`, `mat.chimie`, `mat.biologie`, `mat.economie`, `mat.gestion`, `mat.droit`, `mat.histoire`, `mat.philosophie`, `mat.langues-etrangeres`…
 
@@ -44,7 +47,7 @@ formation_etiquette (
 
 **Spécialités du bac général (13)** : `spe.arts`, `spe.bio-ecologie`, `spe.eppcs` (éducation physique), `spe.hggsp`, `spe.hlp`, `spe.llcer`, `spe.lca`, `spe.maths`, `spe.nsi`, `spe.physique-chimie`, `spe.svt`, `spe.si`, `spe.ses`. Chacune est reliée à des matières (par exemple `spe.nsi` → `mat.informatique`).
 
-La liste complète arrive avec T-REC-03, avant le point 0.
+La liste complète arrive avec T-REC-03, établie à partir du jeu ONISEP que data télécharge.
 
 ## C5 · API de recommandation (fournisseur reco, consommateur front)
 **Route** : `POST /api/reco` (route Next.js côté serveur ; le LLM n'est jamais appelé depuis le navigateur).
@@ -124,3 +127,4 @@ Pour chaque formation : identifiant stable, `etablissement_id` (C1), intitulé, 
 2. Mon Master dès J2 (Q-REC-04) : condition du parcours master.
 3. Accueil → `/orientation` (Q-REC-06), et ajustement de l'étape 1 de `00-VISION.md`.
 4. Où vit la liste de référence C3 : fichier JSON dans `web/src/features/reco/` (lu par le script de data), ou table chargée par une migration `*_reco_*`.
+5. Correspondance exacte entre les niveaux ONISEP (domaine, sous-domaine, métier) et `dom.*` / `mat.*` / `met.*`, à vérifier avec data sur le vrai jeu.

@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 14h30 (démarrage et cadrage terminés)
+- **Dernière mise à jour** : 27/11 15h (C3 alignée sur l'ONISEP, réponses à Q-DAT-01 et Q-DAT-03)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -41,15 +41,15 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 ## Prochaines tâches
 - [x] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
 - [ ] T-REC-02 · Tester l'API LLM du SSP Cloud depuis le PC : URL, format (compatible OpenAI ?), sortie JSON forcée, latence, débit, mode « thinking » de Qwen désactivable, modèle d'embeddings disponible. Noter le résultat dans « Choix techniques locaux ». Maintenant, 15 min.
-- [ ] T-REC-03 · Taxonomie C3 v1 complète (~15 domaines, ~60 matières, ~30 familles de métiers, 13 spécialités du bac) pour le point 0
+- [ ] T-REC-03 · Taxonomie C3 v1 pour le point 0 : structure et identifiants alignés sur les domaines, sous-domaines et métiers de l'ONISEP (avec data, qui connaît le jeu), plus les 13 spécialités du bac ajoutées par reco
 - [ ] T-REC-04 · Maquette JSON de C5 (3 profils : lycéen data, lycéen santé, M1 ENSAI) dans `docs/equipe/reco/maquettes/`, avant J0
 - [ ] T-REC-05 · Config déclarative du questionnaire à deux parcours, avec la correspondance de chaque réponse vers C3
 - [ ] T-REC-06 · Moteur de score : sous-scores de 0 à 1, poids par défaut, élargissement automatique, données manquantes
 - [ ] T-REC-07 · Route `POST /api/reco` sur la maquette C1/C2 de data, explications par gabarit (J1)
 - [ ] T-REC-08 · Composants `<RecoQuestionnaire>`, `<RecoResults>` (curseurs, recalcul côté client), `<SimilarFormations>` (J1)
-- [ ] T-REC-09 · Script d'étiquetage C3 des formations par LLM dans `data/enrichissement/`, avec l'accord de data (J1 → J2)
+- [ ] T-REC-09 · Script d'étiquetage C3 par LLM dans `data/enrichissement/`, seulement pour les formations sans étiquette ONISEP (binôme avec T-DAT-11), avec l'accord de data (J1 → J2)
 - [ ] T-REC-10 · Interprétation LLM de la phrase de projet, explications LLM, cache (J2)
-- [ ] T-REC-11 · Évaluation : 5 profils écrits à la main, 5 générés par LLM puis relus, script « attendus trouvés dans le top 10 » (J2)
+- [ ] T-REC-11 · Évaluation : 5 profils écrits à la main (dont le profil « filière discrète », par exemple « j'aime filmer »), 5 générés par LLM puis relus, script « attendus trouvés dans le top 10 » (J2)
 - [ ] T-REC-12 · Cache des réponses des profils de démo (avant J3)
 - [ ] T-REC-13 · v2 : embeddings multilingual-e5-small et pgvector, si le temps le permet après J2
 
@@ -62,7 +62,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | Sujet | Choix | Raison |
 |---|---|---|
 | Matching | Réponses du questionnaire → étiquettes C3 et contraintes → filtres SQL → score pondéré transparent. Recherche sémantique (pgvector) en v2 | Sûr pour J1, explicable au jury |
-| Taxonomie C3 | Maison, 3 niveaux : ~15 domaines `dom.*`, ~60 matières `mat.*`, ~30 familles de métiers `met.*`, plus les 13 spécialités du bac `spe.*`. Identifiants texte stables. Étiquetage des formations par LLM hors ligne ; alignement sur ONISEP ou ROME plus tard | On la contrôle entièrement |
+| Taxonomie C3 | Partir de l'**ONISEP** (domaines, sous-domaines, métiers, déjà reliés aux formations), comme le propose data (Q-DAT-01, accepté le 27/11 15h). On garde notre format : identifiants stables `dom.*`, `mat.*`, `met.*` avec un champ `code_onisep`. Reco ajoute ce que l'ONISEP n'a pas (les 13 spécialités du bac `spe.*`). Le LLM ne fait que combler les trous, et chaque étiquette garde sa source (`onisep`, `llm:<modèle>` ou `manuel`) | La plupart des étiquettes viennent d'une source officielle et non du LLM : défendable devant le jury |
 | Saisie | Questionnaire court en **deux parcours** selon la première question « Où en es-tu ? ». Post-bac (lycée, réorientation bac+1/+2 ; Parcoursup) : type de bac, spécialités, matières préférées, domaines d'intérêt, préférences de format (durée, alternance, public/privé), 1-2 phrases de projet pro. Master (bac+3 et plus ; Mon Master) : formation actuelle, discipline, spécialisation visée, métier visé, pro ou recherche, format, phrase de projet. Questions décrites dans un fichier de config, même moteur pour les deux | Un élève ne remplit pas un long texte ; on ne pose pas les mêmes questions à un lycéen et à un M1 |
 | Public pour J2 | Post-bac et master tous les deux | Dépend de Mon Master côté data (Q-REC-04) |
 | LLM | Qwen3.6-35B-A3B (`qwen3-6-35b-moe`) du SSP Cloud de l'ENSAI. Une clé API par membre, dans `web/.env.local`, appel côté serveur uniquement. Client interchangeable dans `features/reco/llm/`. Format de l'API à vérifier (T-REC-02). Voir D-REC-01 | Clé gratuite fournie par l'école |
@@ -72,14 +72,14 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | Reclassement | Curseurs de poids ; recalcul instantané côté client, sans rappeler l'API ni le LLM ; explications générées une seule fois par formation | Étape 3 de la démo fluide |
 | Aucun résultat, donnée manquante | Élargissement automatique (format, puis sélectivité, puis domaine voisin) jusqu'à au moins 5 résultats, avec « critère élargi » à l'écran. Donnée manquante : « non renseigné », critère retiré de la moyenne (poids renormalisés), jamais inventée | Jamais d'écran vide, jamais d'invention |
 | Embeddings (v2) | multilingual-e5-small (384 dimensions) calculé hors ligne en Python, requête encodée par le même modèle côté serveur (transformers.js) ; ou modèle d'embeddings du SSP Cloud s'il existe | Gratuit, comprend le français |
-| Évaluation | 10 profils : 5 écrits à la main, 5 générés par LLM puis relus ; 3 à 5 formations ou types attendus chacun ; mesure = attendus trouvés dans le top 10 ; les profils de démo en font partie | Choix du cadrage |
-| Enrichissement | Script Python écrit par reco dans `data/enrichissement/` (accord de data demandé : Q-REC-05) ; sortie `formation_etiquette` chargée par data | S'intègre au pipeline de data |
+| Évaluation | 10 profils : 5 écrits à la main, 5 générés par LLM puis relus ; 3 à 5 formations ou types attendus chacun ; mesure = attendus trouvés dans le top 10 ; les profils de démo en font partie, y compris le 2e profil « filière discrète » (Q-DAT-03, accepté) | Choix du cadrage |
+| Enrichissement | Étiquettes ONISEP d'abord (data, T-DAT-11), puis script Python écrit par reco dans `data/enrichissement/` pour les formations restées sans étiquette (accord de data demandé : Q-REC-05) ; sortie `formation_etiquette` chargée par data | S'intègre au pipeline de data ; le LLM n'intervient que là où l'ONISEP manque |
 | Exposition à front | Vitrine `web/src/features/reco/index.ts` ; composants d'interface shadcn/ui de `web/src/components/ui/` (convention de front) | Front n'importe que depuis la vitrine |
 | Maquettes | Dans `docs/equipe/reco/maquettes/` tant que `web/` n'existe pas, puis `web/src/features/reco/mocks/` | `create-next-app` exige un dossier `web/` vide |
 
 ## Questions de cadrage (traitées par `demarrage`, noter la réponse puis cocher)
 - [x] Approche du matching : filtres et score, recherche sémantique, ou mélange des deux ? · Réponse : filtres SQL et score pondéré transparent d'abord, recherche sémantique en v2
-- [x] Taxonomie : quels niveaux (domaines, matières, métiers), quelle granularité, quelle source de référence ? · Réponse : taxonomie maison à 3 niveaux (~15 domaines, ~60 matières, ~30 familles de métiers) plus les spécialités du bac, identifiants stables ; alignement ONISEP/ROME plus tard
+- [x] Taxonomie : quels niveaux (domaines, matières, métiers), quelle granularité, quelle source de référence ? · Réponse : 3 niveaux (domaine, matière, métier) plus les spécialités du bac, identifiants stables ; source = ONISEP, comblée par LLM (révisé le 27/11 15h après Q-DAT-01 ; d'abord prévu « maison »)
 - [x] Embeddings pour la recherche sémantique : quel fournisseur, ou un modèle local calculé hors ligne par le pipeline ? · Réponse : modèle local multilingue (multilingual-e5-small) calculé hors ligne, en v2
 - [x] Clé API LLM de l'application : qui la fournit, quel budget, quels modèles ? · Réponse : LLM du SSP Cloud de l'ENSAI (Qwen3.6-35B-A3B), une clé gratuite par membre, utilisation en local
 - [x] Saisie du projet : texte libre, questions guidées, ou les deux ? · Réponse : questionnaire court guidé en deux parcours (post-bac / master) selon le niveau, puis 1-2 phrases de projet pro
@@ -98,5 +98,6 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 27/11 15h · Réponses données à data dans le chat : Q-DAT-01 oui (C3 part de l'ONISEP, avec nos identifiants stables et `code_onisep` ; LLM pour les trous) ; Q-DAT-03 oui (2e profil « filière discrète » dans la démo et l'évaluation). Q-FRT-03 traitée par Q-REC-06. Proposition C3 mise à jour.
 - 27/11 14h30 · Démarrage fait : cadrage terminé (questionnaire à deux parcours post-bac / master, score transparent avec sélectivité prioritaire, LLM Qwen du SSP Cloud, reco utilisable sans LLM), propositions C3 et C5 dans `docs/equipe/reco/contrats-proposition.md`, décision D-REC-01, 6 questions posées.
 - 27/11 12h · Fichier pré-rempli par Nassim lors de la mise en place du dépôt.
