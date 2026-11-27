@@ -30,7 +30,7 @@ shadow:
 Les tokens vivent dans `web/src/app/globals.css` ; ce fichier dit **comment s'en servir**. Lis-le avant de construire un écran. Références d'inspiration : fiche Meta de `awesome-design-md` (neutres, pilules, sobriété).
 
 ## Principes
-1. **Un seul bleu, pour agir.** `primary` sert aux boutons principaux, aux liens, aux états actifs et aux anneaux des stories (`brand`). Jamais en décor de fond, jamais en dégradé.
+1. **Un seul bleu, pour agir.** `primary` sert aux boutons principaux, aux liens, aux états actifs et aux anneaux des stories (`brand`). Jamais en décor de fond, jamais en dégradé. Seule exception : les couleurs d'avatar (`web/src/components/profil/avatar.tsx`), des teintes claires qui identifient une personne et n'invitent à aucune action.
 2. **Plat.** Pas d'ombre sur les cartes : une bordure `border` ou une surface `muted`. L'ombre `shadow-pop` est réservée à ce qui flotte au-dessus de la page.
 3. **Une audace par écran.** Sur l'accueil, c'est la barre de recherche. Le reste reste calme.
 4. **Lisible d'abord.** Texte 16 px minimum, contraste AA, lignes de moins de 80 caractères.
