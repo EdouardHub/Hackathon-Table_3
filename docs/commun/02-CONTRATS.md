@@ -20,7 +20,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | à définir | 0 |
 | C7 | Composants et canaux exposés par social | social | front | à définir | 0 |
 | C8 | Avis agrégés par établissement (facultatif) | social | reco, front | à définir | 0 |
-| C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | proposé | 1 |
+| C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | validé | 1 |
 
 C1 à C7 se fixent pendant la réunion contrats du point 0 (voir [03-PLANNING.md](03-PLANNING.md)). Le fournisseur arrive avec une proposition, la réunion la valide ou la corrige.
 
@@ -83,7 +83,7 @@ Pour chaque contrat, on remplit :
 - À décider si le temps le permet, après le jalon J2.
 
 ### C9 · Pages, URL et paramètres
-- Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : proposé · Version : 1
+- Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : validé (relu par social) · Version : 1
 - **Pourquoi** : les liens entre les pages des 4 rôles ont changé trois fois (Q-FRT-03, Q-FRT-04, Q-REC-06, Q-FRT-06). Une URL ou un paramètre qui change sans prévenir casse silencieusement le parcours de démo.
 - **Définition** :
 
@@ -94,8 +94,9 @@ Pour chaque contrat, on remplit :
 | `/etablissements/[id]` | front | `id` = C1 `institutions.id` · `onglet` = `formations` (absent = École) | public |
 | `/orientation` | reco | `niveau` (`lycee`, `prepa`, `licence` → parcours post-bac ; `master` → parcours master) · `projet` (texte, accepté) | public |
 | `/resultats` | reco | `profil` = profil encodé par reco (`resultsHref` dans `web/src/features/reco/profile-url.ts` ; à exporter par `@/features/reco` si un autre rôle en a besoin) | **compte requis** (D-EQ-05) |
-| `/connexion` | social | à préciser par social (retour après connexion) | public |
-| `/profil` | social | — | compte requis |
+| `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) | public |
+| `/profil` | social | `suivant` (même règle, après la création du profil) | compte requis |
+| `/auth/confirm` | social | route technique, cible du lien de l'e-mail ; ne pas la lier depuis le site (doit rester dans les Redirect URLs de Supabase : `http://localhost:3000/**`) | — |
 | `/social/[institutionId]` | social | `onglet` = `faq` \| `questions` \| `canal` (défaut `questions`) · `formation` = C2 `programs.id` | lecture partielle sans compte (Q-SOC-03) |
 | `/social/[institutionId]/questions/[questionId]` | social | — | idem |
 
@@ -106,7 +107,8 @@ routes.orientation("master");                         // "/orientation?niveau=ma
 routes.recherche({ q: "BTS audiovisuel", niveau: "lycee" });
 routes.etablissement("uai-0350000x", "formations");   // "/etablissements/uai-0350000x?onglet=formations"
 routes.social("uai-0350000x", { onglet: "canal", formation: "psup-1234" });
-routes.question("uai-0350000x", "q-42");
+routes.question("uai-0350000x", "8b1c…");           // id de question = UUID
+routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2Fsocial%2Fuai-0350000x"
 ```
 - **Maquette** : `web/src/lib/routes.ts` (implémentation réelle, utilisée par l'accueil, la recherche et la fiche).
 - **Garanties** :
@@ -116,3 +118,4 @@ routes.question("uai-0350000x", "q-42");
 - **Règle d'évolution** : le propriétaire d'une page ajoute ou modifie sa ligne dans une PR qui touche ce tableau et `routes.ts`, relue par front.
 - **Historique** :
   - v1 · 27/11 17h · Milyan (front) · première version : URL réellement en place sur `main` et URL annoncées par social (C7) et reco.
+  - v1 · 27/11 17h45 · relue par social (Nassim) : paramètres `suivant` et `erreur` de `/connexion`, `/profil?suivant=`, route `/auth/confirm`, `routes.connexionPuis()`. Statut : validé.

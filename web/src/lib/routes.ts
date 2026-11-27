@@ -49,4 +49,7 @@ export const routes = {
   /** Connexion par lien magique et profil (social). */
   connexion: "/connexion",
   profil: "/profil",
+
+  /** Connexion, puis retour sur `suivant` (chemin interne commençant par « / », sinon social renvoie à l'accueil). */
+  connexionPuis: (suivant: string) => `/connexion?suivant=${encodeURIComponent(suivant)}`,
 };

@@ -24,7 +24,7 @@ Faire l'application que voit le jury : le squelette, le design, les pages qui as
 | Place de la reco dans le parcours de démo | reco | point 0 | proposé (idem) |
 | Système de design, emplacement du canal | social | J0 | proposé (idem) |
 | Pages qui accueillent les composants des autres | reco, social | J1 | fait : accueil, recherche, fiche (slots prêts pour les composants de social) |
-| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | proposé (PR contrat) |
+| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | validé (relu par social), implémenté |
 
 ## J'ai besoin de
 | De qui | Quoi | Pour quand | Statut |
