@@ -28,7 +28,7 @@ Les parenthèses d'un groupe de routes n'apparaissent pas dans l'URL.
 - **Composants d'interface** : ceux de `@/components/ui` (shadcn). Pour en ajouter un : `npx shadcn@latest add <nom>`, dans une PR de front ou en le signalant à front.
 - **Couleurs** : les classes du thème (`bg-primary`, `text-muted-foreground`, `border-border`…), jamais de couleur en dur. `primary` est le bleu ENSAI, la seule couleur forte.
 - **Polices** : `font-heading` (Bricolage Grotesque) pour les titres, appliquée d'office aux `h1` à `h3` ; Atkinson Hyperlegible Next pour le texte.
-- **Textes** : dans `src/lib/textes/fr.ts`, lus via `import { t } from "@/lib/textes"`. On prépare ainsi la traduction.
+- **Textes** : front dans `src/lib/textes/fr.ts` (lus via `import { t } from "@/lib/textes"`) ; reco et social dans `src/features/<rôle>/textes.ts`, même format (Q-REC-07). On prépare ainsi la traduction.
 - **Supabase** : `createClient` de `@/lib/supabase/server` dans les composants serveur, Server Actions et routes API ; de `@/lib/supabase/client` dans un composant `"use client"`. `src/proxy.ts` rafraîchit la session (Next 16 a renommé `middleware` en `proxy`).
 - **Cache Components désactivé** (D-FRT-01) : rendu dynamique classique, `cookies()` utilisable partout côté serveur.
 - **Next 16** : les API diffèrent de ce que connaissent les LLM. La doc de la version installée est dans `node_modules/next/dist/docs/` (voir `AGENTS.md`).

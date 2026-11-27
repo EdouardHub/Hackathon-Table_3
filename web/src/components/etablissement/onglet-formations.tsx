@@ -49,6 +49,13 @@ function CarteFormation({ formation: f, miseEnAvant }: { formation: Formation; m
           </div>
         ))}
       </dl>
+      {f.insertion && (
+        <p className="mt-3 text-sm text-foreground">
+          <span className="font-semibold tabular-nums">{formaterTaux(Math.round(f.insertion.tauxEmploi))}</span>{" "}
+          {textes.insertion(f.insertion.moisApres)}
+          {f.insertion.portee === "discipline" && <span className="text-muted-foreground"> {textes.insertionDiscipline}</span>}
+        </p>
+      )}
       {f.accessRate === null && f.admissionPlatform === "direct" && (
         <p className="mt-3 text-sm text-muted-foreground">{textes.horsPlateforme}</p>
       )}

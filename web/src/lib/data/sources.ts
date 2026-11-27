@@ -21,6 +21,11 @@ const SOURCES: Record<string, SourceAffichee> = {
     ...LICENCE_OUVERTE,
   },
   monmaster: { nom: "Mon Master", url: "https://data.enseignementsup-recherche.gouv.fr", ...LICENCE_OUVERTE },
+  insersup: {
+    nom: "InserSup (ministère de l'Enseignement supérieur)",
+    url: "https://data.enseignementsup-recherche.gouv.fr",
+    ...LICENCE_OUVERTE,
+  },
   ror: { nom: "ROR (Research Organization Registry)", url: "https://ror.org", licence: "CC0 1.0", urlLicence: "https://creativecommons.org/publicdomain/zero/1.0/" },
 };
 

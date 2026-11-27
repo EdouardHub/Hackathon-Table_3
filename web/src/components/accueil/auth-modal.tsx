@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,12 +21,17 @@ const AuthModalContext = createContext<((demande?: DemandeCompte) => void) | nul
 
 /**
  * Modale « Crée ton compte pour continuer », ouverte par tout élément verrouillé.
- * L'inscription relève de social (C6) : en attendant, « Chercher une formation »
- * mène au questionnaire et « J'ai déjà un compte » à /connexion.
+ * L'inscription relève de social (C6, lien magique) : « Chercher une formation »
+ * passe par la connexion puis le questionnaire ; « J'ai déjà un compte » revient
+ * sur la page en cours après la connexion (Q-SOC-04).
  */
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const { niveau } = useNiveau();
   const [demande, setDemande] = useState<DemandeCompte | null>(null);
+  // Après la connexion, social renvoie sur `suivant` (C9) : on revient sur la page en cours.
+  const chemin = usePathname();
+  const parametres = useSearchParams().toString();
+  const pageActuelle = parametres ? `${chemin}?${parametres}` : chemin;
 
   const demanderCompte = useCallback((suivante: DemandeCompte = {}) => setDemande(suivante), []);
 
@@ -50,11 +56,15 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2 sm:flex-row-reverse">
-            <Link href={routes.orientation(niveau)} className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}>
+            {/* « Chercher une formation » : inscription (lien magique de social), puis questionnaire. */}
+            <Link
+              href={routes.connexionPuis(routes.orientation(niveau))}
+              className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}
+            >
               {t.compte.creer}
             </Link>
             <Link
-              href={routes.connexion}
+              href={routes.connexionPuis(pageActuelle)}
               className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 px-5 text-base")}
             >
               {t.compte.dejaInscrit}
