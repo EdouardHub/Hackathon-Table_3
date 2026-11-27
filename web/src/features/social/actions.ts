@@ -164,7 +164,11 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
 
 export type EtatDetailsProfil = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
 
-/** Enregistre l'avatar dessiné et les infos facultatives du profil. La base vérifie aussi chaque valeur. */
+/**
+ * Enregistre une partie du profil enrichi : `section=avatar` (couleur, icône) ou `section=infos`
+ * (niveau, ville, domaines, bio). Les deux formulaires vivent dans des onglets différents :
+ * chacun ne modifie que ses colonnes. La base vérifie aussi chaque valeur.
+ */
 export async function enregistrerDetailsProfil(_precedent: EtatDetailsProfil, formData: FormData): Promise<EtatDetailsProfil> {
   const textes = textesSocial.profilDetails;
   const utilisateur = await getCurrentUser();
@@ -172,34 +176,30 @@ export async function enregistrerDetailsProfil(_precedent: EtatDetailsProfil, fo
   if (!utilisateur.profileComplete) return { statut: "erreur", message: textes.erreurBase };
 
   const texte = (cle: string) => String(formData.get(cle) ?? "").trim();
-  const couleur = texte("avatar_color");
-  const icone = texte("avatar_icon");
-  const niveau = texte("niveau");
-  const ville = texte("ville").replace(/\s+/g, " ");
-  const bio = texte("bio");
-  const interets = [...new Set(formData.getAll("interets").map(String))];
+  let champs: Record<string, string | string[] | null>;
 
-  if (couleur && !estCouleurAvatar(couleur)) return { statut: "erreur", message: textes.erreurBase };
-  if (icone && !estIconeAvatar(icone)) return { statut: "erreur", message: textes.erreurBase };
-  if (niveau && !estNiveau(niveau)) return { statut: "erreur", message: textes.erreurBase };
-  if (ville.length > VILLE_MAX) return { statut: "erreur", message: textes.erreurVille };
-  if (bio.length > BIO_MAX) return { statut: "erreur", message: textes.erreurBio };
-  if (interets.length > INTERETS_MAX || !interets.every(estIdDomaine)) {
-    return { statut: "erreur", message: textes.erreurInterets };
+  if (texte("section") === "avatar") {
+    const couleur = texte("avatar_color");
+    const icone = texte("avatar_icon");
+    if (couleur && !estCouleurAvatar(couleur)) return { statut: "erreur", message: textes.erreurBase };
+    if (icone && !estIconeAvatar(icone)) return { statut: "erreur", message: textes.erreurBase };
+    champs = { avatar_color: couleur || null, avatar_icon: icone || null };
+  } else {
+    const niveau = texte("niveau");
+    const ville = texte("ville").replace(/\s+/g, " ");
+    const bio = texte("bio");
+    const interets = [...new Set(formData.getAll("interets").map(String))];
+    if (niveau && !estNiveau(niveau)) return { statut: "erreur", message: textes.erreurBase };
+    if (ville.length > VILLE_MAX) return { statut: "erreur", message: textes.erreurVille };
+    if (bio.length > BIO_MAX) return { statut: "erreur", message: textes.erreurBio };
+    if (interets.length > INTERETS_MAX || !interets.every(estIdDomaine)) {
+      return { statut: "erreur", message: textes.erreurInterets };
+    }
+    champs = { current_level: niveau || null, city: ville || null, interests: interets, bio: bio || null };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("profiles")
-    .update({
-      avatar_color: couleur || null,
-      avatar_icon: icone || null,
-      current_level: niveau || null,
-      city: ville || null,
-      interests: interets,
-      bio: bio || null,
-    })
-    .eq("id", utilisateur.id);
+  const { error } = await supabase.from("profiles").update(champs).eq("id", utilisateur.id);
   if (error) {
     // 42703 / PGRST204 : colonne inconnue, la migration du profil enrichi n'est pas encore appliquée.
     const pasPrete = error.code === "42703" || error.code === "PGRST204";
