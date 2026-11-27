@@ -1,0 +1,56 @@
+import type { Etablissement, Formation, TypeDiplome, TypeEtablissement } from "./types";
+
+export const LIBELLE_TYPE_ETABLISSEMENT: Record<TypeEtablissement, string> = {
+  university: "Université",
+  engineering_school: "École d'ingénieurs",
+  business_school: "École de commerce",
+  iut: "IUT",
+  ufr: "UFR",
+  lycee: "Lycée (BTS, prépas)",
+  art_school: "École d'art",
+  other: "Établissement",
+};
+
+export const LIBELLE_SECTEUR: Record<NonNullable<Etablissement["sector"]>, string> = {
+  public: "Public",
+  private: "Privé",
+};
+
+/** Groupes de l'onglet Formations, dans l'ordre d'affichage. */
+export const GROUPES_DIPLOME: { titre: string; types: TypeDiplome[] }[] = [
+  { titre: "BTS", types: ["bts"] },
+  { titre: "BUT", types: ["but"] },
+  { titre: "Classes prépas", types: ["cpge"] },
+  { titre: "Licences", types: ["licence", "licence_pro", "deust"] },
+  { titre: "Diplômes d'art (DN MADE)", types: ["dn_made"] },
+  { titre: "Cycles ingénieur", types: ["engineering_degree"] },
+  { titre: "Masters", types: ["master"] },
+  { titre: "Diplômes d'école et titres RNCP", types: ["school_degree", "rncp_title", "other"] },
+];
+
+export const LIBELLE_PLATEFORME: Record<Formation["admissionPlatform"], string> = {
+  parcoursup: "Parcoursup",
+  monmaster: "Mon Master",
+  direct: "Candidature auprès de l'école",
+};
+
+const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const date = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+export function formaterDuree(annees: number | null) {
+  if (annees === null) return null;
+  return `${nombre.format(annees)} an${annees >= 2 ? "s" : ""}`;
+}
+
+export function formaterTaux(taux: number | null) {
+  return taux === null ? null : `${nombre.format(taux)} %`;
+}
+
+export function formaterNombre(n: number | null) {
+  return n === null ? null : nombre.format(n);
+}
+
+export function formaterDate(iso: string) {
+  const d = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? iso : date.format(d);
+}

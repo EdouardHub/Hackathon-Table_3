@@ -1,0 +1,91 @@
+import "server-only";
+import type { Etablissement, FicheEtablissement, Formation } from "./types";
+import { etablissementsMaquette, formationsMaquette } from "@/lib/mock/etablissements";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+
+/* Lignes telles que renvoyées par Supabase (colonnes de C1 et C2). */
+type LigneInstitution = {
+  id: string; name: string; short_name: string | null; country_code: string; city: string | null;
+  region: string | null; kind: Etablissement["kind"]; sector: Etablissement["sector"]; website: string | null;
+  parent_id: string | null; source: string; license: string; imported_at: string; is_demo: boolean;
+};
+type LigneProgramme = {
+  id: string; institution_id: string; name: string; degree_type: Formation["degreeType"];
+  level_after_bac: number | null; duration_years: number | null; admission_platform: Formation["admissionPlatform"];
+  is_selective: boolean | null; capacity: number | null; applicants: number | null; access_rate: number | null;
+  apprenticeship: boolean | null; url: string | null; source: string; license: string; imported_at: string; is_demo: boolean;
+};
+
+const COLONNES_INSTITUTION =
+  "id, name, short_name, country_code, city, region, kind, sector, website, parent_id, source, license, imported_at, is_demo";
+const COLONNES_PROGRAMME =
+  "id, institution_id, name, degree_type, level_after_bac, duration_years, admission_platform, is_selective, capacity, applicants, access_rate, apprenticeship, url, source, license, imported_at, is_demo";
+
+function versEtablissement(l: LigneInstitution): Etablissement {
+  return {
+    id: l.id, name: l.name, shortName: l.short_name, countryCode: l.country_code, city: l.city, region: l.region,
+    kind: l.kind, sector: l.sector, website: l.website, parentId: l.parent_id, source: l.source,
+    license: l.license, importedAt: l.imported_at, isDemo: l.is_demo,
+  };
+}
+
+function versFormation(l: LigneProgramme): Formation {
+  return {
+    id: l.id, institutionId: l.institution_id, name: l.name, degreeType: l.degree_type,
+    levelAfterBac: l.level_after_bac, durationYears: l.duration_years === null ? null : Number(l.duration_years),
+    admissionPlatform: l.admission_platform, isSelective: l.is_selective, capacity: l.capacity,
+    applicants: l.applicants, accessRate: l.access_rate === null ? null : Number(l.access_rate),
+    apprenticeship: l.apprenticeship, url: l.url, source: l.source, license: l.license,
+    importedAt: l.imported_at, isDemo: l.is_demo,
+  };
+}
+
+/** Lecture dans Supabase. Renvoie undefined si la base n'est pas prête (pas de clés, pas encore de tables). */
+async function depuisSupabase(id: string): Promise<FicheEtablissement | null | undefined> {
+  if (!isSupabaseConfigured) return undefined;
+  const supabase = await createClient();
+
+  const { data: ligne, error } = await supabase.from("institutions").select(COLONNES_INSTITUTION).eq("id", id).maybeSingle<LigneInstitution>();
+  if (error) {
+    console.warn(`[fiche] Supabase indisponible (${error.message}), repli sur la maquette.`);
+    return undefined;
+  }
+  if (!ligne) return null;
+
+  const [parent, composantes, formations] = await Promise.all([
+    ligne.parent_id
+      ? supabase.from("institutions").select(COLONNES_INSTITUTION).eq("id", ligne.parent_id).maybeSingle<LigneInstitution>()
+      : Promise.resolve({ data: null }),
+    supabase.from("institutions").select(COLONNES_INSTITUTION).eq("parent_id", id).order("name").returns<LigneInstitution[]>(),
+    supabase.from("programs").select(COLONNES_PROGRAMME).eq("institution_id", id).order("name").returns<LigneProgramme[]>(),
+  ]);
+
+  return {
+    etablissement: versEtablissement(ligne),
+    parent: parent.data ? versEtablissement(parent.data) : null,
+    composantes: (composantes.data ?? []).map(versEtablissement),
+    formations: (formations.data ?? []).map(versFormation),
+  };
+}
+
+function depuisMaquette(id: string): FicheEtablissement | null {
+  const etablissement = etablissementsMaquette.find((e) => e.id === id);
+  if (!etablissement) return null;
+  return {
+    etablissement,
+    parent: etablissementsMaquette.find((e) => e.id === etablissement.parentId) ?? null,
+    composantes: etablissementsMaquette.filter((e) => e.parentId === id),
+    formations: formationsMaquette.filter((f) => f.institutionId === id),
+  };
+}
+
+/**
+ * Fiche d'un établissement : Supabase (données de data) si la base est prête,
+ * sinon la maquette. null si l'identifiant est inconnu.
+ */
+export async function getFicheEtablissement(id: string): Promise<FicheEtablissement | null> {
+  const reel = await depuisSupabase(id);
+  if (reel !== undefined && reel !== null) return reel;
+  return depuisMaquette(id);
+}

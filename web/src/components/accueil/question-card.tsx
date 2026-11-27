@@ -29,7 +29,7 @@ function ApercuFil({ question }: { question: Question }) {
 }
 
 export function QuestionCard({ question }: { question: Question }) {
-  const premiere = question.apercu[0];
+  const [premiere, suite] = question.apercu;
 
   return (
     <article className="flex h-full flex-col gap-4 rounded-2xl bg-muted p-5">
@@ -39,18 +39,26 @@ export function QuestionCard({ question }: { question: Question }) {
         </h3>
         <DemoBadge />
       </header>
+      {/* Q-SOC-03 : la première réponse se lit sans compte, la suite est verrouillée. */}
+      <div className="rounded-xl bg-background p-3">
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          {premiere.auteur}
+          <BadgeCheckIcon aria-hidden className="size-4 text-primary" />
+          <span className="truncate font-normal text-muted-foreground">{premiere.statut}</span>
+        </p>
+        <p className="mt-1 text-sm text-pretty text-foreground">{premiere.texte}</p>
+      </div>
       <LockedOverlay
         label={`${textes.lire} : ${question.texte} (${t.compte.verrou.toLowerCase()})`}
         raison={`Pour lire les ${question.nombreReponses} réponses à cette question.`}
         apercu={<ApercuFil question={question} />}
         className="flex-1"
       >
-        <div className="h-full rounded-xl bg-background p-3">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-            {premiere.auteur}
-            <BadgeCheckIcon aria-hidden className="size-4 text-primary" />
+        <div className="h-full min-h-16 rounded-xl bg-background p-3">
+          <p className="text-sm font-semibold text-foreground">{suite?.auteur ?? "…"}</p>
+          <p className="mt-1 line-clamp-2 text-sm text-foreground">
+            {suite?.texte ?? textes.autres(question.nombreReponses - 1)}
           </p>
-          <p className="mt-1 line-clamp-2 text-sm text-foreground">{premiere.texte}</p>
         </div>
       </LockedOverlay>
       <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">

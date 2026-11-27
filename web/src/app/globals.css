@@ -143,8 +143,8 @@
   }
   html {
     -webkit-tap-highlight-color: transparent;
-    /* L'en-tête collant (64 px) ne doit pas masquer l'élément qui a le focus. */
-    scroll-padding-top: 5rem;
+    /* En-tête collant (64 px) + onglets de fiche (48 px) : ne pas masquer l'élément qui a le focus. */
+    scroll-padding-top: 8rem;
   }
   button, a, [role="option"] {
     touch-action: manipulation;

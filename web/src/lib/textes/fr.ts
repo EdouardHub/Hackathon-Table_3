@@ -58,6 +58,7 @@ export const fr = {
       intro: "Posées par des élèves, avec les réponses d’étudiants vérifiés.",
       reponses: (n: number) => `${n} réponses`,
       lire: "Lire la discussion",
+      autres: (n: number) => `${n} autres réponses d’étudiants vérifiés`,
     },
     parcours: {
       titre: "Le chemin des autres",
@@ -70,6 +71,53 @@ export const fr = {
       texte:
         "Réponds à quelques questions sur tes goûts et ton projet. On te propose des formations qui te correspondent.",
       bouton: "Chercher une formation",
+    },
+  },
+  fiche: {
+    parler: "Parler aux étudiants",
+    siteOfficiel: "Site officiel",
+    nouvelOnglet: "(s’ouvre dans un nouvel onglet)",
+    rattache: "Rattaché à",
+    sources: "Sources :",
+    importe: "importé le",
+    introuvable: {
+      titre: "Établissement introuvable",
+      texte: "Cet établissement n’existe pas ou n’est plus référencé. Cherche-le par son nom depuis l’accueil.",
+      bouton: "Retour à l’accueil",
+    },
+    onglets: { label: "Sections de la fiche", ecole: "École", formations: "Formations", social: "Social" },
+    ecole: {
+      enBref: "En bref",
+      type: "Type",
+      statut: "Statut",
+      ville: "Ville",
+      formations: "Formations",
+      admission: "Admission",
+      inconnu: "Non renseigné",
+      composantes: "Composantes",
+      avisTitre: "L’avis des étudiants vérifiés",
+      avisIntro: "Leur ressenti, noté de 1 à 5 sur quatre critères. Seuls les étudiants dont l’adresse e-mail de l’établissement a été vérifiée peuvent donner un avis.",
+    },
+    avis: {
+      selon: (n: number) => `Selon ${n} étudiants vérifiés`,
+      insuffisant: (n: number) =>
+        n === 0
+          ? "Pas encore d’avis. Les moyennes s’affichent à partir de 3 avis d’étudiants vérifiés."
+          : `Pas encore assez d’avis (${n} sur 3 nécessaires) pour afficher des moyennes.`,
+    },
+    formations: {
+      duree: "Durée",
+      niveau: "Niveau à la sortie",
+      admission: "Admission",
+      tauxAcces: "Taux d’accès",
+      places: "Places",
+      alternance: "Alternance",
+      oui: "Possible",
+      non: "Non",
+      horsPlateforme: "Formation hors Parcoursup et Mon Master : pas de statistiques d’admission publiques.",
+      questions: "Questions sur cette formation",
+      ficheOfficielle: "Fiche officielle",
+      aucune: "Aucune formation référencée pour cet établissement pour l’instant.",
     },
   },
   pied: {
