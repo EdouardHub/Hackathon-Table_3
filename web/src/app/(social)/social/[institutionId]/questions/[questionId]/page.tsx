@@ -5,11 +5,13 @@ import { DemoBadge } from "@/components/accueil/demo-badge";
 import { FicheOnglets } from "@/components/etablissement/fiche-onglets";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
-import { supprimerReponse } from "@/features/social/actions";
+import { basculerJAime, supprimerReponse } from "@/features/social/actions";
 import { AnswerForm } from "@/features/social/components/answer-form";
+import { LikeButton } from "@/features/social/components/like-button";
 import { ReponseCard, Signature } from "@/features/social/components/question-card";
 import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
 import { getBadges, isVerifiedFor } from "@/features/social/lib/badges";
+import { mesJAime } from "@/features/social/lib/likes";
 import { REPONSES_SANS_COMPTE, getEspace, getQuestion } from "@/features/social/lib/questions";
 import { textesSocial } from "@/features/social/textes";
 import { cn } from "@/lib/utils";
@@ -37,10 +39,14 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
   if (!espace || !resultat || resultat.question.institutionId !== institutionId) notFound();
 
   const { question, reponses } = resultat;
-  const [badges, verifie] = await Promise.all([
+  const vide = Promise.resolve(new Set<string>());
+  const [badges, verifie, votes, jAimeReponses] = await Promise.all([
     getBadges([question.authorId, ...reponses.map((r) => r.authorId)], institutionId),
     utilisateur ? isVerifiedFor(utilisateur.id, institutionId) : Promise.resolve(false),
+    utilisateur ? mesJAime("question", [question.id]) : vide,
+    utilisateur ? mesJAime("answer", reponses.map((r) => r.id)) : vide,
   ]);
+  const textesJAime = textesSocial.jAime;
 
   const chemin = `/social/${encodeURIComponent(institutionId)}`;
   const cheminQuestion = `${chemin}/questions/${question.id}`;
@@ -72,6 +78,17 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
             badge={badges.get(question.authorId) ?? CANDIDAT}
             date={question.createdAt}
           />
+          <LikeButton
+            nombre={question.voteCount}
+            aime={votes.has(question.id)}
+            objet={textesJAime.question}
+            className="self-start"
+            action={
+              utilisateur?.profileComplete && utilisateur.id !== question.authorId
+                ? basculerJAime.bind(null, "question", question.id, cheminQuestion)
+                : undefined
+            }
+          />
         </article>
 
         <section aria-labelledby="titre-reponses" className="flex flex-col gap-4">
@@ -95,6 +112,18 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
                     utilisateur?.id === reponse.authorId
                       ? supprimerReponse.bind(null, institutionId, question.id, reponse.id)
                       : undefined
+                  }
+                  jAime={
+                    <LikeButton
+                      nombre={reponse.likeCount}
+                      aime={jAimeReponses.has(reponse.id)}
+                      objet={textesJAime.reponse}
+                      action={
+                        verifie && utilisateur?.id !== reponse.authorId
+                          ? basculerJAime.bind(null, "answer", reponse.id, cheminQuestion)
+                          : undefined
+                      }
+                    />
                   }
                 />
               ))}

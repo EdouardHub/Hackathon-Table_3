@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/features/social";
 import { supprimerAvis } from "@/features/social/actions";
 import { ConfirmDeleteButton } from "@/features/social/components/confirm-delete-button";
 import { ReviewForm } from "@/features/social/components/review-form";
+import { ReviewsList } from "@/features/social/components/reviews-list";
 import { ReviewsSummary } from "@/features/social/components/reviews-summary";
 import { isVerifiedFor } from "@/features/social/lib/badges";
 import { getEspace } from "@/features/social/lib/questions";
@@ -46,6 +47,7 @@ export default async function AvisPage({ params }: PageProps<"/social/[instituti
         </header>
 
         <ReviewsSummary institutionId={espace.id} />
+        <ReviewsList institutionId={espace.id} limit={20} chemin={`${chemin}/avis`} avecLienAvis={false} />
 
         {verifie ? (
           <section className="flex flex-col gap-4">

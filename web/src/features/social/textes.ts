@@ -161,6 +161,17 @@ export const textesSocial = {
     confirmerSuppression: "Supprimer définitivement ton message ?",
     enDirect: "En direct",
   },
+  jAime: {
+    aimer: "J’aime",
+    retirer: "Je n’aime plus",
+    compte: (n: number) => `${n} j’aime`,
+    question: "cette question",
+    reponse: "cette réponse",
+    avis: "cet avis",
+    tri: "Trier les questions",
+    triRecentes: "Les plus récentes",
+    triUtiles: "Les plus aimées",
+  },
   avis: {
     criteres: [
       { id: "atmosphere", nom: "Ambiance et entraide", description: "Esprit de promo, intégration, vie associative." },

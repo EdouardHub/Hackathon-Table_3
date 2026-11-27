@@ -8,6 +8,7 @@ import { estCouleurAvatar, estIconeAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { AVATARS_BUCKET, CHEMIN_PHOTO_REGEX } from "./lib/avatars";
 import { getCurrentUser } from "./lib/current-user";
+import { TABLES_JAIME, type CibleJAime } from "./lib/likes";
 import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
 import { textesSocial } from "./textes";
 
@@ -371,6 +372,36 @@ export async function supprimerMessageCanal(institutionId: string, messageId: st
   const supabase = await createClient();
   await supabase.from("channel_messages").delete().eq("id", messageId).eq("author_id", utilisateur.id);
   revalidatePath(chemin);
+}
+
+/* ---------- « J'aime » ---------- */
+
+/**
+ * Ajoute ou retire le « j'aime » de l'utilisateur connecté sur une question, une réponse ou un avis.
+ * La base décide qui peut aimer quoi (RLS) et tient les compteurs. `chemin` : page à rafraîchir.
+ */
+export async function basculerJAime(cible: CibleJAime, id: string, chemin: string): Promise<void> {
+  // Page affichée (sans les paramètres) : revalidatePath ne rafraîchit tout de suite que la page en cours.
+  const sansParametres = chemin.split("?")[0];
+  const page = /^\/(social|etablissements)\//.test(sansParametres) ? sansParametres : "/";
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
+  if (!Object.hasOwn(TABLES_JAIME, cible) || !/^[0-9a-f-]{36}$/i.test(id)) return;
+
+  const { table, colonne } = TABLES_JAIME[cible];
+  const supabase = await createClient();
+  const { data: existant } = await supabase
+    .from(table)
+    .select(colonne)
+    .eq(colonne, id)
+    .eq("user_id", utilisateur.id)
+    .maybeSingle();
+  if (existant) {
+    await supabase.from(table).delete().eq(colonne, id).eq("user_id", utilisateur.id);
+  } else {
+    await supabase.from(table).insert({ [colonne]: id, user_id: utilisateur.id });
+  }
+  revalidatePath(page);
 }
 
 /* ---------- Avis (C8) ---------- */
