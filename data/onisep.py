@@ -35,6 +35,8 @@ TYPES_EXCLUS = {
 }
 NIVEAU_MAX = 5  # au-delà (bac + 6 et plus : médecine, mastères…), hors périmètre post-bac
 
+# Sigles ONISEP ambigus, précisés (« ENS » seul ne dit pas laquelle).
+SIGLES_ONISEP = {"0912423P": "ENS Paris-Saclay"}
 TYPES_MASTER = {"master", "Master of Science"}
 
 TYPES_DIPLOME_ONISEP = {
@@ -95,6 +97,17 @@ mention double portail
 def mots(libelle: str | None) -> set[str]:
     return {m for m in re.findall(r"[a-z0-9]+", sans_accents(libelle or "").lower())
             if m not in MOTS_VIDES and len(m) > 1}
+
+
+def nom_formation(libelle: str) -> str:
+    """« master mention informatique parcours IA » → « Master Informatique - IA », comme les masters de Mon Master ;
+    les autres intitulés ONISEP restent tels quels."""
+    nom = propre(libelle)
+    m = re.match(r"master mention (.+?)(?: parcours (.+))?$", nom, re.I)
+    if not m:
+        return nom
+    mention, parcours = m.group(1), m.group(2)
+    return f"Master {mention[:1].upper()}{mention[1:]}" + (f" - {parcours[:1].upper()}{parcours[1:]}" if parcours else "")
 
 
 def jaccard(a: set[str], b: set[str]) -> float:
@@ -292,14 +305,22 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                     actions_reliees.add(a["action_de_formation_af_identifiant_onisep"])
 
     # 2. Formations ONISEP absentes de Parcoursup.
+    # ENS : ni sur Parcoursup (concours après une prépa) ni dans la liste du ministère (sauf Lyon), et Mon Master
+    # range leurs masters sous l'université qui délivre le diplôme (PSL, Paris-Saclay). Pour une ENS qui n'a aucun
+    # master Mon Master à son nom, on ajoute ses fiches ONISEP sous l'ENS, masters compris (agrégation exclue).
+    uais_ens = {u for u, st in structures.items() if "ecole normale superieure" in sans_accents(st.get("nom") or "").lower()}
+    ens_ajoutees = {u for u in uais_ens if not any(p["id"].startswith("mm-") for p in psup_par_uai.get(iid_de(u), []))}
     types_psup_par_uai = {iid: {p["degree_type"] for p in siens} for iid, siens in psup_par_uai.items()}
     nouvelles: list[dict] = []
     ecartees: list[dict] = []  # ni reliées ni ajoutées (probable doublon d'une formation Parcoursup)
-    for a in actions:
+    for a in actions + [m for m in masters_onisep if m["ens_code_uai"].upper() in ens_ajoutees]:
         af = a["action_de_formation_af_identifiant_onisep"]
         iid = iid_de(a['ens_code_uai'])
         diplome = type_action(a)
         if af in actions_reliees:
+            continue
+        if a["ens_code_uai"].upper() in ens_ajoutees:
+            nouvelles.append(a)
             continue
         # Même famille d'établissements et même type qu'une formation Parcoursup non reliée :
         # probable doublon, on s'abstient.
@@ -318,7 +339,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             institutions[iid] = {
                 "id": iid,
                 "name": propre(s.get("nom") or a["lieu_denseignement_ens_libelle"]),
-                "short_name": s.get("sigle") or None,
+                "short_name": SIGLES_ONISEP.get(uai, s.get("sigle") or None),
                 "country_code": "FR",
                 "city": propre(s.get("commune") or a.get("ens_commune")),
                 "region": s.get("region") or a.get("ens_region"),
@@ -341,12 +362,13 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         programmes[pid] = {
             "id": pid,
             "institution_id": iid,
-            "name": propre(a["formation_for_libelle"]),
+            "name": nom_formation(a["formation_for_libelle"]),
             "degree_type": type_action(a),
             "level_after_bac": niveau_onisep(a.get("for_niveau_de_sortie")),
             "duration_years": duree_onisep(a.get("af_duree_cycle_standard")),
-            "admission_platform": "direct",
-            "is_selective": None,
+            # Un master se candidate sur Mon Master, même quand sa fiche vient de l'ONISEP (masters des ENS).
+            "admission_platform": "monmaster" if type_action(a) == "master" else "direct",
+            "is_selective": True if type_action(a) == "master" else None,
             "capacity": None,
             "applicants": None,
             "access_rate": None,
