@@ -382,8 +382,7 @@ export async function supprimerMessageCanal(institutionId: string, messageId: st
  */
 export async function basculerJAime(cible: CibleJAime, id: string, chemin: string): Promise<void> {
   // Page affichée (sans les paramètres) : revalidatePath ne rafraîchit tout de suite que la page en cours.
-  const sansParametres = chemin.split("?")[0];
-  const page = /^\/(social|etablissements)\//.test(sansParametres) ? sansParametres : "/";
+  const page = pageInterne(chemin);
   const utilisateur = await getCurrentUser();
   if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
   if (!Object.hasOwn(TABLES_JAIME, cible) || !/^[0-9a-f-]{36}$/i.test(id)) return;
@@ -401,6 +400,84 @@ export async function basculerJAime(cible: CibleJAime, id: string, chemin: strin
   } else {
     await supabase.from(table).insert({ [colonne]: id, user_id: utilisateur.id });
   }
+  revalidatePath(page);
+}
+
+/* ---------- Signalements et modération ---------- */
+
+export type CibleSignalement = "question" | "answer" | "review" | "channel_message";
+export type EtatSignalement = { statut: "initial" } | { statut: "envoye" } | { statut: "erreur"; message: string };
+
+const CIBLES_SIGNALEMENT: CibleSignalement[] = ["question", "answer", "review", "channel_message"];
+const MOTIFS_SIGNALEMENT = ["inappropriate", "fake_status", "advertising", "out_of_scope", "other"];
+const UUID_REGEX = /^[0-9a-f-]{36}$/i;
+
+/** Page à rafraîchir après une action (chemin interne de l'appli, sans paramètres). */
+function pageInterne(chemin: string): string {
+  const sansParametres = chemin.split("?")[0];
+  return /^\/(social|etablissements|moderation)(\/|$)/.test(sansParametres) ? sansParametres : "/";
+}
+
+/**
+ * Signale un contenu avec un motif. La base refuse son propre contenu, un double signalement, et
+ * « hors périmètre » à qui n'est pas vérifié pour l'établissement ; elle masque le contenu à 3 signalements.
+ */
+export async function signaler(
+  cible: CibleSignalement,
+  id: string,
+  chemin: string,
+  _precedent: EtatSignalement,
+  formData: FormData,
+): Promise<EtatSignalement> {
+  const textes = textesSocial.signalement;
+  const page = pageInterne(chemin);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
+  if (!utilisateur.profileComplete) redirect(`/profil?suivant=${encodeURIComponent(page)}`);
+
+  const motif = String(formData.get("motif") ?? "");
+  const precisions = String(formData.get("precisions") ?? "").trim();
+  if (!CIBLES_SIGNALEMENT.includes(cible) || !UUID_REGEX.test(id)) return { statut: "erreur", message: textes.erreurBase };
+  if (!MOTIFS_SIGNALEMENT.includes(motif)) return { statut: "erreur", message: textes.erreurMotif };
+  if (precisions.length > 300) return { statut: "erreur", message: textes.erreurPrecisions };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("reports").insert({
+    target_type: cible,
+    target_id: id,
+    reporter_id: utilisateur.id,
+    reason: motif,
+    details: precisions || null,
+  });
+  if (error) {
+    if (error.code === "23505") return { statut: "erreur", message: textes.erreurDeja };
+    if (error.hint === "report_out_of_scope") return { statut: "erreur", message: textes.erreurHorsPerimetre };
+    if (error.hint === "report_own") return { statut: "erreur", message: textes.erreurSien };
+    return { statut: "erreur", message: textes.erreurBase };
+  }
+  revalidatePath(page);
+  return { statut: "envoye" };
+}
+
+/** Action d'un modérateur sur un contenu signalé. La base refuse à qui n'est pas modérateur. */
+export async function moderer(cible: CibleSignalement, id: string, action: "hide" | "restore" | "delete"): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=%2Fmoderation");
+  if (!CIBLES_SIGNALEMENT.includes(cible) || !UUID_REGEX.test(id)) return;
+  const supabase = await createClient();
+  await supabase.rpc("moderate", { p_type: cible, p_id: id, p_action: action });
+  revalidatePath("/moderation");
+}
+
+/** Épingle une réponse en FAQ sous un thème, ou la retire (thème vide). Réservé aux modérateurs. */
+export async function epinglerFaq(answerId: string, chemin: string, formData: FormData): Promise<void> {
+  const page = pageInterne(chemin);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
+  if (!UUID_REGEX.test(answerId)) return;
+  const theme = String(formData.get("theme") ?? "") || null;
+  const supabase = await createClient();
+  await supabase.rpc("pin_faq", { p_answer: answerId, p_theme: theme });
   revalidatePath(page);
 }
 

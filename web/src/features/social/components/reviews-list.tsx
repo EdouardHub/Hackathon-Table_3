@@ -3,7 +3,7 @@ import { DemoBadge } from "@/components/accueil/demo-badge";
 import { Avatar } from "@/components/profil/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { basculerJAime } from "../actions";
+import { basculerJAime, signaler } from "../actions";
 import { isVerifiedFor } from "../lib/badges";
 import { getCurrentUser } from "../lib/current-user";
 import { mesJAime } from "../lib/likes";
@@ -11,6 +11,7 @@ import { listAvis } from "../lib/reviews";
 import { textesSocial } from "../textes";
 import { BadgeLabel } from "./badge-label";
 import { LikeButton } from "./like-button";
+import { ReportButton } from "./report-button";
 
 const textes = textesSocial.avis;
 
@@ -54,17 +55,21 @@ export async function ReviewsList({
                 {un.isDemo && <DemoBadge className="ml-auto" />}
               </p>
               <p className="mt-2 text-pretty text-foreground">{un.comment ?? textes.aucunCommentaire}</p>
-              <LikeButton
-                nombre={un.likeCount}
-                aime={aimes.has(un.id)}
-                objet={textesSocial.jAime.avis}
-                className="mt-2 -ml-1"
-                action={
-                  peutDonnerAvis && un.userId !== utilisateur?.id
-                    ? basculerJAime.bind(null, "review", un.id, page)
-                    : undefined
-                }
-              />
+              <div className="mt-2 -ml-1 flex flex-wrap items-center gap-2">
+                <LikeButton
+                  nombre={un.likeCount}
+                  aime={aimes.has(un.id)}
+                  objet={textesSocial.jAime.avis}
+                  action={
+                    peutDonnerAvis && un.userId !== utilisateur?.id
+                      ? basculerJAime.bind(null, "review", un.id, page)
+                      : undefined
+                  }
+                />
+                {utilisateur?.profileComplete && un.userId !== utilisateur.id && (
+                  <ReportButton action={signaler.bind(null, "review", un.id, page)} verifie={peutDonnerAvis} />
+                )}
+              </div>
             </li>
           ))}
         </ul>
