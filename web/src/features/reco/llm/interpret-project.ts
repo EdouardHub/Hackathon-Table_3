@@ -3,6 +3,7 @@ import type { ProjectInterpretation } from "../engine/recommend";
 import { MAX_PROJECT_LENGTH } from "../request-validation";
 import { JOBS, ONISEP_SUBJECTS } from "../taxonomy";
 import { chatJson } from "./client";
+import { cachedInterpretation, projectKey } from "./project-cache";
 
 /**
  * Interprétation de la phrase de projet par le LLM (T-REC-10) : le LLM choisit des étiquettes C3
@@ -55,13 +56,27 @@ function remember(key: string, value: ProjectInterpretation): void {
   cache.set(key, value);
 }
 
-/** Étiquettes C3 de la phrase de projet, ou `null` si le LLM est indisponible (repli sur les mots-clés). */
+/**
+ * Étiquettes C3 de la phrase de projet, ou `null` si le LLM est indisponible (repli sur les mots-clés).
+ * Ordre : mémoire du serveur, cache commité des phrases de démo (T-REC-12), puis LLM.
+ */
 export async function interpretProject(project: string): Promise<ProjectInterpretation | null> {
   const text = project.trim().slice(0, MAX_PROJECT_LENGTH);
   if (text === "") return null;
-  const key = text.toLowerCase();
+  const key = projectKey(text);
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
+  const seeded = cachedInterpretation(text);
+  if (seeded !== null) {
+    // Revalidé comme une réponse du LLM : le fichier ne peut pas introduire d'étiquette hors liste.
+    const tags = parseTags(seeded);
+    if (tags !== null) {
+      // « (cache) » dans `meta.model` : on sait que la réponse n'a pas appelé le LLM.
+      const interpretation = { tags, model: `${seeded.model} (cache)` };
+      remember(key, interpretation);
+      return interpretation;
+    }
+  }
 
   const result = await chatJson({
     system: SYSTEM_PROMPT,

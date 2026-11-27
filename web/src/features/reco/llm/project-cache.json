@@ -1,0 +1,113 @@
+{
+  "description": "Interprétations de phrases de projet déjà faites par le LLM du SSP Cloud (T-REC-12) : les profils de démo et d'évaluation ne dépendent ni du réseau de l'école ni du quota, et donnent les mêmes résultats sur toutes les machines. Rempli par web/src/features/reco/evaluation/seed-llm-cache.mjs (serveur de dev lancé) ; ne pas modifier à la main.",
+  "entries": {
+    "apres trois ans de droit general je souhaite me specialiser pour exercer dans le conseil juridique des entreprises ou devenir notaire": {
+      "phrase": "Après trois ans de droit général, je souhaite me spécialiser pour exercer dans le conseil juridique des entreprises ou devenir notaire.",
+      "tags": [
+        "mat.droit-generalites",
+        "mat.droit-prive",
+        "mat.droit-public",
+        "met.justice-droit"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "j ai realise que mon ancienne voie ne me plaisait pas je veux maintenant aider les personnes vulnerables et travailler dans le secteur medico social avec empathie": {
+      "phrase": "J'ai réalisé que mon ancienne voie ne me plaisait pas. Je veux maintenant aider les personnes vulnérables et travailler dans le secteur médico-social avec empathie.",
+      "tags": [
+        "mat.travail-social",
+        "met.social-humanitaire",
+        "mat.sante-generalites",
+        "met.soin-sante"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "j aime filmer et monter des videos je voudrais travailler dans le cinema": {
+      "phrase": "J'aime filmer et monter des vidéos, je voudrais travailler dans le cinéma.",
+      "tags": [
+        "mat.audiovisuel",
+        "met.audiovisuel-cinema"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "j aime les maths et je voudrais travailler dans la data": {
+      "phrase": "J'aime les maths et je voudrais travailler dans la data.",
+      "tags": [
+        "mat.mathematiques",
+        "mat.bases-de-donnees",
+        "met.data-ia"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "je repare des voitures et des motos je veux continuer dans l entretien des vehicules": {
+      "phrase": "Je répare des voitures et des motos, je veux continuer dans l'entretien des véhicules.",
+      "tags": [
+        "mat.automobile",
+        "mat.cycle-moto",
+        "met.industrie-ingenierie"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "je reve de creer des applications mobiles innovantes qui simplifient la vie quotidienne je veux allier logique et creativite dans un secteur en pleine expansion": {
+      "phrase": "Je rêve de créer des applications mobiles innovantes qui simplifient la vie quotidienne. Je veux allier logique et créativité dans un secteur en pleine expansion.",
+      "tags": [
+        "mat.developpement-programmation-logiciel",
+        "met.developpement-logiciel",
+        "mat.informatique-generalites",
+        "mat.multimedia",
+        "met.art-design"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "je suis passionne par le service client et la gestion d etablissement je vise une formation d excellence pour diriger un grand hotel ou un groupe touristique": {
+      "phrase": "Je suis passionné par le service client et la gestion d'établissement. Je vise une formation d'excellence pour diriger un grand hôtel ou un groupe touristique.",
+      "tags": [
+        "mat.hotellerie",
+        "mat.tourisme",
+        "mat.administration-de-l-entreprise",
+        "met.soin-sante",
+        "met.commerce-marketing"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "je veux devenir data scientist dans la finance idealement en alternance": {
+      "phrase": "Je veux devenir data scientist dans la finance, idéalement en alternance.",
+      "tags": [
+        "mat.finances",
+        "met.data-ia",
+        "met.finance-actuariat",
+        "mat.bases-de-donnees",
+        "met.industrie-ingenierie"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "je veux proteger la biodiversite et comprendre les enjeux ecologiques mon but est de travailler dans une ong ou une administration publique dediee a l environnement": {
+      "phrase": "Je veux protéger la biodiversité et comprendre les enjeux écologiques. Mon but est de travailler dans une ONG ou une administration publique dédiée à l'environnement.",
+      "tags": [
+        "mat.environnement-generalites",
+        "mat.protection-des-espaces-naturels",
+        "met.environnement-agriculture",
+        "mat.administration-de-l-entreprise",
+        "mat.sciences-de-la-terre"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    },
+    "je veux soigner les gens peut etre devenir medecin ou kine": {
+      "phrase": "Je veux soigner les gens, peut-être devenir médecin ou kiné.",
+      "tags": [
+        "mat.sante-generalites",
+        "met.soin-sante"
+      ],
+      "model": "qwen3-6-35b-moe",
+      "date": "2026-11-27"
+    }
+  }
+}
