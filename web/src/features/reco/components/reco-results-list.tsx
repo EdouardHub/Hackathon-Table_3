@@ -3,14 +3,32 @@ import { Fragment } from "react";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { intituleComplet, nomEtablissement } from "@/lib/data/intitules";
+import { sourcesAffichees } from "@/lib/data/sources";
 import { routes } from "@/lib/routes";
 import type { ResultReviews } from "../reviews/review-summaries";
+import { locationsByCity } from "../locations";
 import { recoTextes } from "../textes";
 import { CRITERIA, type ProgramLocation, type RecoResult, type Weights } from "../types";
 import { ResultReviewsSummary } from "./result-reviews";
 
 const t = recoTextes.resultats;
 const percentFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+
+/** Majuscule initiale, comme les autres pages du site (recherche, fiche). */
+function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Source d'un fait en clair : « parcoursup-2025 (Licence Ouverte v2.0 (Etalab)) » → « Parcoursup 2025 »,
+ * « Source : Onisep (ODbL 1.0) » → « Onisep (ODbL 1.0) » ; même table que la fiche (`lib/data/sources.ts`).
+ */
+function readableSource(source: string): string {
+  const coded = /^([a-z0-9+-]+) \((.+)\)$/.exec(source.trim());
+  if (coded) return sourcesAffichees(coded[1], coded[2]).map((s) => s.nom).join(", ");
+  return source.replace(/^Source\s*:\s*/i, "");
+}
 
 interface RecoResultsListProps {
   /** Résultats déjà classés (par `rankResults`) */
@@ -44,12 +62,17 @@ interface ResultCardProps {
   reviews: ResultReviews | undefined;
 }
 
+/**
+ * Une carte par formation. Proposée par plusieurs établissements, c'est une carte de filière
+ * (D-REC-04) : aucun établissement en tête, tous listés par ville.
+ */
 function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps) {
   const { summary, explanation } = result;
+  const locationCount = result.locationCount ?? 1;
+  const isFiliere = locationCount > 1;
   const unknownCriteria = CRITERIA.filter((criterion) => result.scores[criterion] === null && weights[criterion] > 0);
-  const details = [summary.city, summary.durationYears === null ? null : t.annees(summary.durationYears)]
-    .filter((detail): detail is string => detail !== null)
-    .join(" · ");
+  const duration = summary.durationYears === null ? null : t.annees(summary.durationYears);
+  const details = [isFiliere ? null : summary.city, duration].filter((detail): detail is string => detail !== null).join(" · ");
 
   return (
     <Card>
@@ -60,14 +83,18 @@ function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps)
               {t.rang(rank)}
               {isMock && <DemoBadge />}
             </p>
-            <CardTitle className="mt-1 text-lg leading-snug">{summary.programName}</CardTitle>
+            <CardTitle className="mt-1 text-lg leading-snug">{intituleComplet(summary.programName)}</CardTitle>
             <CardDescription className="mt-1">
-              <Link
-                href={routes.etablissement(result.institutionId, "formations", { formation: result.programId })}
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {summary.institutionName}
-              </Link>
+              {isFiliere ? (
+                <span className="font-medium text-foreground/80">{t.proposeeDans(locationCount)}</span>
+              ) : (
+                <Link
+                  href={routes.etablissement(result.institutionId, "formations", { formation: result.programId })}
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {nomEtablissement(summary.institutionName)}
+                </Link>
+              )}
               {details && ` · ${details}`}
             </CardDescription>
           </div>
@@ -84,7 +111,7 @@ function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps)
               <Fragment key={fact.field}>
                 <dt className="font-medium text-foreground/80">{recoTextes.champs[fact.field] ?? fact.field}</dt>
                 <dd>
-                  {fact.value} <span className="text-xs">({fact.source})</span>
+                  {capitalized(fact.value)} <span className="text-xs">· {readableSource(fact.source)}</span>
                 </dd>
               </Fragment>
             ))}
@@ -92,24 +119,23 @@ function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps)
         )}
         {unknownCriteria.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            {t.nonRenseigne} {unknownCriteria.map((criterion) => recoTextes.criteres[criterion]).join(", ")}
+            {t.nonRenseigne} {unknownCriteria.map((criterion) => recoTextes.criteresTitre[criterion]).join(", ")}
           </p>
         )}
-        {reviews && <ResultReviewsSummary reviews={reviews} institutionId={result.institutionId} />}
-        {result.otherLocations && result.otherLocations.length > 0 && (
-          <OtherLocations locations={result.otherLocations} total={(result.locationCount ?? 1) - 1} />
-        )}
+        {/* Avis d'un seul établissement : pas sur une carte de filière, où il le mettrait en avant. */}
+        {reviews && !isFiliere && <ResultReviewsSummary reviews={reviews} institutionId={result.institutionId} />}
+        {isFiliere && <FiliereLocations locations={locationsByCity(result)} total={locationCount} />}
       </CardContent>
     </Card>
   );
 }
 
-/** Autres établissements qui proposent la même formation (liste dépliable, sans JavaScript). */
-function OtherLocations({ locations, total }: { locations: readonly ProgramLocation[]; total: number }) {
+/** Établissements d'une filière, rangés par ville (liste dépliable, sans JavaScript). */
+function FiliereLocations({ locations, total }: { locations: readonly ProgramLocation[]; total: number }) {
   return (
     <details className="rounded-lg border border-border">
       <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-        {t.aussiDans(total)}
+        {t.voirEtablissements(total)}
       </summary>
       <ul className="divide-y divide-border px-3 pb-2 text-sm">
         {locations.map((location) => {
@@ -123,7 +149,7 @@ function OtherLocations({ locations, total }: { locations: readonly ProgramLocat
                 href={routes.etablissement(location.institutionId, "formations", { formation: location.programId })}
                 className="text-primary underline-offset-4 hover:underline"
               >
-                {location.institutionName}
+                {nomEtablissement(location.institutionName)}
               </Link>
               <span className="text-muted-foreground">{details.join(" · ")}</span>
             </li>

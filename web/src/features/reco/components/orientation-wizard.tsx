@@ -17,10 +17,11 @@ import {
   parseProgramSuggestions,
   stepsFor,
   type OrientationAnswers,
-  type Track,
+  type LevelScope,
 } from "../questionnaire";
 import { recoTextes } from "../textes";
 import { StepContent } from "./orientation-steps";
+import { ProfileCard, ProfileDisclosure } from "./profile-card";
 
 const t = recoTextes.orientation;
 /** Lecture de la formation actuelle : le serveur attend le LLM 10 s au plus. */
@@ -32,7 +33,7 @@ interface OrientationWizardProps {
   /** Phrase de projet venue de l'accueil (`?projet=`) */
   initialProject: string;
   /** Parcours suggéré par l'accueil (`?niveau=`), `null` sinon */
-  suggestedTrack: Track | null;
+  suggestedTrack: LevelScope | null;
   /** `/resultats` est réservé aux comptes (D-EQ-05) : sans connexion, on prévient à la dernière question */
   isLoggedIn: boolean;
 }
@@ -45,7 +46,7 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
   const hasNavigated = useRef(false);
   const [answers, setAnswers] = useState<OrientationAnswers>(() => initialAnswers(initialProject));
   const [stepIndex, setStepIndex] = useState(0);
-  const [levelTrack, setLevelTrack] = useState<Track | null>(suggestedTrack);
+  const [levelTrack, setLevelTrack] = useState<LevelScope | null>(suggestedTrack);
   const [isReading, setIsReading] = useState(false);
   const [isLoadingJobs, setIsLoadingJobs] = useState(false);
   const busyLabel = isReading ? t.lectureFormation : isLoadingJobs ? t.rechercheMetiers : null;
@@ -137,56 +138,54 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
     if (request) router.push(resultsHref(request));
   }
 
-  const progress = Math.round(((index + 1) / steps.length) * 100);
   const nextLabel = isLast ? t.voirResultats : isSkippable ? t.passer : t.suivant;
+  // Présentation 3 (front) : le profil se construit à gauche, la question à droite ; bandeau repliable sur téléphone.
+  const profile = { steps, index, answers, onEdit: goTo };
 
   return (
-    <section aria-labelledby={headingId}>
-      <p className="text-sm font-medium text-primary">{t.surtitre}</p>
-      <div className="mt-3 flex items-center gap-4">
-        <div
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-          aria-label={t.progression(index + 1, steps.length)}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
-        >
-          <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+    <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12">
+      <aside aria-label={recoTextes.profil.titre} className="hidden lg:block">
+        <div className="sticky top-8">
+          <ProfileCard {...profile} />
         </div>
-        <p className="shrink-0 text-sm text-muted-foreground">{t.progression(index + 1, steps.length)}</p>
-      </div>
+      </aside>
+      <section aria-labelledby={headingId}>
+        <p className="text-sm font-medium text-primary">{t.surtitre}</p>
+        <div className="mt-3 lg:hidden">
+          <ProfileDisclosure {...profile} />
+        </div>
 
-      <h1 id={headingId} ref={headingRef} tabIndex={-1} className="mt-10 text-3xl font-extrabold tracking-tight outline-none sm:text-4xl">
-        {recoTextes.questions[step].titre}
-      </h1>
+        <h1 id={headingId} ref={headingRef} tabIndex={-1} className="mt-6 text-3xl font-extrabold tracking-tight outline-none sm:text-4xl lg:mt-3">
+          {recoTextes.questions[step].titre}
+        </h1>
 
-      <div className="mt-6">
-        <StepContent
-          step={step}
-          answers={answers}
-          onChange={update}
-          headingId={headingId}
-          levelTrack={levelTrack}
-          onShowAllLevels={() => setLevelTrack(null)}
-        />
-      </div>
+        <div className="mt-6">
+          <StepContent
+            step={step}
+            answers={answers}
+            onChange={update}
+            headingId={headingId}
+            levelTrack={levelTrack}
+            onShowAllLevels={() => setLevelTrack(null)}
+          />
+        </div>
 
-      {isLast && !isLoggedIn && (
-        <p className="mt-8 flex items-start gap-2 rounded-xl bg-muted px-4 py-3 text-base text-muted-foreground">
-          <LockIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
-          {t.compteRequis}
-        </p>
-      )}
+        {isLast && !isLoggedIn && (
+          <p className="mt-8 flex items-start gap-2 rounded-xl bg-muted px-4 py-3 text-base text-muted-foreground">
+            <LockIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
+            {t.compteRequis}
+          </p>
+        )}
 
-      <div className="mt-10 flex items-center justify-between gap-4">
-        <Button type="button" variant="ghost" onClick={() => goTo(index - 1)} disabled={index === 0}>
-          {t.retour}
-        </Button>
-        <Button type="button" size="lg" onClick={() => void next()} disabled={!canGoOn || busyLabel !== null} className="h-11 px-6 text-base font-semibold">
-          {busyLabel ?? nextLabel}
-        </Button>
-      </div>
-    </section>
+        <div className="mt-10 flex items-center justify-between gap-4">
+          <Button type="button" variant="ghost" onClick={() => goTo(index - 1)} disabled={index === 0}>
+            {t.retour}
+          </Button>
+          <Button type="button" size="lg" onClick={() => void next()} disabled={!canGoOn || busyLabel !== null} className="h-11 px-6 text-base font-semibold">
+            {busyLabel ?? nextLabel}
+          </Button>
+        </div>
+      </section>
+    </div>
   );
 }

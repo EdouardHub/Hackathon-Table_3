@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import { Accueil } from "@/components/accueil/accueil";
 import { RappelCursus } from "@/components/accueil/rappel-cursus";
 import { getCurrentUser } from "@/features/social";
-import { nombresParDomaine } from "@/lib/data/recherche";
+import { classementAvis } from "@/lib/data/classement";
 import { estNiveau } from "@/lib/niveaux";
 
 export default async function AccueilPage({ searchParams }: PageProps<"/">) {
   const { niveau } = await searchParams;
-  // Pas d'await : l'accueil s'affiche tout de suite, les nombres par domaine arrivent ensuite.
-  const nombres = nombresParDomaine();
+  // Pas d'await : l'accueil s'affiche tout de suite, le classement arrive ensuite.
+  const classement = classementAvis();
   // Lecture en cache par requête (l'en-tête la fait déjà) : sert à ne plus flouter l'accueil pour un membre.
   const utilisateur = await getCurrentUser();
   // Sans ?niveau= : « Tous » (aucun filtre), pour ne pas restreindre la recherche sans que l'élève l'ait choisi.
@@ -20,7 +20,7 @@ export default async function AccueilPage({ searchParams }: PageProps<"/">) {
       </Suspense>
       <Accueil
         niveauInitial={estNiveau(niveau) ? niveau : null}
-        nombresDomaines={nombres}
+        classement={classement}
         connecte={utilisateur !== null}
       />
     </>

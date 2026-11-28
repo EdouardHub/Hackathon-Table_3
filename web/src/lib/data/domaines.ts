@@ -75,3 +75,36 @@ export const MOTS_CLES_DOMAINE: Record<IdDomaine, string[]> = {
 export function estIdDomaine(valeur: string): valeur is IdDomaine {
   return DOMAINES.some((d) => d.id === valeur);
 }
+
+/**
+ * Les 20 domaines ONISEP de la taxonomie C3 (`tags`, niveau `domain`, mêmes identifiants et libellés que le
+ * questionnaire de reco). Servent aux domaines d'intérêt du profil (C6 v3.1, 5 au plus). Source : Onisep (ODbL).
+ */
+export const DOMAINES_ONISEP = [
+  { id: "dom.agriculture-animaux", nom: "Agriculture, animaux" },
+  { id: "dom.armee-securite", nom: "Armée, sécurité" },
+  { id: "dom.arts-culture-artisanat", nom: "Arts, culture, artisanat" },
+  { id: "dom.banque-assurances-immobilier", nom: "Banque, assurances, immobilier" },
+  { id: "dom.commerce-marketing-vente", nom: "Commerce, marketing, vente" },
+  { id: "dom.construction-architecture-travaux-publics", nom: "Construction, architecture, travaux publics" },
+  { id: "dom.economie-droit-politique", nom: "Économie, droit, politique" },
+  { id: "dom.electricite-electronique-robotique", nom: "Électricité, électronique, robotique" },
+  { id: "dom.environnement-energies-proprete", nom: "Environnement, énergies, propreté" },
+  { id: "dom.gestion-des-entreprises-comptabilite", nom: "Gestion des entreprises, comptabilité" },
+  { id: "dom.histoire-geographie-psychologie-sociologie", nom: "Histoire-géographie, psychologie, sociologie" },
+  { id: "dom.hotellerie-restauration-tourisme", nom: "Hôtellerie-restauration, tourisme" },
+  { id: "dom.information-communication-audiovisuel", nom: "Information-communication, audiovisuel" },
+  { id: "dom.informatique-internet", nom: "Informatique, Internet" },
+  { id: "dom.lettres-langues-enseignement", nom: "Lettres, langues, enseignement" },
+  { id: "dom.logistique-transport", nom: "Logistique, transport" },
+  { id: "dom.matieres-premieres-fabrication-industries", nom: "Matières premières, fabrication, industries" },
+  { id: "dom.mecanique", nom: "Mécanique" },
+  { id: "dom.sante-social-sport", nom: "Santé, social, sport" },
+  { id: "dom.sciences", nom: "Sciences" },
+] as const;
+
+export type IdDomaineOnisep = (typeof DOMAINES_ONISEP)[number]["id"];
+
+export function estIdDomaineOnisep(valeur: string): valeur is IdDomaineOnisep {
+  return DOMAINES_ONISEP.some((d) => d.id === valeur);
+}

@@ -40,19 +40,22 @@ export const LEVELS = [
 export const MAX_SPECIALTIES = 3;
 
 /**
- * Valeurs de `?niveau=` envoyées par l'accueil de front (Q-FRT-06) et parcours correspondant.
- * lycee, prepa, licence → post-bac (Parcoursup) ; master → master (Mon Master).
+ * Niveaux proposés au premier écran d'après `?niveau=` : ceux d'un parcours, ou `licence`
+ * (bac + 1 à bac + 3, à cheval sur les deux : L1 et L2 → post-bac, L3 → master, Q-FRT-10).
  */
-const NIVEAU_TO_TRACK: Readonly<Record<string, RecoRequest["track"]>> = {
+export type LevelScope = RecoRequest["track"] | "licence";
+
+/** Valeurs de `?niveau=` envoyées par l'accueil de front (Q-FRT-06, Q-FRT-10). */
+const NIVEAU_TO_SCOPE: Readonly<Record<string, LevelScope>> = {
   lycee: "post_bac",
   prepa: "post_bac",
-  licence: "post_bac",
+  licence: "licence",
   master: "master",
 };
 
-/** Parcours suggéré par `?niveau=` ; `null` si absent ou inconnu (tous les niveaux sont proposés). */
-export function trackFromNiveau(niveau: unknown): RecoRequest["track"] | null {
-  return typeof niveau === "string" && Object.hasOwn(NIVEAU_TO_TRACK, niveau) ? NIVEAU_TO_TRACK[niveau] : null;
+/** Niveaux suggérés par `?niveau=` ; `null` si absent ou inconnu (tous les niveaux sont proposés). */
+export function levelScopeFromNiveau(niveau: unknown): LevelScope | null {
+  return typeof niveau === "string" && Object.hasOwn(NIVEAU_TO_SCOPE, niveau) ? NIVEAU_TO_SCOPE[niveau] : null;
 }
 
 /**
@@ -219,10 +222,14 @@ export function trackOf(level: Level | null): Track | null {
   return MASTER_LEVELS.includes(level) ? "master" : "post_bac";
 }
 
-/** Niveaux proposés au premier écran : ceux du parcours suggéré, ou tous. */
-export function levelsFor(track: Track | null): readonly Level[] {
-  if (track === null) return LEVELS;
-  return LEVELS.filter((level) => trackOf(level) === track);
+/** Étudiant en licence : de la L1 (réorientation post-bac) à la L3 (parcours master). */
+const LICENCE_LEVELS: readonly Level[] = ["bac_plus_1", "bac_plus_2", "bac_plus_3"];
+
+/** Niveaux proposés au premier écran : ceux suggérés par l'accueil, ou tous. */
+export function levelsFor(scope: LevelScope | null): readonly Level[] {
+  if (scope === null) return LEVELS;
+  if (scope === "licence") return LICENCE_LEVELS;
+  return LEVELS.filter((level) => trackOf(level) === scope);
 }
 
 /**

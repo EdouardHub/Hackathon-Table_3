@@ -5,7 +5,8 @@ import { scopeFor, type Candidate, type ProgramOutcome, type ProgramRepository, 
 import { buildExplanation } from "./explain";
 import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
-import { isReachable, pathwaysInText, profileFamilies, wantsCpge, type PathwayContext } from "./pathways";
+import { isReachable, pathwaysInText, profileFamilies, wantsCpge, type PathwayContext, type PathwayReason } from "./pathways";
+import type { PrerequisiteGap } from "./prerequisites";
 import { buildProfile, onisepJobsOf, type ProfileTag } from "./profile";
 import { scoreCandidate } from "./subscores";
 import { retrievalTags, topTaggedPrograms } from "./tag-candidates";
@@ -22,8 +23,12 @@ const TAG_CANDIDATE_LIMIT = 600;
 const RELAXATION_LIMIT = 50;
 /** Établissements lus au plus pour compléter les formations affichées (même intitulé). */
 const LOCATION_LIMIT = 2000;
-/** Prépas lues quand la voie prépa est demandée ou plausible (1 055 en base, regroupées par filière). */
-const CPGE_LIMIT = 400;
+/**
+ * Prépas lues quand la voie prépa est demandée ou plausible : toutes (986 sur Parcoursup, avec un taux
+ * d'accès, et une soixantaine d'autres, lues à part), et non plus les 400 plus sélectives (D-REC-04).
+ * 1 000 = nombre maximal de lignes par requête Supabase.
+ */
+const CPGE_LIMIT = 1000;
 
 const messages = recoTextes.elargissements;
 
@@ -41,9 +46,18 @@ export interface ProjectInterpretation {
  */
 export type ProjectInterpreter = (project: string) => Promise<ProjectInterpretation | null>;
 
+/** Ce qui sert à réécrire l'explication d'une formation quand elle devient une carte de filière. */
+interface ExplanationInputs {
+  matchedTagIds: string[];
+  gap: PrerequisiteGap | null;
+  outcome: ProgramOutcome | null;
+  pathwayReason: PathwayReason | null;
+}
+
 interface Scored {
   candidate: Candidate;
   result: RecoResult;
+  inputs: ExplanationInputs;
 }
 
 /** Données annexes, communes à toutes les formations d'une recommandation. */
@@ -56,7 +70,7 @@ interface Annexes {
   postBacLevel: PostBacProfile["currentLevel"] | null;
 }
 
-function toResult(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest, annexes: Annexes): RecoResult {
+function toScored(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest, annexes: Annexes): Scored {
   const bacType = request.track === "post_bac" ? request.profile.bacType : null;
   const outcome = annexes.outcomes.get(candidate.id) ?? null;
   const { scores, matchedTagIds, gap, pathwayReason } = scoreCandidate(candidate, profile, {
@@ -65,7 +79,7 @@ function toResult(candidate: Candidate, profile: readonly ProfileTag[], request:
     outcome,
     pathway: annexes.pathway,
   });
-  return {
+  const result: RecoResult = {
     programId: candidate.id,
     institutionId: candidate.institutionId,
     summary: {
@@ -80,6 +94,7 @@ function toResult(candidate: Candidate, profile: readonly ProfileTag[], request:
     totalScore: 0, // calculé par rankResults avec les poids de la réponse
     explanation: buildExplanation(candidate, matchedTagIds, gap, outcome, pathwayReason),
   };
+  return { candidate, result, inputs: { matchedTagIds, gap, outcome, pathwayReason } };
 }
 
 /**
@@ -95,13 +110,29 @@ function scoreAll(
   const { postBacLevel } = annexes;
   return candidates
     .filter((candidate) => postBacLevel === null || isReachable(candidate, postBacLevel))
-    .map((candidate) => ({ candidate, result: toResult(candidate, profile, request, annexes) }));
+    .map((candidate) => toScored(candidate, profile, request, annexes));
 }
 
-/** Classe, puis regroupe les formations de même intitulé (la mieux classée représente le groupe). */
+/**
+ * Carte de filière (D-REC-04) : l'explication parle de la formation dans tous ses établissements
+ * (fourchette des taux d'accès, statut), pas de celui qui porte le score de la carte.
+ */
+function withGroupExplanation(group: RecoResult, byId: ReadonlyMap<string, Scored>): RecoResult {
+  const head = byId.get(group.programId);
+  if (head === undefined || (group.locationCount ?? 1) <= 1) return group;
+  const members = [head, ...(group.otherLocations ?? []).flatMap((location) => byId.get(location.programId) ?? [])];
+  const { matchedTagIds, gap, outcome, pathwayReason } = head.inputs;
+  const candidates = members.map((member) => member.candidate);
+  return { ...group, explanation: buildExplanation(head.candidate, matchedTagIds, gap, outcome, pathwayReason, candidates) };
+}
+
+/** Classe, puis regroupe les formations de même intitulé (la mieux classée porte le score du groupe). */
 function rankAndGroup(scored: readonly Scored[], weights: Weights): RecoResult[] {
+  const byId = new Map(scored.map((entry) => [entry.candidate.id, entry]));
   const candidatesById = new Map(scored.map(({ candidate }) => [candidate.id, candidate]));
-  return groupByProgramName(rankResults(scored.map(({ result }) => result), weights), candidatesById);
+  return groupByProgramName(rankResults(scored.map(({ result }) => result), weights), candidatesById).map((group) =>
+    withGroupExplanation(group, byId),
+  );
 }
 
 /**

@@ -13,14 +13,14 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | ID | Contrat | Fournisseur | Consommateurs | Statut | Version |
 |---|---|---|---|---|---|
 | C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
-| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
+| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.4 : colonnes des filtres ; v1.3 proposée : profil des admis, internat et recrutement des prépas) | 1.4 |
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
 | C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté en v2.2 (v3 proposée : infos facultatives privées) | 3 |
 | C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
 | C8 | Avis agrégés par établissement et par formation | social | reco, front | proposé (implémenté dans la PR #64) | 1 |
-| C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | validé | 1 |
+| C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | implémenté | 2 |
 
 C1 à C7 se fixent pendant la réunion contrats du point 0 (voir [03-PLANNING.md](03-PLANNING.md)). Le fournisseur arrive avec une proposition, la réunion la valide ou la corrige.
 
@@ -101,7 +101,7 @@ create table public.institution_media (
   - v1.1 · 27/11 20h30 · Edouard (data) · ajout de `institution_media` (logo et photo libres, Wikidata + Commons), demande d'Edouard pour la fiche ; aucune colonne existante ne change.
 
 ### C2 · Formation
-- Fournisseur : data · Consommateurs : reco, front, social · Statut : v1.1 implémenté ; v1.2 (niveau d'entrée, spécialisations après un bac + 5) proposée, relecture de reco et de front demandée · Version : 1.2
+- Fournisseur : data · Consommateurs : reco, front, social · Statut : v1.2 implémentée ; v1.3 (profil des admis Parcoursup) proposée, relecture de reco demandée · Version : 1.3
 - **Définition** (même migration) :
 
 ```sql
@@ -118,13 +118,39 @@ create table public.programs (
   capacity           integer,              -- places (Parcoursup capa_fin, Mon Master col)
   applicants         integer,              -- candidats (Parcoursup voe_tot ; Mon Master n_can_pp, phase principale)
   access_rate        numeric(5, 2),        -- en % : Parcoursup taux_acces_ens ; Mon Master 100 × n_prop_pp / n_can_pp
+  admitted_new_bac             integer,      -- v1.3 : Parcoursup acc_neobac, admis néo-bacheliers (base des 5 pourcentages qui suivent)
+  admitted_pct_very_good       numeric(5, 2), -- v1.3 : Parcoursup pct_tb, % de mention Très bien (sans félicitations)
+  admitted_pct_highest_honours numeric(5, 2), -- v1.3 : Parcoursup pct_tbf, % de Très bien avec félicitations (s'ajoute au précédent)
+  admitted_pct_general_bac     numeric(5, 2), -- v1.3 : Parcoursup pct_bg, % de bacs généraux
+  admitted_pct_techno_bac      numeric(5, 2), -- v1.3 : Parcoursup pct_bt, % de bacs technologiques
+  admitted_pct_vocational_bac  numeric(5, 2), -- v1.3 : Parcoursup pct_bp, % de bacs professionnels
+  admitted_pct_same_academy    numeric(5, 2), -- v1.3 : Parcoursup pct_aca_orig, % de la même académie (néo-bacheliers)
+  admitted_pct_same_academy_idf numeric(5, 2), -- v1.3 : Parcoursup pct_aca_orig_idf, idem, Paris, Créteil et Versailles réunies
+  admitted_pct_same_school     numeric(5, 2), -- v1.3 : Parcoursup pct_etab_orig, % du même lycée (BTS, prépas ; néo-bacheliers)
+  admitted_pct_scholarship     numeric(5, 2), -- v1.3 : Parcoursup pct_bours, % de boursiers (néo-bacheliers)
+  admitted_total               integer,      -- v1.3 : Parcoursup acc_tot, tous les admis (base de admitted_pct_women)
+  admitted_pct_women           numeric(5, 2), -- v1.3 : Parcoursup pct_f, % de filles parmi tous les admis
+  boarding_applicants          integer,      -- v1.3 : Parcoursup nb_voe_pp_internat, candidats à l'internat (prépas seulement)
+  admitted_boarding            integer,      -- v1.3 : Parcoursup acc_internat, admis en internat (prépas seulement)
+  parcoursup_track             text,         -- v1.3 : Parcoursup fili, filière (PASS, Licence_Las, IFSI, EFTS…) ; null hors Parcoursup
   apprenticeship     boolean,              -- Mon Master : connu pour tous ; ailleurs true si l'intitulé le dit, sinon null
   url                text,                 -- fiche officielle (Parcoursup, ONISEP) ; null pour Mon Master
   description        text,                 -- texte pour la recherche sémantique de reco, avec « Domaines ONISEP : … » quand ils sont connus
   source             text not null,        -- 'parcoursup-2025', 'monmaster-2026', 'onisep'
   license            text not null,
   imported_at        date not null,
-  is_demo            boolean not null default false
+  is_demo            boolean not null default false,
+  -- v1.4 · filtres (chacun ne vaut que pour certains types : voir « Filtres par type » plus bas)
+  state_recognition  text,        -- national | visa | grade_licence | grade_master | engineering_cti | rncp | rncp_expired | school_certificate | university_diploma | local_course | private_label
+  is_state_recognized boolean,    -- filtre « Diplôme reconnu par l'État »
+  tuition_per_year_eur integer,   -- filtre « Coût maximal par an » : écrit par l'ONISEP, jamais calculé
+  tuition_year       smallint,
+  tuition_free_apprenticeship boolean,
+  tuition_text       text,        -- texte de l'ONISEP tel quel, à afficher
+  has_boarding       boolean,     -- filtre « Avec internat »
+  boarding_note      text,        -- texte de l'ONISEP tel quel
+  has_star_class     boolean,     -- filtre « Avec une classe étoilée » (prépas de 1re année)
+  star_classes       text[]       -- {MP*,PSI*}
 );
 ```
 - **Contenu** (27/11 18h, base dev) : 30 242 formations = 14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 formations ONISEP post-bac absentes de Parcoursup (écoles d'art, de cinéma, privées, santé… ; masters exclus pour éviter les doublons). Statistiques d'admission nulles pour les formations ONISEP.
@@ -164,11 +190,39 @@ create table public.program_outcomes (
   - Master ONISEP d'1 an : c'est un M2 (Mon Master ne recrute qu'en M1), donc `entry_level = 4` (28/11, aujourd'hui les 4 masters d'1 an des ENS).
   - M2 à entrée directe (T-DAT-20, chargés sur dev le 28/11 01h30) : 135 masters ONISEP d'1 an absents de Mon Master (Master ABC de l'ENSTIB…), en `degree_type = 'master'`, `admission_platform = 'direct'`, `entry_level = 4`. **Pour un consommateur** : un `master` en candidature `direct` n'est jamais une formation post-bac (reco l'exclut du post-bac, PR #129). Les masters ONISEP de 2 ans absents de Mon Master restent hors périmètre (doublons possibles).
   - Maquette : `data/sorties/programmes_specialisation_exemple.csv` (vraies lignes : un mastère spécialisé, un MSc, un ingénieur spécialisé, un BUT, un M1, le diplôme de l'ENS Rennes).
+- **v1.3 · Profil des admis Parcoursup, internat et recrutement des prépas (proposée)** : migration `20261128033000_data_admis_parcoursup.sql`, demandée par reco (Q-REC-13, T-REC-28), complétée pour la fiche prépa de la proposition « résultats utiles » (`docs/equipe/data/proposition-resultats-utiles.md`). Ajout de 15 colonnes, rien ne change pour les lecteurs actuels.
+  - Filière Parcoursup (ajout du 28/11 06h, demande de social pour les modèles de FAQ) : `parcoursup_track` = champ `fili` de Parcoursup, tel quel. Valeurs 2025 : `BTS` 5 351, `Licence` 3 052, `Autre formation` 1 815, `CPGE` 986, `BUT` 820, `Ecole d'Ingénieur` 585, `Licence_Las` 513, `IFSI` 344, `PASS` 287, `Ecole de Commerce` 256, `EFTS` 243. **Seul moyen sûr de reconnaître une L.AS** : 450 sur 513 ne le disent pas dans leur nom (« Licence - Portail Informatique »). `EFTS` = travail social (éducateur spécialisé, assistant de service social), pas le paramédical. La liste peut changer d'une année à l'autre : pas de contrainte sur les valeurs, seulement leur longueur.
+  - Internat et recrutement (ajout du 28/11 05h30) : `boarding_applicants` et `admitted_boarding` ne sont remplis que pour les **986 prépas** (Parcoursup ne les donne pas ailleurs) ; 738 ont au moins un interne. `boarding_applicants = 0` : personne n'a demandé l'internat, en général parce qu'il n'y en a pas (à dire « pas d'internat sur Parcoursup », pas « pas d'internat »). Exemple : MPSI de Louis-le-Grand, 356 demandes et 63 internes sur 144 admis ; 37 % de la même académie (58 % d'Île-de-France), 17 % de boursiers. `admitted_pct_women` se lit sur tous les admis (`admitted_total`) ; les autres pourcentages sur les admis néo-bacheliers (`admitted_new_bac`).
+  - Pourquoi : le taux d'accès seul ne dit pas le niveau d'une formation. Deux prépas MPSI peuvent prendre autant de monde, mais pas les mêmes élèves : au lycée Bellevue, 3 % des admis avaient la mention Très bien ; à Lakanal, 87 %, plus 11 % avec félicitations. Et la part de bacs technologiques et professionnels remplace par un chiffre la règle écrite des prérequis du bac de reco.
+  - Source : Parcoursup 2025 (`fr-esr-parcoursup`, Licence Ouverte v2.0), la même ligne que `access_rate`, champs `acc_neobac`, `pct_tb`, `pct_tbf`, `pct_bg`, `pct_bt`, `pct_bp`. Les noms de colonnes sont en anglais (CLAUDE.md), le champ Parcoursup est rappelé en commentaire.
+  - Sens : les pourcentages portent sur les **admis néo-bacheliers** (bac de l'année), pas sur tous les admis ni sur les candidats. `admitted_pct_very_good` et `admitted_pct_highest_honours` sont deux cases distinctes : « mention Très bien ou mieux » = leur somme. `general + techno + vocational` font 100 (arrondis du ministère).
+  - Contenu (28/11 03h30, construit, pas encore chargé) : les 14 252 formations Parcoursup ont `admitted_new_bac` ; 13 954 ont les pourcentages ; les 298 autres n'ont aucun admis néo-bachelier (`admitted_new_bac = 0`, pourcentages `null`). Formations Mon Master et ONISEP : tout à `null`.
+  - **Pour un consommateur** : 3 143 formations ont moins de 10 admis néo-bacheliers ; leurs pourcentages sont fragiles (un BTS à 5 admis peut afficher « 100 % de bacs pro »). Conseil : ne pas comparer ni afficher un pourcentage sous 10 admis, ou le dire (« sur 5 admis »).
+  - Garanties : chiffres de la source, jamais recalculés ni estimés ; `null` = inconnu ; contraintes `0 ≤ pourcentage ≤ 100` et `admitted_new_bac ≥ 0`.
+  - Maquette : `data/sorties/programs_admis_exemple.csv` (vraies lignes : les MPSI de Louis-le-Grand et de Fermat (internat, recrutement), deux MPSI de niveaux opposés, un BUT Science des données, un BTS à 5 admis, une formation sans admis néo-bachelier, le master de la démo à `null`).
+- **v1.4 · Colonnes des filtres (proposée)** : migration `20261128061000_data_filtres.sql`, demandée par front (Milyan) pour remplacer les curseurs par des filtres (proposition « résultats utiles », `docs/equipe/data/proposition-resultats-utiles.md`). Ajout de colonnes, rien ne change pour les lecteurs actuels. Public ou privé et alternance existent déjà (`institutions.sector`, `programs.apprenticeship`).
+  - **Filtres par type** : un filtre n'a de sens que pour certains types de formation. Front ne l'affiche que si la liste de résultats en contient.
+
+| Filtre | Colonne | Pour quelles formations | Ailleurs |
+|---|---|---|---|
+| Diplôme reconnu par l'État | `is_state_recognized` (+ `state_recognition` pour le libellé) | écoles hors Parcoursup (`admission_platform = 'direct'` : art, cinéma, commerce, écoles privées) | Parcoursup et Mon Master : `national` quand la filière Parcoursup le garantit (licence, L.AS, PASS, BUT, BTS, IFSI, travail social) et pour les masters ; sinon `null` |
+| Coût maximal par an | `tuition_per_year_eur` (+ `tuition_text` à afficher) | écoles hors Parcoursup, surtout privées | `null` : le coût des formations publiques (droits d'inscription) n'est pas dans la base |
+| Avec internat | `has_boarding` (+ `boarding_note`) | prépas, BTS en lycée, écoles qui en ont un | rempli dès que l'ONISEP décrit l'hébergement du lieu |
+| Avec une classe étoilée | `has_star_class` (+ `star_classes`) | prépas de 1re année (MPSI, MP2I, PCSI, PTSI) | `null` |
+
+  - **Reconnaissance** : nature du diplôme selon l'ONISEP (`for_nature_du_certificat`), corrigée par le RNCP de France Compétences (Licence Ouverte) : un titre dont l'enregistrement a pris fin passe en `rncp_expired`, un label privé de la CGE avec un titre RNCP actif passe en `rncp`. `is_state_recognized` : `true` pour `national`, `visa`, `grade_licence`, `grade_master`, `engineering_cti`, `rncp` ; `false` pour `school_certificate`, `rncp_expired`, `university_diploma`, `local_course`, `private_label`. Libellés proposés pour front : « Diplôme national », « Diplôme visé par l'État », « Grade de licence », « Grade de master », « Titre d'ingénieur (CTI) », « Titre RNCP », « Titre RNCP expiré », « Certificat d'école, non reconnu par l'État », « Diplôme d'université », « Formation locale, sans diplôme national », « Label privé ».
+  - **Coût** : `tuition_per_year_eur` vient seulement d'un coût par an écrit par l'ONISEP (« 9650 euros par an »), du coût total d'une formation d'un an, ou d'une formation gratuite (0). **Jamais calculé** (choix d'Edouard) : sinon `null`, et `tuition_text` reste affichable. `tuition_year` est l'année écrite (« en 2026 »).
+  - **Internat** : `true` si l'ONISEP décrit un internat ouvert à cette formation, en lisant ses restrictions (« CPGE uniquement » vaut seulement pour une prépa, « sections de lycée uniquement » exclut le post-bac, « sauf BTS » exclut les BTS). Pour une prépa, `true` aussi dès qu'un admis est interne selon Parcoursup. `false` pour « sans hébergement » et « hébergement organisé hors établissement » (le texte reste dans `boarding_note`).
+  - **Classe étoilée** : classes de 2e année du même lycée (ministère, effectifs 2025-2026, `data/cpge.py`) dans la suite de la filière : MPSI → MP*, PSI* ; MP2I → MPI*, MP* ; PCSI → PC*, PSI* ; PTSI → PT*, PSI*.
+  - Contenu (construit le 28/11 vers 6h30, chargé après la relecture) : reconnaissance connue pour 27 197 formations, dont 9 094 des 9 126 formations hors Parcoursup ; parmi elles, **2 059 non reconnues par l'État** (1 332 certificats d'école, 292 labels privés sans titre RNCP actif, 163 DU, 142 titres RNCP expirés, 130 FCIL). Coût par an : 4 787 formations (médiane autour de 6 500 €). Internat : oui pour 5 334, non pour 16 731. Classe étoilée : 180 des 372 prépas scientifiques de 1re année. `null` pour la reconnaissance des prépas, des écoles d'ingénieurs et de commerce de Parcoursup et des « autres formations » de Parcoursup (lien Parcoursup ↔ ONISEP pas encore gardé).
+  - Maquette : `data/sorties/programs_filtres_exemple.csv` (vraies lignes : ESRA, AIS et ECV en cinéma et animation, La Fémis, Louis-Lumière, un titre RNCP expiré, les MPSI de Louis-le-Grand, Fermat et Orsay, un BTS dont l'internat exclut les BTS).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
   - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
   - v1.2, précision · 28/11 01h35 · Edouard (data) · `entry_level = 4` pour un master ONISEP d'1 an ; 135 M2 à entrée directe chargés après Q-DAT-08 (aucun champ ne change).
   - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
+  - v1.3 · 28/11 03h30 · Edouard (data) · profil des admis Parcoursup (mention Très bien, type de bac), demandé par reco (Q-REC-13) ; ajout de colonnes, rien ne casse (D-DAT-06).
+  - v1.4 · 28/11 06h30 · Edouard (data) · colonnes des filtres (reconnaissance, coût par an, internat, classe étoilée), demandées par front ; chaque filtre ne vaut que pour certains types (D-DAT-07). La v1.3 (PR #161) est indépendante.
 
 ### C3 · Taxonomie
 - Définition : reco · Remplissage : data · Consommateurs : data, front (filtres), reco (score, questionnaire) · Statut : v1 implémenté ; v1.1 (métiers ONISEP) proposée, relecture de data demandée · Version : 1.1
@@ -395,15 +449,15 @@ public.review_count(p_institution text) returns integer   -- nombre d'avis visib
   - v1 · 27/11 22h50 · Nassim (social) · critères du 27/11 16h30 ; par rapport à la proposition, les deux niveaux sont calculés séparément, et `has_demo` et `review_count()` sont ajoutés.
 
 ### C9 · Pages, URL et paramètres
-- Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : validé (relu par social) · Version : 1
+- Fournisseur : front (tient la liste et `web/src/lib/routes.ts`) ; chaque rôle reste propriétaire de ses pages · Consommateurs : tous · Statut : implémenté · Version : 2 (non cassante)
 - **Pourquoi** : les liens entre les pages des 4 rôles ont changé trois fois (Q-FRT-03, Q-FRT-04, Q-REC-06, Q-FRT-06). Une URL ou un paramètre qui change sans prévenir casse silencieusement le parcours de démo.
 - **Définition** :
 
 | URL | Propriétaire | Paramètres (tous facultatifs) | Accès |
 |---|---|---|---|
 | `/` | front | `niveau` = `lycee` \| `prepa` \| `licence` \| `master` (défaut `lycee`) | public |
-| `/recherche` | front | `q` (texte, 200 car. max) · `type` = `formation` \| `ecole` \| `ville` · `domaine` = id de domaine (provisoire, puis C3) · `niveau` | public |
-| `/etablissements/[id]` | front | `id` = C1 `institutions.id` · `onglet` = `formations` (absent = École) | public |
+| `/recherche` | front | `q` (texte, 200 car. max) · `type` = `formation` \| `ecole` \| `ville` · `domaine` = id de domaine (provisoire, puis C3) · `niveau` (niveau actuel de l'élève) · `tri` = `selectives` \| `accessibles` \| `nom` (absent = pertinence, D-FRT-05) | public |
+| `/etablissements/[id]` | front | `id` = C1 `institutions.id` ; un ancien id fusionné (alias C1) redirige (308) vers l'id actuel · `onglet` = `formations` (absent = École) · `formation` = C2 `programs.id` : ouvre l'onglet Formations et met la formation en évidence (ancre `#formation-<id>`) · `bac` = 0 à 8, filtre l'onglet Formations sur un niveau de sortie (0 = non renseigné) | public |
 | `/orientation` | reco | `niveau` (`lycee`, `prepa`, `licence` → parcours post-bac ; `master` → parcours master) · `projet` (texte, accepté) | public |
 | `/resultats` | reco | `profil` = profil encodé par reco (`resultsHref` dans `web/src/features/reco/profile-url.ts` ; à exporter par `@/features/reco` si un autre rôle en a besoin) | **compte requis** (D-EQ-05) |
 | `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) | public |
@@ -411,6 +465,7 @@ public.review_count(p_institution text) returns integer   -- nombre d'avis visib
 | `/auth/confirm` | social | route technique, cible du lien de l'e-mail ; ne pas la lier depuis le site (doit rester dans les Redirect URLs de Supabase : `http://localhost:3000/**`) | — |
 | `/social/[institutionId]` | social | `onglet` = `faq` \| `questions` \| `canal` (défaut `questions`) · `formation` = C2 `programs.id` | lecture partielle sans compte (Q-SOC-03) |
 | `/social/[institutionId]/questions/[questionId]` | social | — | idem |
+| `/social/[institutionId]/avis` | social | — (donner ou modifier son avis, étudiant vérifié de l'établissement) | compte requis |
 
 ```ts
 // web/src/lib/routes.ts : à utiliser pour tout lien vers une autre page
@@ -418,6 +473,8 @@ import { routes } from "@/lib/routes";
 routes.orientation("master");                         // "/orientation?niveau=master"
 routes.recherche({ q: "BTS audiovisuel", niveau: "lycee" });
 routes.etablissement("uai-0350000x", "formations");   // "/etablissements/uai-0350000x?onglet=formations"
+routes.etablissement("uai-0350000x", "formations", { formation: "psup-1234" });
+// "/etablissements/uai-0350000x?onglet=formations&formation=psup-1234#formation-psup-1234"
 routes.social("uai-0350000x", { onglet: "canal", formation: "psup-1234" });
 routes.question("uai-0350000x", "8b1c…");           // id de question = UUID
 routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2Fsocial%2Fuai-0350000x"
@@ -426,8 +483,10 @@ routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2
 - **Garanties** :
   - une URL ou un paramètre de ce tableau ne change pas sans nouvelle version de C9 et sans prévenir les consommateurs ;
   - toute page **ignore** un paramètre inconnu ou invalide (pas d'erreur, valeur par défaut) ;
-  - les identifiants dans les URL sont ceux de C1 et C2, encodés avec `encodeURIComponent`.
+  - les identifiants dans les URL sont ceux de C1 et C2, encodés avec `encodeURIComponent` ;
+  - un id d'établissement fusionné reste un lien valide (redirection, garantie d'alias de C1) ; un id de formation retiré (C2) dans `formation` est ignoré comme tout paramètre inconnu : chaque page qui lit `formation` doit le traiter ainsi.
 - **Règle d'évolution** : le propriétaire d'une page ajoute ou modifie sa ligne dans une PR qui touche ce tableau et `routes.ts`, relue par front.
 - **Historique** :
   - v1 · 27/11 17h · Milyan (front) · première version : URL réellement en place sur `main` et URL annoncées par social (C7) et reco.
   - v1 · 27/11 17h45 · relue par social (Nassim) : paramètres `suivant` et `erreur` de `/connexion`, `/profil?suivant=`, route `/auth/confirm`, `routes.connexionPuis()`. Statut : validé.
+  - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1) ; nouveaux paramètres `formation` et `bac` de la fiche (schéma de Milyan, #53) ; `tri` de `/recherche` (#70) ; page `/social/[id]/avis` (social, #64, Q-SOC-07).

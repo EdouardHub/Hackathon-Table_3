@@ -1,10 +1,9 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/accueil/demo-badge";
-import { MAX_SPECIALTIES, keepSpecialization, levelsFor, type OrientationAnswers, type StepId, type Track } from "../questionnaire";
+import { MAX_SPECIALTIES, keepSpecialization, levelsFor, type LevelScope, type OrientationAnswers, type StepId } from "../questionnaire";
 import { MAX_PROGRAM_LENGTH, MAX_PROJECT_LENGTH } from "../request-validation";
 import {
   JOBS,
@@ -19,6 +18,7 @@ import {
 import { recoTextes } from "../textes";
 import { PATHWAYS, type FormatPreferences, type Pathway } from "../types";
 import { ChoiceGroup, type ChoiceOption } from "./choice-group";
+import { ProgramCombobox } from "./program-combobox";
 
 const q = recoTextes.questions;
 const o = recoTextes.options;
@@ -41,8 +41,8 @@ interface StepContentProps {
   onChange: (patch: Partial<OrientationAnswers>) => void;
   /** id du titre de la question, qui sert de libellé aux champs */
   headingId: string;
-  /** Parcours suggéré par l'accueil (`?niveau=`) : seuls ses niveaux sont proposés */
-  levelTrack: Track | null;
+  /** Niveaux suggérés par l'accueil (`?niveau=`, un parcours ou la licence) : seuls ceux-là sont proposés */
+  levelTrack: LevelScope | null;
   onShowAllLevels: () => void;
 }
 
@@ -191,14 +191,16 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
       );
     case "currentProgram":
       return (
-        <Input
-          aria-labelledby={headingId}
-          value={answers.currentProgram}
-          maxLength={MAX_PROGRAM_LENGTH}
-          placeholder={q.currentProgram.exemple}
-          onChange={(event) => onChange({ currentProgram: event.target.value })}
-          className="h-11 rounded-xl bg-card px-4 text-base"
-        />
+        <>
+          <Hint>{q.currentProgram.aide}</Hint>
+          <ProgramCombobox
+            labelledBy={headingId}
+            value={answers.currentProgram}
+            maxLength={MAX_PROGRAM_LENGTH}
+            placeholder={q.currentProgram.exemple}
+            onChange={(currentProgram) => onChange({ currentProgram })}
+          />
+        </>
       );
     case "orientation":
       return (

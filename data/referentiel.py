@@ -16,6 +16,7 @@ import csv
 from commun import (CACHE, CHAMPS_PSUP, JEU_PARCOURSUP, RACINE, construire, ecrire, export_mesr,
                     liste_ministere)
 from domaines_etudiants import ajouter as ajouter_domaines_etudiants
+from filtres import ajouter as ajouter_filtres
 from insersup import ajouter as ajouter_insertion
 from medias import ajouter as ajouter_medias
 from monmaster import ajouter as ajouter_masters
@@ -48,9 +49,10 @@ TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "insti
                    "tags", "program_tags", "job_tags", "program_outcomes", "institution_media"]
 
 if __name__ == "__main__":
-    formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")
-    tables = ajouter_liens_llm(ajouter_medias(ajouter_insertion(ajouter_domaines_etudiants(
-        enrichir(ajouter_masters(construire(formations, tout_le_ministere=True)))))))
+    # Clé de cache changée quand CHAMPS_PSUP change (v1.3 : profil des admis), pour retélécharger.
+    formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france-v13b")
+    tables = ajouter_filtres(ajouter_liens_llm(ajouter_medias(ajouter_insertion(ajouter_domaines_etudiants(
+        enrichir(ajouter_masters(construire(formations, tout_le_ministere=True))))))))
 
     ecrire(CACHE / "referentiel", {n: tables[n] for n in TABLES_CHARGEES})
     ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags", "couverture_domaines", "domaines_etudiants"]})

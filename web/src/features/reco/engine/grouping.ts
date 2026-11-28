@@ -1,9 +1,14 @@
+import { compareLocations } from "../locations";
 import type { ProgramLocation, RecoResult } from "../types";
 import type { Candidate } from "./candidates";
+import { isFragileAccessRate } from "./subscores";
 import { normalizeText } from "./text-match";
 
-/** Autres établissements listés au plus par formation regroupée. */
-export const MAX_OTHER_LOCATIONS = 30;
+/**
+ * Autres établissements listés au plus par formation regroupée : tous en pratique (borne de
+ * sécurité ; la relecture par intitulé en charge 2 000 au plus pour toute la liste).
+ */
+export const MAX_OTHER_LOCATIONS = 1000;
 
 interface Group {
   head: RecoResult;
@@ -12,19 +17,22 @@ interface Group {
 }
 
 function toLocation(result: RecoResult, candidate: Candidate | undefined): ProgramLocation {
+  const accessRate = candidate?.accessRate ?? null;
+  // Taux fragile (Q-REC-08) : pas affiché dans la liste, où il se lirait comme comparable aux autres.
+  const reliable = accessRate !== null && !isFragileAccessRate(accessRate, candidate?.applicants ?? null);
   return {
     programId: result.programId,
     institutionId: result.institutionId,
     institutionName: result.summary.institutionName,
     city: result.summary.city,
-    accessRate: candidate?.accessRate ?? null,
+    accessRate: reliable ? accessRate : null,
   };
 }
 
 /**
  * Regroupe les formations de même intitulé (même BUT dans 26 IUT, par exemple).
- * `ranked` doit être déjà classé : le premier de chaque intitulé devient la carte affichée,
- * les suivants vont dans `otherLocations`, dans l'ordre du classement.
+ * `ranked` doit être déjà classé : le premier de chaque intitulé porte le score de la carte ;
+ * les autres vont dans `otherLocations`, **rangés par ville**, sans ordre de mérite (D-REC-04).
  */
 export function groupByProgramName(
   ranked: readonly RecoResult[],
@@ -43,5 +51,9 @@ export function groupByProgramName(
       group.others.push(toLocation(result, candidates.get(result.programId)));
     }
   }
-  return [...groups.values()].map(({ head, others, count }) => ({ ...head, otherLocations: others, locationCount: count }));
+  return [...groups.values()].map(({ head, others, count }) => ({
+    ...head,
+    otherLocations: [...others].sort(compareLocations),
+    locationCount: count,
+  }));
 }

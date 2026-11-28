@@ -63,12 +63,71 @@ function pathwayPhrases(reason: PathwayReason): string[] {
   return [t.prepa[reason.family], ...(reason.stated ? [t.voieDemandee] : []), ...specialties];
 }
 
+/** Taux d'accès fiables d'une filière (les taux fragiles ne sont ni qualifiés ni comparés, Q-REC-08). */
+function reliableAccessRates(members: readonly Candidate[]): number[] {
+  return members
+    .filter((member) => member.accessRate !== null && !isFragileAccessRate(member.accessRate, member.applicants))
+    .map((member) => member.accessRate as number);
+}
+
+interface WhereFacts {
+  parts: string[];
+  facts: Fact[];
+}
+
+/**
+ * Faits d'une filière proposée par plusieurs établissements (D-REC-04) : la carte ne met aucun
+ * établissement en avant, donc pas le taux d'accès ni le statut d'un seul lycée, mais leur fourchette.
+ */
+function groupFacts(members: readonly Candidate[], source: string): WhereFacts {
+  const parts: string[] = [];
+  const facts: Fact[] = [];
+  const rates = reliableAccessRates(members);
+  if (rates.length > 0) {
+    const low = percentFormat.format(Math.min(...rates));
+    const high = percentFormat.format(Math.max(...rates));
+    facts.push({ field: "access_rate", value: low === high ? t.pourcentage(low) : t.fourchetteTaux(low, high), source });
+  }
+  const sectors = new Set(members.flatMap((member) => (member.sector === null ? [] : [member.sector])));
+  if (sectors.size === 1) {
+    const isPublic = sectors.has("public");
+    parts.push(isPublic ? t.public : t.prive);
+    facts.push({ field: "sector", value: isPublic ? t.secteurPublic : t.secteurPrive, source });
+  } else if (sectors.size > 1) {
+    facts.push({ field: "sector", value: t.secteurMixte, source });
+  }
+  return { parts, facts };
+}
+
+/** Taux d'accès et statut d'un seul établissement (formation proposée à un seul endroit). */
+function institutionFacts(candidate: Candidate, source: string): WhereFacts {
+  const parts: string[] = [];
+  const facts: Fact[] = [];
+  if (candidate.accessRate !== null) {
+    // Taux fragile (moins de 5 propositions, Q-REC-08) : affiché, mais pas qualifié.
+    const fragile = isFragileAccessRate(candidate.accessRate, candidate.applicants);
+    parts.push(fragile ? t.tauxFragile : selectivityPhrase(candidate.accessRate));
+    const value = candidate.accessRate === 0 ? t.aucuneProposition : t.pourcentage(percentFormat.format(candidate.accessRate));
+    facts.push({ field: "access_rate", value, source });
+  }
+  if (candidate.sector !== null) {
+    parts.push(candidate.sector === "public" ? t.public : t.prive);
+    facts.push({ field: "sector", value: candidate.sector === "public" ? t.secteurPublic : t.secteurPrive, source });
+  }
+  return { parts, facts };
+}
+
+/**
+ * `group` : tous les établissements qui proposent la formation (elle comprise) quand elle est
+ * regroupée ; la carte parle alors de la filière, pas d'un établissement (D-REC-04).
+ */
 export function buildExplanation(
   candidate: Candidate,
   matchedTagIds: readonly string[],
   gap: PrerequisiteGap | null = null,
   outcome: ProgramOutcome | null = null,
   pathwayReason: PathwayReason | null = null,
+  group: readonly Candidate[] | null = null,
 ): RecoResult["explanation"] {
   const source = `${SOURCE_LABELS[candidate.source] ?? candidate.source} (${candidate.license})`;
   // Un domaine n'est pas cité quand l'un de ses sous-domaines l'est déjà (plus précis).
@@ -91,18 +150,13 @@ export function buildExplanation(
     facts.push({ field: "onisep_tags", value: join(onisepCited), source: ONISEP_ATTRIBUTION });
   }
 
-  if (candidate.accessRate !== null) {
-    // Taux fragile (moins de 5 propositions, Q-REC-08) : affiché, mais ni qualifié ni compté.
-    const fragile = isFragileAccessRate(candidate.accessRate, candidate.applicants);
-    parts.push(fragile ? t.tauxFragile : selectivityPhrase(candidate.accessRate));
-    const value = candidate.accessRate === 0 ? t.aucuneProposition : t.pourcentage(percentFormat.format(candidate.accessRate));
-    facts.push({ field: "access_rate", value, source });
-  }
-  if (outcome !== null) facts.push(outcomeFact(outcome));
-  if (candidate.sector !== null) {
-    parts.push(candidate.sector === "public" ? t.public : t.prive);
-    facts.push({ field: "sector", value: candidate.sector === "public" ? t.secteurPublic : t.secteurPrive, source });
-  }
+  const isGroup = group !== null && group.length > 1;
+  const where = isGroup ? groupFacts(group, source) : institutionFacts(candidate, source);
+  parts.push(...where.parts);
+  facts.push(...where.facts.filter((fact) => fact.field === "access_rate"));
+  // L'insertion est celle d'une formation précise : pas sur une carte de filière.
+  if (outcome !== null && !isGroup) facts.push(outcomeFact(outcome));
+  facts.push(...where.facts.filter((fact) => fact.field !== "access_rate"));
   if (candidate.durationYears !== null) {
     facts.push({ field: "duration_years", value: recoTextes.resultats.annees(candidate.durationYears), source });
   }

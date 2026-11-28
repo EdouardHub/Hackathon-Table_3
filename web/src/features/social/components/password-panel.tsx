@@ -14,7 +14,7 @@ export function PasswordPanel({ email }: { email: string | null }) {
   const [etat, enregistrer, enCours] = useActionState(changerMotDePasse, ETAT_INITIAL);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border p-6">
+    <section className="flex flex-col gap-4 border-t border-border pt-6">
       <h2 className="text-xl">{textes.motDePasseTitre}</h2>
       <p className="text-base text-muted-foreground">{textes.motDePasseIntro}</p>
       <form action={enregistrer} className="flex flex-col gap-4" noValidate>

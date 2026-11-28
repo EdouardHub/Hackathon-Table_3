@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { decouperIntitule } from "@/lib/data/intitules";
+import { decouperIntitule, nomEtablissement } from "@/lib/data/intitules";
 import { LIBELLE_DIPLOME, libelleNiveauSortie } from "@/lib/data/libelles";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -104,13 +104,13 @@ function SimilarCard({ item }: { item: SimilarProgram }) {
           {/* Lien distinct dans la liste des liens d'un lecteur d'écran : même titre, autre établissement */}
           <span className="sr-only">
             {", "}
-            {item.institutionName}
+            {nomEtablissement(item.institutionName)}
           </span>
         </Link>
       </h4>
       {precision && <p className="-mt-1 text-sm text-pretty text-muted-foreground">{precision}</p>}
       <p className="text-sm text-foreground">
-        {item.institutionName}
+        {nomEtablissement(item.institutionName)}
         {item.city && <span className="text-muted-foreground"> · {item.city}</span>}
       </p>
       {shared.length > 0 && <p className="text-sm text-pretty text-muted-foreground">{textes.enCommun(shared.join(" · "))}</p>}

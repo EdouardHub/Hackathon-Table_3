@@ -55,7 +55,7 @@ export function AvatarPanel({ userId, pseudo, couleur, icone, photoUrl, peutMett
   }
 
   return (
-    <section className="flex flex-col gap-6 rounded-2xl border border-border p-6">
+    <section className="flex flex-col gap-6 border-t border-border pt-6">
       <h2 className="text-xl">{textes.avatarTitre}</h2>
 
       <form action={enregistrer} className="flex flex-col gap-4">
