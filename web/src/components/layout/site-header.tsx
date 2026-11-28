@@ -1,4 +1,4 @@
-import { SparklesIcon } from "lucide-react";
+import { IconeIA } from "@/components/marque/icone-ia";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginButton } from "@/features/social";
@@ -36,7 +36,7 @@ export function SiteHeader() {
             href={routes.orientation()}
             className={cn(buttonVariants(), "hidden h-10 gap-2 px-4 text-sm font-semibold sm:inline-flex")}
           >
-            <SparklesIcon aria-hidden className="size-4" />
+            <IconeIA className="size-5" />
             {t.entete.guide}
           </Link>
         </nav>

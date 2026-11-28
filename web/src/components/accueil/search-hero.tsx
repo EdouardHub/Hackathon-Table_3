@@ -1,6 +1,7 @@
 "use client";
 
-import { BuildingIcon, GraduationCapIcon, MapPinIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
+import { BuildingIcon, GraduationCapIcon, MapPinIcon, SearchIcon, XIcon } from "lucide-react";
+import { IconeIA } from "@/components/marque/icone-ia";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
@@ -243,7 +244,7 @@ export function SearchHero() {
           href={routes.orientation(niveau ?? undefined)}
           className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-base font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
-          <SparklesIcon aria-hidden className="size-4" />
+          <IconeIA className="size-5" />
           {t.accueil.recherche.perdu}
         </Link>
       </div>

@@ -1,4 +1,5 @@
-import { MapPinIcon, SearchXIcon, SparklesIcon } from "lucide-react";
+import { MapPinIcon, SearchXIcon } from "lucide-react";
+import { IconeIA } from "@/components/marque/icone-ia";
 import Link from "next/link";
 import { urlRecherche } from "./filtres";
 import { buttonVariants } from "@/components/ui/button";
@@ -103,7 +104,7 @@ export function EtatVide({ criteres }: { criteres: CriteresRecherche }) {
           href={routes.orientation(criteres.niveau ?? undefined)}
           className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2 px-5 text-base font-semibold")}
         >
-          <SparklesIcon aria-hidden className="size-4" />
+          <IconeIA className="size-5" />
           {textes.vide.questionnaire}
         </Link>
         {(criteres.niveau || criteres.domaine) && (
