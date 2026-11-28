@@ -8,6 +8,7 @@ import { estCouleurAvatar, estIconeAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { AVATARS_BUCKET, CHEMIN_PHOTO_REGEX } from "./lib/avatars";
 import { getCurrentUser } from "./lib/current-user";
+import { NIVEAUX_CURSUS, anneesDePromo } from "./lib/cursus";
 import { TABLES_JAIME, type CibleJAime } from "./lib/likes";
 import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
 import { textesSocial } from "./textes";
@@ -271,6 +272,48 @@ export async function verifierMonAdresse(): Promise<EtatVerification> {
   if (error || !data) return { statut: "aucune" };
   revalidatePath("/profil");
   return { statut: "verifie" };
+}
+
+/* ---------- Cursus déclaré (formation, niveau, promo) ---------- */
+
+export type EtatCursus = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
+
+/**
+ * Enregistre le cursus déclaré sur une affiliation vérifiée de l'utilisateur. La base refuse une formation
+ * qui n'est pas de cet établissement (ni d'une de ses composantes) et un niveau hors liste.
+ */
+export async function enregistrerCursus(affiliationId: string, _precedent: EtatCursus, formData: FormData): Promise<EtatCursus> {
+  const textes = textesSocial.cursus;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  if (!/^[0-9a-f-]{36}$/i.test(affiliationId)) return { statut: "erreur", message: textes.erreurBase };
+
+  const formation = String(formData.get("formation") ?? "") || null;
+  const niveau = String(formData.get("niveau") ?? "") || null;
+  const promoBrute = String(formData.get("promo") ?? "");
+  const promo = promoBrute ? Number(promoBrute) : null;
+  if (niveau && !(NIVEAUX_CURSUS as readonly string[]).includes(niveau)) return { statut: "erreur", message: textes.erreurNiveau };
+  if (promo !== null && !anneesDePromo().includes(promo)) return { statut: "erreur", message: textes.erreurPromo };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("affiliations")
+    .update({
+      program_id: formation,
+      level_label: niveau,
+      promo_year: promo,
+      show_program: formData.get("afficherFormation") === "on",
+      show_level: formData.get("afficherNiveau") === "on",
+      show_promo: formData.get("afficherPromo") === "on",
+    })
+    .eq("id", affiliationId)
+    .eq("user_id", utilisateur.id)
+    .select("id");
+  if (error) return { statut: "erreur", message: error.code === "42501" ? textes.erreurFormation : textes.erreurBase };
+  if (!data || data.length === 0) return { statut: "erreur", message: textes.erreurBase };
+
+  revalidatePath("/profil");
+  return { statut: "enregistre" };
 }
 
 /* ---------- Questions-réponses ---------- */
