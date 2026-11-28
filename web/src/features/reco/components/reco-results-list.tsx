@@ -14,6 +14,9 @@ import { ResultReviewsSummary } from "./result-reviews";
 
 const t = recoTextes.resultats;
 const percentFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+/** Titre en noir (front), souligné au survol ; il ouvre la page de la formation (social, D-SOC-09). */
+const TITLE_LINK_CLASS =
+  "rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** Majuscule initiale, comme les autres pages du site (recherche, fiche). */
 function capitalized(text: string): string {
@@ -83,13 +86,22 @@ function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps)
               {t.rang(rank)}
               {isMock && <DemoBadge />}
             </p>
-            <CardTitle className="mt-1 text-lg leading-snug">{intituleComplet(summary.programName)}</CardTitle>
+            <CardTitle className="mt-1 text-lg leading-snug">
+              {/* Carte de filière : pas une formation précise, chaque établissement de la liste ouvre la sienne. */}
+              {isFiliere ? (
+                intituleComplet(summary.programName)
+              ) : (
+                <Link href={routes.formation(result.programId)} className={TITLE_LINK_CLASS}>
+                  {intituleComplet(summary.programName)}
+                </Link>
+              )}
+            </CardTitle>
             <CardDescription className="mt-1">
               {isFiliere ? (
                 <span className="font-medium text-foreground/80">{t.proposeeDans(locationCount)}</span>
               ) : (
                 <Link
-                  href={routes.etablissement(result.institutionId, "formations", { formation: result.programId })}
+                  href={routes.etablissement(result.institutionId)}
                   className="font-medium text-primary underline-offset-4 hover:underline"
                 >
                   {nomEtablissement(summary.institutionName)}
@@ -145,10 +157,8 @@ function FiliereLocations({ locations, total }: { locations: readonly ProgramLoc
           ].filter((detail): detail is string => detail !== null);
           return (
             <li key={location.programId} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2">
-              <Link
-                href={routes.etablissement(location.institutionId, "formations", { formation: location.programId })}
-                className="text-primary underline-offset-4 hover:underline"
-              >
+              {/* Chaque ligne est la formation dans cet établissement : elle ouvre la page de la formation. */}
+              <Link href={routes.formation(location.programId)} className="text-primary underline-offset-4 hover:underline">
                 {nomEtablissement(location.institutionName)}
               </Link>
               <span className="text-muted-foreground">{details.join(" · ")}</span>
