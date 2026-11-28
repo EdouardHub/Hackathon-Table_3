@@ -13,7 +13,8 @@ export function compareLocations(a: ProgramLocation, b: ProgramLocation): number
     const byCity = collator.compare(a.city, b.city);
     if (byCity !== 0) return byCity;
   }
-  return collator.compare(a.institutionName, b.institutionName);
+  // Même ville et même nom (deux sites) : l'identifiant départage, pour le même ordre partout.
+  return collator.compare(a.institutionName, b.institutionName) || a.programId.localeCompare(b.programId);
 }
 
 /** Précision du sous-score de sélectivité (millièmes) : le taux retrouvé l'est au dixième de point. */
