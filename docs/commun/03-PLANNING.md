@@ -16,7 +16,7 @@
 
 ## Avant le gel de J3 (sam. 11 h)
 *D'après les fichiers de rôle (28/11 4h) ; à confirmer au point de 9 h. Ordre : ce qui sert à l'élève sur tout le catalogue d'abord (D-FRT-07).*
-- **social** : FAQ par modèles et Questions des élèves (D-SOC-06, T-SOC-27) ; profil public et message privé (D-SOC-07, T-SOC-28) ; 2 demandes de message par semaine (D-SOC-08, T-SOC-29) ; relecture, fusion et migration de la #110 de front ; test à la main (T-SOC-24). Coupé : parrainage et vérification manuelle (T-SOC-15).
+- **social**, dans cet ordre : FAQ par modèles et Questions des élèves (D-SOC-06, T-SOC-27) ; « Où vont les anciens » et chiffres des étudiants dans « Mon cursus » (D-SOC-09, T-SOC-31, T-SOC-32) ; page de chaque formation (D-SOC-09, T-SOC-33) ; profil public et message privé (D-SOC-07, T-SOC-28) et 2 demandes de message par semaine (D-SOC-08, T-SOC-29), à revoir au point de 9 h ; relecture, fusion et migration de la #110 de front ; test à la main (T-SOC-24). Coupé : parrainage et vérification manuelle (T-SOC-15).
 - **front** : passe de finition sur tout le catalogue (T-FRT-15) ; en-tête et routes après les messages privés (T-FRT-21) ; profil en tableau de bord après la #110 (T-FRT-22) ; scénario de la vidéo (T-FRT-06).
 - **reco** : niveau des prépas (T-REC-28) ; master cohérent avec la licence (T-REC-29), selon les réponses de data (Q-REC-12 à Q-REC-14).
 - **data** : Q-REC-12 à Q-REC-14 ; avant J4, base de la démo (T-DAT-23).
@@ -40,4 +40,4 @@
 ## Historique des points
 *(Une ligne par point d'équipe : heure, décisions, changements de planning.)*
 - 27/11 16h · Hors point d'équipe : les jalons passent en local, sans Vercel (D-FRT-02), et le LLM est celui du SSP Cloud (D-REC-01). Les critères « URL déployée » de J0, J1 et J4 sont remplacés par « en local à partir de `main` ».
-- 28/11 4h · Hors point d'équipe : D-FRT-07 (produit d'abord) reporté dans les critères de J2 à J4 (Q-FRT-09). Social : FAQ par modèles, fin de l'onglet Questions-Réponses (D-SOC-06), profil public (D-SOC-07), quota de messages (D-SOC-08). Gel de J3 maintenu à 11 h.
+- 28/11 4h · Hors point d'équipe : D-FRT-07 (produit d'abord) reporté dans les critères de J2 à J4 (Q-FRT-09). Social : FAQ par modèles, fin de l'onglet Questions-Réponses (D-SOC-06), profil public (D-SOC-07), quota de messages (D-SOC-08), page de chaque formation avec « où vont les anciens » et chiffres des étudiants (D-SOC-09, idée de data). Gel de J3 maintenu à 11 h.

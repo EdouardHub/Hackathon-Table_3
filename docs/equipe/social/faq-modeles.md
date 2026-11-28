@@ -22,16 +22,16 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 ### Type d'une formation (premier critère qui s'applique)
 | Type | Règle (C1, C2) |
 |---|---|
-| PASS et L.AS | `degree_type = 'licence'` et intitulé qui contient « accès spécifique santé », « accès santé », « PASS » ou « L.AS » |
+| PASS et L.AS | `parcoursup_track` = `PASS` ou `Licence_Las` (C2 v1.3, PR #161 de data) ; en attendant son chargement, intitulé qui contient « accès spécifique santé », « PASS » ou « L.AS » (seules 63 L.AS sur 513 le disent dans leur nom) |
+| Paramédical et social | `parcoursup_track` = `IFSI` (soins infirmiers) ou `EFTS` (travail social : éducateur, assistant de service social) ; hors Parcoursup, seulement pour `degree_type` = `school_degree`, `other` ou `rncp_title` (jamais un BTS), intitulé qui contient « kinésithérap », « orthophon », « ergothérap », « psychomotric », « manipulateur », « orthoptie », « audioprothés » ou « pédicur » |
 | Sciences Po | établissement dont le nom contient « Sciences Po » ou « études politiques » |
-| Art et architecture | `degree_type = 'dn_made'`, ou `kind = 'art_school'`, ou établissement dont le nom contient « architecture » |
-| Paramédical et social | `degree_type` dans `school_degree`, `other`, `rncp_title`, et intitulé qui contient « infirmier », « IFSI », « kinésithérap », « orthophon », « ergothérap », « psychomotric », « manipulateur », « orthoptist », « audioprothés », « pédicur », « éducateur », « service social » |
+| Art et architecture | `degree_type = 'dn_made'`, ou `kind = 'art_school'`, ou **école d'architecture** (nom de l'établissement qui contient « école nationale supérieure d'architecture » ou « école d'architecture »). Jamais sur l'intitulé de la formation : il attrape des BTS (« Architectures en métal ») |
 | Ingénieur | `degree_type` dans `engineering_degree`, `specialized_engineering_degree` |
 | Commerce | `kind = 'business_school'` (sauf `cpge` et `bts`) |
 | Prépa, BTS, BUT, Licence, Master | `degree_type` = `cpge`, `bts`, `but`, `licence`, `master` |
 | Autres formations | tout le reste : `licence_pro`, `deust`, `school_degree`, `rncp_title`, `other`, `specialized_master`, `master_of_science` |
 
-*Les règles sur les intitulés sont à faire relire par data (Edouard).*
+*Règles relues par data (Edouard, 28/11 5h) : `parcoursup_track` plutôt que l'intitulé pour les L.AS, l'IFSI et le travail social ; l'architecture limitée aux écoles d'architecture.*
 
 ---
 
@@ -64,14 +64,13 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 - Existe-t-il des jobs rémunérés sur le campus (tutorat, accueil, missions de la Junior-Entreprise) ?
 
 ## Tronc commun · Lycée
-### Internat, logement et accès
-- ★ Combien de places en internat, selon quels critères, et l'internat ferme-t-il le week-end ?
-- Quelles solutions de logement existent tout près du lycée pour les externes (foyers, résidences), et à quel loyer ?
+### Logement et accès
+- ★ Quelles solutions de logement existent tout près du lycée pour les externes (foyers, résidences), et à quel loyer ?
 - Comment rejoint-on le lycée en transports en commun, et combien de temps faut-il depuis les logements proches ?
 - Peut-on se garer près du lycée, en voiture ou à vélo ?
 
 ### Vie sur place
-- ★ Les étudiants ont-ils accès à la cantine du lycée le matin, le midi et le soir (statut d'interne-externé), et à quel tarif ?
+- ★ Les étudiants ont-ils accès à la cantine du lycée, et à quel tarif ?
 - Jusqu'à quelle heure les salles de travail ou le CDI restent-ils ouverts le soir ?
 - Des créneaux de sport sont-ils gardés dans l'emploi du temps, et les installations sont-elles sur place ?
 - Quels événements d'intégration ou de cohésion sont organisés dans l'année ?
@@ -79,6 +78,11 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 ---
 
 ## Prépa (CPGE)
+### Internat
+- ★ Combien de places en internat sont disponibles, quels sont les critères d'attribution, et l'internat ferme-t-il le week-end ?
+- Comment fonctionne le statut d'interne-externé (repas du matin, du midi et du soir au lycée), et quel est son tarif ?
+- Peut-on travailler le soir à l'internat (salles d'étude, horaires de silence) ?
+
 ### Rythme, DS et khôlles
 - ★ À quoi ressemble une semaine type (heures de début et de fin des cours) ?
 - Quand ont lieu les devoirs surveillés (samedi matin ou en semaine), et combien de temps durent-ils ?
@@ -339,9 +343,9 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 ---
 
 ## Retouches par rapport à la liste d'origine
-**1. Questions de vie quotidienne regroupées dans le tronc commun** (décision de Nassim, 28/11 4h) : logement, accès, restauration, BU, associations, sport, jobs sur le campus. Elles sortent de chaque modèle par type pour ne pas se répéter dans une université qui a 190 formations. Sont concernées les familles d'origine « Logements et accès », « Vie de campus » (ingénieurs), « Logement, campus et accès », « Vie étudiante et budget » (licence, en partie), « Internat, logement et restauration » (prépas), « Campus IUT et accès », « Campus santé et conditions de travail » (en partie), « Établissement, accès et cadre » (BTS, en partie), « Admission, frais et campus » (IEP, en partie), « Ateliers, locaux et accès » (art, en partie), « Institut, accès et mobilité » (paramédical, en partie). Restent dans leur modèle les questions propres à la formation : équipements du département (BUT), distance entre le pôle santé et le campus de la mineure, BU santé (PASS), self de l'hôpital (paramédical), habiter près de l'école avec des maquettes (art).
+**1. Questions de vie quotidienne regroupées dans le tronc commun** (décision de Nassim, 28/11 4h) : logement, accès, restauration, BU, associations, sport, jobs sur le campus. Elles sortent de chaque modèle par type pour ne pas se répéter dans une université qui a 190 formations. Sont concernées les familles d'origine « Logements et accès », « Vie de campus » (ingénieurs), « Logement, campus et accès », « Vie étudiante et budget » (licence, en partie), « Internat, logement et restauration » (prépas), « Campus IUT et accès », « Campus santé et conditions de travail » (en partie), « Établissement, accès et cadre » (BTS, en partie), « Admission, frais et campus » (IEP, en partie), « Ateliers, locaux et accès » (art, en partie), « Institut, accès et mobilité » (paramédical, en partie). L'internat reste aussi dans l'onglet Prépa (demande de Nassim), où il compte le plus. Restent dans leur modèle les questions propres à la formation : équipements du département (BUT), distance entre le pôle santé et le campus de la mineure, BU santé (PASS), self de l'hôpital (paramédical), habiter près de l'école avec des maquettes (art).
 
-**2. Chiffres officiels tournés vers le vécu.** Un étudiant n'a pas de chiffre fiable ; quand la base l'a, il est affiché à côté.
+**2. Chiffres officiels tournés vers le vécu** (validé par Nassim, 28/11 5h40). Un étudiant n'a pas de chiffre fiable ; quand la base l'a, il est affiché à côté.
 | Modèle | Avant | Après |
 |---|---|---|
 | Licence | Quel est le taux de passage constaté entre la L1 et la L2 dans cette licence ? | En L1, beaucoup d'étudiants de ta promo ont-ils décroché ou se sont-ils réorientés, et qu'est-ce qui a aidé ceux qui ont tenu ? |
