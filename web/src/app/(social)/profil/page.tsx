@@ -99,6 +99,8 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
           cursus={cursus}
           nombreReponses={nombreReponses}
           email={email}
+          userId={utilisateur.id}
+          mineur={utilisateur.isAdult === false}
         />
         <form action={seDeconnecter}>
           <Button type="submit" variant="outline" className="h-11 px-5 text-base">

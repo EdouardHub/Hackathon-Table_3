@@ -9,6 +9,7 @@ import { getCurrentUser } from "../lib/current-user";
 import { mesJAime } from "../lib/likes";
 import { listAvis } from "../lib/reviews";
 import { textesSocial } from "../textes";
+import { PseudoLink } from "./pseudo-link";
 import { BadgeLabel } from "./badge-label";
 import { LikeButton } from "./like-button";
 import { ReportButton } from "./report-button";
@@ -50,7 +51,7 @@ export async function ReviewsList({
             <li key={un.id} className="rounded-2xl bg-muted p-5">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <Avatar pseudo={un.pseudo} choix={un.avatar} taille="sm" />
-                <span className="font-semibold text-foreground">{un.pseudo}</span>
+                <PseudoLink pseudo={un.pseudo} userId={un.userId} />
                 <BadgeLabel badge={{ ...un.badge, isDemo: false }} />
                 {un.isDemo && <DemoBadge className="ml-auto" />}
               </p>

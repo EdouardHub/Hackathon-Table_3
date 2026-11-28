@@ -8,6 +8,7 @@ import type { Question, Reponse } from "../lib/questions";
 import { textesSocial } from "../textes";
 import { BadgeLabel } from "./badge-label";
 import { ConfirmDeleteButton } from "./confirm-delete-button";
+import { PseudoLink } from "./pseudo-link";
 
 const textes = textesSocial.espace;
 
@@ -26,11 +27,14 @@ export function dateCourte(iso: string): string {
 /** Auteur (avatar et pseudo), badge et date d'un message. */
 export function Signature({
   pseudo,
+  userId,
   avatar,
   badge,
   date,
 }: {
   pseudo: string;
+  /** Auteur : le pseudo mène à son profil public (D-SOC-07). */
+  userId?: string | null;
   avatar?: ChoixAvatar | null;
   badge: Badge;
   /** Absente : pas de date (ex. FAQ). */
@@ -39,7 +43,7 @@ export function Signature({
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <Avatar pseudo={pseudo} choix={avatar} taille="sm" />
-      <span className="font-semibold text-foreground">{pseudo}</span>
+      <PseudoLink pseudo={pseudo} userId={userId} />
       <BadgeLabel badge={badge} />
       {date && (
         <time dateTime={date} className="text-muted-foreground">
@@ -79,7 +83,7 @@ export function QuestionCard({
         {question.body}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Signature pseudo={question.authorPseudo} avatar={question.authorAvatar} badge={badge} date={question.createdAt} />
+        <Signature pseudo={question.authorPseudo} userId={question.authorId} avatar={question.authorAvatar} badge={badge} date={question.createdAt} />
         <span className="flex items-center gap-2">
           {jAime}
           <span className="text-sm font-medium text-muted-foreground">{textes.nombreReponses(question.answerCount)}</span>
@@ -106,7 +110,7 @@ export function ReponseCard({
 }) {
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-border p-5">
-      <Signature pseudo={reponse.authorPseudo} avatar={reponse.authorAvatar} badge={badge} date={reponse.createdAt} />
+      <Signature pseudo={reponse.authorPseudo} userId={reponse.authorId} avatar={reponse.authorAvatar} badge={badge} date={reponse.createdAt} />
       <p className="text-base whitespace-pre-line">{reponse.body}</p>
       {reponse.isDemo && <DemoBadge className="self-start" />}
       {(actions || supprimer) && (

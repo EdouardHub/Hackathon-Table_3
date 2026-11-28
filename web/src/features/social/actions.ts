@@ -625,7 +625,7 @@ export type EtatDemandeContact = { statut: "initial" } | { statut: "erreur"; mes
 
 /**
  * Demande le contact d'un étudiant vérifié (le candidat écrit un premier message, que l'étudiant lit
- * avant d'accepter). La base vérifie l'âge des deux, le statut de chacun et le quota de 2 demandes.
+ * avant d'accepter). La base vérifie l'âge des deux, le statut de chacun et les quotas (2 en attente, 2 par semaine).
  */
 export async function demanderContact(
   institutionId: string,
@@ -655,6 +655,7 @@ export async function demanderContact(
       contact_unavailable: textes.erreurIndisponible,
       contact_already_member: textes.erreurDejaMembre,
       contact_quota: textes.erreurQuota,
+      contact_quota_week: textes.erreurQuotaSemaine,
     };
     const message = error?.code === "23505" ? textes.erreurDejaDemande : messages[error?.hint ?? ""] ?? textes.erreurBase;
     return { statut: "erreur", message, texte };
