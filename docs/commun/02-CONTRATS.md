@@ -17,7 +17,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
 | C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
-| C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2 proposée : avatar, PR #91) | 2 |
+| C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2.1 proposée : cursus déclaré, PR #135) | 2.1 |
 | C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
 | C8 | Avis agrégés par établissement et par formation | social | reco, front | proposé (implémenté dans la PR #64) | 1 |
 | C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | validé | 1 |
@@ -278,7 +278,7 @@ type RecoRequest =
   - v1.2 · 27/11 20h40 · reco · `targetJobs` facultatif en post-bac, métiers ONISEP acceptés.
 
 ### C6 · Utilisateur, profil, statut vérifié
-- Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v1 implémentée ; v2 (avatar) proposée dans la PR #91, relecture de front demandée · Version : 2
+- Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v2 implémentée ; v2.1 (cursus déclaré) proposée, codée dans la PR #135, relecture de front et de reco demandée · Version : 2.1
 - **Principe** : pas de rôle global. « Vérifié » vaut toujours *pour un établissement donné* (licence à Rennes 2, candidat à Rennes) : utiliser `getBadge` ou `<VerifiedBadge>`, ne jamais recalculer.
 - **Définition** (migrations `*_social_profiles`, `*_social_affiliations`, `*_social_avatars`) :
 
@@ -303,7 +303,13 @@ export type CurrentUser = {
   pseudo: string | null;        // null juste après le premier lien, tant que le profil n'est pas créé
   profileComplete: boolean;     // false = envoyer vers /profil
   isAdult: boolean | null;      // calculé côté serveur ; l'âge et la date de naissance ne sortent jamais
-  affiliations: { institutionId: string; programId: string | null; status: VerificationStatus }[];
+  affiliations: {
+    institutionId: string;
+    programId: string | null;   // v2.1 · formation déclarée (de l'établissement ou d'une composante), null = non dite
+    level: string | null;       // v2.1 · niveau déclaré : « L3 », « M1 », « 2A »… (liste fixe NIVEAUX_CURSUS)
+    promoYear: number | null;   // v2.1 · promo déclarée : année du diplôme
+    status: VerificationStatus;
+  }[];
   avatar: ChoixAvatar;          // v2 · à passer tel quel à <Avatar choix={…} /> de front
 } | null;                       // null = personne n'est connecté
 export async function getCurrentUser(): Promise<CurrentUser>;
@@ -311,19 +317,21 @@ export async function getCurrentUser(): Promise<CurrentUser>;
 export type Badge = {
   kind: "verified" | "declared" | "candidate";
   institutionName?: string;     // présent si kind = "verified" ou "declared"
-  programName?: string;         // selon les réglages de l'utilisateur
-  level?: string;               // « L3 », « M1 »…
-  promoYear?: number;
+  programName?: string;         // déclarés sur /profil (v2.1), selon les réglages de l'utilisateur :
+  level?: string;               // « L3 », « M1 »… (formation et niveau affichés par défaut,
+  promoYear?: number;           // promo affichée par défaut dès qu'elle est renseignée)
   isDemo: boolean;
 };
 export async function getBadge(userId: string, institutionId: string): Promise<Badge>;
 ```
 - **Règles** : `verified` si l'utilisateur a une affiliation `email_verified`, `sponsored` ou `manual_verified` à l'établissement, à sa maison mère (`parent_id` de C1) ou à l'une de ses composantes ; `declared` s'il n'a qu'une affiliation déclarée ; sinon `candidate`. La vérification par e-mail utilise C4, sur une adresse prouvée par le lien de connexion ; si l'établissement a un domaine `audience = 'students'`, seul celui-ci vérifie (PR #95). Compte : 17 ans minimum. Photo (v2) : réservée aux étudiants vérifiés **et majeurs**, contrôlée par la base et par Storage (2 Mo, JPEG, PNG ou WebP).
-- **Maquette** : comptes de démo de `web/src/features/social/demo/demo.sql` (Léa candidate, Hugo vérifié à l'Université de Rennes), sur la base dev.
+- **Cursus déclaré (v2.1)** : sur `/profil`, un étudiant vérifié choisit sa formation parmi celles de son établissement et de ses composantes, son niveau dans une liste fixe (L1 à M2, LP, BUT 1 à 3, BTS 1 et 2, CPGE 1 et 2, 1A à 5A, Doctorat, Diplômé) et sa promo (année du diplôme). La base refuse une formation d'un autre établissement et un niveau hors liste (`program_belongs_to`, `is_known_level`). Ce sont des informations **déclarées** : seul l'établissement est vérifié.
+- **Maquette** : comptes de démo de `web/src/features/social/demo/demo.sql` (Léa candidate ; Hugo vérifié à l'Université de Rennes, M1 du master `mm-1701347rrjgm`, ce qui donne le badge « Étudiant vérifié · Université Rennes · Master … · M1 »), sur la base dev.
 - **Garanties** : l'`id` d'un utilisateur ne change jamais ; ni l'e-mail ni la date de naissance ne sont lisibles par un autre utilisateur (RLS) ; tout contenu d'un compte de démo est `is_demo` (PR #97) ; `getCurrentUser` lit la base une seule fois par requête.
 - **Historique** :
   - v1 · 27/11 18h30 · Nassim (social) · profils, affiliations, `getCurrentUser`, `getBadge` (PR #20 et #27). Proposition présentée hors réunion (le point 0 n'a pas eu lieu) ; utilisée par front depuis Q-SOC-04.
   - v2 · 27/11 22h30 · Nassim (social) · avatar (Q-FRT-08 de front) : 3 colonnes dans `public_profiles`, champ `avatar` de `CurrentUser`. Ajout sans changement cassant.
+  - v2.1 · 28/11 01h50 · Nassim (social) · cursus déclaré sur `/profil` (formation, niveau, promo) : `level` et `promoYear` dans `CurrentUser.affiliations`, badges plus complets (D-SOC-05). Ajout sans changement cassant.
 
 ### C7 · Composants et pages de social
 - Fournisseur : social · Consommateur : front · Statut : implémenté (`<ReviewsSummary>` et `<ReviewsList>` dans la PR #64) · Version : 1
