@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 28/11 10h35, heure de la machine (session 4). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
+- **Dernière mise à jour** : 28/11 11h10, heure de la machine (session 4). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -18,7 +18,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
 | C3 Taxonomie, définition | data, front | point 0 | **v1.1 implémentée** : domaines et sous-domaines ONISEP, 1 138 métiers ONISEP dans `tags` et 3 589 liens `job_tags` (PR #77 fusionnée, chargée par data), plus 3 372 liens `llm:` pour les formations sans étiquette (T-REC-09, PR #134) |
-| C5 API de recommandation | front | proposition au point 0, maquette à J0 | **v1.2 implémentée** (`targetJobs`, métiers ONISEP, PR #77) ; **v1.3** (`<SimilarFormations>`, code fusionné #108, intégré par front #122) et **v1.4** (`pathways`, code fusionné #156) **validées et fusionnées (PR #107, approuvée par Milyan, 28/11 8h27)** |
+| C5 API de recommandation | front | proposition au point 0, maquette à J0 | **v1.2 implémentée** (`targetJobs`, métiers ONISEP, PR #77) ; **v1.3** (`<SimilarFormations>`, code fusionné #108, intégré par front #122) et **v1.4** (`pathways`, code fusionné #156) **validées et fusionnées (PR #107, approuvée par Milyan, 28/11 8h27)** ; **v1.5** (bac + 1 et bac + 2 : `currentStudies`, `goal`, cas de la santé) **implémentée** (code #205, #208, #209 ; contrat #207, approuvé par Milyan, 28/11 11h07) |
 | Pages `/orientation` (questionnaire) et `/resultats` dans `app/(reco)/` | front | J1 | **fait** : vraies données, curseurs, `/resultats` réservé aux comptes, chaque résultat mène à la formation dans la fiche (PR #55, demande de front) |
 | Vitrine `features/reco/index.ts` | front | J1 (fiche après J2) | types C5, score (`computeTotalScore`, `rankResults`), maquette et `<SimilarFormations programId>` (C5 v1.3, PR #107) exportés ; vitrine à importer côté serveur seulement, comme celle de social |
 
