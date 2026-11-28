@@ -26,6 +26,31 @@ export const recoTextes = {
       `En tête de liste : nos suggestions d'après « ${formation} ». Coche celles qui te correspondent.`,
     provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
   },
+  /** Carte « Ton profil, en direct » à côté des questions (présentation 3 de front, schemas/questionnaire-3.png). */
+  profil: {
+    titre: "Ton profil, en direct",
+    resumeMobile: "Ton profil",
+    enCours: "en cours",
+    aVenir: "à venir",
+    sansPreference: "Sans préférence",
+    modifier: (section: string) => `Modifier : ${section}`,
+    sections: {
+      level: "Niveau",
+      bacType: "Bac",
+      specialties: "Spécialités",
+      interestDomains: "Domaines",
+      favoriteSubjects: "Ce qui te plaît",
+      currentProgram: "Formation actuelle",
+      disciplines: "Domaines étudiés",
+      specialization: "À approfondir",
+      targetJobs: "Métiers",
+      pathways: "Voies envisagées",
+      orientation: "Après tes études",
+      format: "Préférences",
+      project: "Projet",
+    },
+    alternance: { yes: "En alternance", no: "Sans alternance" },
+  },
   questions: {
     level: {
       titre: "Où en es-tu ?",
