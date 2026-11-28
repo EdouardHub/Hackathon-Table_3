@@ -1,3 +1,4 @@
+import type { OnisepJob } from "../jobs";
 import type { RecoRequest } from "../types";
 
 /**
@@ -83,6 +84,13 @@ export interface ProgramRepository {
   findTagLinks(query: TagLinkQuery): Promise<TagLink[]>;
   /** Insertion à 18 mois par formation ; vide si la table manque ou ne répond pas */
   findOutcomes(): Promise<ReadonlyMap<string, ProgramOutcome>>;
+  /** Étiquettes (`job_tags`) de métiers ONISEP choisis (C3 v1.1) ; métier inconnu = absent */
+  findJobTags(jobIds: readonly string[]): Promise<ReadonlyMap<string, string[]>>;
+  /**
+   * Métiers ONISEP reliés à au moins une de ces étiquettes, du plus grand au plus petit nombre
+   * d'étiquettes en commun, `limit` au plus. Maquette (`isMock`) tant que la table manque.
+   */
+  findJobsForTags(tagIds: readonly string[], limit: number): Promise<{ jobs: OnisepJob[]; isMock: boolean }>;
 }
 
 const PLATFORMS = ["parcoursup", "monmaster", "direct"] as const;

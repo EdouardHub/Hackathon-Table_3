@@ -39,6 +39,8 @@ export interface PostBacProfile {
   favoriteSubjects: string[];
   /** Identifiants C3 `dom.*` */
   interestDomains: string[];
+  /** C5 v1.2 (facultatif) : métiers visés, ONISEP `met.onisep-*` (C3 v1.1) ou familles `met.*` de reco */
+  targetJobs?: string[];
   format: FormatPreferences;
 }
 

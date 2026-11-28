@@ -1,3 +1,4 @@
+import { isOnisepJob } from "../jobs";
 import type { RecoRequest } from "../types";
 
 /**
@@ -18,22 +19,54 @@ function weightOf(tagId: string): number {
   return TAG_TYPE_WEIGHTS[tagId.split(".")[0]] ?? 0;
 }
 
-/** Étiquettes cochées dans le questionnaire. */
+/**
+ * Poids d'une étiquette apportée par un métier ONISEP choisi (C3 v1.1) : ses sous-domaines comptent
+ * comme un métier visé ; ses domaines, larges, gardent le poids d'un domaine.
+ */
+function jobTagWeight(tagId: string): number {
+  return tagId.startsWith("mat.") ? TAG_TYPE_WEIGHTS.met : weightOf(tagId);
+}
+
+/** Étiquettes cochées dans le questionnaire (métiers ONISEP compris, remplacés ensuite par leurs étiquettes). */
 export function answeredTags(request: RecoRequest): string[] {
   if (request.track === "master") {
     const { disciplines, specialization, targetJobs } = request.profile;
     return [...disciplines, ...specialization, ...targetJobs];
   }
-  const { favoriteSubjects, interestDomains } = request.profile;
-  return [...favoriteSubjects, ...interestDomains];
+  const { favoriteSubjects, interestDomains, targetJobs = [] } = request.profile;
+  return [...favoriteSubjects, ...interestDomains, ...targetJobs];
 }
 
-/** Profil sans doublon ; une étiquette cochée l'emporte sur la même étiquette tirée du projet. */
-export function buildProfile(request: RecoRequest, projectTags: readonly string[]): ProfileTag[] {
+/** Métiers ONISEP choisis (`met.onisep-*`), à remplacer par leurs étiquettes (`job_tags`). */
+export function onisepJobsOf(request: RecoRequest): string[] {
+  return answeredTags(request).filter(isOnisepJob);
+}
+
+/**
+ * Profil sans doublon. Un métier ONISEP est remplacé par ses étiquettes (`jobTags`) ; sans elles
+ * il est ignoré. Une étiquette cochée l'emporte sur la même étiquette tirée du projet, et une
+ * étiquette présente plusieurs fois garde son poids le plus fort.
+ */
+export function buildProfile(
+  request: RecoRequest,
+  projectTags: readonly string[],
+  jobTags: ReadonlyMap<string, readonly string[]> = new Map(),
+): ProfileTag[] {
   const byId = new Map<string, ProfileTag>();
-  for (const id of answeredTags(request)) byId.set(id, { id, weight: weightOf(id), fromProject: false });
+  const add = (id: string, weight: number, fromProject: boolean) => {
+    const current = byId.get(id);
+    if (current === undefined) byId.set(id, { id, weight, fromProject });
+    else if (weight > current.weight) byId.set(id, { ...current, weight });
+  };
+  for (const id of answeredTags(request)) {
+    if (isOnisepJob(id)) {
+      for (const tagId of jobTags.get(id) ?? []) add(tagId, jobTagWeight(tagId), false);
+    } else {
+      add(id, weightOf(id), false);
+    }
+  }
   for (const id of projectTags) {
-    if (!byId.has(id)) byId.set(id, { id, weight: weightOf(id), fromProject: true });
+    if (!byId.has(id)) add(id, weightOf(id), true);
   }
   return [...byId.values()].filter((tag) => tag.weight > 0);
 }

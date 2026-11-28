@@ -19,6 +19,9 @@ export const recoTextes = {
     jusquA: (max: number) => `Jusqu'à ${max} choix.`,
     lectureFormation: "Lecture de ta formation…",
     suggere: "suggéré",
+    rechercheMetiers: "Recherche des métiers…",
+    metiersOnisep: "Métiers de la liste officielle de l'ONISEP, choisis d'après tes centres d'intérêt.",
+    aucunMetier: "Pas de métier ONISEP trouvé pour tes choix : indique plutôt une famille de métiers.",
     suggestionsDapres: (formation: string) =>
       `En tête de liste : nos suggestions d'après « ${formation} ». Coche celles qui te correspondent.`,
     provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",

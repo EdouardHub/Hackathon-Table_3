@@ -4,15 +4,7 @@
  * Identifiants et rattachements FICTIFS (« maquette ») ; les sous-domaines `mat.*` sont, eux, réels.
  */
 
-/** Un métier ONISEP et ses étiquettes (domaines et sous-domaines ONISEP de son indexation). */
-export interface OnisepJob {
-  /** `tags.id` : 'met.onisep-<numéro>' */
-  id: string;
-  /** Libellé ONISEP, affiché tel quel */
-  label: string;
-  /** `job_tags.tag_id` : 'dom.*' ou 'mat.*' */
-  tagIds: string[];
-}
+import type { OnisepJob } from "../jobs";
 
 export const MOCK_ONISEP_JOBS: readonly OnisepJob[] = [
   { id: "met.onisep-maquette-01", label: "Analyste financier / financière", tagIds: ["dom.banque-assurances-immobilier", "mat.finances", "mat.banque"] },

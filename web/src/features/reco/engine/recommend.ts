@@ -5,7 +5,7 @@ import { scopeFor, type Candidate, type ProgramOutcome, type ProgramRepository, 
 import { buildExplanation } from "./explain";
 import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
-import { buildProfile, type ProfileTag } from "./profile";
+import { buildProfile, onisepJobsOf, type ProfileTag } from "./profile";
 import { scoreCandidate } from "./subscores";
 import { retrievalTags, topTaggedPrograms } from "./tag-candidates";
 
@@ -127,7 +127,10 @@ export async function recommend(
   const llm = request.project && interpreter ? await interpreter(request.project) : null;
   // Les mots-clés forts restent ajoutés : un mot explicite (« data ») est repéré même si le LLM l'omet.
   const projectTags = request.project ? [...new Set([...(llm?.tags ?? []), ...tagsInText(request.project)])] : [];
-  const profile = buildProfile(request, projectTags);
+  // Métiers ONISEP choisis (C3 v1.1) : remplacés par leurs étiquettes dans le profil.
+  const jobIds = onisepJobsOf(request);
+  const jobTags = jobIds.length > 0 ? await repository.findJobTags(jobIds) : new Map<string, string[]>();
+  const profile = buildProfile(request, projectTags, jobTags);
   const weights: Weights = { ...weightsForFormat(request.profile.format), ...request.weights };
   const relaxations: Relaxation[] = [];
   const keywords = keywordsForTags(profile.map((tag) => tag.id));
