@@ -1,15 +1,16 @@
 import { rankResults, weightsForFormat } from "../scoring";
 import { recoTextes } from "../textes";
 import type { Pathway, PostBacProfile, RecoRequest, RecoResponse, RecoResult, Relaxation, Weights } from "../types";
-import { scopeFor, type Candidate, type ProgramOutcome, type ProgramRepository, type ProgramScope } from "./candidates";
+import { continuesInHealth, scopeFor, type Candidate, type ProgramOutcome, type ProgramRepository, type ProgramScope } from "./candidates";
 import { buildExplanation } from "./explain";
 import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
-import { isReachable, pathwaysInText, profileFamilies, wantsCpge, type PathwayContext, type PathwayReason } from "./pathways";
+import { effectiveEntryLevel, isReachable, pathwaysInText, profileFamilies, wantsCpge, type PathwayContext, type PathwayReason } from "./pathways";
 import type { PrerequisiteGap } from "./prerequisites";
-import { buildProfile, onisepJobsOf, type ProfileTag } from "./profile";
+import { HEALTH_SUBJECTS, buildProfile, onisepJobsOf, type ProfileTag } from "./profile";
 import { scoreCandidate } from "./subscores";
 import { retrievalTags, topTaggedPrograms } from "./tag-candidates";
+import { normalizeText } from "./text-match";
 
 /** Nombre maximal de formations distinctes renvoyées (contrat C5). */
 export const MAX_RESULTS = 50;
@@ -68,6 +69,8 @@ interface Annexes {
   pathway: PathwayContext | null;
   /** Niveau post-bac de l'élève : une formation qui recrute plus haut n'est pas proposée ; `null` en master */
   postBacLevel: PostBacProfile["currentLevel"] | null;
+  /** Continuer en santé (C5 v1.5) : seulement les formations de santé, sans le PASS */
+  healthOnly: boolean;
 }
 
 function toScored(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest, annexes: Annexes): Scored {
@@ -110,7 +113,25 @@ function scoreAll(
   const { postBacLevel } = annexes;
   return candidates
     .filter((candidate) => postBacLevel === null || isReachable(candidate, postBacLevel))
-    .map((candidate) => toScored(candidate, profile, request, annexes));
+    .map((candidate) => toScored(candidate, profile, request, annexes))
+    .filter((scored) => !annexes.healthOnly || isHealthContinuation(scored));
+}
+
+/** Le PASS ne se refait pas : on ne le propose pas à qui continue en santé. */
+const PASS_NAME = /\bpass\b|acces specifique sante/;
+
+/** Recrutement au plus après un an d'études (PASS, LAS) : pas les écoles qui recrutent à bac + 2. */
+const HEALTH_MAX_ENTRY_LEVEL = 1;
+
+/** Formation de santé (sous-domaine médical, paramédical ou santé en général), hors PASS, qui recrute au plus à bac + 1. */
+function isHealthContinuation({ candidate, inputs }: Scored): boolean {
+  const name = normalizeText(candidate.name);
+  const entry = effectiveEntryLevel(candidate, name);
+  return (
+    inputs.matchedTagIds.some((id) => HEALTH_SUBJECTS.includes(id)) &&
+    !PASS_NAME.test(name) &&
+    (entry === null || entry <= HEALTH_MAX_ENTRY_LEVEL)
+  );
 }
 
 /**
@@ -239,6 +260,7 @@ export async function recommend(
     outcomes,
     pathway,
     postBacLevel: request.track === "post_bac" ? request.profile.currentLevel : null,
+    healthOnly: request.track === "post_bac" && continuesInHealth(request.profile),
   };
   let scored = scoreAll(candidates, profile, request, annexes)
     .filter(({ result }) => (result.scores.fit ?? 0) > 0);

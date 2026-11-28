@@ -64,6 +64,9 @@ export const recoTextes = {
     goal: {
       titre: "Tu veux plutôt…",
       aide: "Continuer : on te montre les formations accessibles après un bac+2 (licences pro, écoles d'ingénieurs…).",
+      /** Études de santé (PASS, LAS) : ce que « continuer » montre, et ce qui manque dans nos données */
+      aideSante:
+        "Continuer : on te montre les formations de santé qui recrutent après un PASS ou une LAS (soins infirmiers, kiné, ergothérapie, psychomotricité…) et les LAS. Les 2es années de médecine, pharmacie, odontologie et maïeutique se demandent depuis ton PASS ou ta LAS : elles ne sont pas dans nos données.",
     },
     bacType: { titre: "Quel bac prépares-tu, ou as-tu obtenu ?" },
     specialties: { titre: "Quelles sont tes spécialités ?" },
@@ -116,6 +119,11 @@ export const recoTextes = {
     },
     goal: {
       continue: "Continuer dans ma voie, et voir ce qui s'ouvre après un bac+2",
+      reorient: "Me réorienter vers une autre formation post-bac",
+    },
+    /** Mêmes choix pour un étudiant en santé (PASS, LAS) */
+    goalSante: {
+      continue: "Continuer dans la santé (paramédical, kiné, LAS…)",
       reorient: "Me réorienter vers une autre formation post-bac",
     },
     bacType: { general: "Général", technological: "Technologique", vocational: "Professionnel" },

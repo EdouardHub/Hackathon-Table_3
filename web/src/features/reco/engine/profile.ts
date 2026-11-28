@@ -1,5 +1,6 @@
 import { isOnisepJob } from "../jobs";
 import type { RecoRequest } from "../types";
+import { continuesInHealth } from "./candidates";
 
 /**
  * Profil d'étiquettes pondéré de l'élève : la base du sous-score d'adéquation.
@@ -34,8 +35,13 @@ export function answeredTags(request: RecoRequest): string[] {
     return [...disciplines, ...specialization, ...targetJobs];
   }
   const { favoriteSubjects, interestDomains, targetJobs = [] } = request.profile;
-  return [...favoriteSubjects, ...interestDomains, ...targetJobs];
+  // Continuer en santé (C5 v1.5) : les sous-domaines de la santé comptent comme cochés.
+  const health = continuesInHealth(request.profile) ? HEALTH_SUBJECTS : [];
+  return [...favoriteSubjects, ...interestDomains, ...targetJobs, ...health];
 }
+
+/** Sous-domaines ONISEP (C3) d'une formation de santé : médical, paramédical, santé en général. */
+export const HEALTH_SUBJECTS: readonly string[] = ["mat.medical", "mat.paramedical", "mat.sante-generalites"];
 
 /** Métiers ONISEP choisis (`met.onisep-*`), à remplacer par leurs étiquettes (`job_tags`). */
 export function onisepJobsOf(request: RecoRequest): string[] {

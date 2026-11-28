@@ -9,9 +9,21 @@ import type { PostBacProfile, RecoRequest } from "../types";
  */
 export type ProgramScope = "post_bac" | "after_bac2" | "master" | "after_m1" | "post_master";
 
-/** C5 v1.5 : un étudiant en bac + 1 ou bac + 2 qui continue voit les formations accessibles après un bac + 2. */
-function continuesAfterBac2(profile: PostBacProfile): boolean {
+function continues(profile: PostBacProfile): boolean {
   return profile.goal === "continue" && (profile.currentLevel === "bac_plus_1" || profile.currentLevel === "bac_plus_2");
+}
+
+/**
+ * C5 v1.5 : un étudiant en santé (PASS, LAS) qui continue reste sur les formations post-bac du domaine
+ * santé (paramédical, LAS) ; les 2es années de médecine, pharmacie, odontologie et maïeutique ne sont pas en base.
+ */
+export function continuesInHealth(profile: PostBacProfile): boolean {
+  return continues(profile) && profile.currentStudies === "health";
+}
+
+/** C5 v1.5 : un étudiant en bac + 1 ou bac + 2 qui continue (hors santé) voit les formations accessibles après un bac + 2. */
+function continuesAfterBac2(profile: PostBacProfile): boolean {
+  return continues(profile) && profile.currentStudies !== "health";
 }
 
 export function scopeFor(request: RecoRequest): ProgramScope {

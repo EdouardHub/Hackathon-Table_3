@@ -39,7 +39,8 @@ function stepValues(step: StepId, answers: OrientationAnswers): string[] {
     case "currentStudies":
       return answers.currentStudies ? [o.currentStudies[answers.currentStudies]] : [];
     case "goal":
-      return answers.goal ? [o.goal[answers.goal]] : [];
+      if (answers.goal === null) return [];
+      return [(answers.currentStudies === "health" ? o.goalSante : o.goal)[answers.goal]];
     case "bacType":
       return answers.bacType ? [o.bacType[answers.bacType]] : [];
     case "currentProgram":
