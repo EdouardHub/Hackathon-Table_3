@@ -72,6 +72,11 @@ export default async function ConversationPage({ params }: PageProps<"/messages/
             }
             texte={demande.message}
             demo={demande.isDemo}
+            signalement={
+              demande.sens === "recue" && (
+                <ReportButton action={signaler.bind(null, "contact_request", demande.id, chemin)} verifie={false} />
+              )
+            }
           />
           {messages.map((m) => (
             <Bulle

@@ -405,10 +405,23 @@ export async function basculerJAime(cible: CibleJAime, id: string, chemin: strin
 
 /* ---------- Signalements et modération ---------- */
 
-export type CibleSignalement = "question" | "answer" | "review" | "channel_message" | "private_message";
+export type CibleSignalement =
+  | "question"
+  | "answer"
+  | "review"
+  | "channel_message"
+  | "private_message"
+  | "contact_request";
 export type EtatSignalement = { statut: "initial" } | { statut: "envoye" } | { statut: "erreur"; message: string };
 
-const CIBLES_SIGNALEMENT: CibleSignalement[] = ["question", "answer", "review", "channel_message", "private_message"];
+const CIBLES_SIGNALEMENT: CibleSignalement[] = [
+  "question",
+  "answer",
+  "review",
+  "channel_message",
+  "private_message",
+  "contact_request",
+];
 const MOTIFS_SIGNALEMENT = ["inappropriate", "fake_status", "advertising", "out_of_scope", "other"];
 const UUID_REGEX = /^[0-9a-f-]{36}$/i;
 

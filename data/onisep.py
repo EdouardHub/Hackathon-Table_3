@@ -457,6 +457,8 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         pid = "onisep-" + re.sub(r"[^a-z0-9]", "", af.lower())
         modalites = (a.get("af_modalites_scolarite") or "").lower()
         m2 = af in m2_directs
+        # Un master d'1 an est un M2 : jamais sur Mon Master (1re année seulement), même pour une ENS.
+        un_an = type_action(a) == "master" and (a.get("af_duree_cycle_standard") or "").strip() == "1 an"
         plusieurs = parcours_de(a) if m2 and len(parcours_de(a)) > 1 else []
         programmes[pid] = {
             "id": pid,
@@ -467,7 +469,7 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             "duration_years": duree_onisep(a.get("af_duree_cycle_standard")),
             # Un master se candidate sur Mon Master (1re année), même quand sa fiche vient de l'ONISEP (masters des
             # ENS) ; un M2 à entrée directe, auprès de l'établissement.
-            "admission_platform": "direct" if m2 else "monmaster" if type_action(a) == "master" else "direct",
+            "admission_platform": "direct" if m2 or un_an else "monmaster" if type_action(a) == "master" else "direct",
             "is_selective": True if type_action(a) == "master" else None,
             "capacity": None,
             "applicants": None,

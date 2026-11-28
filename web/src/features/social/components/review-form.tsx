@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -10,16 +10,23 @@ import { textesSocial } from "../textes";
 const textes = textesSocial.avis;
 const ETAT_INITIAL: EtatAvis = { statut: "initial" };
 const NOTES = [1, 2, 3, 4, 5] as const;
+type Critere = "atmosphere" | "teaching" | "support" | "campus";
 
 type Props = {
   institutionId: string;
   /** Avis existant à modifier, ou absent pour un premier avis. */
-  avis?: { notes: Record<"atmosphere" | "teaching" | "support" | "campus", number>; comment: string | null };
+  avis?: { notes: Record<Critere, number>; comment: string | null };
 };
 
-/** Formulaire d'avis : 4 critères notés de 1 à 5 (boutons radio en pilules) et un commentaire court. */
+/**
+ * Formulaire d'avis : 4 critères notés de 1 à 5 (boutons radio en pilules) et un commentaire court.
+ * Champs contrôlés : après l'envoi, React remet un formulaire non contrôlé à ses valeurs de départ,
+ * et l'avis modifié réapparaissait avec les anciennes notes alors qu'il était bien enregistré.
+ */
 export function ReviewForm({ institutionId, avis }: Props) {
   const [etat, enregistrer, enCours] = useActionState(enregistrerAvis.bind(null, institutionId), ETAT_INITIAL);
+  const [notes, setNotes] = useState<Partial<Record<Critere, number>>>(avis?.notes ?? {});
+  const [commentaire, setCommentaire] = useState(avis?.comment ?? "");
 
   return (
     <form action={enregistrer} className="flex flex-col gap-6 rounded-2xl border border-border p-5 sm:p-6">
@@ -35,7 +42,8 @@ export function ReviewForm({ institutionId, avis }: Props) {
                   name={critere.id}
                   value={n}
                   required
-                  defaultChecked={avis?.notes[critere.id] === n}
+                  checked={notes[critere.id as Critere] === n}
+                  onChange={() => setNotes((courantes) => ({ ...courantes, [critere.id]: n }))}
                   aria-label={textes.note(n)}
                   className="peer sr-only"
                 />
@@ -63,7 +71,8 @@ export function ReviewForm({ institutionId, avis }: Props) {
           name="commentaire"
           maxLength={500}
           rows={3}
-          defaultValue={avis?.comment ?? ""}
+          value={commentaire}
+          onChange={(evenement) => setCommentaire(evenement.target.value)}
           aria-describedby="commentaire-aide"
           className="min-h-24 rounded-xl px-3 py-2 text-base md:text-base"
         />

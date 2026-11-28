@@ -11,6 +11,8 @@ Chargement :  uv run --project data data/load.py data/cache/referentiel
 Lancer depuis la racine du dépôt :  python3 data/referentiel.py
 """
 
+import csv
+
 from commun import (CACHE, CHAMPS_PSUP, JEU_PARCOURSUP, RACINE, construire, ecrire, export_mesr,
                     liste_ministere)
 from domaines_etudiants import ajouter as ajouter_domaines_etudiants
@@ -19,17 +21,43 @@ from medias import ajouter as ajouter_medias
 from monmaster import ajouter as ajouter_masters
 from onisep import enrichir
 
+# Étiquettes C3 choisies par le LLM de reco pour les formations sans étiquette ONISEP (T-REC-09, Q-REC-05) :
+# relues à chaque construction. Reco relance son script pour les mettre à jour (data/enrichissement/README.md).
+LIENS_LLM = RACINE / "data" / "enrichissement" / "program_tags_llm.csv"
+
+
+def ajouter_liens_llm(tables: dict) -> dict:
+    """Ajoute les liens du LLM (source « llm:… », poids 0,6) d'une formation qui existe encore, vers une étiquette
+    connue, sans écraser un lien déjà posé par l'ONISEP ou à la main."""
+    if not LIENS_LLM.exists():
+        tables["_liens_llm"] = (0, 0)
+        return tables
+    programmes = {p["id"] for p in tables["programs"]}
+    etiquettes = {t["id"] for t in tables["tags"]}
+    deja = {(l["program_id"], l["tag_id"]) for l in tables["program_tags"]}
+    lignes = list(csv.DictReader(LIENS_LLM.open(encoding="utf-8")))
+    ajout = [{"program_id": r["program_id"], "tag_id": r["tag_id"], "weight": float(r["weight"]), "source": r["source"]}
+             for r in lignes
+             if r["program_id"] in programmes and r["tag_id"] in etiquettes and (r["program_id"], r["tag_id"]) not in deja]
+    tables["program_tags"] = sorted(tables["program_tags"] + ajout, key=lambda l: (l["program_id"], l["tag_id"]))
+    tables["_liens_llm"] = (len(ajout), len({l["program_id"] for l in ajout}))
+    return tables
+
+
 TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "institution_email_domains",
                    "tags", "program_tags", "job_tags", "program_outcomes", "institution_media"]
 
 if __name__ == "__main__":
     formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")
-    tables = ajouter_medias(ajouter_insertion(ajouter_domaines_etudiants(
-        enrichir(ajouter_masters(construire(formations, tout_le_ministere=True))))))
+    tables = ajouter_liens_llm(ajouter_medias(ajouter_insertion(ajouter_domaines_etudiants(
+        enrichir(ajouter_masters(construire(formations, tout_le_ministere=True)))))))
 
     ecrire(CACHE / "referentiel", {n: tables[n] for n in TABLES_CHARGEES})
     ecrire(RACINE / "data" / "sorties", {n: tables[n] for n in ["tags", "couverture_domaines", "domaines_etudiants"]})
 
+    n_llm, f_llm = tables["_liens_llm"]
+    print(f"Étiquettes du LLM de reco (data/enrichissement/) : {n_llm} liens pour {f_llm} formations"
+          + ("" if LIENS_LLM.exists() else " (fichier absent)"))
     de = tables["_domaines_etudiants_stats"][0]
     print(f"Domaines étudiants (DNS, audience = 'students') : {len(tables['domaines_etudiants'])} domaines ; "
           + ", ".join(f"{k} {e}/{n}" for k, (n, e) in de["par_type"].items())

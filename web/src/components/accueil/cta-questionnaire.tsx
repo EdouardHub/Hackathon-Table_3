@@ -22,7 +22,7 @@ export function CtaQuestionnaire() {
           <p className="mt-3 text-lg text-pretty text-muted-foreground">{textes.texte}</p>
         </div>
         <Link
-          href={routes.orientation(niveau)}
+          href={routes.orientation(niveau ?? undefined)}
           className={cn(buttonVariants({ size: "lg" }), "h-12 shrink-0 px-6 text-base font-semibold")}
         >
           {textes.bouton}

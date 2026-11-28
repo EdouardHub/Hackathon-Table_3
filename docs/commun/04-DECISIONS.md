@@ -116,3 +116,12 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : contrat C4 en v1.1. Les domaines des adresses étudiantes sont en `audience = 'students'` : là où un établissement en a un, c'est le seul qui donne le badge « étudiant vérifié » (règle de social, T-SOC-17). Data les trouve par le DNS public : un sous-domaine `etu.`, `etudiant.`, `eleve.`, `student.`… qui reçoit vraiment des e-mails, avec un nom témoin contre les domaines « joker ». 89 domaines pour 85 établissements, dont l'ENSAI et Rennes. Raccourcisseurs, collectivités et ministère des Armées ne sont jamais retenus.
 **Pourquoi** : les domaines venaient des sites web, donc le personnel avait le badge comme les étudiants et pouvait noter sa propre école, ce qui contredit l'indépendance des avis (Q-SOC-08). Une liste écrite de mémoire bloquerait les vrais étudiants si un domaine était faux ; l'enregistrement MX est une preuve publique, revérifiable.
 **Impact** : social (règle déjà en place, PR #95 ; suggestion pour les composantes), front et reco : aucun. Les établissements sans domaine étudiant connu ne changent pas.
+### D-SOC-03 · 28/11 01h15 · Nassim (social)
+**Décision** : un avis ou une réponse n'est masqué automatiquement qu'au 3e signalement d'étudiants vérifiés de l'établissement. Les signalements des autres membres arrivent quand même dans la file de modération, sans masquer. Pour les questions et les messages (Canal, messages privés), 3 signalements de membres suffisent toujours.
+**Pourquoi** : remarque d'Edouard sur la #109. Sans cette règle, trois comptes Gmail créés par le personnel d'une école suffiraient à cacher un avis négatif d'un étudiant, ce qui contredit notre argument d'indépendance.
+**Impact** : social (migration `20261128021000_social_ajustements`). Front, data, reco : aucun.
+
+### D-SOC-04 · 28/11 01h35 · Nassim (social)
+**Décision** : une demande de contact adressée à un étudiant vérifié de moins de 18 ans est enregistrée sans erreur, mais ne lui est jamais montrée. Le candidat la voit « en attente », comme face à quelqu'un qui ne répond pas ; elle compte dans son quota de 2 et il peut la retirer.
+**Pourquoi** : remarque d'Edouard sur la #111. Le badge « vérifié » est public ; un refus visible (« cette personne ne peut pas recevoir de demande ») révélait qu'un étudiant vérifié (un L1 de 17 ans) est mineur. Hors quota, le quota l'aurait révélé aussi.
+**Impact** : social (migration `20261128021000_social_ajustements`). Front, data, reco : aucun.

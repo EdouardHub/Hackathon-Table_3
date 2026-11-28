@@ -8,14 +8,14 @@ import { PathsSection } from "./path-card";
 import { QuestionsSection } from "./question-card";
 import { SearchHero } from "./search-hero";
 import type { NombresParDomaine } from "@/lib/data/recherche";
-import type { Niveau } from "@/lib/niveaux";
+import type { ChoixNiveau } from "@/lib/niveaux";
 
 /** Page d'accueil d'un visiteur non connecté, version « recherche d'abord ». */
 export function Accueil({
   niveauInitial,
   nombresDomaines,
 }: {
-  niveauInitial: Niveau;
+  niveauInitial: ChoixNiveau;
   nombresDomaines: Promise<NombresParDomaine | null>;
 }) {
   return (

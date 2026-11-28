@@ -215,6 +215,7 @@ export const textesSocial = {
       review: "Avis",
       channel_message: "Message du Canal",
       private_message: "Message privé",
+      contact_request: "Demande de contact",
     } as Record<string, string>,
     signalements: (n: number) => (n === 1 ? "1 signalement" : `${n} signalements`),
     masque: "Masqué",
