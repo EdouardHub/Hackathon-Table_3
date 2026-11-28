@@ -26,6 +26,7 @@ function toLocation(result: RecoResult, candidate: Candidate | undefined): Progr
     institutionName: result.summary.institutionName,
     city: result.summary.city,
     accessRate: reliable ? accessRate : null,
+    filters: result.summary.filters,
   };
 }
 

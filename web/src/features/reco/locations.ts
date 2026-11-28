@@ -38,6 +38,7 @@ export function locationsByCity(result: RecoResult): ProgramLocation[] {
     institutionName: result.summary.institutionName,
     city: result.summary.city,
     accessRate: headAccessRate(result),
+    filters: result.summary.filters,
   };
   return [head, ...(result.otherLocations ?? [])].sort(compareLocations);
 }

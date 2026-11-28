@@ -117,6 +117,8 @@ export interface RecoResult {
     degreeType: string;
     durationYears: number | null;
     admissionPlatform: "parcoursup" | "monmaster" | "direct";
+    /** C5 v1.6 (facultatif) : faits des filtres de `/resultats` */
+    filters?: FilterFacts;
   };
   scores: CriterionScores;
   /** Moyenne pondérée des sous-scores connus, avec les `weights` de la réponse */
@@ -146,6 +148,19 @@ export interface ProgramLocation {
   city: string | null;
   /** Taux d'accès en %, `null` si inconnu */
   accessRate: number | null;
+  /** C5 v1.6 (facultatif) : faits des filtres de `/resultats` pour cet établissement */
+  filters?: FilterFacts;
+}
+
+/** C5 v1.6 : faits d'une formation qui servent aux filtres de `/resultats` (C1 `sector`, C2 v1.4) ; `null` = inconnu. */
+export interface FilterFacts {
+  sector: "public" | "private" | null;
+  apprenticeship: boolean | null;
+  stateRecognized: boolean | null;
+  /** Coût par an en euros, écrit par l'ONISEP (jamais calculé) */
+  tuitionPerYear: number | null;
+  hasBoarding: boolean | null;
+  hasStarClass: boolean | null;
 }
 
 /** Contrainte élargie automatiquement parce qu'il y avait moins de 5 résultats. */

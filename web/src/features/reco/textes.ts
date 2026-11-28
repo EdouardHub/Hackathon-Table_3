@@ -172,6 +172,19 @@ export const recoTextes = {
     indisponibleTitre: "Les formations ne se chargent pas",
     indisponible: "La base de données ne répond pas pour l'instant. Réessaie dans quelques minutes.",
     aucunResultat: "Aucune formation ne correspond pour l'instant. Modifie tes réponses pour élargir la recherche.",
+    /** Filtres qui retirent des formations (C5 v1.6, D-DAT-07) ; un filtre n'apparaît que s'il change la liste */
+    filtres: {
+      titre: "Filtrer les formations",
+      publicOnly: "Public",
+      apprenticeship: "En alternance",
+      recognized: "Diplôme reconnu par l'État",
+      boarding: "Avec internat",
+      starClass: "Classe étoilée",
+      maxCost: (montant: string) => `Moins de ${montant} € par an`,
+      aucun: "Aucune formation ne passe ces filtres.",
+      retirer: "Retirer les filtres",
+      annonce: (n: number) => `${n} formation${n > 1 ? "s" : ""} après les filtres`,
+    },
     /** Carte de filière (D-REC-04) : formation proposée par plusieurs établissements, aucun en tête */
     proposeeDans: (nombre: number) => `Proposée dans ${nombre} établissements`,
     voirEtablissements: (nombre: number) => `Voir les ${nombre} établissements, rangés par ville`,
