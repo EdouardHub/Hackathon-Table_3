@@ -39,6 +39,9 @@ if __name__ == "__main__":
     print(f"Parcoursup ↔ ONISEP : {s['psup_relies']}/{s['psup_total']} formations Parcoursup reliées "
           f"({100 * s['psup_relies'] / s['psup_total']:.0f} %) ; {s['onisep_ajoutees']} formations ONISEP ajoutées "
           f"(sur {s['actions_perimetre']} du périmètre post-bac hors masters)")
+    from onisep import M2_DIRECTS_ACTIFS
+    print(f"M2 à entrée directe (masters ONISEP d'1 an, T-DAT-20) : {s['m2_directs']} ajoutés sur {s['m2_candidats']}"
+          + (" (les autres sont déjà reliés à un master de Mon Master)" if M2_DIRECTS_ACTIFS else " : désactivés (M2_DIRECTS_ACTIFS, Q-DAT-08)"))
     print("Étiquettes corrigées à la main (par mention) : "
           + (", ".join(f"{m} ({n} formations)" for m, n in s["corrections_mentions"].items()) or "aucune"))
     print(f"Mon Master ↔ ONISEP : {s['mm_relies']}/{s['mm_total']} masters reliés à une fiche ONISEP "
