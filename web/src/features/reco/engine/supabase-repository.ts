@@ -144,12 +144,14 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
         if (degreeTypes && degreeTypes.length > 0) query = query.in("degree_type", [...degreeTypes]);
         return query;
       };
-      // Ordre neutre (identifiant), jamais par taux d'accès : la sélectivité ne choisit plus quelles
-      // formations entrent dans la liste (D-REC-04 ; avant, seules les plus sélectives étaient lues).
-      // Celles sans taux d'accès ou à 0 % restent lues à part, pour garder leur part de la limite.
+      // Jamais par taux d'accès : la sélectivité ne choisit plus quelles formations entrent dans la
+      // liste (D-REC-04 ; avant, seules les plus sélectives étaient lues). Les plus demandées d'abord
+      // (candidats Parcoursup ou Mon Master) : PASS ou IFSI pour « soigner », sans juger leur niveau.
+      // Celles sans taux d'accès ou à 0 % à part, pour garder leur part de la limite.
+      // Une requête « intitulé seul » a été essayée : plus de 3 s avec des mots rares (délai de la base).
       // Renvoie donc au plus `limit` + 40 % de lignes.
       const [rated, unrated] = await Promise.all([
-        baseQuery().gt("access_rate", 0).order("id").limit(limit),
+        baseQuery().gt("access_rate", 0).order("applicants", { ascending: false, nullsFirst: false }).order("id").limit(limit),
         baseQuery().or("access_rate.is.null,access_rate.eq.0").order("id").limit(Math.ceil(limit * UNRATED_SHARE)),
       ]);
       return [...toCandidates(rated), ...toCandidates(unrated)];

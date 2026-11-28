@@ -45,7 +45,8 @@ export function RecoResultsView({ response, reviews = {} }: { response: RecoResp
           </ul>
         </div>
       )}
-      {criteria.length > 0 && (
+      {/* Un curseur seul ne change rien (seul le rapport entre les poids compte) : pas de panneau. */}
+      {criteria.length > 1 && (
         <WeightSliders
           criteria={criteria}
           weights={weights}

@@ -134,8 +134,9 @@ export const recoTextes = {
     indisponibleTitre: "Les formations ne se chargent pas",
     indisponible: "La base de données ne répond pas pour l'instant. Réessaie dans quelques minutes.",
     aucunResultat: "Aucune formation ne correspond pour l'instant. Modifie tes réponses pour élargir la recherche.",
-    aussiDans: (nombre: number) =>
-      nombre > 1 ? `Aussi proposée dans ${nombre} autres établissements` : "Aussi proposée dans 1 autre établissement",
+    /** Carte de filière (D-REC-04) : formation proposée par plusieurs établissements, aucun en tête */
+    proposeeDans: (nombre: number) => `Proposée dans ${nombre} établissements`,
+    voirEtablissements: (nombre: number) => `Voir les ${nombre} établissements, rangés par ville`,
     etAutres: (nombre: number) => `Et ${nombre} autres établissements, non affichés.`,
     tauxAcces: (valeur: string) => `Taux d'accès ${valeur} %`,
   },
