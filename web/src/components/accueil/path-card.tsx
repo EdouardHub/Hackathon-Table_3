@@ -1,18 +1,22 @@
 "use client";
 
-import { LockIcon } from "lucide-react";
-import { useAuthModal } from "./auth-modal";
+import { LockIcon, MessageCircleIcon } from "lucide-react";
+import Link from "next/link";
+import { useAuthModal, useConnecte } from "./auth-modal";
 import { DemoBadge } from "./demo-badge";
 import { useNiveau } from "./niveau-context";
 import { initiales } from "./story-viewer";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { parcours, pourNiveau, type Parcours } from "@/lib/mock/accueil";
+import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
+import { cn } from "@/lib/utils";
 
 const textes = t.accueil.parcours;
 
 export function PathCard({ parcours: p }: { parcours: Parcours }) {
   const demanderCompte = useAuthModal();
+  const connecte = useConnecte();
 
   return (
     <article className="flex h-full flex-col gap-5 rounded-2xl border border-border bg-background p-5">
@@ -53,15 +57,27 @@ export function PathCard({ parcours: p }: { parcours: Parcours }) {
 
       <blockquote className="flex-1 text-pretty text-foreground">« {p.temoignage} »</blockquote>
 
-      <Button
-        variant="outline"
-        onClick={() => demanderCompte({ raison: `Pour échanger avec ${p.prenom} en message privé.` })}
-        aria-label={textes.echangerAvec(p.prenom)}
-        className="h-10 self-start px-4"
-      >
-        <LockIcon aria-hidden className="text-primary" />
-        {textes.echanger}
-      </Button>
+      {/* Membre connecté : la vraie messagerie (Q-FRT-05 modifiée) ; visiteur : la modale de compte. */}
+      {connecte ? (
+        <Link
+          href={routes.messages}
+          aria-label={textes.echangerAvec(p.prenom)}
+          className={cn(buttonVariants({ variant: "outline" }), "h-10 self-start px-4")}
+        >
+          <MessageCircleIcon aria-hidden className="text-primary" />
+          {textes.echanger}
+        </Link>
+      ) : (
+        <Button
+          variant="outline"
+          onClick={() => demanderCompte({ raison: `Pour échanger avec ${p.prenom} en message privé.` })}
+          aria-label={textes.echangerAvec(p.prenom)}
+          className="h-10 self-start px-4"
+        >
+          <LockIcon aria-hidden className="text-primary" />
+          {textes.echanger}
+        </Button>
+      )}
     </article>
   );
 }

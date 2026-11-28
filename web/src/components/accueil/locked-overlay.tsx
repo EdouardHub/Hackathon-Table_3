@@ -2,13 +2,13 @@
 
 import { LockIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { useAuthModal } from "./auth-modal";
+import { useAuthModal, useConnecte } from "./auth-modal";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
 
 /**
  * Contenu réservé aux membres : visible mais flouté, inaccessible au clavier,
- * avec un bouton cadenas qui ouvre la modale de compte.
+ * avec un bouton cadenas qui ouvre la modale de compte. Pour un membre connecté, le contenu s'affiche en clair.
  */
 export function LockedOverlay({
   children,
@@ -26,6 +26,9 @@ export function LockedOverlay({
   className?: string;
 }) {
   const demanderCompte = useAuthModal();
+  const connecte = useConnecte();
+
+  if (connecte) return <div className={className}>{children}</div>;
 
   return (
     <div className={cn("relative isolate overflow-hidden rounded-xl", className)}>
