@@ -62,3 +62,7 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
 | [faq-a.png](faq-a.png) | FAQ A | Sommaire vertical des thèmes à gauche (questions répondues / total), questions en accordéon à droite |
 | [faq-b.png](faq-b.png) | FAQ B | Une colonne : chaque thème en titre, ses questions en accordéon dessous |
 | [faq-c.png](faq-c.png) | FAQ C | Liste verticale des questions groupées par thème, question choisie et réponses à droite |
+| [formation-planche.png](formation-planche.png) | Page d'une formation (`/formations/[id]`) | Où placer « Questions et réponses » : 3 propositions (28/11) ; **choix de Milyan : C** ; écran de social |
+| [formation-a.png](formation-a.png) | Formation A | Actuel : bouton bleu « Questions et réponses » puis « Voir la fiche de l'établissement » sous le titre |
+| [formation-b.png](formation-b.png) | Formation B | Encart « Une question sur cette formation ? » en fin de page, après les avis |
+| [formation-c.png](formation-c.png) | Formation C | Bandeau fixe en bas de l'écran : « Une question ? Les étudiants vérifiés répondent. » + bouton |
