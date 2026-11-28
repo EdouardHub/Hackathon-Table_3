@@ -22,6 +22,7 @@ import {
 } from "./lib/profil";
 import { estIdDomaineOnisep } from "@/lib/data/domaines";
 import { estNiveauActuel } from "./lib/niveaux";
+import { intituleComplet } from "@/lib/data/intitules";
 import { rechercher } from "@/lib/data/recherche";
 import { CHIFFRES_PAR_TYPE, decrireFormations } from "./lib/chiffres";
 import { textesSocial } from "./textes";
@@ -791,7 +792,7 @@ export async function chercherFormationPrecedente(
     texte,
     resultats: formations.slice(0, 8).map((f) => ({
       id: f.id,
-      nom: f.name,
+      nom: intituleComplet(f.name),
       etablissement: [f.etablissement.shortName ?? f.etablissement.name, f.etablissement.city].filter(Boolean).join(", "),
     })),
   };
