@@ -33,19 +33,23 @@ export const PLATFORMS: Record<Track, readonly string[]> = {
  */
 export const SPECIALIZATION_TYPES: readonly string[] = ["specialized_master", "master_of_science", "specialized_engineering_degree"];
 
-/** Plateformes de chaque périmètre ; `null` après un bac + 5 : filtré par niveau d'entrée, toutes plateformes. */
-const SCOPE_PLATFORMS: Record<ProgramScope, readonly string[] | null> = {
-  post_bac: PLATFORMS.post_bac,
-  master: PLATFORMS.master,
-  post_master: null,
+/**
+ * Formations de chaque périmètre, en filtre PostgREST `or` (sur `programs` ou sur sa table liée).
+ * C2 v1.2 : `entry_level` 3 = M1, 4 = M2 à entrée directe ou MSc, 5 = mastère ou ingénieur spécialisé.
+ */
+const SCOPE_FILTERS: Record<ProgramScope, string> = {
+  post_bac: `admission_platform.in.(${PLATFORMS.post_bac.join(",")})`,
+  master: `admission_platform.in.(${PLATFORMS.master.join(",")})`,
+  after_m1: `admission_platform.in.(${PLATFORMS.master.join(",")}),entry_level.eq.4`,
+  post_master: "entry_level.gte.4",
 };
+/** Un lycéen ne voit ni master à entrée directe (Q-DAT-08) ni spécialisation après un bac + 5. */
 const SCOPE_EXCLUDED_TYPES: Record<ProgramScope, readonly string[]> = {
-  post_bac: SPECIALIZATION_TYPES,
+  post_bac: [...SPECIALIZATION_TYPES, "master"],
   master: [],
+  after_m1: [],
   post_master: [],
 };
-/** C2 v1.2 : niveau d'entrée minimal après un bac + 5 (4 = MSc, 5 = mastère ou ingénieur spécialisé ; 3 = M1). */
-const POST_MASTER_MIN_ENTRY_LEVEL = 4;
 
 /** Valeur PostgREST `in.(…)` des types exclus du périmètre ; `null` s'il n'y en a aucun. */
 function excludedTypes(scope: ProgramScope): string | null {
@@ -132,9 +136,7 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
         return results.flatMap(toCandidates);
       }
       const baseQuery = () => {
-        const platforms = SCOPE_PLATFORMS[scope];
-        let query = client.from("programs").select(COLUMNS);
-        query = platforms === null ? query.gte("entry_level", POST_MASTER_MIN_ENTRY_LEVEL) : query.in("admission_platform", [...platforms]);
+        let query = client.from("programs").select(COLUMNS).or(SCOPE_FILTERS[scope]);
         const excluded = excludedTypes(scope);
         if (excluded) query = query.not("degree_type", "in", excluded);
         if (keywords.length > 0) query = query.or(keywordFilter(keywords));
@@ -154,7 +156,6 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
     async findTagLinks({ scope, tagIds }): Promise<TagLink[]> {
       if (tagIds.length === 0) return [];
       // Tri sur la clé primaire : des pages stables, lues en parallèle après la première.
-      const platforms = SCOPE_PLATFORMS[scope];
       const excluded = excludedTypes(scope);
       const page = (from: number, withCount: boolean) => {
         let query = client
@@ -163,11 +164,8 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
             "program_id,tag_id,programs!inner(name,admission_platform,degree_type,entry_level)",
             withCount ? { count: "exact" } : undefined,
           )
-          .in("tag_id", [...tagIds]);
-        query =
-          platforms === null
-            ? query.gte("programs.entry_level", POST_MASTER_MIN_ENTRY_LEVEL)
-            : query.in("programs.admission_platform", [...platforms]);
+          .in("tag_id", [...tagIds])
+          .or(SCOPE_FILTERS[scope], { referencedTable: "programs" });
         if (excluded) query = query.not("programs.degree_type", "in", excluded);
         return query.order("program_id").order("tag_id").range(from, from + PAGE_SIZE - 1);
       };
