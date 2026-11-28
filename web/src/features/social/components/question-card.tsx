@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { Avatar, type ChoixAvatar } from "@/components/profil/avatar";
+import { formationCourte } from "../lib/badge-court";
 import type { Badge } from "../lib/badges";
 import type { Question, Reponse } from "../lib/questions";
 import { textesSocial } from "../textes";
@@ -66,7 +67,7 @@ export function QuestionCard({
       <div className="flex flex-wrap items-center gap-2">
         {question.programName && (
           <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-            {question.programName}
+            {formationCourte(question.programName)}
           </span>
         )}
         {question.isDemo && <DemoBadge />}

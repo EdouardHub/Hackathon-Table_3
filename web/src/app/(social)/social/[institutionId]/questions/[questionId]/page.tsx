@@ -17,6 +17,7 @@ import { getBadges, isVerifiedFor } from "@/features/social/lib/badges";
 import { mesJAime } from "@/features/social/lib/likes";
 import { estMajeur } from "@/features/social/lib/messages";
 import { estModerateur } from "@/features/social/lib/moderation";
+import { formationCourte } from "@/features/social/lib/badge-court";
 import { REPONSES_SANS_COMPTE, getEspace, getQuestion } from "@/features/social/lib/questions";
 import { textesSocial } from "@/features/social/textes";
 import { cn } from "@/lib/utils";
@@ -80,7 +81,7 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
             <span className="text-sm font-medium text-muted-foreground">{espace.shortName ?? espace.name}</span>
             {question.programName && (
               <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                {question.programName}
+                {formationCourte(question.programName)}
               </span>
             )}
             {question.isDemo && <DemoBadge />}

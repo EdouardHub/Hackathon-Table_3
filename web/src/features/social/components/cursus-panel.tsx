@@ -3,6 +3,7 @@
 import { BadgeCheck } from "lucide-react";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { intituleComplet } from "@/lib/data/intitules";
 import type { EtatCursus } from "../actions";
 import type { GROUPES_NIVEAUX } from "../lib/niveaux";
 import { etablissementCourt, formationCourte } from "../lib/badge-court";
@@ -85,7 +86,7 @@ export function CursusPanel({ action, etablissement, abreviation, groupes, nivea
               <optgroup key={groupe.libelle} label={groupe.libelle}>
                 {groupe.formations.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.nom}
+                    {intituleComplet(f.nom)}
                   </option>
                 ))}
               </optgroup>
