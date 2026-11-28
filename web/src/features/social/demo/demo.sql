@@ -237,6 +237,63 @@ begin
 end;
 $$;
 
+-- 9. Chiffres des étudiants (D-SOC-09) : réponses de démo sur la formation actuelle ou précédente, si la
+--    migration est appliquée. Médiane affichée à partir de 3 étudiants.
+do $$
+begin
+  if to_regclass('public.student_facts') is not null then
+    insert into public.student_facts (user_id, program_id, fact, value, is_demo)
+    select v.compte, v.formation, v.question, v.tranche, true
+    from (values
+      -- MPSI du lycée Chateaubriand, racontée par ses anciens arrivés à l'ENSAI.
+      ('de000000-0000-4000-8000-000000000010'::uuid, 'psup-4671', 'heures_travail', '30_40'),
+      ('de000000-0000-4000-8000-000000000011'::uuid, 'psup-4671', 'heures_travail', '30_40'),
+      ('de000000-0000-4000-8000-000000000012'::uuid, 'psup-4671', 'heures_travail', '40_50'),
+      ('de000000-0000-4000-8000-000000000010'::uuid, 'psup-4671', 'colles', '2'),
+      ('de000000-0000-4000-8000-000000000011'::uuid, 'psup-4671', 'colles', '3'),
+      ('de000000-0000-4000-8000-000000000012'::uuid, 'psup-4671', 'colles', '2'),
+      ('de000000-0000-4000-8000-000000000010'::uuid, 'psup-4671', 'ambiance', 'plutot_entraide'),
+      ('de000000-0000-4000-8000-000000000011'::uuid, 'psup-4671', 'ambiance', 'entraide'),
+      ('de000000-0000-4000-8000-000000000012'::uuid, 'psup-4671', 'ambiance', 'plutot_entraide'),
+      ('de000000-0000-4000-8000-000000000010'::uuid, 'psup-4671', 'internat_prix', '300_500'),
+      ('de000000-0000-4000-8000-000000000011'::uuid, 'psup-4671', 'internat_prix', '300_500'),
+      ('de000000-0000-4000-8000-000000000012'::uuid, 'psup-4671', 'internat_prix', '500_700'),
+      -- BUT Science des données de Vannes, raconté par ses anciens.
+      ('de000000-0000-4000-8000-000000000013'::uuid, 'psup-6468', 'part_pratique', '50_75'),
+      ('de000000-0000-4000-8000-000000000014'::uuid, 'psup-6468', 'part_pratique', '50_75'),
+      ('de000000-0000-4000-8000-000000000015'::uuid, 'psup-6468', 'part_pratique', '25_50'),
+      ('de000000-0000-4000-8000-000000000013'::uuid, 'psup-6468', 'alternance', 'moyen'),
+      ('de000000-0000-4000-8000-000000000014'::uuid, 'psup-6468', 'alternance', 'facile'),
+      ('de000000-0000-4000-8000-000000000015'::uuid, 'psup-6468', 'alternance', 'moyen'),
+      -- Licence MIASHS de Rennes 2, racontée par ses anciens arrivés au master de Rennes.
+      ('de000000-0000-4000-8000-000000000002'::uuid, 'psup-4755', 'taille_td', '35_45'),
+      ('de000000-0000-4000-8000-000000000004'::uuid, 'psup-4755', 'taille_td', '35_45'),
+      ('de000000-0000-4000-8000-000000000006'::uuid, 'psup-4755', 'taille_td', '25_35'),
+      ('de000000-0000-4000-8000-000000000002'::uuid, 'psup-4755', 'accompagnement_l1', 'moyen'),
+      ('de000000-0000-4000-8000-000000000004'::uuid, 'psup-4755', 'accompagnement_l1', 'bon'),
+      ('de000000-0000-4000-8000-000000000006'::uuid, 'psup-4755', 'accompagnement_l1', 'moyen'),
+      -- Master de Rennes, raconté par ses étudiants.
+      ('de000000-0000-4000-8000-000000000002'::uuid, 'mm-1701347rrjgm', 'heures_cours', '20_25'),
+      ('de000000-0000-4000-8000-000000000003'::uuid, 'mm-1701347rrjgm', 'heures_cours', '15_20'),
+      ('de000000-0000-4000-8000-000000000004'::uuid, 'mm-1701347rrjgm', 'heures_cours', '20_25'),
+      ('de000000-0000-4000-8000-000000000003'::uuid, 'mm-1701347rrjgm', 'alternance', 'moyen'),
+      ('de000000-0000-4000-8000-000000000005'::uuid, 'mm-1701347rrjgm', 'alternance', 'moyen'),
+      ('de000000-0000-4000-8000-000000000006'::uuid, 'mm-1701347rrjgm', 'alternance', 'difficile'),
+      -- Diplôme d'ingénieur de l'ENSAI, raconté par ses élèves.
+      ('de000000-0000-4000-8000-000000000010'::uuid, 'onisep-af75513', 'admission', 'concours'),
+      ('de000000-0000-4000-8000-000000000011'::uuid, 'onisep-af75513', 'admission', 'concours'),
+      ('de000000-0000-4000-8000-000000000013'::uuid, 'onisep-af75513', 'admission', 'dossier'),
+      ('de000000-0000-4000-8000-000000000010'::uuid, 'onisep-af75513', 'heures_cours', '25_30'),
+      ('de000000-0000-4000-8000-000000000012'::uuid, 'onisep-af75513', 'heures_cours', '25_30'),
+      ('de000000-0000-4000-8000-000000000014'::uuid, 'onisep-af75513', 'heures_cours', 'plus_30')
+    ) as v(compte, formation, question, tranche);
+    raise notice 'Chiffres de démo : %', (select count(*) from public.student_facts where is_demo);
+  else
+    raise notice 'Chiffres des étudiants absents (migration *_social_chiffres). Relancer ce script après sa fusion.';
+  end if;
+end;
+$$;
+
 -- Bilan.
 select (select count(*) from public.profiles where id in (select id from demo_comptes)) as comptes,
        (select count(*) from public.questions where author_id in (select id from demo_comptes)) as questions,
