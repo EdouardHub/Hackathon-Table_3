@@ -54,10 +54,7 @@ export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursu
       aria-labelledby="carte-pseudo"
       className={cn("flex flex-col items-center gap-5 rounded-3xl border border-border bg-card p-7 text-center", className)}
     >
-      <div className="flex flex-col gap-1 self-stretch text-left">
-        <p className="text-sm font-medium text-muted-foreground">{textes.apercu}</p>
-        {mineur && <p className="text-sm text-muted-foreground">{textes.apercuMineur}</p>}
-      </div>
+      {mineur && <p className="self-stretch text-left text-sm text-muted-foreground">{textes.apercuMineur}</p>}
 
       <div className="flex flex-col items-center gap-3">
         <Avatar pseudo={pseudo} choix={avatar} taille="xl" />

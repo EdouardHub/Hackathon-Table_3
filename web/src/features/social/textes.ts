@@ -296,6 +296,7 @@ export const textesSocial = {
       autres: "Autres formations",
     } as Record<string, string>,
     questionsEleves: "Questions des élèves",
+    enAttente: "En attente d’un étudiant",
     questionsElevesIntro:
       "Les questions libres des élèves. Tout le monde peut en poser et aimer celles qui l’intéressent ; seuls les étudiants vérifiés de l’établissement répondent.",
     compteur: (n: number, total: number) => `${n} question${n > 1 ? "s" : ""} sur ${total} avec une réponse`,
