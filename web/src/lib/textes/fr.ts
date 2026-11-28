@@ -69,6 +69,7 @@ export const fr = {
       vide: "Pas encore assez d’avis pour un classement\u00a0: une formation y entre dès que 3 étudiants vérifiés l’ont notée.",
       bientot: "D’autres formations entrent dans le classement dès que 3 étudiants vérifiés les ont notées.",
       indisponible: "Le classement ne se charge pas pour l’instant. Réessaie dans quelques minutes.",
+      voirTout: "Voir tout le classement",
       methode:
         "Note = moyenne des 4 critères notés par les étudiants vérifiés (ambiance, pédagogie, accompagnement, cadre de vie), 3 avis au moins. Ce sont des ressentis, pas une évaluation officielle.",
       tien: {
@@ -183,6 +184,23 @@ export const fr = {
       ficheOfficielle: "Fiche officielle",
       aucune: "Aucune formation référencée pour cet établissement pour l’instant.",
     },
+  },
+  classement: {
+    titreMeta: "Classement des formations",
+    titre: "Le classement des étudiants vérifiés",
+    intro:
+      "Toutes les formations notées par au moins 3 de leurs étudiants, vérifiés par l’adresse e-mail de leur établissement. Aucune école ne peut payer pour y figurer.",
+    critere: "Classer par",
+    criteres: {
+      global: "Note globale (4 critères)",
+      atmosphere: "Ambiance et entraide",
+      teaching: "Pédagogie et disponibilité des profs",
+      support: "Accompagnement et administration",
+      campus: "Organisation et cadre de vie",
+    },
+    appliquer: "Classer",
+    methodeCritere: (critere: string) =>
+      `Note = moyenne du critère « ${critere} » donnée par les étudiants vérifiés, 3 avis au moins. Ce sont des ressentis, pas une évaluation officielle.`,
   },
   recherche: {
     titreMeta: "Recherche",
