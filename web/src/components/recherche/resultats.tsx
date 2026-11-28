@@ -1,4 +1,4 @@
-import { MapPinIcon, SearchXIcon } from "lucide-react";
+import { MapPinIcon, SearchXIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { urlRecherche } from "./filtres";
 import { buttonVariants } from "@/components/ui/button";
@@ -101,8 +101,9 @@ export function EtatVide({ criteres }: { criteres: CriteresRecherche }) {
       <div className="flex flex-wrap gap-2">
         <Link
           href={routes.orientation(criteres.niveau ?? undefined)}
-          className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base font-semibold")}
+          className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2 px-5 text-base font-semibold")}
         >
+          <SparklesIcon aria-hidden className="size-4" />
           {textes.vide.questionnaire}
         </Link>
         {(criteres.niveau || criteres.domaine) && (

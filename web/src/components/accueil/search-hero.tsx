@@ -1,11 +1,11 @@
 "use client";
 
-import { BuildingIcon, GraduationCapIcon, MapPinIcon, SearchIcon, XIcon } from "lucide-react";
+import { BuildingIcon, GraduationCapIcon, MapPinIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { FriseNiveau } from "./frise-niveau";
+import { LevelChips } from "./level-chips";
 import { useNiveau } from "./niveau-context";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { exemplesPourNiveau, suggestions, type Suggestion, type TypeSuggestion } from "@/lib/mock/accueil";
@@ -103,20 +103,19 @@ export function SearchHero() {
   const idOption = (i: number) => `${idListe}-option-${i}`;
 
   return (
-    <section aria-labelledby="titre-accueil" className="pt-14 pb-12 md:pt-20 md:pb-16">
-      {/* Même largeur et mêmes marges que les sections du dessous : le texte s'aligne sur « Explorer par domaine ». */}
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-start px-4 text-left sm:px-6">
+    <section aria-labelledby="titre-accueil" className="px-4 pt-14 pb-12 sm:px-6 md:pt-20 md:pb-16">
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
         <h1
           id="titre-accueil"
-          className="max-w-[18ch] text-4xl leading-[1.02] font-extrabold tracking-tight text-balance text-foreground sm:text-5xl md:text-6xl"
+          className="text-4xl leading-[1.05] font-extrabold tracking-tight text-foreground sm:text-5xl md:text-6xl"
         >
           {t.accueil.titre}
         </h1>
         <p className="mt-4 max-w-[52ch] text-lg text-pretty text-muted-foreground">{t.accueil.intro}</p>
 
-        <FriseNiveau className="mt-10 max-w-3xl" />
+        <LevelChips className="mt-8" />
 
-        <form role="search" onSubmit={surEnvoi} className="relative mt-6 w-full max-w-3xl text-left">
+        <form role="search" onSubmit={surEnvoi} className="relative mt-5 w-full text-left">
           <div
             className={cn(
               "flex h-16 items-center gap-2 rounded-full border border-input bg-background pr-2 pl-5 transition-[border-color,box-shadow]",
@@ -242,8 +241,9 @@ export function SearchHero() {
 
         <Link
           href={routes.orientation(niveau ?? undefined)}
-          className="mt-5 rounded-sm text-base font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-base font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
+          <SparklesIcon aria-hidden className="size-4" />
           {t.accueil.recherche.perdu}
         </Link>
       </div>

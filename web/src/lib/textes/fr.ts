@@ -11,8 +11,8 @@ export const fr = {
   },
   entete: {
     seConnecter: "Se connecter",
-    // Mène au questionnaire de reco : « Être guidé » partout (critique impeccable, P1 libellés d’action).
-    guide: "Être guidé",
+    // Mène au questionnaire de reco (recommandation par LLM, signalée par l’étoile) : choix de Milyan, 28/11.
+    guide: "Trouver une formation",
     accueil: "What'Sup, accueil",
   },
   navigation: {
@@ -31,19 +31,13 @@ export const fr = {
     verrou: "Réservé aux membres",
   },
   accueil: {
-    // Piste A de la critique impeccable (frise « Tu es ici »), choix de Milyan le 28/11.
-    titre: "Où en es-tu, et où veux-tu aller ?",
-    intro: "Cherche parmi les formations réelles, puis pose tes questions à des étudiants vérifiés qui y sont.",
-    niveauLabel: "Ton étape aujourd’hui",
+    titre: "Trouve ta prochaine formation",
+    intro: "Cherche une formation, une école ou une ville, puis demande à ceux qui y sont.",
+    niveauLabel: "Où en es-tu ?",
     tousNiveaux: "Tous les niveaux",
     rappelCursus: {
       texte: "Tu es étudiant vérifié : indique ta formation, ton niveau et ta promo, pour que les candidats sachent à qui ils parlent.",
       lien: "Compléter mon cursus",
-    },
-    frise: {
-      ici: "Tu es ici",
-      viser: (etat: string) => `On te montre ce que tu peux viser quand tu es ${etat}.`,
-      tous: "Tous les niveaux : aucune formation n’est écartée. Choisis ton étape pour ne voir que ce que tu peux viser.",
     },
     recherche: {
       label: "Chercher une formation, une école ou une ville",
@@ -86,7 +80,7 @@ export const fr = {
       titre: "Pas d’idée ? Laisse-toi guider",
       texte:
         "Quelques questions sur ce que tu aimes et ce que tu vises, puis des formations réelles, avec la raison de chaque choix.",
-      bouton: "Être guidé",
+      bouton: "Trouver une formation",
     },
   },
   fiche: {
@@ -216,7 +210,7 @@ export const fr = {
       titre: "Aucun résultat",
       texte: "Essaie un mot plus court, retire un filtre, ou laisse-toi guider par le questionnaire.",
       effacer: "Effacer les filtres",
-      questionnaire: "Être guidé",
+      questionnaire: "Trouver une formation",
     },
     demo: "Résultats tirés des données de démonstration : l’échantillon réel de data arrive bientôt.",
   },
