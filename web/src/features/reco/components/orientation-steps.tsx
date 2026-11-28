@@ -1,6 +1,5 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/accueil/demo-badge";
@@ -19,6 +18,7 @@ import {
 import { recoTextes } from "../textes";
 import { PATHWAYS, type FormatPreferences, type Pathway } from "../types";
 import { ChoiceGroup, type ChoiceOption } from "./choice-group";
+import { ProgramCombobox } from "./program-combobox";
 
 const q = recoTextes.questions;
 const o = recoTextes.options;
@@ -191,14 +191,16 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
       );
     case "currentProgram":
       return (
-        <Input
-          aria-labelledby={headingId}
-          value={answers.currentProgram}
-          maxLength={MAX_PROGRAM_LENGTH}
-          placeholder={q.currentProgram.exemple}
-          onChange={(event) => onChange({ currentProgram: event.target.value })}
-          className="h-11 rounded-xl bg-card px-4 text-base"
-        />
+        <>
+          <Hint>{q.currentProgram.aide}</Hint>
+          <ProgramCombobox
+            labelledBy={headingId}
+            value={answers.currentProgram}
+            maxLength={MAX_PROGRAM_LENGTH}
+            placeholder={q.currentProgram.exemple}
+            onChange={(currentProgram) => onChange({ currentProgram })}
+          />
+        </>
       );
     case "orientation":
       return (

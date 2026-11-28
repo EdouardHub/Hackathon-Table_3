@@ -424,6 +424,51 @@ export async function repondre(
   return { statut: "initial" };
 }
 
+/* ---------- FAQ par modèles (D-SOC-06) ---------- */
+
+/**
+ * Répond à une question préécrite de la FAQ. La question de l'établissement est créée à la première
+ * réponse (ensure_faq_question, réservée aux vérifiés) ; la réponse suit ensuite les règles habituelles.
+ */
+export async function repondreFaq(
+  institutionId: string,
+  templateId: string,
+  chemin: string,
+  _precedent: EtatPublication,
+  formData: FormData,
+): Promise<EtatPublication> {
+  const textes = textesSocial.question;
+  const page = pageInterne(chemin);
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
+
+  const texte = String(formData.get("reponse") ?? "").trim();
+  if (texte.length < 2 || texte.length > 2000) return { statut: "erreur", message: textes.erreurReponseLongueur, texte };
+
+  const supabase = await createClient();
+  const { data: questionId, error: erreurQuestion } = await supabase.rpc("ensure_faq_question", {
+    p_template: templateId,
+    p_institution: institutionId,
+  });
+  if (erreurQuestion || typeof questionId !== "string") {
+    const refuse = erreurQuestion?.hint === "faq_not_verified";
+    return { statut: "erreur", message: refuse ? textes.erreurReponseRefusee : textes.erreurReponseBase, texte };
+  }
+  const { error } = await supabase.from("answers").insert({ question_id: questionId, author_id: utilisateur.id, body: texte });
+  if (error) {
+    const message =
+      error.hint === "faq_already_answered"
+        ? textesSocial.faq.dejaRepondu
+        : error.code === "42501"
+          ? textes.erreurReponseRefusee
+          : textes.erreurReponseBase;
+    return { statut: "erreur", message, texte };
+  }
+
+  revalidatePath(`/social/${institutionId}`);
+  return { statut: "initial" };
+}
+
 /* ---------- Canal ---------- */
 
 /** Envoie un message dans le Canal. La base refuse sans profil, et au-delà de 10 messages par minute. */
@@ -573,18 +618,6 @@ export async function moderer(cible: CibleSignalement, id: string, action: "hide
   revalidatePath("/moderation");
 }
 
-/** Épingle une réponse en FAQ sous un thème, ou la retire (thème vide). Réservé aux modérateurs. */
-export async function epinglerFaq(answerId: string, chemin: string, formData: FormData): Promise<void> {
-  const page = pageInterne(chemin);
-  const utilisateur = await getCurrentUser();
-  if (!utilisateur) redirect(`/connexion?suivant=${encodeURIComponent(page)}`);
-  if (!UUID_REGEX.test(answerId)) return;
-  const theme = String(formData.get("theme") ?? "") || null;
-  const supabase = await createClient();
-  await supabase.rpc("pin_faq", { p_answer: answerId, p_theme: theme });
-  revalidatePath(page);
-}
-
 /* ---------- Messages privés ---------- */
 
 export type EtatDemandeContact = { statut: "initial" } | { statut: "erreur"; message: string; texte: string };
@@ -731,6 +764,7 @@ export async function supprimerReponse(institutionId: string, questionId: string
   const supabase = await createClient();
   await supabase.from("answers").delete().eq("id", answerId).eq("author_id", utilisateur.id);
   revalidatePath(chemin);
+  revalidatePath(`/social/${encodeURIComponent(institutionId)}`); // FAQ (D-SOC-06)
 }
 
 /* ---------- Formations précédentes : « Où vont les anciens » (D-SOC-09) ---------- */
