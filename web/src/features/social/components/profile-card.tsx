@@ -3,6 +3,7 @@ import { Avatar, type ChoixAvatar } from "@/components/profil/avatar";
 import { DOMAINES } from "@/lib/data/domaines";
 import { LIBELLES_NIVEAU } from "@/lib/niveaux";
 import { cn } from "@/lib/utils";
+import { etablissementCourt, morceauxBadge } from "../lib/badge-court";
 import type { MesInfos, ResumeCursus } from "../lib/profil-infos";
 import { textesSocial } from "../textes";
 
@@ -26,9 +27,12 @@ type Props = {
  * plus l'e-mail, visible par l'utilisateur seul.
  */
 export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursus, email, className }: Props) {
-  const ligneCursus = cursus
-    ? [cursus.formation, cursus.niveau, cursus.promo ? textes.promo(cursus.promo) : null].filter(Boolean).join(" · ")
-    : "";
+  // Même badge que l'aperçu de « Mon cursus » (morceauxBadge) : ce que voient les autres membres.
+  const badge = cursus
+    ? textes.verifie(morceauxBadge({ ...cursus, promo: cursus.promo ? textes.promo(cursus.promo) : null }).join(" · "))
+    : etablissementVerifie
+      ? textes.verifie(etablissementCourt(etablissementVerifie.split(" (")[0]))
+      : null;
   const domaines = DOMAINES.filter((d) => infos.interets.includes(d.id));
 
   return (
@@ -41,15 +45,14 @@ export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursu
           <h2 id="carte-pseudo" className="truncate text-2xl">
             {pseudo}
           </h2>
-          {etablissementVerifie ? (
+          {badge ? (
             <p className="flex items-start gap-1.5 text-sm font-semibold text-primary">
               <BadgeCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <span>{textes.verifie(etablissementVerifie)}</span>
+              <span>{badge}</span>
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">{textes.nonVerifie}</p>
           )}
-          {ligneCursus && <p className="line-clamp-2 text-sm text-muted-foreground">{ligneCursus}</p>}
         </div>
       </div>
 

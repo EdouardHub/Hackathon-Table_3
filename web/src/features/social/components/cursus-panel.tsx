@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { intituleComplet } from "@/lib/data/intitules";
 import type { EtatCursus } from "../actions";
 import type { GROUPES_NIVEAUX } from "../lib/niveaux";
-import { etablissementCourt, formationCourte } from "../lib/badge-court";
+import { morceauxBadge } from "../lib/badge-court";
 import { textesSocial } from "../textes";
 
 const textes = textesSocial.cursus;
@@ -53,13 +53,14 @@ export function CursusPanel({ action, etablissement, abreviation, groupes, nivea
   const nomFormation = groupes.flatMap((g) => g.formations).find((f) => f.id === formation)?.nom;
   const apercu = [
     textesSocial.badge.verifie,
-    etablissementCourt(etablissement, abreviation),
-    afficher.formation && nomFormation ? formationCourte(nomFormation) : undefined,
-    afficher.niveau ? niveau || undefined : undefined,
-    afficher.promo && promo ? textesSocial.badge.promo(Number(promo)) : undefined,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+    ...morceauxBadge({
+      etablissement,
+      abreviation,
+      formation: afficher.formation ? nomFormation : null,
+      niveau: afficher.niveau ? niveau : null,
+      promo: afficher.promo && promo ? textesSocial.badge.promo(Number(promo)) : null,
+    }),
+  ].join(" · ");
 
   return (
     <section aria-labelledby={`${id}-titre`} className="flex flex-col gap-4">
