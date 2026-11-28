@@ -3,7 +3,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/accueil/demo-badge";
-import { MAX_SPECIALTIES, keepSpecialization, levelsFor, type OrientationAnswers, type StepId, type Track } from "../questionnaire";
+import { MAX_SPECIALTIES, keepSpecialization, levelsFor, type LevelScope, type OrientationAnswers, type StepId } from "../questionnaire";
 import { MAX_PROGRAM_LENGTH, MAX_PROJECT_LENGTH } from "../request-validation";
 import {
   JOBS,
@@ -41,8 +41,8 @@ interface StepContentProps {
   onChange: (patch: Partial<OrientationAnswers>) => void;
   /** id du titre de la question, qui sert de libellé aux champs */
   headingId: string;
-  /** Parcours suggéré par l'accueil (`?niveau=`) : seuls ses niveaux sont proposés */
-  levelTrack: Track | null;
+  /** Niveaux suggérés par l'accueil (`?niveau=`, un parcours ou la licence) : seuls ceux-là sont proposés */
+  levelTrack: LevelScope | null;
   onShowAllLevels: () => void;
 }
 

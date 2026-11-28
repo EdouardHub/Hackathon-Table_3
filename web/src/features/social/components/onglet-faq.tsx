@@ -16,8 +16,8 @@ const textes = textesSocial.faq;
 
 /**
  * Sous-onglet FAQ (D-SOC-06) : un onglet par famille du tronc commun, un par type de formation présent,
- * puis « Questions des élèves ». Les questions préécrites gardent un ordre fixe : la question clé, puis
- * celles qui ont une réponse, puis les autres, repliées.
+ * puis « Questions des élèves ». Toutes les questions préécrites s'affichent, dans l'ordre fixe de la
+ * liste (la question clé de chaque famille en premier).
  */
 export async function OngletFaq({
   institutionId,
@@ -130,9 +130,6 @@ async function OngletDeModele({
         </div>
       )}
       {onglet.familles.map((famille, i) => {
-        // Ordre fixe : la question clé, puis celles qui ont une réponse ; les autres sont repliées.
-        const visibles = famille.questions.filter((q) => q.isKey || q.reponses.length > 0);
-        const enAttente = famille.questions.filter((q) => !q.isKey && q.reponses.length === 0);
         const titreId = `faq-${onglet.cle}-${i}`;
         const question = (q: QuestionFaq) => (
           <QuestionDeModele
@@ -154,15 +151,8 @@ async function OngletDeModele({
               </h3>
             )}
             {onglet.familles.length === 1 && <h3 id={titreId} className="sr-only">{famille.titre}</h3>}
-            <ul className="flex flex-col gap-3">{visibles.map(question)}</ul>
-            {enAttente.length > 0 && (
-              <details className="rounded-2xl border border-border p-4">
-                <summary className="cursor-pointer text-base font-semibold text-muted-foreground">
-                  {textes.enAttente(enAttente.length)}
-                </summary>
-                <ul className="mt-3 flex flex-col gap-3">{enAttente.map(question)}</ul>
-              </details>
-            )}
+            {/* Toutes les questions, dans l'ordre fixe de la liste (la question clé en premier), demande de Nassim. */}
+            <ul className="flex flex-col gap-3">{famille.questions.map(question)}</ul>
           </section>
         );
       })}

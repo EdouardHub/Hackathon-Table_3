@@ -186,6 +186,12 @@ const IMPLICIT_CPGE_FACTOR = 0.7;
 const OTHER_SPECIALTIES_FACTOR = 0.75;
 /** Autre voie dite (BTS, BUT…) : l'adéquation se rapproche de 1 d'un tiers. */
 const STATED_PATHWAY_PULL = 0.35;
+/**
+ * Formation hors des voies dites par l'élève : gardée dans la liste, mais derrière celles de sa voie
+ * à adéquation égale (D-REC-04 : sans la prime de sélectivité, « prépa » demandée et certificat
+ * de spécialisation aéronautique arrivaient ex aequo à 100 %).
+ */
+const OFF_PATHWAY_FACTOR = 0.85;
 
 export type PathwayReason =
   | { kind: "cpge"; family: CpgeFamily; stated: boolean; specialties: SpecialtyFit }
@@ -207,6 +213,17 @@ export function pathwayFit(
   context: PathwayContext,
 ): { fit: number; reason: PathwayReason | null } {
   const pathway = pathwayOf(candidate, normalizedName);
+  const reviewed = fitForPathway(pathway, normalizedName, tagFit, context);
+  const offPathway = context.stated.size > 0 && (pathway === null || !context.stated.has(pathway));
+  return offPathway ? { fit: reviewed.fit * OFF_PATHWAY_FACTOR, reason: reviewed.reason } : reviewed;
+}
+
+function fitForPathway(
+  pathway: Pathway | null,
+  normalizedName: string,
+  tagFit: number,
+  context: PathwayContext,
+): { fit: number; reason: PathwayReason | null } {
   if (pathway === "cpge") {
     const family = cpgeFamily(normalizedName);
     const share = family === null ? 0 : context.families[family];

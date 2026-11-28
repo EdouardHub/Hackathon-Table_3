@@ -1,17 +1,22 @@
 import { CRITERIA, type Criterion, type CriterionScores, type FormatPreferences, type Weights } from "./types";
 
 /**
- * Poids par défaut (cadrage du 27/11) : l'adéquation au projet d'abord, la sélectivité
- * en priorité parmi les critères personnalisables, puis les autres à parts égales.
+ * Poids par défaut : l'adéquation au projet d'abord, puis les autres critères à parts égales.
+ * La sélectivité ne compte plus (D-REC-04, 28/11, après le test « pilote + prépa » d'Edouard) :
+ * elle mettait en tête des formations que presque personne n'atteint. Le taux d'accès reste
+ * affiché comme un fait sur chaque carte.
  */
 export const DEFAULT_WEIGHTS: Weights = {
   fit: 3,
-  selectivity: 2,
+  selectivity: 0,
   success: 1,
   sector: 1,
   apprenticeship: 1,
   duration: 1,
 };
+
+/** Critères affichés comme des faits, jamais réglables par un curseur (D-REC-04). */
+const DISPLAY_ONLY_CRITERIA: ReadonlySet<Criterion> = new Set(["selectivity"]);
 
 const SCORE_PRECISION = 1000;
 
@@ -67,11 +72,13 @@ export function computeTotalScore(scores: CriterionScores, weights: Weights, neu
 }
 
 /**
- * Critères qui ont au moins une donnée parmi les résultats : seuls ceux-là ont un curseur
- * (un curseur sans effet, comme « insertion » sans source, serait trompeur).
+ * Critères réglables qui ont au moins une donnée parmi les résultats : seuls ceux-là ont un curseur
+ * (un curseur sans effet, comme « insertion » sans source, serait trompeur). La sélectivité n'en a pas.
  */
 export function criteriaWithData(results: readonly { scores: CriterionScores }[]): Criterion[] {
-  return CRITERIA.filter((criterion) => results.some((result) => result.scores[criterion] !== null));
+  return CRITERIA.filter(
+    (criterion) => !DISPLAY_ONLY_CRITERIA.has(criterion) && results.some((result) => result.scores[criterion] !== null),
+  );
 }
 
 /**

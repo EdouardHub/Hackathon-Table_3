@@ -114,8 +114,9 @@ export interface RecoResult {
     facts: Fact[];
   };
   /**
-   * Même formation (même intitulé) proposée par d'autres établissements, du mieux classé
-   * au moins bien classé, 30 au plus. Ajout facultatif (C5 v1.1) : absent = aucun regroupement.
+   * Même formation (même intitulé) proposée par d'autres établissements, rangés par ville, sans
+   * ordre de mérite (D-REC-04 ; avant : du mieux classé au moins bien classé, 30 au plus), taux
+   * d'accès fragiles à `null`. Ajout facultatif (C5 v1.1) : absent = aucun regroupement.
    */
   otherLocations?: ProgramLocation[];
   /** Nombre total d'établissements qui proposent cette formation, celui-ci compris */
