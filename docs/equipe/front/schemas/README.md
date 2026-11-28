@@ -45,3 +45,8 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
 | [questionnaire-4.png](questionnaire-4.png) | Questionnaire 4 | Tout sur une page, sections repliables, réponses modifiables |
 | [questionnaire-5.png](questionnaire-5.png) | Questionnaire 5 | Plein écran, choix au clavier (A, B, C…), Entrée pour valider |
 | [questionnaire-6.png](questionnaire-6.png) | Questionnaire 6 | Cartes empilées, durée estimée |
+| [accueil-pistes-planche.png](accueil-pistes-planche.png) | Accueil « moins IA » | 4 pistes pour le haut de l'accueil, issues de la critique impeccable du 28/11 (spécificité jugée faible) ; à choisir |
+| [accueil-piste-a.png](accueil-piste-a.png) | Accueil A | Frise Bac → Bac+5 avec « Tu es ici », à la place des pilules de niveau |
+| [accueil-piste-b.png](accueil-piste-b.png) | Accueil B | Deux portes de même poids : « Je sais ce que je cherche » et « Je ne sais pas encore » |
+| [accueil-piste-c.png](accueil-piste-c.png) | Accueil C | La conversation en vitrine : question de lycéen et réponses d'étudiants vérifiés en bulles |
+| [accueil-piste-d.png](accueil-piste-d.png) | Accueil D | La donnée d'abord : vrai nombre de formations, sources, domaines en liste typographique (nombres de la maquette fictifs) |
