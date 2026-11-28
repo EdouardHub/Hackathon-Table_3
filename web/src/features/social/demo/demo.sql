@@ -4,6 +4,7 @@
 -- Master Mathématiques appliquées, statistique (Université de Rennes, mm-1701347rrjgm). Dans l'espace
 -- de Rennes, elle est « Candidat » ; Hugo, en M1 de ce master, y est « Étudiant vérifié » et lui répond.
 -- L'espace contient déjà 3 questions répondues et, si la table reviews existe (PR #64), 5 avis.
+-- Le Canal de Rennes a 4 messages d'avance, et l'ENSAI 4 avis de ses élèves de démo (sections 10 et 11).
 --
 -- Relançable : il supprime puis recrée les comptes de démo, avec tout ce qu'ils ont écrit (y compris
 -- la question posée par Léa pendant une démo). Il ne touche à aucun autre compte.
@@ -290,6 +291,60 @@ begin
     raise notice 'Chiffres de démo : %', (select count(*) from public.student_facts where is_demo);
   else
     raise notice 'Chiffres des étudiants absents (migration *_social_chiffres). Relancer ce script après sa fusion.';
+  end if;
+end;
+$$;
+
+-- 10. Canal de l'Université de Rennes : quelques messages d'avance, pour que le Canal ne soit pas vide quand
+--     Léa y écrit pendant la vidéo. Questions de candidats, réponses d'étudiants vérifiés, sans date ni
+--     chiffre inventés (ajout de data, accord de social, 28/11).
+do $$
+begin
+  if to_regclass('public.channel_messages') is not null then
+    insert into public.channel_messages (institution_id, author_id, body, is_demo, created_at)
+    values
+      ('uai-0353074b', 'de000000-0000-4000-8000-000000000007',
+       'Bonjour ! Je candidate au master de science des données. Vous avez préparé votre dossier comment ?',
+       true, now() - interval '1 day 6 hours'),
+      ('uai-0353074b', 'de000000-0000-4000-8000-000000000003',
+       'Salut Sarah ! Relevés de notes de licence, lettre de motivation et CV. Dans la lettre, parle de tes projets en stats ou en code, même petits : c''est ce que j''aurais aimé savoir.',
+       true, now() - interval '1 day 5 hours'),
+      ('uai-0353074b', 'de000000-0000-4000-8000-000000000008',
+       'Il y a des étudiants qui viennent d''une licence d''éco ici ?',
+       true, now() - interval '20 hours'),
+      ('uai-0353074b', 'de000000-0000-4000-8000-000000000004',
+       'Oui, quelques-uns dans ma promo. Les premières semaines de maths sont denses, mais on s''entraide et il y a du soutien. N''hésite pas à poser tes questions ici.',
+       true, now() - interval '19 hours');
+    raise notice 'Messages de démo dans le Canal de Rennes : %',
+      (select count(*) from public.channel_messages where is_demo and institution_id = 'uai-0353074b');
+  else
+    raise notice 'Canal absent (migration *_social_canal). Relancer ce script après sa fusion.';
+  end if;
+end;
+$$;
+
+-- 11. Quatre avis d'élèves de démo sur le diplôme d'ingénieur de l'ENSAI, variés, pour qu'une 2e formation
+--     ait au moins 3 avis (classement de l'accueil, Q-FRT-12). Ajout de data, accord de social, 28/11.
+do $$
+begin
+  if to_regclass('public.reviews') is not null then
+    insert into public.reviews
+      (user_id, institution_id, program_id, atmosphere, teaching, support, campus, comment, is_demo, created_at, updated_at)
+    values
+      ('de000000-0000-4000-8000-000000000010', 'ror-00k206f19', 'onisep-af75513', 5, 4, 4, 4,
+       'Après la prépa, il faut un peu de temps pour changer de rythme, mais les projets en groupe aident à s''intégrer. Promo à taille humaine.',
+       true, now() - interval '8 days', now() - interval '8 days'),
+      ('de000000-0000-4000-8000-000000000011', 'ror-00k206f19', 'onisep-af75513', 4, 5, 4, 3,
+       'Très bon niveau en statistique et en informatique. Le campus est hors de Rennes : prévois le bus ou le vélo.',
+       true, now() - interval '6 days', now() - interval '6 days'),
+      ('de000000-0000-4000-8000-000000000012', 'ror-00k206f19', 'onisep-af75513', 4, 4, 3, 4,
+       'Beaucoup de projets sur des données réelles, utiles pour les stages. Le suivi des stages pourrait être plus rapide.',
+       true, now() - interval '5 days', now() - interval '5 days'),
+      ('de000000-0000-4000-8000-000000000014', 'ror-00k206f19', 'onisep-af75513', 3, 4, 4, 3,
+       'Venant d''un BUT, le début en maths a été dur, mais les profs proposent du soutien. La vie associative est très présente.',
+       true, now() - interval '3 days', now() - interval '3 days');
+    raise notice 'Avis de démo sur l''ENSAI : %',
+      (select count(*) from public.reviews where is_demo and institution_id = 'ror-00k206f19');
   end if;
 end;
 $$;

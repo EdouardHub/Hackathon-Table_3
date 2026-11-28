@@ -32,10 +32,8 @@ where p.id in ('mm-1701347rrjgm', 'psup-4671', 'onisep-af134148', 'onisep-af4802
 ```
 Attendu : `mm-1701347rrjgm` 15.45 / 20 / 563 / 5 avis ; `psup-4671` true / {MP*,PSI*} / 141 / 50 ; `onisep-af134148` school_certificate / 15000 ; `onisep-af48029` visa / 9650.
 
-## Contenu de test à masquer avant le tournage (social)
-Écrit par les comptes réels de l'équipe, donc sans le marqueur « Exemple » :
-- **Canal de l'ENSAI** (`ror-00k206f19`) : 4 messages du 28/11, dont « Laisse moi tranquille » ;
-- **Questions des élèves de l'ENSAI** : « Combien êtes vous par promo? », « Y a combien de filles a l'école ? » ;
-- **un avis réel sans commentaire**, rattaché à un établissement.
-
-L'ENSAI apparaît dans la vidéo par « Où vont les anciens » de la prépa. À masquer depuis `/moderation` ou à supprimer : c'est à Nassim de choisir.
+## Contenu de démo complété (28/11 10h50, accord de Nassim)
+- **Canal de Rennes** : 4 messages d'exemple d'avance (2 candidats, 2 étudiants vérifiés), pour qu'il ne soit pas vide quand Léa écrit.
+- **ENSAI** : 4 avis d'élèves de démo sur le diplôme d'ingénieur. L'ENSAI entre dans le classement de l'accueil (2 lignes au lieu d'une). L'avis réel d'Edouard sur l'établissement reste.
+- Ces ajouts sont les sections 10 et 11 de `web/src/features/social/demo/demo.sql` : une relance du script par social les recrée.
+- **Contenu de test masqué** sur l'ENSAI (`is_hidden = true`, réversible) : 3 messages du Canal (le 4e, « Laisse moi tranquille », l'était déjà), la question « Y a combien de filles a l'école ? » et sa réponse de test. La question sur la taille des promos et la réponse de Nassim restent visibles.
