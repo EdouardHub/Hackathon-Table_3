@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 28/11 02h00 (session 3 : Q-SOC-08, spécialisations, métiers, Q-REC-11, M2 à entrée directe, étiquettes LLM chargés, C4 v1.1 proposée)
+- **Dernière mise à jour** : 28/11 02h10 (session 3 : Q-SOC-08, spécialisations, métiers, Q-REC-11, M2 à entrée directe, étiquettes LLM chargés, C4 v1.1 proposée)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -48,7 +48,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 **En cours** (rien d'entamé sans être poussé) :
 - Rien sur les spécialisations : terminé (voir État et Journal du 28/11 00h40).
-- Rien d'entamé. En attente : fusion de la PR #134 par reco (fichier LLM déjà chargé) ; relecture de la partie C4 de la PR #127 par social (partie C2 approuvée par reco). En pause, choix d'Edouard : tester par le DNS les 116 domaines propres d'établissements rattachés (mesuré : 10 domaines étudiants pour 9 écoles, dont Centrale Nantes, l'ENSSAT et l'ENSCR ; `student.junia.com` à écarter, `junia.com` étant rattaché à l'ISA Lille seule).
+- Rien d'entamé. En attente : relecture de la partie C4 de la PR #127 par social (partie C2 approuvée par reco). En pause, choix d'Edouard : tester par le DNS les 116 domaines propres d'établissements rattachés (mesuré : 10 domaines étudiants pour 9 écoles, dont Centrale Nantes, l'ENSSAT et l'ENSCR ; `student.junia.com` à écarter, `junia.com` étant rattaché à l'ISA Lille seule).
 
 **Bloqué** : rien.
 
@@ -155,6 +155,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 28/11 02h10 · PR #134 fusionnée par reco. Reconstruction depuis `main` puis `--sync` : 0 ligne périmée, `main` reproduit exactement la base dev. Évaluation de reco avec les étiquettes LLM : 21 → 22 profils sur 47 avec la bonne formation dans le top 10. Reco confirme : les 139 M2 sont vus par les profils bac + 4 et bac + 5, jamais par le post-bac.
 - 28/11 02h00 · PR #134 de reco (étiquettes C3 par LLM, T-REC-09) relue et approuvée, puis chargée sur dev (fusion par reco) : 3 372 liens pour 1 102 formations sans étiquette ONISEP, poids 0,6, source `llm:qwen3-6-35b-moe`. Tout vérifié : formations et étiquettes connues, aucun doublon, aucun lien existant écrasé, chaque sous-domaine avec son domaine. Restent 40 formations sans étiquette (intitulés trop vagues). `referentiel.py` relit le fichier à chaque construction. Aussi : les 4 masters d'1 an des ENS passent en `direct` (un M2 n'est jamais sur Mon Master). Réponse à la question de reco sur la #127 : ils étaient bien en `entry_level = 4`, mais en `monmaster`, d'où leur absence de sa requête « hors Mon Master ». Reco a vérifié les M2 : un profil bac + 4 « génie civil, construire en bois » a le Master ABC de l'ENSTIB en 1er, et un lycéen n'a aucun master. Q-REC-11 cochée par reco (PR #132) : ses 3 masters en trop étaient des parcours « data science » d'autres mentions, 28 est juste.
 - 28/11 01h50 · PR #130 de social réapprouvée : la règle de la maison mère est corrigée comme demandé. Demande à un mineur (D-SOC-04) : bonne logique (enregistrée, jamais montrée, dans le quota), mais fuite signalée, à corriger dans une PR suivante : `hidden_from_recipient` est lisible par le candidat (droit `select` sur toute la table, et temps réel). Proposé : sortir le drapeau dans une table illisible, ou des droits par colonne.
 - 28/11 01h30 · M2 à entrée directe chargés sur dev (T-DAT-20) : reco a répondu à Q-DAT-08 (PR #129). +135 M2 (`direct`, `entry_level = 4`), dont le Master ABC de l'ENSTIB ; +17 établissements, +7 domaines, +3 diplômes d'ingénieur de l'ENSAIA ; 3 étiquettes déduites `mat.langues` retirées (la majorité de leur mention change). La correction Q-REC-11 touche maintenant 33 formations (les 28 masters de Mon Master + 5 M2 de la même mention). Vérifié : aucun `master` dans le parcours post-bac de reco.
