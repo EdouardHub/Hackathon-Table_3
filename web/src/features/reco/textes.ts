@@ -171,7 +171,7 @@ export const recoTextes = {
     tresSelective: "Très sélective.",
     selective: "Sélective.",
     accessible: "Plutôt accessible.",
-    tauxFragile: "Moins de 5 propositions en phase principale : la sélectivité ne compte pas dans le classement.",
+    tauxFragile: "Moins de 5 propositions en phase principale : taux d'accès peu parlant.",
     aucuneProposition: "aucune proposition en phase principale",
     cursusBacGeneral: "Ce cursus sélectif recrute surtout des bacs généraux : moins accessible pour toi.",
     ingenieurBacPro: "Les cycles d'ingénieurs recrutent rarement après un bac professionnel : moins accessible pour toi.",
@@ -199,6 +199,9 @@ export const recoTextes = {
     secteurPublic: "public",
     secteurPrive: "privé",
     pourcentage: (valeur: string) => `${valeur} %`,
+    /** Carte de filière (D-REC-04) : fourchette des taux d'accès de ses établissements */
+    fourchetteTaux: (bas: string, haut: string) => `de ${bas} % à ${haut} % selon l'établissement`,
+    secteurMixte: "public ou privé selon l'établissement",
   },
   /** Messages d'élargissement renvoyés dans `relaxations` */
   elargissements: {
