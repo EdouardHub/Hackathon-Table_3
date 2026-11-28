@@ -186,6 +186,12 @@ export const fr = {
         accessibles: "Du taux d’accès le plus haut au plus bas (Parcoursup, Mon Master). Les formations sans taux connu sont à la fin.",
         nom: "Par ordre alphabétique de l’intitulé.",
       },
+      // Vue « Établissements » : classés d’après les formations retenues de chacun.
+      explicationsEtablissements: {
+        selectives: "Établissements classés selon la formation la plus sélective de chacun (taux d’accès le plus bas). Ceux sans taux connu sont à la fin.",
+        accessibles: "Établissements classés selon la formation la plus accessible de chacun (taux d’accès le plus haut). Ceux sans taux connu sont à la fin.",
+        nom: "Par ordre alphabétique du nom de l’établissement.",
+      },
     },
     domaineParMotsCles:
       "Classification Onisep momentanément indisponible : le domaine est filtré d’après les mots de l’intitulé (résultats approximatifs).",
@@ -199,6 +205,8 @@ export const fr = {
     masquees: (n: number) =>
       n === 1 ? "1 autre formation correspond à un autre niveau" : `${n.toLocaleString("fr-FR")} autres formations correspondent à d’autres niveaux`,
     toutVoir: "Tout voir",
+    tauxLePlusBas: (taux: string) => `Formation la plus sélective : ${taux} d’accès`,
+    tauxLePlusHaut: (taux: string) => `Formation la plus accessible : ${taux} d’accès`,
     premiers: (n: number) => `${n} premiers affichés, précise ta recherche pour affiner`,
     vide: {
       titre: "Aucun résultat",
