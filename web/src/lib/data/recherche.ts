@@ -24,7 +24,27 @@ export type CriteresRecherche = {
   niveau: Niveau | null;
   /** Ordre des résultats ; « pertinence » par défaut. */
   tri: TriRecherche;
+} & FiltresRecherche;
+
+/** Filtres de la recherche (T-FRT-27, C2 v1.4) ; tous inactifs par défaut. */
+export type FiltresRecherche = {
+  secteur: "public" | "private" | null;
+  alternance: boolean;
+  /** Retire seulement les diplômes non reconnus ; « non renseigné » reste (règle d'Edouard, D-DAT-07). */
+  reconnu: boolean;
+  /** Retire seulement les coûts connus au-dessus du seuil : le coût du public n'est pas dans la base. */
+  coutMax: CoutMax | null;
+  internat: boolean;
+  etoilee: boolean;
 };
+
+export const COUTS_MAX = [3000, 5000, 10000] as const;
+export type CoutMax = (typeof COUTS_MAX)[number];
+
+export const SANS_FILTRES: FiltresRecherche = { secteur: null, alternance: false, reconnu: false, coutMax: null, internat: false, etoilee: false };
+
+/** Filtres qui changeraient quelque chose à la liste affichée (règle d'Edouard : sinon, on ne les montre pas). */
+export type FiltresDisponibles = Record<"secteur" | "alternance" | "reconnu" | "cout" | "internat" | "etoilee", boolean>;
 
 export type TriRecherche = "pertinence" | "selectives" | "accessibles" | "nom";
 export const TRIS: TriRecherche[] = ["pertinence", "selectives", "accessibles", "nom"];
@@ -47,6 +67,7 @@ export type ResultatsRecherche = {
   motsAjoutes: string[];
   /** Avec un niveau choisi : nombre de formations sans ce filtre (null sans niveau). */
   totalSansNiveau: number | null;
+  filtresDisponibles: FiltresDisponibles;
 };
 
 /** Diplômes qu'on vise depuis chaque niveau actuel. */
@@ -257,6 +278,33 @@ function correspondAuDomaine(nom: string, domaine: IdDomaine) {
   return MOTS_CLES_DOMAINE[domaine].some((cle) => mots.some((mot) => mot.startsWith(cle)));
 }
 
+function passeLesFiltres(f: Formation, e: Etablissement, c: FiltresRecherche) {
+  if (c.secteur && e.sector !== c.secteur) return false;
+  if (c.alternance && f.apprenticeship !== true) return false;
+  if (c.reconnu && f.stateRecognized === false) return false;
+  if (c.coutMax !== null && f.tuitionPerYear != null && f.tuitionPerYear > c.coutMax) return false;
+  if (c.internat && f.hasBoarding !== true) return false;
+  if (c.etoilee && f.hasStarClass !== true) return false;
+  return true;
+}
+
+export function filtresActifs(c: FiltresRecherche) {
+  return c.secteur !== null || c.alternance || c.reconnu || c.coutMax !== null || c.internat || c.etoilee;
+}
+
+/** Un filtre n'est proposé que s'il retirerait au moins une formation de la liste (avant les filtres). */
+function filtresDisponibles(liste: ResultatFormation[]): FiltresDisponibles {
+  const secteurs = new Set(liste.map((f) => f.etablissement.sector));
+  return {
+    secteur: secteurs.has("public") && secteurs.has("private"),
+    alternance: liste.some((f) => f.apprenticeship === true) && liste.some((f) => f.apprenticeship !== true),
+    reconnu: liste.some((f) => f.stateRecognized === false),
+    cout: liste.some((f) => f.tuitionPerYear != null && f.tuitionPerYear > COUTS_MAX[0]),
+    internat: liste.some((f) => f.hasBoarding === true) && liste.some((f) => f.hasBoarding !== true),
+    etoilee: liste.some((f) => f.hasStarClass === true) && liste.some((f) => f.hasStarClass !== true),
+  };
+}
+
 /** Si certains résultats contiennent tous les mots de la recherche, on ne garde qu'eux. */
 function filtrerComplets<T extends { tous: boolean }>(liste: T[]): T[] {
   return liste.some((x) => x.tous) ? liste.filter((x) => x.tous) : liste;
@@ -274,7 +322,9 @@ function comparerFormations(tri: TriRecherche) {
   };
 }
 
-export async function rechercher(criteres: CriteresRecherche): Promise<ResultatsRecherche> {
+/** Les filtres sont facultatifs : les autres appelants (suggestions, social) cherchent sans eux. */
+export async function rechercher(entree: Omit<CriteresRecherche, keyof FiltresRecherche> & Partial<FiltresRecherche>): Promise<ResultatsRecherche> {
+  const criteres: CriteresRecherche = { ...SANS_FILTRES, ...entree };
   const { etablissements, formations, domaines, isDemo } = await lireCatalogue();
   const parId = new Map(etablissements.map((e) => [e.id, e]));
   const mots = motsCles(criteres.q);
@@ -286,11 +336,12 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
       const etablissement = parId.get(f.institutionId);
       if (!etablissement) return null;
       const niveauOk = !criteres.niveau || DIPLOMES_VISES[criteres.niveau].includes(f.degreeType);
+      const filtresOk = passeLesFiltres(f, etablissement, criteres);
       if (criteres.domaine && domaineDisponible && !domaines.get(f.id)?.has(criteres.domaine)) return null;
       // Secours : sans étiquettes ONISEP, le domaine filtre par mots-clés de l'intitulé plutôt que de tout montrer.
       if (criteres.domaine && !domaineDisponible && !correspondAuDomaine(f.name, criteres.domaine)) return null;
 
-      if (mots.length === 0) return { resultat: { ...f, etablissement }, score: 0, tous: true, niveauOk };
+      if (mots.length === 0) return { resultat: { ...f, etablissement }, score: 0, tous: true, niveauOk, filtresOk };
       const champs: Champ[] =
         criteres.type === "ville"
           ? [{ texte: etablissement.city, poids: 3 }, { texte: etablissement.region, poids: 2 }]
@@ -303,12 +354,14 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
             ];
       const p = pertinence(mots, champs);
       if (p.aucun) return null;
-      return { resultat: { ...f, etablissement }, score: p.score, tous: p.tous, niveauOk };
+      return { resultat: { ...f, etablissement }, score: p.score, tous: p.tous, niveauOk, filtresOk };
     })
     .filter((x) => x !== null);
-  const candidates = tousNiveaux.filter((x) => x.niveauOk);
+  const candidates = tousNiveaux.filter((x) => x.niveauOk && x.filtresOk);
   // Formations écartées par le niveau seulement (« N autres formations à d'autres niveaux · tout voir »).
-  const totalSansNiveau = criteres.niveau ? filtrerComplets(tousNiveaux).length : null;
+  const totalSansNiveau = criteres.niveau ? filtrerComplets(tousNiveaux.filter((x) => x.filtresOk)).length : null;
+  // Filtres proposés d'après la liste vue sans eux : un filtre actif ne se cache pas lui-même.
+  const disponibles = filtresDisponibles(filtrerComplets(tousNiveaux.filter((x) => x.niveauOk)).map((x) => x.resultat));
 
   const resultatsFormations = filtrerComplets(candidates)
     .sort(comparerFormations(criteres.tri))
@@ -317,7 +370,7 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
   // Un établissement sort s'il a une formation retenue, ou si son nom ou sa ville correspond.
   const compte = new Map<string, number>();
   for (const f of resultatsFormations) compte.set(f.institutionId, (compte.get(f.institutionId) ?? 0) + 1);
-  const filtresActifs = criteres.niveau !== null || criteres.domaine !== null;
+  const avecFiltres = criteres.niveau !== null || criteres.domaine !== null || filtresActifs(criteres);
 
   const candidatsEtablissements = etablissements
     .map((e) => {
@@ -333,7 +386,7 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
             ];
       const p = mots.length > 0 ? pertinence(mots, champs) : { score: 0, tous: true, aucun: true };
       const parNom = mots.length > 0 && !p.aucun;
-      const visible = nombreFormations > 0 || (parNom && !filtresActifs) || (mots.length === 0 && !filtresActifs);
+      const visible = nombreFormations > 0 || (parNom && !avecFiltres) || (mots.length === 0 && !avecFiltres);
       if (!visible) return null;
       // Une formation retenue vaut au moins « tous les mots trouvés » pour son établissement.
       return { resultat: { ...e, nombreFormations, tauxMin: null, tauxMax: null }, score: p.score, tous: p.tous || nombreFormations > 0 };
@@ -374,6 +427,7 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
     isDemo,
     motsAjoutes: motsAjoutes(criteres.q),
     totalSansNiveau,
+    filtresDisponibles: disponibles,
   };
 }
 

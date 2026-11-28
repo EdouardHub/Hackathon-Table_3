@@ -89,6 +89,12 @@ export type Formation = {
   license: string;
   importedAt: string;
   isDemo: boolean;
+  /** C2 v1.4, pour les filtres de la recherche ; absent (maquette) ou null si inconnu. */
+  stateRecognized?: boolean | null;
+  /** Coût par an écrit par l'ONISEP (jamais calculé) ; null pour le public (droits d'inscription absents de la base). */
+  tuitionPerYear?: number | null;
+  hasBoarding?: boolean | null;
+  hasStarClass?: boolean | null;
   /** Seulement sur la fiche (masters) ; absent ou null si inconnu. */
   insertion?: Insertion | null;
 };

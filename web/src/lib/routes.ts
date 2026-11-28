@@ -28,6 +28,13 @@ export const routes = {
     niveau?: Niveau;
     /** pertinence (défaut, absent de l'URL) | selectives | accessibles | nom */
     tri?: string;
+    /** Filtres (T-FRT-27) : `secteur=public|prive`, `cout=<euros par an>`, les autres valent « 1 » quand ils sont actifs. */
+    secteur?: "public" | "prive";
+    alternance?: "1";
+    reconnu?: "1";
+    cout?: string;
+    internat?: "1";
+    etoilee?: "1";
   }) => {
     const query = new URLSearchParams();
     for (const [cle, valeur] of Object.entries(params)) {
