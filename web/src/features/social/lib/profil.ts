@@ -16,7 +16,6 @@ export const MOT_DE_PASSE_MAX = 72;
 export const PSEUDO_REGEX = /^[A-Za-z0-9_.-]{3,30}$/;
 
 /** Infos facultatives du profil (C6 v3) : mêmes limites que la migration *_social_profil_infos.sql. */
-export const VILLE_MAX = 60;
 export const BIO_MAX = 200;
 export const INTERETS_MAX = 3;
 

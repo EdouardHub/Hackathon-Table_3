@@ -78,7 +78,7 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
     estModerateur(),
   ]);
   const pseudo = utilisateur.pseudo;
-  const mesInfos = infos ?? { niveau: null, ville: null, interets: [], bio: null, basePrete: false };
+  const mesInfos = infos ?? { niveau: null, interets: [], bio: null, basePrete: false };
 
   const onglets = ONGLETS.map((cle) => ({
     cle,
@@ -125,7 +125,7 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
             )}
             <Case titre={textesInfos.titre}>
               <p className="-mt-2 text-base text-muted-foreground">{textesInfos.intro}</p>
-              <ProfileInfosForm niveau={mesInfos.niveau} ville={mesInfos.ville} interets={mesInfos.interets} bio={mesInfos.bio} />
+              <ProfileInfosForm niveau={mesInfos.niveau} interets={mesInfos.interets} bio={mesInfos.bio} />
             </Case>
           </>
         )}

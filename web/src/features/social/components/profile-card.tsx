@@ -1,4 +1,4 @@
-import { BadgeCheck, GraduationCap, MapPin } from "lucide-react";
+import { BadgeCheck, GraduationCap } from "lucide-react";
 import { Avatar, type ChoixAvatar } from "@/components/profil/avatar";
 import { DOMAINES } from "@/lib/data/domaines";
 import { LIBELLES_NIVEAU } from "@/lib/niveaux";
@@ -22,7 +22,7 @@ type Props = {
 
 /**
  * Carte de profil : tout le profil d'un coup d'œil, tel que les autres membres le voient
- * (avatar ou photo, pseudo, vérification, niveau, ville, domaines, présentation),
+ * (avatar ou photo, pseudo, vérification, niveau, domaines, présentation),
  * plus l'e-mail, visible par l'utilisateur seul.
  */
 export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursus, email, className }: Props) {
@@ -53,20 +53,13 @@ export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursu
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3">
+      <dl className="grid grid-cols-1 gap-3">
         <div className="rounded-xl bg-muted p-3">
           <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <GraduationCap aria-hidden className="size-4" />
             {textes.niveau}
           </dt>
           <dd className="mt-1 font-semibold">{infos.niveau ? LIBELLES_NIVEAU[infos.niveau] : textes.aucuneInfo}</dd>
-        </div>
-        <div className="min-w-0 rounded-xl bg-muted p-3">
-          <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <MapPin aria-hidden className="size-4" />
-            {textes.ville}
-          </dt>
-          <dd className="mt-1 truncate font-semibold">{infos.ville ?? textes.aucuneInfo}</dd>
         </div>
       </dl>
 

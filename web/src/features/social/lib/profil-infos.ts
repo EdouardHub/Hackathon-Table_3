@@ -9,16 +9,15 @@ import { mesCursus } from "./cursus";
 /** Infos facultatives du profil de l'utilisateur connecté (C6 v3). */
 export type MesInfos = {
   niveau: Niveau | null;
-  ville: string | null;
   interets: IdDomaine[];
   bio: string | null;
   /** Faux tant que la migration *_social_profil_infos n'est pas appliquée : la page affiche un aperçu. */
   basePrete: boolean;
 };
 
-const VIDE: MesInfos = { niveau: null, ville: null, interets: [], bio: null, basePrete: false };
+const VIDE: MesInfos = { niveau: null, interets: [], bio: null, basePrete: false };
 
-type Ligne = { current_level: string | null; city: string | null; interests: string[] | null; bio: string | null };
+type Ligne = { current_level: string | null; interests: string[] | null; bio: string | null };
 
 /** Lit les infos facultatives de l'utilisateur connecté, ou null s'il n'a pas encore de profil. */
 export const getMesInfos = cache(async (): Promise<MesInfos | null> => {
@@ -28,7 +27,7 @@ export const getMesInfos = cache(async (): Promise<MesInfos | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("current_level, city, interests, bio")
+    .select("current_level, interests, bio")
     .eq("id", utilisateur.id)
     .maybeSingle<Ligne>();
   // Colonnes absentes (migration pas encore appliquée) : le profil s'affiche comme avant.
@@ -36,7 +35,6 @@ export const getMesInfos = cache(async (): Promise<MesInfos | null> => {
 
   return {
     niveau: estNiveau(data.current_level) ? data.current_level : null,
-    ville: data.city,
     interets: (data.interests ?? []).filter(estIdDomaine),
     bio: data.bio,
     basePrete: true,

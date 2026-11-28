@@ -3,13 +3,12 @@
 import { useActionState, useState } from "react";
 import { classePastille } from "@/components/navigation/onglets";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DOMAINES, type IdDomaine } from "@/lib/data/domaines";
 import { LIBELLES_NIVEAU, NIVEAUX, type Niveau } from "@/lib/niveaux";
 import { cn } from "@/lib/utils";
 import { enregistrerInfosProfil, type EtatInfosProfil } from "../actions";
-import { BIO_MAX, INTERETS_MAX, VILLE_MAX } from "../lib/profil";
+import { BIO_MAX, INTERETS_MAX } from "../lib/profil";
 import { textesSocial } from "../textes";
 
 const textes = textesSocial.profilInfos;
@@ -20,13 +19,12 @@ const pastille =
 
 type Props = {
   niveau: Niveau | null;
-  ville: string | null;
   interets: IdDomaine[];
   bio: string | null;
 };
 
-/** Infos facultatives du profil public, sur deux colonnes : niveau et ville, puis domaines ; la présentation dessous. */
-export function ProfileInfosForm({ niveau, ville, interets, bio }: Props) {
+/** Infos facultatives du profil (privées, D-SOC-07) : niveau, puis domaines ; la présentation dessous. */
+export function ProfileInfosForm({ niveau, interets, bio }: Props) {
   const [etat, enregistrer, enCours] = useActionState(enregistrerInfosProfil, ETAT_INITIAL);
   const [niveauChoisi, setNiveauChoisi] = useState<Niveau | "">(niveau ?? "");
   const [interetsChoisis, setInteretsChoisis] = useState<IdDomaine[]>(interets);
@@ -61,23 +59,6 @@ export function ProfileInfosForm({ niveau, ville, interets, bio }: Props) {
             </div>
           </fieldset>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="ville" className="text-base font-semibold">
-              {textes.villeLabel}
-            </label>
-            <Input
-              id="ville"
-              name="ville"
-              maxLength={VILLE_MAX}
-              defaultValue={ville ?? ""}
-              autoComplete="address-level2"
-              aria-describedby="ville-aide"
-              className="h-11 rounded-xl px-3 text-base md:text-base"
-            />
-            <p id="ville-aide" className="text-sm text-muted-foreground">
-              {textes.villeAide}
-            </p>
-          </div>
         </div>
 
         <fieldset className="flex flex-col gap-2">

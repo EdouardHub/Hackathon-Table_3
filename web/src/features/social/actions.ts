@@ -17,7 +17,6 @@ import {
   MOT_DE_PASSE_MAX,
   MOT_DE_PASSE_MIN,
   PSEUDO_REGEX,
-  VILLE_MAX,
   calculerAge,
   cheminDeRetour,
 } from "./lib/profil";
@@ -176,7 +175,7 @@ export async function enregistrerProfil(_precedent: EtatProfil, formData: FormDa
 
 export type EtatInfosProfil = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
 
-/** Enregistre le niveau actuel, la ville, les domaines d'intérêt et la présentation. La base vérifie aussi chaque valeur. */
+/** Enregistre le niveau actuel, les domaines d'intérêt et la présentation. La base vérifie aussi chaque valeur. */
 export async function enregistrerInfosProfil(_precedent: EtatInfosProfil, formData: FormData): Promise<EtatInfosProfil> {
   const textes = textesSocial.profilInfos;
   const utilisateur = await getCurrentUser();
@@ -185,11 +184,9 @@ export async function enregistrerInfosProfil(_precedent: EtatInfosProfil, formDa
 
   const texte = (cle: string) => String(formData.get(cle) ?? "").trim();
   const niveau = texte("niveau");
-  const ville = texte("ville").replace(/\s+/g, " ");
   const bio = texte("bio");
   const interets = [...new Set(formData.getAll("interets").map(String))];
   if (niveau && !estNiveau(niveau)) return { statut: "erreur", message: textes.erreurBase };
-  if (ville.length > VILLE_MAX) return { statut: "erreur", message: textes.erreurVille };
   if (bio.length > BIO_MAX) return { statut: "erreur", message: textes.erreurBio };
   if (interets.length > INTERETS_MAX || !interets.every(estIdDomaine)) {
     return { statut: "erreur", message: textes.erreurInterets };
@@ -198,7 +195,7 @@ export async function enregistrerInfosProfil(_precedent: EtatInfosProfil, formDa
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ current_level: niveau || null, city: ville || null, interests: interets, bio: bio || null })
+    .update({ current_level: niveau || null, interests: interets, bio: bio || null })
     .eq("id", utilisateur.id);
   if (error) {
     // 42703 / PGRST204 : colonne inconnue, la migration *_social_profil_infos n'est pas encore appliquée.

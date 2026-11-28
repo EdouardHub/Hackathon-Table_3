@@ -1,4 +1,4 @@
--- Social · infos facultatives du profil (C6 v3) : niveau actuel, ville, domaines d'intérêt, présentation.
+-- Social · infos facultatives du profil (C6 v3) : niveau actuel, domaines d'intérêt, présentation (pas de ville, choix de Nassim).
 -- Codé par front en renfort de social (demande de Milyan, 28/11), relu par social.
 -- Dépend de : 20261127170000_social_profiles.
 -- Tout est facultatif : un profil sans ces infos s'affiche comme avant. Infos privées (D-SOC-07).
@@ -6,7 +6,6 @@
 alter table public.profiles
   -- Niveau actuel : mêmes valeurs que web/src/lib/niveaux.ts.
   add column current_level text check (current_level in ('lycee', 'prepa', 'licence', 'master')),
-  add column city          text check (char_length(city) <= 60),
   -- Grands domaines d'intérêt (3 au plus) : mêmes identifiants que web/src/lib/data/domaines.ts.
   add column interests     text[] not null default '{}',
   add column bio           text check (char_length(bio) <= 200);
