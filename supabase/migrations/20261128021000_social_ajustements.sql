@@ -2,13 +2,23 @@
 -- 1. Masquage automatique (décision de Nassim, 28/11) : un avis ou une réponse n'est masqué qu'à
 --    3 signalements d'étudiants vérifiés de l'établissement. Sinon, 3 comptes Gmail du personnel d'une
 --    école suffiraient à cacher un avis négatif. Questions et messages : 3 membres, comme avant.
--- 2. Badge étudiant (#95) : le domaine étudiant de la maison mère compte aussi. Une adresse
---    `@iut-rennes.univ-rennes.fr` (composante sans domaine étudiant) ne vérifie plus l'IUT, puis
---    l'université, quand l'université a `etudiant.univ-rennes.fr`.
+-- 2. Badge étudiant (#95) : le domaine étudiant de la maison mère compte aussi, mais seulement pour une
+--    adresse sous un domaine général de la maison mère. `@iut-rennes.univ-rennes.fr` (site de l'IUT,
+--    sous `univ-rennes.fr`) ne vérifie plus quand l'université a `etudiant.univ-rennes.fr` ; le domaine
+--    propre d'une école rattachée (`@insa-rennes.fr`, `@ec-nantes.fr`) vérifie toujours (Edouard, #130).
 -- 3. Le premier message d'une demande de contact se signale (par son destinataire seulement).
+-- 5. Demande à un étudiant vérifié mineur (décision de Nassim, 28/11) : acceptée sans erreur, jamais
+--    montrée au mineur. Le candidat voit la même chose que face à quelqu'un qui ne répond pas : la demande
+--    reste « en attente » et compte dans son quota comme les autres (hors quota, le quota trahirait l'âge).
 -- 4. Index pour l'anti-flood du Canal ; colonnes préfixées dans les politiques des « j'aime ».
 -- Dépend de : 20261127230000_social_verification_etudiants, 20261128010000_social_moderation,
 --             20261128020000_social_messages
+
+/* ---------- 5. Demande silencieuse à un mineur (colonne utilisée plus bas) ---------- */
+
+alter table public.contact_requests add column hidden_from_recipient boolean not null default false;
+comment on column public.contact_requests.hidden_from_recipient is
+  'Destinataire mineur : la demande ne lui est jamais montrée (décision de Nassim, 28/11). Posé par la base.';
 
 /* ---------- 1. Masquage automatique ---------- */
 
@@ -83,13 +93,17 @@ begin
   if v_institution is null or v_audience = 'staff' then
     return null;
   end if;
-  -- Domaine général d'un établissement (ou de sa maison mère) dont on connaît le domaine étudiant :
-  -- sans doute le personnel.
+  -- Domaine général d'un établissement dont on connaît le domaine étudiant : sans doute le personnel.
+  -- Même chose pour le site d'une composante sous le domaine de sa maison mère (iut-rennes.univ-rennes.fr),
+  -- mais pas pour le domaine propre d'une école rattachée (insa-rennes.fr).
   if v_audience = 'all' and exists (
     select 1 from public.institution_email_domains s
     where s.audience = 'students'
-      and s.institution_id in (v_institution,
-                               (select i.parent_id from public.institutions i where i.id = v_institution))
+      and (s.institution_id = v_institution
+           or (s.institution_id = (select i.parent_id from public.institutions i where i.id = v_institution)
+               and exists (select 1 from public.institution_email_domains g
+                           where g.institution_id = s.institution_id and g.audience = 'all'
+                             and right(v_dom, length(g.domain) + 1) = '.' || g.domain)))
   ) then
     return null;
   end if;
@@ -150,10 +164,10 @@ begin
       from public.private_messages m join public.contact_requests c on c.id = m.request_id
       where m.id = p_id and (c.requester_id = (select auth.uid()) or c.recipient_id = (select auth.uid()));
     when 'contact_request' then
-      -- Seul le destinataire signale une demande (son auteur est le candidat).
+      -- Seul le destinataire signale une demande (son auteur est le candidat), s'il la voit.
       select c.requester_id, c.institution_id into author_id, institution_id
       from public.contact_requests c
-      where c.id = p_id and c.recipient_id = (select auth.uid());
+      where c.id = p_id and c.recipient_id = (select auth.uid()) and not c.hidden_from_recipient;
     else
       null;
   end case;
@@ -290,3 +304,76 @@ create policy "review_likes_insert_verified" on public.review_likes
       where r.id = review_likes.review_id and not r.is_hidden and r.user_id <> (select auth.uid())
         and public.is_verified_for((select auth.uid()), r.institution_id))
   );
+
+/* ---------- 5. Demande silencieuse à un mineur (règles) ---------- */
+
+drop policy "contact_requests_select_participant" on public.contact_requests;
+create policy "contact_requests_select_participant" on public.contact_requests
+  for select to authenticated
+  using (
+    requester_id = (select auth.uid())
+    or (recipient_id = (select auth.uid()) and not hidden_from_recipient)
+  );
+
+create or replace function public.check_contact_request()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_adult(new.requester_id) then
+    raise exception 'Messages privés réservés aux majeurs' using errcode = 'P0001', hint = 'contact_minor_self';
+  end if;
+  -- Le statut « vérifié » est public : ce refus ne révèle rien.
+  if not public.is_verified_for(new.recipient_id, new.institution_id) then
+    raise exception 'Cette personne ne peut pas recevoir de demande' using errcode = 'P0001', hint = 'contact_unavailable';
+  end if;
+  if public.is_verified_for(new.requester_id, new.institution_id) then
+    raise exception 'Tu es déjà étudiant de cet établissement' using errcode = 'P0001', hint = 'contact_already_member';
+  end if;
+  -- Les demandes cachées comptent comme les autres : sinon le quota révélerait qu'un destinataire est mineur.
+  if (select count(*) from public.contact_requests
+      where requester_id = new.requester_id and status = 'pending') >= 2 then
+    raise exception 'Deux demandes en attente au plus' using errcode = 'P0001', hint = 'contact_quota';
+  end if;
+  -- Destinataire mineur : la demande est enregistrée, mais il ne la verra jamais.
+  new.hidden_from_recipient := not public.is_adult(new.recipient_id);
+  return new;
+end;
+$$;
+
+create or replace function public.respond_contact_request(p_request uuid, p_accept boolean)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.contact_requests
+  set status = case when p_accept then 'accepted' else 'declined' end, responded_at = now()
+  where id = p_request and recipient_id = (select auth.uid()) and status = 'pending'
+    and not hidden_from_recipient;
+  if not found then
+    raise exception 'Demande introuvable' using errcode = 'P0001', hint = 'contact_not_found';
+  end if;
+end;
+$$;
+
+create or replace function public.close_contact(p_request uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.contact_requests
+  set status = 'closed', responded_at = coalesce(responded_at, now())
+  where id = p_request and status in ('pending', 'accepted')
+    and (requester_id = (select auth.uid())
+         or (recipient_id = (select auth.uid()) and not hidden_from_recipient));
+  if not found then
+    raise exception 'Conversation introuvable' using errcode = 'P0001', hint = 'contact_not_found';
+  end if;
+end;
+$$;
