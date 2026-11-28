@@ -164,3 +164,9 @@ La formation précédente et les questions factuelles se remplissent **dans « M
 **Complément (28/11 06h)** : la filière Parcoursup (`parcoursup_track`), pour que social reconnaisse les L.AS, les IFSI et le travail social sans deviner par l'intitulé.
 **Complément (28/11 05h30)** : la même migration ajoute l'internat des prépas (candidats et admis en internat), le recrutement (même académie, même lycée, boursiers) et la part de filles, pour la fiche prépa de la proposition « résultats utiles » ; même source, même ligne.
 **Impact** : reco (T-REC-28), front (peut afficher « X % de mentions Très bien parmi les admis », « 63 internes sur 144 admis »). Social : aucun.
+
+### D-SOC-10 · 28/11 08h15 · Nassim (social)
+**Décision** : le niveau actuel, les domaines d'intérêt et la présentation ne sont plus privés. Un membre connecté les voit sur le profil public `/membres/[id]` d'un autre membre, avec son pseudo, son avatar (photo comprise) et son badge. Un visiteur sans compte voit seulement le pseudo, l'avatar et le badge. Pour un compte de moins de 18 ans, ces trois infos ne sont jamais montrées aux autres, sans dire pourquoi. Remplace la phrase de D-SOC-07 « les infos facultatives restent visibles par leur seul propriétaire ».
+**Pourquoi** : choix de Nassim. Un profil réduit au pseudo et au badge ne dit rien de la personne à qui on veut écrire. La règle des comptes (D-EQ-05) et la protection des 17 ans (photo déjà réservée aux majeurs, D-SOC-04) restent tenues.
+**Impact** : social (fonction `member_infos`, page `/membres/[id]`, carte de `/profil` : « Ce que voient les membres connectés »), contrat C6 v3.2. Front, data, reco : aucun.
+
