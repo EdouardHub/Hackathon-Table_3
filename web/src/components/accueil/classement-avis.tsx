@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheckIcon, ShieldCheckIcon, StarIcon } from "lucide-react";
+import { BadgeCheckIcon, ChevronRightIcon, ShieldCheckIcon, StarIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense, use } from "react";
 import { DemoBadge } from "./demo-badge";
@@ -52,7 +52,7 @@ function Ligne({ ligne, rang }: { ligne: LigneClassement; rang: number }) {
   );
 }
 
-function Liste({ classement }: { classement: Promise<LigneClassement[] | null> }) {
+function Liste({ classement, lienToutVoir }: { classement: Promise<LigneClassement[] | null>; lienToutVoir: boolean }) {
   const lignes = use(classement);
   if (lignes === null) return <p className="py-6 text-base text-muted-foreground">{textes.indisponible}</p>;
   if (lignes.length === 0) return <p className="py-6 text-base text-muted-foreground">{textes.vide}</p>;
@@ -65,6 +65,15 @@ function Liste({ classement }: { classement: Promise<LigneClassement[] | null> }
       </ol>
       {/* Peu de formations ont déjà 3 avis : on dit pourquoi la liste est courte. */}
       {lignes.length < 3 && <p className="border-t border-border py-4 text-sm text-muted-foreground">{textes.bientot}</p>}
+      {lienToutVoir && (
+        <Link
+          href={routes.classement()}
+          className="-mx-5 flex min-h-12 items-center justify-between gap-2 border-t border-border px-5 py-3 text-base font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+        >
+          {textes.voirTout}
+          <ChevronRightIcon aria-hidden className="size-5" />
+        </Link>
+      )}
     </>
   );
 }
@@ -85,9 +94,18 @@ function Chargement() {
   );
 }
 
+/** Liste classée seule (page `/classement`), avec son squelette de chargement. */
+export function ListeClassement({ classement }: { classement: Promise<LigneClassement[] | null> }) {
+  return (
+    <Suspense fallback={<Chargement />}>
+      <Liste classement={classement} lienToutVoir={false} />
+    </Suspense>
+  );
+}
+
 /**
- * « Le classement, puis le tien » (maquette C, choix de Milyan du 28/11) : à gauche, les formations
- * les mieux notées par leurs étudiants vérifiés (C8) ; à droite, l'entrée vers la recommandation
+ * « Le classement, puis le tien » (maquette C, choix de Milyan du 28/11) : à gauche, les 5 formations
+ * les mieux notées et le lien vers le classement complet par leurs étudiants vérifiés (C8) ; à droite, l'entrée vers la recommandation
  * qui reclasse pour le profil de l'élève. Remplace « Explorer par domaine ».
  */
 export function ClassementAvis({ classement }: { classement: Promise<LigneClassement[] | null> }) {
@@ -106,7 +124,7 @@ export function ClassementAvis({ classement }: { classement: Promise<LigneClasse
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:items-start lg:gap-5">
         <div className="rounded-2xl border border-border px-5 py-2">
           <Suspense fallback={<Chargement />}>
-            <Liste classement={classement} />
+            <Liste classement={classement} lienToutVoir />
           </Suspense>
         </div>
         <div className="flex flex-col justify-between gap-5 rounded-2xl bg-accent p-6 sm:p-7">

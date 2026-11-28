@@ -20,6 +20,9 @@ export const routes = {
   /** Résultats de reco (réservés aux comptes, D-EQ-05) ; le profil encodé est produit par reco (`resultsHref`). */
   resultats: "/resultats",
 
+  /** Classement complet des avis (front) ; `critere` : global (défaut, absent de l'URL), atmosphere, teaching, support, campus. */
+  classement: (critere?: string) => (critere && critere !== "global" ? `/classement?critere=${critere}` : "/classement"),
+
   /** Recherche (front). Tous les paramètres sont facultatifs ; une valeur inconnue est ignorée. */
   recherche: (params: {
     q?: string;

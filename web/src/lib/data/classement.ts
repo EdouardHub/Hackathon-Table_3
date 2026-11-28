@@ -20,6 +20,14 @@ export type LigneClassement = {
   isDemo: boolean;
 };
 
+/** Critère du classement : la moyenne des 4 (« global ») ou un seul critère de C8. */
+export const CRITERES_CLASSEMENT = ["global", "atmosphere", "teaching", "support", "campus"] as const;
+export type CritereClassement = (typeof CRITERES_CLASSEMENT)[number];
+
+export function estCritereClassement(valeur: string): valeur is CritereClassement {
+  return (CRITERES_CLASSEMENT as readonly string[]).includes(valeur);
+}
+
 type Agregat = {
   institution_id: string;
   program_id: string;
@@ -32,11 +40,11 @@ type Agregat = {
 };
 
 /**
- * Les `limite` formations les mieux notées (C8 : 3 avis au moins, sinon aucune ligne).
- * Note = moyenne des 4 critères ; à égalité, la formation qui a le plus d'avis passe devant.
+ * Les `limite` formations les mieux notées (C8 : 3 avis au moins, sinon aucune ligne) ; `null` = toutes.
+ * Note = moyenne des 4 critères, ou le critère choisi ; à égalité, la formation qui a le plus d'avis passe devant.
  * `null` si la base ne répond pas (l'accueil affiche alors un message, sans erreur).
  */
-export async function classementAvis(limite = 5): Promise<LigneClassement[] | null> {
+export async function classementAvis(limite: number | null = 5, critere: CritereClassement = "global"): Promise<LigneClassement[] | null> {
   if (!isSupabaseConfigured) return [];
   try {
     const { url, key } = requireSupabaseEnv();
@@ -49,9 +57,12 @@ export async function classementAvis(limite = 5): Promise<LigneClassement[] | nu
     if (error) throw error;
 
     const classes = ((agregats ?? []) as Agregat[])
-      .map((a) => ({ ...a, note: (a.avg_atmosphere + a.avg_teaching + a.avg_support + a.avg_campus) / 4 }))
+      .map((a) => ({
+        ...a,
+        note: critere === "global" ? (a.avg_atmosphere + a.avg_teaching + a.avg_support + a.avg_campus) / 4 : Number(a[`avg_${critere}`]),
+      }))
       .sort((a, b) => b.note - a.note || b.review_count - a.review_count)
-      .slice(0, limite);
+      .slice(0, limite ?? undefined);
     if (classes.length === 0) return [];
 
     const [formations, etablissements] = await Promise.all([
