@@ -5,6 +5,7 @@ import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { EtatCursus } from "../actions";
 import type { GROUPES_NIVEAUX } from "../lib/niveaux";
+import { etablissementCourt, formationCourte } from "../lib/badge-court";
 import { textesSocial } from "../textes";
 
 const textes = textesSocial.cursus;
@@ -18,6 +19,8 @@ type Props = {
   /** enregistrerCursus.bind(null, affiliationId) */
   action: (precedent: EtatCursus, formData: FormData) => Promise<EtatCursus>;
   etablissement: string;
+  /** Abréviation de l'établissement, prioritaire dans le badge. */
+  abreviation: string | null;
   groupes: GroupeFormations[];
   /** Niveaux rangés par famille (licence, master, santé…). */
   niveaux: typeof GROUPES_NIVEAUX;
@@ -33,7 +36,7 @@ type Props = {
 };
 
 /** « Mon cursus » sur /profil : formation, niveau et promo déclarés, affichés dans le badge. */
-export function CursusPanel({ action, etablissement, groupes, niveaux, annees, valeurs }: Props) {
+export function CursusPanel({ action, etablissement, abreviation, groupes, niveaux, annees, valeurs }: Props) {
   const [etat, enregistrer, enCours] = useActionState(action, ETAT_INITIAL);
   const id = useId();
   const [formation, setFormation] = useState(valeurs.programId ?? "");
@@ -49,8 +52,8 @@ export function CursusPanel({ action, etablissement, groupes, niveaux, annees, v
   const nomFormation = groupes.flatMap((g) => g.formations).find((f) => f.id === formation)?.nom;
   const apercu = [
     textesSocial.badge.verifie,
-    etablissement,
-    afficher.formation ? nomFormation : undefined,
+    etablissementCourt(etablissement, abreviation),
+    afficher.formation && nomFormation ? formationCourte(nomFormation) : undefined,
     afficher.niveau ? niveau || undefined : undefined,
     afficher.promo && promo ? textesSocial.badge.promo(Number(promo)) : undefined,
   ]

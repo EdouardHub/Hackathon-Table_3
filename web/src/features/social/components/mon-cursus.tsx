@@ -36,6 +36,7 @@ export async function MonCursus() {
           key={c.affiliationId}
           action={enregistrerCursus.bind(null, c.affiliationId)}
           etablissement={c.institutionName}
+          abreviation={c.institutionShortName}
           groupes={grouper(listes[i])}
           niveaux={GROUPES_NIVEAUX}
           annees={annees}

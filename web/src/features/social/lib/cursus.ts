@@ -17,6 +17,8 @@ export type Cursus = {
   affiliationId: string;
   institutionId: string;
   institutionName: string;
+  /** Abréviation (short_name, C1), utilisée en priorité dans le badge. */
+  institutionShortName: string | null;
   programId: string | null;
   level: NiveauCursus | null;
   promoYear: number | null;
@@ -55,6 +57,7 @@ export async function mesCursus(): Promise<Cursus[]> {
     affiliationId: a.id,
     institutionId: a.institution_id,
     institutionName: a.institutions?.name ?? a.institution_id,
+    institutionShortName: a.institutions?.short_name ?? null,
     programId: a.program_id,
     level: a.level_label as NiveauCursus | null,   // la base n'accepte que la liste (is_known_level)
     promoYear: a.promo_year,

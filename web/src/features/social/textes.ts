@@ -64,7 +64,7 @@ export const textesSocial = {
     erreurMotDePasseRefuse: "Ce mot de passe a été refusé (trop simple ou déjà utilisé). Choisis-en un autre.",
     motDePasseTitre: "Mot de passe",
     motDePasseIntro:
-      "Définis ou change ton mot de passe. Les comptes créés avant le 27/11 au soir n’en ont pas encore.",
+      "Définis ou change ton mot de passe.",
     nouveauMotDePasse: "Nouveau mot de passe",
     enregistrerMotDePasse: "Enregistrer le mot de passe",
     motDePasseEnCours: "Enregistrement…",
