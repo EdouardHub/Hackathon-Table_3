@@ -20,4 +20,6 @@ python3 data/enrichissement/etiquetage_llm.py --limite 24  # essai
 Variables : `NEXT_PUBLIC_SUPABASE_URL`, clé publique Supabase, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, lues dans l'environnement sinon dans `web/.env.local`. Les réponses du LLM sont gardées dans `data/cache/etiquetage_llm.json` (non versionné) : un relancement ne reclasse que les nouvelles formations.
 
 ## Chargement (data)
-`load.py` attend un dossier complet (avec `institutions.csv`). Le plus simple : ajouter les lignes de `program_tags_llm.csv` à `program_tags.csv` du référentiel avant le chargement (même colonnes, clé `program_id, tag_id`), ou un petit cas dans `load.py`. Au choix de data.
+Chargé sur dev le 28/11 vers 1h50 (3 372 liens `llm:` pour 1 102 formations ; 40 formations restent sans étiquette). `referentiel.py` relit `program_tags_llm.csv` à chaque construction (PR #140 de data) : pour une mise à jour, relancer le script puis la construction et le chargement de data.
+
+**Attention** : `load.py --sync` ne purge jamais un lien `llm:`. Si une nouvelle version du script **retire** des liens (formation reclassée, modèle changé), prévenir data pour qu'il les supprime à la main.
