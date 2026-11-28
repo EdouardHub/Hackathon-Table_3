@@ -14,3 +14,6 @@ export { VerifiedBadge } from "./components/verified-badge";
 export { SocialLink } from "./components/social-link";
 export { ReviewsSummary } from "./components/reviews-summary";
 export { ReviewsList } from "./components/reviews-list";
+// « Où vont les anciens » (D-SOC-09) : agrégats à partir de 3 étudiants vérifiés (contrat à écrire, C10).
+export { getDestinations, getOrigines, SEUIL_ANCIENS } from "./lib/anciens";
+export type { Destination, Origine } from "./lib/anciens";

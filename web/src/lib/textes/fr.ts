@@ -178,6 +178,7 @@ export const fr = {
       oui: "Possible",
       non: "Non",
       horsPlateforme: "Formation hors Parcoursup et Mon Master : pas de statistiques d’admission publiques.",
+      voirFormation: "Tout sur cette formation",
       questions: "Questions sur cette formation",
       ficheOfficielle: "Fiche officielle",
       aucune: "Aucune formation référencée pour cet établissement pour l’instant.",

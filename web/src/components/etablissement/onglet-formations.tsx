@@ -44,7 +44,11 @@ function CarteFormation({ formation: f, miseEnAvant }: { formation: Formation; m
       )}
     >
       {miseEnAvant && <p className="mb-2 text-xs font-semibold text-primary">{textes.selectionnee}</p>}
-      <h4 className="font-heading text-lg leading-snug font-bold text-pretty">{titre}</h4>
+      <h4 className="font-heading text-lg leading-snug font-bold text-pretty">
+        <Link href={routes.formation(f.id)} className="rounded-sm hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          {titre}
+        </Link>
+      </h4>
       {precision && <p className="mt-1 text-sm text-pretty text-muted-foreground">{precision}</p>}
       <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {faits.map(({ terme, valeur }) => (
@@ -71,6 +75,10 @@ function CarteFormation({ formation: f, miseEnAvant }: { formation: Formation; m
         <p className="mt-3 text-sm text-muted-foreground">{textes.horsPlateforme}</p>
       )}
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+        {/* Page de la formation (social, D-SOC-09) : chiffres officiels, anciens, chiffres des étudiants. */}
+        <Link href={routes.formation(f.id)} className={lien}>
+          {textes.voirFormation}
+        </Link>
         <Link href={routes.social(f.institutionId, { formation: f.id })} className={lien}>
           {textes.questions}
         </Link>

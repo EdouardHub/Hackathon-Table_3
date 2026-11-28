@@ -44,7 +44,10 @@ const PARAMEDICAL = /kin[ée]sith[ée]rap|orthophon|ergoth[ée]rap|psychomotric|
 export function typeDeFormation(f: FormationFaq, etablissement: { name: string; kind: string }): TypeFaq {
   const piste = f.parcoursup_track ?? null;
   if (piste === "PASS" || piste === "Licence_Las") return "sante";
-  if (f.degree_type === "licence" && /acc[èe]s sp[ée]cifique sant[ée]|\bPASS\b|\bL\.?AS\b/i.test(f.name)) return "sante";
+  // Les PASS sont en degree_type « other » (remarque de data sur la #174).
+  if ((f.degree_type === "licence" || f.degree_type === "other") && /acc[èe]s sp[ée]cifique sant[ée]|\bPASS\b|\bL\.?AS\b/i.test(f.name)) {
+    return "sante";
+  }
   if (piste === "IFSI" || piste === "EFTS") return "paramedical";
   if (["school_degree", "other", "rncp_title"].includes(f.degree_type) && PARAMEDICAL.test(f.name)) return "paramedical";
   if (/sciences po|[ée]tudes politiques/i.test(etablissement.name)) return "iep";
@@ -60,8 +63,9 @@ export function typeDeFormation(f: FormationFaq, etablissement: { name: string; 
   if (f.degree_type === "cpge") return "cpge";
   if (f.degree_type === "bts") return "bts";
   if (f.degree_type === "but") return "but";
-  if (f.degree_type === "licence") return "licence";
-  if (f.degree_type === "master") return "master";
+  // Licences pro avec les licences ; MSc et mastères spécialisés avec les masters (remarque de data).
+  if (f.degree_type === "licence" || f.degree_type === "licence_pro") return "licence";
+  if (f.degree_type === "master" || f.degree_type === "master_of_science" || f.degree_type === "specialized_master") return "master";
   return "autres";
 }
 

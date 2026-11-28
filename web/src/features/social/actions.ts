@@ -22,6 +22,8 @@ import {
 } from "./lib/profil";
 import { estIdDomaineOnisep } from "@/lib/data/domaines";
 import { estNiveauActuel } from "./lib/niveaux";
+import { rechercher } from "@/lib/data/recherche";
+import { CHIFFRES_PAR_TYPE, decrireFormations } from "./lib/chiffres";
 import { textesSocial } from "./textes";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -764,6 +766,113 @@ export async function supprimerReponse(institutionId: string, questionId: string
   await supabase.from("answers").delete().eq("id", answerId).eq("author_id", utilisateur.id);
   revalidatePath(chemin);
   revalidatePath(`/social/${encodeURIComponent(institutionId)}`); // FAQ (D-SOC-06)
+}
+
+/* ---------- Formations précédentes : « Où vont les anciens » (D-SOC-09) ---------- */
+
+export type ResultatFormationPrecedente = { id: string; nom: string; etablissement: string };
+export type EtatRechercheFormation =
+  | { statut: "initial" }
+  | { statut: "resultats"; texte: string; resultats: ResultatFormationPrecedente[] }
+  | { statut: "erreur"; message: string; texte: string };
+
+/** Cherche une formation précédente dans le catalogue (intitulé, établissement, ville). */
+export async function chercherFormationPrecedente(
+  _precedent: EtatRechercheFormation,
+  formData: FormData,
+): Promise<EtatRechercheFormation> {
+  const textes = textesSocial.anciens;
+  const texte = String(formData.get("recherche") ?? "").trim();
+  if (texte.length < 3) return { statut: "erreur", message: textes.erreurRechercheCourte, texte };
+  const { formations } = await rechercher({ q: texte, type: "formation", domaine: null, niveau: null, tri: "pertinence" });
+  return {
+    statut: "resultats",
+    texte,
+    resultats: formations.slice(0, 8).map((f) => ({
+      id: f.id,
+      nom: f.name,
+      etablissement: [f.etablissement.shortName ?? f.etablissement.name, f.etablissement.city].filter(Boolean).join(", "),
+    })),
+  };
+}
+
+export type EtatAjoutFormation = { statut: "initial" } | { statut: "ajoute" } | { statut: "erreur"; message: string };
+
+/** Ajoute une formation précédente à une affiliation vérifiée (3 au plus, la base vérifie tout). */
+export async function ajouterFormationPrecedente(
+  affiliationId: string,
+  _precedent: EtatAjoutFormation,
+  formData: FormData,
+): Promise<EtatAjoutFormation> {
+  const textes = textesSocial.anciens;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  const programId = String(formData.get("formation") ?? "");
+  const annee = Number(formData.get("annee") ?? "");
+  if (!UUID_REGEX.test(affiliationId) || !programId) return { statut: "erreur", message: textes.erreurChoix };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("previous_programs").insert({
+    user_id: utilisateur.id,
+    affiliation_id: affiliationId,
+    program_id: programId,
+    exit_year: Number.isInteger(annee) && annee > 1990 ? annee : null,
+  });
+  if (error) {
+    const message =
+      error.code === "23505" ? textes.erreurDoublon : error.hint === "previous_quota" ? textes.erreurQuota : textes.erreurBase;
+    return { statut: "erreur", message };
+  }
+  revalidatePath("/profil");
+  return { statut: "ajoute" };
+}
+
+/** Retire une de ses formations précédentes. */
+export async function retirerFormationPrecedente(id: string): Promise<void> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  if (!UUID_REGEX.test(id)) return;
+  const supabase = await createClient();
+  await supabase.from("previous_programs").delete().eq("id", id).eq("user_id", utilisateur.id);
+  revalidatePath("/profil");
+}
+
+/* ---------- Chiffres des étudiants (D-SOC-09, idée D2) ---------- */
+
+export type EtatChiffres = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
+
+/**
+ * Enregistre les réponses factuelles (des tranches fixes) sur une formation actuelle ou précédente.
+ * « Je ne sais pas » efface la réponse. La base vérifie que la formation est bien la sienne (can_describe_program).
+ */
+export async function enregistrerChiffres(programId: string, _precedent: EtatChiffres, formData: FormData): Promise<EtatChiffres> {
+  const textes = textesSocial.chiffres;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  const formation = (await decrireFormations([programId])).get(programId);
+  if (!formation) return { statut: "erreur", message: textes.erreurBase };
+
+  const aGarder: { user_id: string; program_id: string; fact: string; value: string }[] = [];
+  const aEffacer: string[] = [];
+  for (const question of CHIFFRES_PAR_TYPE[formation.type]) {
+    const choix = String(formData.get(question.cle) ?? "");
+    if (question.options.includes(choix)) {
+      aGarder.push({ user_id: utilisateur.id, program_id: programId, fact: question.cle, value: choix });
+    } else {
+      aEffacer.push(question.cle); // « Je ne sais pas » : on efface une réponse précédente
+    }
+  }
+
+  const supabase = await createClient();
+  if (aGarder.length > 0) {
+    const { error } = await supabase.from("student_facts").upsert(aGarder, { onConflict: "user_id,program_id,fact" });
+    if (error) return { statut: "erreur", message: textes.erreurBase };
+  }
+  if (aEffacer.length > 0) {
+    await supabase.from("student_facts").delete().eq("user_id", utilisateur.id).eq("program_id", programId).in("fact", aEffacer);
+  }
+  revalidatePath("/profil");
+  return { statut: "enregistre" };
 }
 
 /* ---------- Déconnexion ---------- */
