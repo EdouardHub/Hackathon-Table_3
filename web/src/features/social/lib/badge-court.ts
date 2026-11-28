@@ -45,3 +45,23 @@ export function formationCourte(nom: string): string {
   if (court.length > MAX_FORMATION && court.includes(" · ")) court = court.split(" · ")[0];
   return tronquer(majuscule(court), MAX_FORMATION);
 }
+
+/**
+ * Morceaux du badge après « Étudiant vérifié » : établissement (abréviation d'abord), formation courte,
+ * niveau, promo ; les morceaux vides sont retirés. Une seule fonction pour l'aperçu de « Mon cursus » et la
+ * carte du profil (demande de Milyan : le même badge partout).
+ */
+export function morceauxBadge(b: {
+  etablissement: string;
+  abreviation?: string | null;
+  formation?: string | null;
+  niveau?: string | null;
+  promo?: string | null;
+}): string[] {
+  return [
+    etablissementCourt(b.etablissement, b.abreviation),
+    b.formation ? formationCourte(b.formation) : null,
+    b.niveau || null,
+    b.promo || null,
+  ].filter((morceau): morceau is string => Boolean(morceau));
+}
