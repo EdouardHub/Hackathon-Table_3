@@ -88,10 +88,10 @@ async function bouger(page, x, y, ms = 350) {
   const pas = Math.max(8, Math.round(ms / 16));
   await page.mouse.move(x, y, { steps: pas });
 }
-async function cliquer(page, loc, { attente = 180 } = {}) {
+async function cliquer(page, loc, { attente = 180, trajet = 350 } = {}) {
   await loc.scrollIntoViewIfNeeded();
   const b = await loc.boundingBox();
-  await bouger(page, b.x + b.width / 2, b.y + b.height / 2);
+  await bouger(page, b.x + b.width / 2, b.y + b.height / 2, trajet);
   await pause(attente);
   await page.mouse.down(); await pause(60); await page.mouse.up();
 }
@@ -188,31 +188,37 @@ async function choisir(page, nom) {
     const v1 = new Prise("v1", p, lea.client);
     await v1.debut();
     const lire = (ms = 1100) => pause(ms);
-    await lire(1500); // « Où en es-tu ? »
-    await choisir(p, /Bac\+3/);
-    await lire(600);
-    await suivant(p);
-    await lire();
+    const lent = { attente: 750, trajet: 1000 };
+    const suivantLent = () => cliquer(p, p.getByRole("button", { name: /^(Suivant|Passer|Voir mes formations)$/ }), lent);
+    await lire(1600); // « Où en es-tu ? »
+    await cliquer(p, p.getByRole("radio", { name: /Bac\+3/ }).first(), lent);
+    await lire(1000); // le choix reste affiché
+    await suivantLent();
+    await lire(1300);
     const champ = p.getByRole("combobox");
-    await taper(p, champ, "Licence MIASHS, 3e année", 55);
+    await cliquer(p, champ, lent);
+    await p.keyboard.type("Licence MIASHS, 3e année", { delay: 60 });
     await pause(1400); // les suggestions arrivent
     for (let i = 0; i < 4 && await p.getByRole("listbox").isVisible().catch(() => false); i++) { await p.keyboard.press("Escape"); await pause(300); }
     if ((await champ.inputValue()) !== "Licence MIASHS, 3e année") { await champ.fill("Licence MIASHS, 3e année"); await p.keyboard.press("Escape"); }
-    await lire(600);
-    await suivant(p);
-    await lire(); // « Dans quels domaines as-tu étudié ? »
+    await lire(900);
+    await suivantLent();
+    v1.vitesse(2.5); // les domaines : visibles mais accélérés
+    await lire(1300); // « Dans quels domaines as-tu étudié ? »
     for (const n of ["Sciences", "Économie, droit, politique"]) {
       const l = p.getByRole("button", { name: n }).first();
-      if (await l.count() && (await l.getAttribute("aria-pressed")) !== "true") { await choisir(p, n); await pause(250); }
+      if (await l.count() && (await l.getAttribute("aria-pressed")) !== "true") { await cliquer(p, l, lent); await pause(700); }
     }
-    await lire(600);
-    await suivant(p);
+    await lire(800);
+    await suivantLent();
+    v1.vitesse(0); // sous-domaines, métiers, orientation, préférences : coupés (le profil à gauche les montre)
     await lire(); // « Que veux-tu approfondir ? »
     await lire(700); // sous-domaines : Léa passe la question (« Passer »)
     await suivant(p);
     await lire(1500); // « Quels métiers t'intéressent ? » (liste chargée)
-    const metier = p.getByRole("button", { name: /data scientist|data|statisticien/i }).first();
-    if (await metier.count()) await choisir(p, /data scientist|data|statisticien/i);
+    const metier = p.getByRole("button", { name: /statisticien/i }).first();
+    await metier.waitFor({ timeout: 20000 }).catch(() => {});
+    if (await metier.count()) { await cliquer(p, metier, { attente: 250 }); await pause(400); }
     await lire(600);
     await suivant(p);
     await lire(); // « Après tes études, tu vises plutôt… »
@@ -221,6 +227,7 @@ async function choisir(page, nom) {
     await suivant(p);
     await lire(900); // préférences : rien à changer
     await suivant(p);
+    v1.vitesse(1);
     await lire(); // « Ton projet en une ou deux phrases »
     await taper(p, p.getByRole("textbox").last(), TEXTES.projet, 45);
     await lire(900);
@@ -275,14 +282,42 @@ async function choisir(page, nom) {
     const officiels = p.getByText("Les chiffres officiels").first();
     await defilerVers(p, officiels, 110, 900);
     await bouger(p, 780, 570, 600);
-    await pause(3200);
+    await pause(2400);
     const avant = p.getByRole("heading", { name: "D’où viennent ses étudiants" }).first();
     await defilerVers(p, avant, 110, 1400);
-    await pause(2600);
+    await pause(2000);
     const avis = p.getByRole("heading", { name: "Avis des étudiants" }).first();
     if (await avis.count()) { await defilerVers(p, avis, 110, 1400); }
     else { await defiler(p, 600, 1400); }
-    await pause(3000);
+    await pause(1800);
+    // Vers l'espace social : « Voir la fiche de l'établissement », onglet « Social », puis « Canal ».
+    const lent = { attente: 650, trajet: 900 };
+    const fiche = p.getByRole("link", { name: "Voir la fiche de l’établissement" }).first();
+    await defilerVers(p, fiche, 260, 1400);
+    await cliquer(p, fiche, lent);
+    v3.vitesse(0);
+    await p.waitForURL(/\/etablissements\/uai-0353074b/, { timeout: 30000, waitUntil: "commit" });
+    const social = p.getByRole("link", { name: "Social", exact: true }).first();
+    await social.waitFor({ timeout: 30000 });
+    await pause(600);
+    v3.vitesse(1);
+    await defilerVers(p, social, 260, 900);
+    await pause(500);
+    await cliquer(p, social, lent);
+    v3.vitesse(0);
+    await p.waitForURL(/\/social\/uai-0353074b/, { timeout: 30000, waitUntil: "commit" });
+    const canal = p.getByRole("link", { name: "Canal", exact: true }).first();
+    await canal.waitFor({ timeout: 30000 });
+    await pause(600);
+    v3.vitesse(1);
+    await pause(900);
+    await cliquer(p, canal, lent);
+    v3.vitesse(0);
+    await p.waitForURL(/onglet=canal/, { timeout: 30000, waitUntil: "commit" });
+    await p.getByLabel("Ton message").waitFor({ timeout: 30000 });
+    await pause(400);
+    v3.vitesse(1);
+    await pause(1500);
     await v3.fin();
   }
 
