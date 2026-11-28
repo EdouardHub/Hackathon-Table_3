@@ -125,3 +125,7 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : une demande de contact adressée à un étudiant vérifié de moins de 18 ans est enregistrée sans erreur, mais ne lui est jamais montrée. Le candidat la voit « en attente », comme face à quelqu'un qui ne répond pas ; elle compte dans son quota de 2 et il peut la retirer.
 **Pourquoi** : remarque d'Edouard sur la #111. Le badge « vérifié » est public ; un refus visible (« cette personne ne peut pas recevoir de demande ») révélait qu'un étudiant vérifié (un L1 de 17 ans) est mineur. Hors quota, le quota l'aurait révélé aussi.
 **Impact** : social (migration `20261128021000_social_ajustements`). Front, data, reco : aucun.
+### D-SOC-05 · 28/11 01h50 · Nassim (social)
+**Décision** : en plus de l'adresse e-mail, un étudiant vérifié déclare sur son profil sa formation dans son école (quelle licence, quel master), son niveau et sa promo. Ils s'affichent dans son badge quand il écrit dans le Canal, répond à une question ou donne un avis. Formation et niveau sont affichés par défaut, la **promo aussi** dès qu'elle est renseignée (la conception la cachait par défaut) ; chacun peut masquer chaque élément. Contrat C6 en v2.1.
+**Pourquoi** : un candidat doit savoir à qui il parle (« M1 du master de stat » plutôt que « étudiant de Rennes ») pour juger une réponse ou un avis.
+**Impact** : front (badges plus longs ; `CurrentUser.affiliations` expose `level` et `promoYear`, Q-SOC-09), reco (peut lire le niveau déclaré), social (PR #135). Data : aucun.
