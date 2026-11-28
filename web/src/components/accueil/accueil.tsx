@@ -10,17 +10,22 @@ import { SearchHero } from "./search-hero";
 import type { NombresParDomaine } from "@/lib/data/recherche";
 import type { ChoixNiveau } from "@/lib/niveaux";
 
-/** Page d'accueil d'un visiteur non connecté, version « recherche d'abord ». */
+/**
+ * Page d'accueil, version « recherche d'abord ». Pour un visiteur, les contenus réservés aux membres
+ * sont floutés et ouvrent la modale de compte ; pour un membre connecté, ils s'affichent en clair.
+ */
 export function Accueil({
   niveauInitial,
   nombresDomaines,
+  connecte,
 }: {
   niveauInitial: ChoixNiveau;
   nombresDomaines: Promise<NombresParDomaine | null>;
+  connecte: boolean;
 }) {
   return (
     <NiveauProvider niveauInitial={niveauInitial}>
-      <AuthModalProvider>
+      <AuthModalProvider connecte={connecte}>
         <SearchHero />
         <div className="flex flex-col gap-16 pb-20 md:gap-20">
           {/* Stories masquées (décision de Milyan, 28/11) : on décidera plus tard si on les garde.

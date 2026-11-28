@@ -75,6 +75,9 @@ export const routes = {
   connexion: "/connexion",
   profil: "/profil",
 
+  /** Messages privés entre membres (social, comptes majeurs ; la page gère elle-même le cas d'un mineur). */
+  messages: "/messages",
+
   /** Connexion, puis retour sur `suivant` (chemin interne commençant par « / », sinon social renvoie à l'accueil). */
   connexionPuis: (suivant: string) => `/connexion?suivant=${encodeURIComponent(suivant)}`,
 };

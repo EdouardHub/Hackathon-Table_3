@@ -17,13 +17,15 @@ type DemandeCompte = {
 };
 
 const AuthModalContext = createContext<((demande?: DemandeCompte) => void) | null>(null);
+/** Vrai si un membre est connecté : les éléments verrouillés s'affichent alors en clair. */
+const ConnecteContext = createContext(false);
 
 /**
  * Modale « Crée ton compte pour continuer », ouverte par tout élément verrouillé.
  * Un seul bouton « Se connecter » (social, C6) : la page de connexion propose
  * aussi la première connexion, qui crée le compte. Retour sur la page en cours (Q-SOC-04).
  */
-export function AuthModalProvider({ children }: { children: ReactNode }) {
+export function AuthModalProvider({ children, connecte = false }: { children: ReactNode; connecte?: boolean }) {
   const [demande, setDemande] = useState<DemandeCompte | null>(null);
   // Après la connexion, social renvoie sur `suivant` (C9) : on revient sur la page en cours.
   const chemin = usePathname();
@@ -34,7 +36,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthModalContext.Provider value={demanderCompte}>
-      {children}
+      <ConnecteContext.Provider value={connecte}>{children}</ConnecteContext.Provider>
       <Dialog open={demande !== null} onOpenChange={(ouvert) => !ouvert && setDemande(null)}>
         <DialogContent className="gap-5 p-6 sm:max-w-md">
           {demande?.apercu && (
@@ -65,6 +67,11 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       </Dialog>
     </AuthModalContext.Provider>
   );
+}
+
+/** Vrai si un membre est connecté (passé par la page à `<AuthModalProvider connecte>`). */
+export function useConnecte() {
+  return useContext(ConnecteContext);
 }
 
 export function useAuthModal() {
