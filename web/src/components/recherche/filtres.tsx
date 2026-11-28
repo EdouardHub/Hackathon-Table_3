@@ -3,7 +3,7 @@ import { Pastilles } from "@/components/navigation/onglets";
 import { Button } from "@/components/ui/button";
 import { TRIS, type CriteresRecherche } from "@/lib/data/recherche";
 import { DOMAINES } from "@/lib/data/domaines";
-import { LIBELLES_NIVEAU, NIVEAUX } from "@/lib/niveaux";
+import { LIBELLES_ETAT, NIVEAUX } from "@/lib/niveaux";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 
@@ -64,7 +64,7 @@ export function FiltresRecherche({ criteres, domaineDisponible }: { criteres: Cr
             { cle: "tous", libelle: textes.tousNiveaux, href: urlRecherche(criteres, { niveau: null }), actif: criteres.niveau === null },
             ...NIVEAUX.map((niveau) => ({
               cle: niveau,
-              libelle: LIBELLES_NIVEAU[niveau],
+              libelle: LIBELLES_ETAT[niveau],
               href: urlRecherche(criteres, { niveau }),
               actif: criteres.niveau === niveau,
             })),

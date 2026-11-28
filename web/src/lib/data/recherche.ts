@@ -315,7 +315,8 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
   };
 }
 
-export type NombresParDomaine = { nombres: Record<IdDomaine, Record<Niveau, number>>; isDemo: boolean };
+/** Par domaine : nombre de formations par niveau, et `tous` (toutes les formations du domaine, sans filtre). */
+export type NombresParDomaine = { nombres: Record<IdDomaine, Record<Niveau | "tous", number>>; isDemo: boolean };
 
 /**
  * Nombre de formations par grand domaine et par niveau (diplômes visés depuis
@@ -326,11 +327,12 @@ export async function nombresParDomaine(): Promise<NombresParDomaine | null> {
   if (domaines.size === 0) return null;
   const niveaux = Object.keys(DIPLOMES_VISES) as Niveau[];
   const nombres = Object.fromEntries(
-    DOMAINES_IDS.map((d) => [d, Object.fromEntries(niveaux.map((n) => [n, 0]))]),
-  ) as Record<IdDomaine, Record<Niveau, number>>;
+    DOMAINES_IDS.map((d) => [d, Object.fromEntries([...niveaux, "tous"].map((n) => [n, 0]))]),
+  ) as Record<IdDomaine, Record<Niveau | "tous", number>>;
   for (const f of formations) {
     const groupes = domaines.get(f.id);
     if (!groupes) continue;
+    for (const g of groupes) nombres[g].tous += 1;
     for (const niveau of niveaux) {
       if (!DIPLOMES_VISES[niveau].includes(f.degreeType)) continue;
       for (const g of groupes) nombres[g][niveau] += 1;
