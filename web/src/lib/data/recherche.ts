@@ -44,6 +44,8 @@ export type ResultatsRecherche = {
   isDemo: boolean;
   /** Mots ajoutés à la recherche par les synonymes (affichés à l'élève). */
   motsAjoutes: string[];
+  /** Avec un niveau choisi : nombre de formations sans ce filtre (null sans niveau). */
+  totalSansNiveau: number | null;
 };
 
 /** Diplômes qu'on vise depuis chaque niveau actuel. */
@@ -277,16 +279,17 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
   const mots = motsCles(criteres.q);
   const domaineDisponible = domaines.size > 0;
 
-  const candidates = formations
+  // Un seul passage : chaque candidat retient s'il correspond au niveau, pour compter aussi ceux qu'il écarte.
+  const tousNiveaux = formations
     .map((f) => {
       const etablissement = parId.get(f.institutionId);
       if (!etablissement) return null;
-      if (criteres.niveau && !DIPLOMES_VISES[criteres.niveau].includes(f.degreeType)) return null;
+      const niveauOk = !criteres.niveau || DIPLOMES_VISES[criteres.niveau].includes(f.degreeType);
       if (criteres.domaine && domaineDisponible && !domaines.get(f.id)?.has(criteres.domaine)) return null;
       // Secours : sans étiquettes ONISEP, le domaine filtre par mots-clés de l'intitulé plutôt que de tout montrer.
       if (criteres.domaine && !domaineDisponible && !correspondAuDomaine(f.name, criteres.domaine)) return null;
 
-      if (mots.length === 0) return { resultat: { ...f, etablissement }, score: 0, tous: true };
+      if (mots.length === 0) return { resultat: { ...f, etablissement }, score: 0, tous: true, niveauOk };
       const champs: Champ[] =
         criteres.type === "ville"
           ? [{ texte: etablissement.city, poids: 3 }, { texte: etablissement.region, poids: 2 }]
@@ -299,9 +302,12 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
             ];
       const p = pertinence(mots, champs);
       if (p.aucun) return null;
-      return { resultat: { ...f, etablissement }, score: p.score, tous: p.tous };
+      return { resultat: { ...f, etablissement }, score: p.score, tous: p.tous, niveauOk };
     })
     .filter((x) => x !== null);
+  const candidates = tousNiveaux.filter((x) => x.niveauOk);
+  // Formations écartées par le niveau seulement (« N autres formations à d'autres niveaux · tout voir »).
+  const totalSansNiveau = criteres.niveau ? filtrerComplets(tousNiveaux).length : null;
 
   const resultatsFormations = filtrerComplets(candidates)
     .sort(comparerFormations(criteres.tri))
@@ -349,6 +355,7 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
     domaineDisponible,
     isDemo,
     motsAjoutes: motsAjoutes(criteres.q),
+    totalSansNiveau,
   };
 }
 
