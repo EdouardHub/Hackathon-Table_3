@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ReviewsSummary } from "@/features/social";
 import { getDestinations, getOrigines, type Destination, type Origine } from "@/features/social/lib/anciens";
 import { getChiffres } from "@/features/social/lib/chiffres";
+import { intituleComplet } from "@/lib/data/intitules";
 import { typeDeFormation } from "@/features/social/lib/faq";
 import { textesSocial } from "@/features/social/textes";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -89,7 +90,7 @@ export async function generateMetadata({ params }: PageProps<"/formations/[id]">
   const { id } = await params;
   const formation = await lireFormation(decodeURIComponent(id));
   if (!formation?.institutions) return {};
-  return { title: textes.titre(formation.name, formation.institutions.short_name ?? formation.institutions.name) };
+  return { title: textes.titre(intituleComplet(formation.name), formation.institutions.short_name ?? formation.institutions.name) };
 }
 
 /**
@@ -202,7 +203,7 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
         <span className="self-start rounded-full bg-muted px-3 py-1 text-sm font-semibold text-muted-foreground">
           {textesSocial.faq.types[type]}
         </span>
-        <h1 className="text-3xl md:text-4xl">{formation.name}</h1>
+        <h1 className="text-3xl md:text-4xl">{intituleComplet(formation.name)}</h1>
         <p className="text-lg text-muted-foreground">
           <Link
             href={routes.etablissement(etablissement.id, undefined, { formation: id })}

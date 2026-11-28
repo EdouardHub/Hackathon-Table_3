@@ -3,6 +3,7 @@ import { mesFormationsPrecedentes } from "../lib/anciens";
 import { CHIFFRES_PAR_TYPE, decrireFormations, mesChiffres } from "../lib/chiffres";
 import { GROUPES_NIVEAUX, anneesDePromo, formationsPourCursus, mesCursus, type FormationCursus } from "../lib/cursus";
 import { textesSocial } from "../textes";
+import { intituleComplet } from "@/lib/data/intitules";
 import { CursusPanel, type GroupeFormations } from "./cursus-panel";
 import { ChiffresFormation } from "./chiffres-formation";
 import { FormationsPrecedentes } from "./formations-precedentes";
@@ -16,7 +17,7 @@ function grouper(formations: FormationCursus[]): GroupeFormations[] {
   for (const f of formations) {
     const libelle = textes.groupes[f.degreeType] ?? textes.autres;
     const groupe = groupes.get(libelle) ?? { libelle, formations: [] };
-    groupe.formations.push({ id: f.id, nom: f.composante ? `${f.name} (${f.composante})` : f.name });
+    groupe.formations.push({ id: f.id, nom: f.composante ? `${intituleComplet(f.name)} (${f.composante})` : intituleComplet(f.name) });
     groupes.set(libelle, groupe);
   }
   const rang = (libelle: string) => {

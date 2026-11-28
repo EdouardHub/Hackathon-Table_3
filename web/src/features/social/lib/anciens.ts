@@ -1,4 +1,5 @@
 import "server-only";
+import { intituleComplet } from "@/lib/data/intitules";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -58,7 +59,7 @@ export async function getOrigines(institutionId: string, programId?: string): Pr
     (data ?? []) as { program_id: string | null; program_name: string | null; institution_name: string | null; students: number; demo: boolean }[]
   ).map((l) => ({
     programId: l.program_id,
-    programName: l.program_name,
+    programName: l.program_name ? intituleComplet(l.program_name) : null,
     institutionName: l.institution_name,
     students: l.students,
     isDemo: l.demo,
@@ -89,7 +90,7 @@ export async function mesFormationsPrecedentes(): Promise<Map<string, FormationP
       id: l.id,
       affiliationId: l.affiliation_id,
       programId: l.program_id,
-      programName: l.programs?.name ?? l.program_id,
+      programName: l.programs?.name ? intituleComplet(l.programs.name) : l.program_id,
       institutionName: l.programs?.institutions?.short_name ?? l.programs?.institutions?.name ?? "",
       exitYear: l.exit_year,
     });

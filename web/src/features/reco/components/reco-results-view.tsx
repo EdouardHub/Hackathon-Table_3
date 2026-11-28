@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { DemoBadge } from "@/components/accueil/demo-badge";
+import { intituleComplet } from "@/lib/data/intitules";
 import { criteriaWithData, rankResults } from "../scoring";
 import { recoTextes } from "../textes";
 import type { ResultReviews } from "../reviews/review-summaries";
@@ -56,7 +57,7 @@ export function RecoResultsView({ response, reviews = {} }: { response: RecoResp
         />
       )}
       <p aria-live="polite" className="sr-only">
-        {!isDefault && leader ? recoTextes.curseurs.annonce(leader) : ""}
+        {!isDefault && leader ? recoTextes.curseurs.annonce(intituleComplet(leader)) : ""}
       </p>
       {ranked.length === 0 ? (
         <p className="text-base text-muted-foreground">{t.aucunResultat}</p>

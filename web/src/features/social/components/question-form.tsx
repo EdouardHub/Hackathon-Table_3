@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { intituleComplet } from "@/lib/data/intitules";
 import { poserQuestion, type EtatPublication } from "../actions";
 import { textesSocial } from "../textes";
 
@@ -59,7 +60,7 @@ export function QuestionForm({ institutionId, formations, formationParDefaut }: 
             <option value="">{textes.toutEtablissement}</option>
             {formations.map((f) => (
               <option key={f.id} value={f.id}>
-                {f.name}
+                {intituleComplet(f.name)}
               </option>
             ))}
           </select>
