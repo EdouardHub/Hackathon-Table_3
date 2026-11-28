@@ -7,7 +7,6 @@ import { NiveauProvider } from "./niveau-context";
 import { PathsSection } from "./path-card";
 import { QuestionsSection } from "./question-card";
 import { SearchHero } from "./search-hero";
-import { StoriesBar } from "./stories-bar";
 import type { NombresParDomaine } from "@/lib/data/recherche";
 import type { Niveau } from "@/lib/niveaux";
 
@@ -24,7 +23,8 @@ export function Accueil({
       <AuthModalProvider>
         <SearchHero />
         <div className="flex flex-col gap-16 pb-20 md:gap-20">
-          <StoriesBar />
+          {/* Stories masquées (décision de Milyan, 28/11) : on décidera plus tard si on les garde.
+              Pour les remettre : importer StoriesBar de "./stories-bar" et l'ajouter ici. */}
           <DomainGrid nombres={nombresDomaines} />
           <QuestionsSection />
           <PathsSection />
