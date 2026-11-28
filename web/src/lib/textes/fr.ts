@@ -36,6 +36,10 @@ export const fr = {
     intro: "Cherche parmi les formations réelles, puis pose tes questions à des étudiants vérifiés qui y sont.",
     niveauLabel: "Ton étape aujourd’hui",
     tousNiveaux: "Tous les niveaux",
+    rappelCursus: {
+      texte: "Tu es étudiant vérifié : indique ta formation, ton niveau et ta promo, pour que les candidats sachent à qui ils parlent.",
+      lien: "Compléter mon cursus",
+    },
     frise: {
       ici: "Tu es ici",
       viser: (etat: string) => `On te montre ce que tu peux viser quand tu es ${etat}.`,
