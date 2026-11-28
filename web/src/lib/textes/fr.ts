@@ -31,7 +31,7 @@ export const fr = {
     verrou: "Réservé aux membres",
   },
   accueil: {
-    titre: "Trouve ta prochaine formation",
+    titre: "Et après ?",
     intro: "Cherche une formation, une école ou une ville, puis demande à ceux qui y sont.",
     niveauLabel: "Où en es-tu ?",
     tousNiveaux: "Tous les niveaux",

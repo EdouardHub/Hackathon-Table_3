@@ -1,6 +1,6 @@
 "use client";
 
-import { SparklesIcon } from "lucide-react";
+import { IconeIA } from "@/components/marque/icone-ia";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { useNiveau } from "./niveau-context";
@@ -26,7 +26,7 @@ export function CtaQuestionnaire() {
           href={routes.orientation(niveau ?? undefined)}
           className={cn(buttonVariants({ size: "lg" }), "h-12 shrink-0 gap-2 px-6 text-base font-semibold")}
         >
-          <SparklesIcon aria-hidden className="size-5" />
+          <IconeIA className="size-5" />
           {textes.bouton}
         </Link>
       </div>
