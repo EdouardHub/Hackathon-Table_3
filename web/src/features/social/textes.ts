@@ -124,7 +124,7 @@ export const textesSocial = {
     niveauLabel: "Niveau actuel",
     niveauAucun: "Je préfère ne pas dire",
     interetsLabel: "Domaines qui t’intéressent",
-    interetsAide: (max: number) => `jusqu’à ${max}`,
+    interetsAide: (max: number) => `Jusqu’à ${max}.`,
     bioLabel: "En quelques mots",
     bioAide: (reste: number) => `Ce que tu fais, ce que tu cherches. Encore ${reste} caractères.`,
     enregistrer: "Enregistrer mon profil public",

@@ -26,3 +26,26 @@ export const NIVEAUX_CURSUS: readonly NiveauCursus[] = GROUPES_NIVEAUX.flatMap((
 export function estNiveauCursus(valeur: string | null | undefined): valeur is NiveauCursus {
   return typeof valeur === "string" && (NIVEAUX_CURSUS as readonly string[]).includes(valeur);
 }
+
+/**
+ * Niveau actuel du profil (C6 v3.1, demande de Milyan) : les classes du lycée, puis la même liste que le cursus.
+ * Même liste que la contrainte de profiles.current_level (migration *_social_profil_niveaux_domaines).
+ */
+export const GROUPES_NIVEAUX_ACTUELS = [
+  { libelle: "Lycée", niveaux: ["Seconde", "Première", "Terminale"] },
+  ...GROUPES_NIVEAUX,
+] as const;
+
+export const NIVEAUX_ACTUELS: readonly string[] = GROUPES_NIVEAUX_ACTUELS.flatMap((g) => g.niveaux);
+
+/** Anciennes valeurs de la v3 (lycee, prepa, licence, master), toujours acceptées par la base et affichées. */
+const ANCIENS_NIVEAUX: Record<string, string> = { lycee: "Lycée", prepa: "Prépa", licence: "Licence", master: "Master" };
+
+export function estNiveauActuel(valeur: string | null | undefined): valeur is string {
+  return typeof valeur === "string" && (NIVEAUX_ACTUELS.includes(valeur) || valeur in ANCIENS_NIVEAUX);
+}
+
+/** Libellé affiché d'un niveau actuel (« M1 », « Terminale »… ; « Master » pour une ancienne valeur). */
+export function libelleNiveauActuel(valeur: string): string {
+  return ANCIENS_NIVEAUX[valeur] ?? valeur;
+}

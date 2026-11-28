@@ -1,15 +1,17 @@
 import "server-only";
 import { cache } from "react";
-import { estIdDomaine, type IdDomaine } from "@/lib/data/domaines";
-import { estNiveau, type Niveau } from "@/lib/niveaux";
+import { estIdDomaineOnisep, type IdDomaineOnisep } from "@/lib/data/domaines";
+import { estNiveauActuel } from "./niveaux";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "./current-user";
 import { mesCursus } from "./cursus";
 
 /** Infos facultatives du profil de l'utilisateur connecté (C6 v3). */
 export type MesInfos = {
-  niveau: Niveau | null;
-  interets: IdDomaine[];
+  /** Niveau actuel (« M1 », « Terminale »…), C6 v3.1. */
+  niveau: string | null;
+  /** Domaines ONISEP (5 au plus), C6 v3.1. */
+  interets: IdDomaineOnisep[];
   bio: string | null;
   /** Faux tant que la migration *_social_profil_infos n'est pas appliquée : la page affiche un aperçu. */
   basePrete: boolean;
@@ -34,8 +36,8 @@ export const getMesInfos = cache(async (): Promise<MesInfos | null> => {
   if (error || !data) return VIDE;
 
   return {
-    niveau: estNiveau(data.current_level) ? data.current_level : null,
-    interets: (data.interests ?? []).filter(estIdDomaine),
+    niveau: estNiveauActuel(data.current_level) ? data.current_level : null,
+    interets: (data.interests ?? []).filter(estIdDomaineOnisep),
     bio: data.bio,
     basePrete: true,
   };

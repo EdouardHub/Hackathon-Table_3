@@ -5,10 +5,10 @@ import { useActionState, useState, type ReactNode } from "react";
 import { classePastille } from "@/components/navigation/onglets";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { DOMAINES, type IdDomaine } from "@/lib/data/domaines";
-import { LIBELLES_NIVEAU, NIVEAUX, type Niveau } from "@/lib/niveaux";
+import { DOMAINES_ONISEP, type IdDomaineOnisep } from "@/lib/data/domaines";
 import { cn } from "@/lib/utils";
 import { enregistrerInfosProfil, type EtatInfosProfil } from "../actions";
+import { GROUPES_NIVEAUX_ACTUELS, libelleNiveauActuel } from "../lib/niveaux";
 import { BIO_MAX, INTERETS_MAX } from "../lib/profil";
 import { textesSocial } from "../textes";
 
@@ -24,8 +24,8 @@ const lienModifier =
 type Champ = "niveau" | "interets" | "bio";
 
 type Props = {
-  niveau: Niveau | null;
-  interets: IdDomaine[];
+  niveau: string | null;
+  interets: IdDomaineOnisep[];
   bio: string | null;
   /** Badge tel que le voient les autres (même texte que la carte), ou null s'il n'y en a pas. */
   badge: string | null;
@@ -75,8 +75,8 @@ export function ProfileInfosForm({ niveau, interets, bio, badge }: Props) {
     if (resultat.statut === "enregistre") setOuverts(new Set());
     return resultat;
   }, ETAT_INITIAL);
-  const [niveauChoisi, setNiveauChoisi] = useState<Niveau | "">(niveau ?? "");
-  const [interetsChoisis, setInteretsChoisis] = useState<IdDomaine[]>(interets);
+  const [niveauChoisi, setNiveauChoisi] = useState<string>(niveau ?? "");
+  const [interetsChoisis, setInteretsChoisis] = useState<IdDomaineOnisep[]>(interets);
   const [texteBio, setTexteBio] = useState(bio ?? "");
   const plein = interetsChoisis.length >= INTERETS_MAX;
 
@@ -87,38 +87,44 @@ export function ProfileInfosForm({ niveau, interets, bio, badge }: Props) {
       else suivants.add(champ);
       return suivants;
     });
-  const basculerInteret = (id: IdDomaine) =>
+  const basculerInteret = (id: IdDomaineOnisep) =>
     setInteretsChoisis((liste) => (liste.includes(id) ? liste.filter((x) => x !== id) : [...liste, id]));
-  const nomsInterets = DOMAINES.filter((d) => interetsChoisis.includes(d.id)).map((d) => d.nom);
+  const nomsInterets = DOMAINES_ONISEP.filter((d) => interetsChoisis.includes(d.id)).map((d) => d.nom);
 
   return (
     <form action={enregistrer} className="flex flex-col">
       <Ligne
         titre={textes.niveauLabel}
-        valeur={niveauChoisi ? LIBELLES_NIVEAU[niveauChoisi] : textes.carte.aucuneInfo}
+        valeur={niveauChoisi ? libelleNiveauActuel(niveauChoisi) : textes.carte.aucuneInfo}
         ouvert={ouverts.has("niveau")}
         onBasculer={() => basculer("niveau")}
       >
-        <fieldset>
-          <legend className="sr-only">{textes.niveauLabel}</legend>
-          <div className="flex flex-wrap gap-2">
-            {[...NIVEAUX, ""].map((valeur) => (
-              <label key={valeur || "aucun"} className={pastille}>
-                <input
-                  type="radio"
-                  name="niveau"
-                  value={valeur}
-                  checked={niveauChoisi === valeur}
-                  onChange={() => setNiveauChoisi(valeur as Niveau | "")}
-                  className="sr-only"
-                />
-                <span className={classePastille(niveauChoisi === valeur)}>
-                  {valeur ? LIBELLES_NIVEAU[valeur as Niveau] : textes.niveauAucun}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {/* Menu groupé, comme « Mon cursus » : Seconde, Première, Terminale, L1… M2, BUT, BTS, prépa, santé… */}
+        <label htmlFor="niveau" className="sr-only">
+          {textes.niveauLabel}
+        </label>
+        <select
+          id="niveau"
+          name="niveau"
+          value={niveauChoisi}
+          onChange={(evenement) => setNiveauChoisi(evenement.target.value)}
+          className="h-11 w-full max-w-sm rounded-xl border border-input bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <option value="">{textes.niveauAucun}</option>
+          {/* Ancienne valeur (lycee, prepa…) : gardée tant que l'utilisateur n'en choisit pas une autre. */}
+          {niveau && !GROUPES_NIVEAUX_ACTUELS.some((g) => (g.niveaux as readonly string[]).includes(niveau)) && (
+            <option value={niveau}>{libelleNiveauActuel(niveau)}</option>
+          )}
+          {GROUPES_NIVEAUX_ACTUELS.map((groupe) => (
+            <optgroup key={groupe.libelle} label={groupe.libelle}>
+              {groupe.niveaux.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
       </Ligne>
 
       <Ligne
@@ -134,7 +140,7 @@ export function ProfileInfosForm({ niveau, interets, bio, badge }: Props) {
         <fieldset>
           <legend className="mb-3 text-sm text-muted-foreground">{textes.interetsAide(INTERETS_MAX)}</legend>
           <div className="flex flex-wrap gap-2">
-            {DOMAINES.map((domaine) => {
+            {DOMAINES_ONISEP.map((domaine) => {
               const coche = interetsChoisis.includes(domaine.id);
               const bloque = plein && !coche;
               return (
