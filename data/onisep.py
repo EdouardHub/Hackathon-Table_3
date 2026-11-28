@@ -53,6 +53,11 @@ TYPES_SPECIALISES = {"specialized_master", "master_of_science", "specialized_eng
 SIGLES_ONISEP = {"0912423P": "ENS Paris-Saclay"}
 TYPES_MASTER = {"master", "Master of Science"}
 
+# T-DAT-20 : M2 à entrée directe (masters ONISEP d'1 an). Prêts, mais désactivés : le parcours post-bac de reco prend
+# toutes les formations en candidature directe, il les proposerait à un lycéen. À passer à True quand reco exclut
+# `degree_type = 'master'` du post-bac et lit ces M2 dans le parcours master (Q-DAT-08).
+M2_DIRECTS_ACTIFS = False
+
 TYPES_DIPLOME_ONISEP = {
     "master": "master",
     # Spécialisations (C2 v1.2) : pas des masters au sens du diplôme national.
@@ -130,11 +135,25 @@ def nom_formation(libelle: str) -> str:
     return f"Master {mention[:1].upper()}{mention[1:]}" + (f" - {parcours[:1].upper()}{parcours[1:]}" if parcours else "")
 
 
+def parcours_de(a: dict) -> list[str]:
+    """Parcours d'une fiche ONISEP, tirés de ses éléments d'enseignement (« parcours X | parcours Y »)."""
+    elements = (a.get("af_elements_denseignement") or "").split("|")
+    return [e.strip() for e in elements if e.strip().lower().startswith("parcours ")]
+
+
+def libelle_m2(a: dict) -> str:
+    """Intitulé d'un M2 ONISEP avec son parcours quand il n'en a qu'un : « master mention génie civil » + « parcours
+    architecture bois construction » → nom_formation en fait « Master Génie civil - Architecture bois construction »."""
+    libelle, parcours = a["formation_for_libelle"], parcours_de(a)
+    return f"{libelle} {parcours[0]}" if len(parcours) == 1 and " parcours " not in libelle else libelle
+
+
 def niveau_entree(p: dict) -> int | None:
     """Niveau minimal pour entrer, en années après le bac (C2 v1.2). Parcoursup : après le bac ; Mon Master : M1, après
     une licence ; spécialisation : niveau de sortie moins durée (mastère spécialisé bac + 6 en 1 an → bac + 5) ;
+    master ONISEP d'1 an : c'est un M2, donc après un bac + 4 (T-DAT-20) ;
     BTS, BUT, DN MADE, DEUST : après le bac ; licence pro : après un bac + 2 ; diplôme d'une ENS : après une prépa.
-    Le reste (licences et masters de l'ONISEP, diplômes d'ingénieur) est inconnu : un M2 peut recruter en 2e année."""
+    Le reste (licences et masters de l'ONISEP en 2 ans, diplômes d'ingénieur) est inconnu."""
     sortie, duree = p.get("level_after_bac"), p.get("duration_years")
     if p["id"].startswith("psup-"):
         e = 0
@@ -142,6 +161,8 @@ def niveau_entree(p: dict) -> int | None:
         e = 3
     elif p["degree_type"] in TYPES_SPECIALISES:
         e = int(sortie - float(duree)) if sortie is not None and duree else None
+    elif p["degree_type"] == "master" and p["id"].startswith("onisep-") and sortie is not None and duree and float(duree) == 1:
+        e = sortie - 1
     elif p["degree_type"] in ("bts", "but", "dn_made", "deust"):
         e = 0
     elif p["degree_type"] == "licence_pro":
@@ -392,6 +413,20 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
             nouvelles.append(a)
             deja.add(af)
 
+    # T-DAT-20 : M2 à entrée directe. Une fiche master de l'ONISEP d'1 an ne peut être qu'une 2e année. Mon Master ne
+    # recrute qu'en 1re année : elle n'y figure donc jamais (Master ABC de l'ENSTIB, M2 des écoles d'ingénieurs…).
+    # Candidature auprès de l'établissement, entrée après un bac + 4 (niveau_entree). Une fiche déjà reliée à un master
+    # de Mon Master n'est pas ajoutée (doublon possible).
+    m2_directs: set[str] = set()
+    for a in masters_onisep:
+        af = a["action_de_formation_af_identifiant_onisep"]
+        if (M2_DIRECTS_ACTIFS and (a.get("for_type") or "").strip() == "master"
+                and (a.get("af_duree_cycle_standard") or "").strip() == "1 an"
+                and af not in actions_reliees and af not in deja):
+            nouvelles.append(a)
+            deja.add(af)
+            m2_directs.add(af)
+
     for a in nouvelles:
         uai = a["ens_code_uai"].upper()
         iid = iid_de(uai)
@@ -421,22 +456,28 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
         af = a["action_de_formation_af_identifiant_onisep"]
         pid = "onisep-" + re.sub(r"[^a-z0-9]", "", af.lower())
         modalites = (a.get("af_modalites_scolarite") or "").lower()
+        m2 = af in m2_directs
+        plusieurs = parcours_de(a) if m2 and len(parcours_de(a)) > 1 else []
         programmes[pid] = {
             "id": pid,
             "institution_id": iid,
-            "name": nom_formation(a["formation_for_libelle"]),
+            "name": nom_formation(libelle_m2(a) if m2 else a["formation_for_libelle"]),
             "degree_type": type_action(a),
             "level_after_bac": niveau_onisep(a.get("for_niveau_de_sortie")),
             "duration_years": duree_onisep(a.get("af_duree_cycle_standard")),
-            # Un master se candidate sur Mon Master, même quand sa fiche vient de l'ONISEP (masters des ENS).
-            "admission_platform": "monmaster" if type_action(a) == "master" else "direct",
+            # Un master se candidate sur Mon Master (1re année), même quand sa fiche vient de l'ONISEP (masters des
+            # ENS) ; un M2 à entrée directe, auprès de l'établissement.
+            "admission_platform": "direct" if m2 else "monmaster" if type_action(a) == "master" else "direct",
             "is_selective": True if type_action(a) == "master" else None,
             "capacity": None,
             "applicants": None,
             "access_rate": None,
             "apprenticeship": True if ("alternance" in modalites or "apprentissage" in modalites) else None,
             "url": a.get("af_page_web") or a.get("for_url_et_id_onisep"),
-            "description": None,
+            "description": (" · ".join(["Entrée directe en 2e année de master (M2), candidature auprès de l'établissement"]
+                                       + (["Parcours : " + ", ".join(x.removeprefix("parcours ") for x in plusieurs)]
+                                          if plusieurs else []))
+                            if m2 else None),
             "source": "onisep",
             "license": LICENCE_ODBL,
             "imported_at": AUJOURDHUI,
@@ -721,5 +762,8 @@ def enrichir(tables: dict[str, list[dict]]) -> dict[str, list[dict]]:
                     "mm_relies": sum(1 for pid in lien_action if pid.startswith("mm-")),
                     "mm_total": sum(1 for pid in programmes if pid.startswith("mm-")),
                     "onisep_ajoutees": len(nouvelles), "actions_perimetre": len(actions),
-                    "etiquettes_deduites": deduites, "corrections_mentions": dict(corrigees)}],
+                    "etiquettes_deduites": deduites, "corrections_mentions": dict(corrigees),
+                    "m2_directs": len(m2_directs),
+                    "m2_candidats": sum(1 for a in masters_onisep if (a.get("for_type") or "").strip() == "master"
+                                        and (a.get("af_duree_cycle_standard") or "").strip() == "1 an")}],
     }
