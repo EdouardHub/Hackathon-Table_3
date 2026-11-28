@@ -1,7 +1,7 @@
 import { MAX_PROJECT_LENGTH, parseRecoRequest } from "./request-validation";
 import { JOBS, ONISEP_DOMAINS, ONISEP_SUBJECTS, keepSubjectsOf } from "./taxonomy";
 import { isOnisepJob, jobOptionsKey, type JobOptions, type OnisepJob } from "./jobs";
-import type { FormatPreferences, MasterProfile, Pathway, PostBacProfile, RecoRequest } from "./types";
+import type { CurrentStudies, FormatPreferences, MasterProfile, Pathway, PostBacProfile, RecoRequest, StudyGoal } from "./types";
 
 /**
  * Modèle du questionnaire `/orientation` : une question par écran, deux parcours
@@ -13,6 +13,8 @@ export type Track = RecoRequest["track"];
 
 export type StepId =
   | "level"
+  | "currentStudies"
+  | "goal"
   | "bacType"
   | "specialties"
   | "favoriteSubjects"
@@ -161,6 +163,10 @@ export interface OrientationAnswers {
   targetJobs: string[];
   /** Voies envisagées après le bac (C5 v1.4), parcours post-bac ; vide = pas encore d'idée */
   pathways: Pathway[];
+  /** Formation suivie en bac + 1 ou bac + 2 (C5 v1.5), `null` tant qu'elle n'est pas choisie */
+  currentStudies: CurrentStudies | null;
+  /** Continuer après le bac + 2 ou se réorienter (C5 v1.5), `null` tant que ce n'est pas choisi */
+  goal: StudyGoal | null;
   orientation: MasterProfile["orientation"];
   format: FormatPreferences;
   project: string;
@@ -175,6 +181,8 @@ const MASTER_LEVELS: readonly Level[] = ["bac_plus_3", "bac_plus_4", "bac_plus_5
 /** Les domaines ONISEP d'abord, puis leurs sous-domaines (C3 v1), puis les métiers ONISEP (C3 v1.1). */
 const POST_BAC_STEPS: readonly StepId[] = [
   "level",
+  "currentStudies",
+  "goal",
   "bacType",
   "specialties",
   "interestDomains",
@@ -208,6 +216,8 @@ export function initialAnswers(project: string): OrientationAnswers {
     specialization: [],
     targetJobs: [],
     pathways: [],
+    currentStudies: null,
+    goal: null,
     orientation: "any",
     format: { duration: "any", apprenticeship: "any", sector: "any" },
     project: project.slice(0, MAX_PROJECT_LENGTH),
@@ -220,6 +230,16 @@ export function initialAnswers(project: string): OrientationAnswers {
 export function trackOf(level: Level | null): Track | null {
   if (level === null) return null;
   return MASTER_LEVELS.includes(level) ? "master" : "post_bac";
+}
+
+/** Étudiant en bac + 1 ou bac + 2 : on lui demande sa formation et s'il continue ou se réoriente (C5 v1.5). */
+export function isAfterBac(level: Level | null): boolean {
+  return level === "bac_plus_1" || level === "bac_plus_2";
+}
+
+/** Étudiant en bac + 1 ou bac + 2 qui continue : formations accessibles après un bac + 2, sans voie « après le bac ». */
+export function isContinuing(answers: OrientationAnswers): boolean {
+  return isAfterBac(answers.level) && answers.goal === "continue";
 }
 
 /** Étudiant en licence : de la L1 (réorientation post-bac) à la L3 (parcours master). */
@@ -242,18 +262,26 @@ export function stepsFor(answers: OrientationAnswers): readonly StepId[] {
     const hasSubjects = answers.disciplines.length > 0 || (answers.suggestions?.subjects.length ?? 0) > 0;
     return hasSubjects ? MASTER_STEPS : MASTER_STEPS.filter((step) => step !== "specialization");
   }
+  const continuing = isContinuing(answers);
   return POST_BAC_STEPS.filter((step) => {
-    if (step === "specialties") return answers.bacType === null || answers.bacType === "general";
+    if (step === "currentStudies" || step === "goal") return isAfterBac(answers.level);
+    // Les spécialités du bac et les voies « après le bac » ne servent plus à qui continue après son bac + 2.
+    if (step === "specialties") return !continuing && (answers.bacType === null || answers.bacType === "general");
+    if (step === "pathways") return !continuing;
     if (step === "favoriteSubjects") return answers.interestDomains.length > 0;
     return true;
   });
 }
 
-/** Les questions à choix multiples sont facultatives ; le niveau, le bac et la formation actuelle non. */
+/** Les questions à choix multiples sont facultatives ; le niveau, la formation suivie, le but, le bac et la formation actuelle non. */
 export function canContinue(step: StepId, answers: OrientationAnswers): boolean {
   switch (step) {
     case "level":
       return answers.level !== null;
+    case "currentStudies":
+      return answers.currentStudies !== null;
+    case "goal":
+      return answers.goal !== null;
     case "bacType":
       return answers.bacType !== null;
     case "currentProgram":
@@ -267,6 +295,8 @@ export function canContinue(step: StepId, answers: OrientationAnswers): boolean 
 export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | null {
   const track = trackOf(answers.level);
   const project = answers.project.trim() || undefined;
+  const continuing = isContinuing(answers);
+  const afterBac = isAfterBac(answers.level);
   const draft =
     track === "master"
       ? {
@@ -287,11 +317,12 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
           profile: {
             currentLevel: answers.level,
             bacType: answers.bacType,
-            specialties: answers.bacType === "general" ? answers.specialties : [],
+            specialties: answers.bacType === "general" && !continuing ? answers.specialties : [],
             favoriteSubjects: keepSubjectsOf(answers.favoriteSubjects, answers.interestDomains),
             interestDomains: answers.interestDomains,
             targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions),
-            pathways: answers.pathways,
+            pathways: continuing ? [] : answers.pathways,
+            ...(afterBac ? { currentStudies: answers.currentStudies ?? undefined, goal: answers.goal ?? undefined } : {}),
             format: answers.format,
           },
           project,

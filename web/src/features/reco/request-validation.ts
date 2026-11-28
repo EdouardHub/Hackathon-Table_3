@@ -1,11 +1,13 @@
 import {
   CRITERIA,
   PATHWAYS,
+  type CurrentStudies,
   type FormatPreferences,
   type MasterProfile,
   type Pathway,
   type PostBacProfile,
   type RecoRequest,
+  type StudyGoal,
   type Weights,
 } from "./types";
 
@@ -24,6 +26,8 @@ const TAG_ID = /^(dom|mat|met|spe)\.[a-z0-9-]{1,60}$/;
 const POST_BAC_LEVELS = ["seconde", "premiere", "terminale", "bac_plus_1", "bac_plus_2"] as const satisfies readonly PostBacProfile["currentLevel"][];
 const MASTER_LEVELS = ["bac_plus_3", "bac_plus_4", "bac_plus_5"] as const satisfies readonly MasterProfile["currentLevel"][];
 const BAC_TYPES = ["general", "technological", "vocational"] as const satisfies readonly PostBacProfile["bacType"][];
+export const CURRENT_STUDIES = ["licence", "cpge", "health", "bts_but", "other"] as const satisfies readonly CurrentStudies[];
+export const STUDY_GOALS = ["continue", "reorient"] as const satisfies readonly StudyGoal[];
 const ORIENTATIONS = ["professional", "research", "any"] as const satisfies readonly MasterProfile["orientation"][];
 const DURATIONS = ["short", "long", "any"] as const satisfies readonly FormatPreferences["duration"][];
 const YES_NO_ANY = ["yes", "no", "any"] as const satisfies readonly FormatPreferences["apprenticeship"][];
@@ -86,7 +90,12 @@ function parsePostBacProfile(value: unknown): PostBacProfile | null {
   // C5 v1.4 : voies envisagées, facultatives, dans la liste fermée `PATHWAYS`.
   const pathways = value.pathways === undefined ? [] : pathwayList(value.pathways);
   const format = parseFormat(value.format);
+  // C5 v1.5 : facultatifs ; invalides s'ils sont présents et hors liste ; gardés en bac + 1 et bac + 2 seulement.
+  const currentStudies = value.currentStudies === undefined ? undefined : oneOf(value.currentStudies, CURRENT_STUDIES);
+  const goal = value.goal === undefined ? undefined : oneOf(value.goal, STUDY_GOALS);
   if (!currentLevel || !bacType || !specialties || !favoriteSubjects || !interestDomains || !targetJobs || !pathways || !format) return null;
+  if (currentStudies === null || goal === null) return null;
+  const afterBac = currentLevel === "bac_plus_1" || currentLevel === "bac_plus_2";
   return {
     currentLevel,
     bacType,
@@ -95,6 +104,8 @@ function parsePostBacProfile(value: unknown): PostBacProfile | null {
     interestDomains,
     ...(targetJobs.length > 0 ? { targetJobs } : {}),
     ...(pathways.length > 0 ? { pathways } : {}),
+    ...(afterBac && currentStudies !== undefined ? { currentStudies } : {}),
+    ...(afterBac && goal !== undefined ? { goal } : {}),
     format,
   };
 }

@@ -185,8 +185,14 @@ async function findProfileCandidates(
 }
 
 /** Voies de l'élève : réponses au questionnaire, lecture du LLM et mots de la phrase de projet (repli). */
-function pathwayContext(request: RecoRequest, profile: readonly ProfileTag[], llmPathways: readonly Pathway[]): PathwayContext | null {
-  if (request.track !== "post_bac") return null;
+function pathwayContext(
+  request: RecoRequest,
+  scope: ProgramScope,
+  profile: readonly ProfileTag[],
+  llmPathways: readonly Pathway[],
+): PathwayContext | null {
+  // Voies « après le bac » : pas pour un étudiant qui continue après son bac + 2 (C5 v1.5), ni en master.
+  if (request.track !== "post_bac" || scope !== "post_bac") return null;
   const fromProject = request.project ? pathwaysInText(request.project) : [];
   return {
     stated: new Set([...(request.profile.pathways ?? []), ...llmPathways, ...fromProject]),
@@ -222,7 +228,7 @@ export async function recommend(
   const relaxations: Relaxation[] = [];
   const keywords = keywordsForTags(profile.map((tag) => tag.id));
   const scope = scopeFor(request);
-  const pathway = pathwayContext(request, profile, llm?.pathways ?? []);
+  const pathway = pathwayContext(request, scope, profile, llm?.pathways ?? []);
 
   // L'insertion ne concerne que les masters : pas de lecture pour le parcours post-bac.
   const [candidates, outcomes] = await Promise.all([

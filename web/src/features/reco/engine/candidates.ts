@@ -1,5 +1,5 @@
 import type { OnisepJob } from "../jobs";
-import type { RecoRequest } from "../types";
+import type { PostBacProfile, RecoRequest } from "../types";
 
 /**
  * Formations proposées au profil (C2 v1.2, Q-DAT-07, Q-DAT-08) : post-bac (Parcoursup et ONISEP, sans
@@ -7,10 +7,15 @@ import type { RecoRequest } from "../types";
  * après un bac + 4 (Mon Master et `entry_level` = 4 : M2 à entrée directe, MSc) ; après un bac + 5
  * (`entry_level` ≥ 4 : M2 à entrée directe, MSc, mastères spécialisés, ingénieurs spécialisés ; plus aucun M1).
  */
-export type ProgramScope = "post_bac" | "master" | "after_m1" | "post_master";
+export type ProgramScope = "post_bac" | "after_bac2" | "master" | "after_m1" | "post_master";
+
+/** C5 v1.5 : un étudiant en bac + 1 ou bac + 2 qui continue voit les formations accessibles après un bac + 2. */
+function continuesAfterBac2(profile: PostBacProfile): boolean {
+  return profile.goal === "continue" && (profile.currentLevel === "bac_plus_1" || profile.currentLevel === "bac_plus_2");
+}
 
 export function scopeFor(request: RecoRequest): ProgramScope {
-  if (request.track === "post_bac") return "post_bac";
+  if (request.track === "post_bac") return continuesAfterBac2(request.profile) ? "after_bac2" : "post_bac";
   if (request.profile.currentLevel === "bac_plus_5") return "post_master";
   return request.profile.currentLevel === "bac_plus_4" ? "after_m1" : "master";
 }

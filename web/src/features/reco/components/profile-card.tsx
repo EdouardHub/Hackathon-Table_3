@@ -36,6 +36,10 @@ function stepValues(step: StepId, answers: OrientationAnswers): string[] {
   switch (step) {
     case "level":
       return answers.level ? [o.level[answers.level]] : [];
+    case "currentStudies":
+      return answers.currentStudies ? [o.currentStudies[answers.currentStudies]] : [];
+    case "goal":
+      return answers.goal ? [o.goal[answers.goal]] : [];
     case "bacType":
       return answers.bacType ? [o.bacType[answers.bacType]] : [];
     case "currentProgram":

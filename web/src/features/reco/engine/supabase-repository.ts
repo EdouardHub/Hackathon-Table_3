@@ -39,6 +39,8 @@ export const SPECIALIZATION_TYPES: readonly string[] = ["specialized_master", "m
  */
 const SCOPE_FILTERS: Record<ProgramScope, string> = {
   post_bac: `admission_platform.in.(${PLATFORMS.post_bac.join(",")})`,
+  // C5 v1.5 : licences pro, écoles d'ingénieurs et autres diplômes qui recrutent après un bac + 2.
+  after_bac2: "entry_level.eq.2",
   master: `admission_platform.in.(${PLATFORMS.master.join(",")})`,
   after_m1: `admission_platform.in.(${PLATFORMS.master.join(",")}),entry_level.eq.4`,
   post_master: "entry_level.gte.4",
@@ -46,6 +48,7 @@ const SCOPE_FILTERS: Record<ProgramScope, string> = {
 /** Un lycéen ne voit ni master à entrée directe (Q-DAT-08) ni spécialisation après un bac + 5. */
 const SCOPE_EXCLUDED_TYPES: Record<ProgramScope, readonly string[]> = {
   post_bac: [...SPECIALIZATION_TYPES, "master"],
+  after_bac2: [],
   master: [],
   after_m1: [],
   post_master: [],

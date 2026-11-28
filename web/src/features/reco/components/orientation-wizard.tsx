@@ -11,6 +11,7 @@ import {
   canContinue,
   currentJobOptionsKey,
   initialAnswers,
+  isAfterBac,
   jobInterests,
   keepTargetJobs,
   parseJobOptions,
@@ -156,7 +157,7 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
         </div>
 
         <h1 id={headingId} ref={headingRef} tabIndex={-1} className="mt-6 text-3xl font-extrabold tracking-tight outline-none sm:text-4xl lg:mt-3">
-          {recoTextes.questions[step].titre}
+          {step === "pathways" && isAfterBac(answers.level) ? recoTextes.questions.pathways.titreReorientation : recoTextes.questions[step].titre}
         </h1>
 
         <div className="mt-6">
