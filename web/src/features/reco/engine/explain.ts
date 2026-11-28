@@ -135,7 +135,8 @@ export function buildExplanation(
     ONISEP_SUBJECTS.filter((subject) => matchedTagIds.includes(subject.id)).map((subject) => subject.parentId),
   );
   const cited = matchedTagIds.filter((id) => !citedParents.has(id));
-  const labelOf = (id: string) => TAG_LABELS.get(id)?.toLowerCase();
+  // Libellés tels quels, majuscule comprise : la phrase et la ligne « Domaines » les écrivent pareil.
+  const labelOf = (id: string) => TAG_LABELS.get(id);
   // Les libellés ONISEP contiennent des virgules (« Informatique, Internet ») : séparateur « · ».
   const join = (ids: readonly string[]) =>
     ids.map(labelOf).filter((label): label is string => label !== undefined).join(LABEL_SEPARATOR);

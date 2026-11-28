@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/` sauf les dossiers de reco et de social (voir CLAUDE.md), `.github/workflows/`, `README.md`
 - **Autre responsabilité** : garde `main` (intégration, gel du code, vidéo du pitch)
 - **Renfort de** : social
-- **Dernière mise à jour** : 28/11 5h (fin de session 2 : plan de recadrage dans l'État, à lire en premier)
+- **Dernière mise à jour** : 28/11 8h15 (fin de session 3 : recadrage fait en grande partie, PR de renfort à faire fusionner par Nassim, voir « Pour reprendre »)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ front`.*
 
@@ -24,7 +24,7 @@ Faire l'application : le squelette, le design, les pages qui assemblent les briq
 | Place de la reco dans le parcours de démo | reco | point 0 | fait : accueil → `/orientation?niveau=` → `/resultats` → fiche (`?formation=`) |
 | Système de design, emplacement du canal | tous | J0 | fait : `web/DESIGN.md` (couleurs, polices, menus, logo), onglet Social de la fiche |
 | Pages qui accueillent les composants des autres | reco, social | J1 | fait : accueil, recherche, fiche (slots prêts pour les composants de social) |
-| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | v1 validée et fusionnée ; v2 (implémenté, `formation`, `bac`, `tri`, page des avis) en relecture : PR #39 (conflit réglé le 28/11 0h50, relecture de Nassim demandée) ; `/messages` et `/moderation` à ajouter après la #111 |
+| C9 · Pages, URL et paramètres (`web/src/lib/routes.ts`) | tous | J1 | v2 fusionnée (#39) ; Q-SOC-10 fait dans `routes.ts` (#184) : `OngletSocial` = `faq` \| `canal`, `routes.membre`, `routes.formation`, `routes.messages`, `routes.moderation` ; le texte de C9 ne les cite pas encore (à ajouter) |
 | Libellés des types de diplôme (C2 v1.2, Q-DAT-06) | data | avant le chargement de la #94 | fait (#104) : 3 spécialisations, type inconnu → « Autre diplôme » |
 | Logo What'Sup (`components/marque/logo.tsx`, `public/marque/`) | tous | pitch | fait (D-FRT-06) |
 
@@ -33,7 +33,9 @@ Faire l'application : le squelette, le design, les pages qui assemblent les briq
 |---|---|---|---|
 | data | C1, C2 (+ logos, photos, insertion) | J0 | reçu : C1 v1.1, C2 v1.1 implémentés, France entière + ONISEP + Mon Master, `institution_media` chargée (1 209 logos et photos, vérifiés sur la fiche) ; C2 v1.2 (#93 approuvée, données #94 à charger) |
 | reco | C5, URL de la page résultats, vitrine `features/reco/index.ts` | J1 | reçu : `/orientation`, `/resultats` en place, liens vers la fiche avec `formation` (#55) |
-| social | C6, C7, C8 | J1 | reçus et branchés : `<LoginButton />` (avatar, #91), `<SocialLink>`, `<ReviewsSummary>` + `<ReviewsList>` sur l'onglet École (#106) ; contrats écrits dans la #98 (approuvée par front) |
+| social | C6, C7, C8 | J1 | reçus et branchés : `<LoginButton />` (avatar, #91), `<SocialLink>`, `<ReviewsSummary>` + `<ReviewsList>` sur l'onglet École (#106) ; C8 (`review_aggregates`) lu par le classement de l'accueil (#179) ; C6 v3 approuvée (#173) |
+| social | Avis de démo sur 4 à 5 formations de niveaux variés (Q-FRT-12) ; chiffres des étudiants agrégés par établissement (Q-FRT-11) | J3 | demandés le 28/11 8h |
+| data | C2 v1.4 (filtres : reconnaissance, coût, internat, classe étoilée) | J3 | reçu et chargé sur dev (#178, #189) : filtres de la recherche à coder (T-FRT-27) |
 
 ## État
 **Fait** :
@@ -50,31 +52,25 @@ Faire l'application : le squelette, le design, les pages qui assemblent les briq
 - **« Trouver une formation » avec une étoile** (signale la recommandation par LLM) sur tous les boutons vers le questionnaire ; haut de l'accueil centré, frise retirée (#164, choix de Milyan) ;
 - formations proches `<SimilarFormations>` sur la fiche (#122) ; libellés des spécialisations C2 v1.2 (#104) ; vrais avis (#106) ; rappel « Compléter mon cursus » sur l'accueil pour un étudiant vérifié sans formation (#155, Q-SOC-09) ;
 - skills perso installées (dans `~/.claude/skills`, pas dans le dépôt) : `impeccable` et `ui-ux-pro-max` ; critique impeccable du 28/11 : 23/40 (archive locale `web/.impeccable/`, ignorée par Git) ; maquettes PNG dans `docs/equipe/front/schemas/` (accueil, bouton de la reco, questionnaire).
-**En cours** : rien d'entamé dans le code. PR ouvertes de front : #110 (profil en tableau de bord, relecture de Nassim), #138 (adresse étudiante à la connexion, relecture de Nassim), #118 (vision « produit d'abord », relecture), #39 (C9 v2, relecture de Nassim).
+- **session 3 (28/11 5h15-8h15), recadrage** : accueil sans flou pour un membre (#167) ; icône « AI » originale sur les boutons vers le questionnaire (`components/marque/icone-ia.tsx`, #169 ; l'image fournie avait un filigrane Dreamstime, non reprise) ; titre de l'accueil « Et après ? » (#169) ; questionnaire en présentation 3 avec la carte « Ton profil, en direct », suggestions du catalogue pour la formation actuelle (`/api/catalogue/suggestions`, front) et `/resultats` harmonisé (intitulés, majuscules, sources lisibles) (#168, Théau) ; majuscules sur toutes les pages publiques (relevé automatique, #175 et autres) ; **classement de l'accueil** à la place des domaines (#179, maquette C : `lib/data/classement.ts` lit `review_aggregates`, `components/accueil/classement-avis.tsx`) puis titre « Notre classement, puis le tien personnalisé », accroche « Classé par ceux qui y étudient, pas par les écoles », 8 au plus (#197) ; recherche : Établissements avant Formations, écoles d'abord dans les suggestions (#187), nom de l'établissement d'une carte → fiche (#197) ; renforts de social fusionnés : badge court (#170), profil en tableau de bord (#110), profil maquette B (#190, carte d'identité + lignes « valeur · Modifier ») ; maquettes PNG : classement (#171), profil (#183), FAQ (#188, #193).
+**En cours** : rien d'entamé dans le code. #195 (profil : niveau actuel fin et 20 domaines ONISEP, C6 v3.1) **fusionnée par Nassim** : vérifier avec lui que la migration `20261128070000_social_profil_niveaux_domaines.sql` est appliquée sur dev (sinon l'enregistrement des domaines échoue), et C6 en v3.1 dans les contrats. PR de front ouvertes : **#198** (FAQ en accordéon par thème, maquette B, et carte du profil sans « Ce que voient les autres » ; relecture de Nassim) ; #118 (vision, fusion automatique programmée). #197 fusionnée.
 **Bloqué** : rien.
 
-### Plan de recadrage (demande de Milyan, 28/11 5h) · à lire avant toute tâche
-**Constat** : on s'est éparpillé ; à l'usage, ce n'est pas intuitif pour un étudiant. L'appli doit d'abord servir à ce pour quoi elle a été créée :
-1. **la recommandation** (questionnaire « Trouver une formation » ✨ : `/orientation` puis `/resultats`, rôle reco) ;
-2. **des classements non biaisés**, faits avec la recommandation et les **avis d'étudiants vérifiés** (aucune école ne paie pour être en haut) ;
-3. **la partie sociale** : questions aux étudiants vérifiés, Canal, messages.
-Tout le reste (stories, contenus « Exemple », gadgets) passe après ou disparaît.
-
-**Ordre de travail proposé pour la prochaine session** (le faire valider par Milyan pendant `debut`) :
-1. **Bugs vus par Milyan, connecté avec son compte ENSAI** :
-   - a. l'accueil garde floutées les « questions qu'on n'ose pas poser » et le bouton « Échanger » des parcours, même connecté. Cause : `components/accueil/question-card.tsx` et `path-card.tsx` utilisent `LockedOverlay` / `useAuthModal` sans connaître la session (l'accueil est un composant client « visiteur »). Correctif : lire `getCurrentUser()` dans `app/page.tsx`, passer `connecte` à `<Accueil>`, ne plus flouter pour un membre, faire mener « Échanger » à `/messages` (compte majeur, Q-FRT-05 modifiée) ; mieux, remplacer ces contenus « Exemple » par de vraies questions de la base (social) ;
-   - b. **le cursus (formation, niveau, promo) ne s'enregistre pas sur `/profil`** : code de social (`enregistrerCursus` dans `features/social/actions.ts`, `components/cursus-panel.tsx`). Les colonnes existent sur dev et `program_belongs_to` accepte une formation vide. Demander à Milyan le message affiché, puis à Nassim (migration `20261128022000_social_cursus.sql` appliquée ? politique `affiliations_update_own` ?).
-2. **Profil sans défilement** (exigence de Milyan) : faire fusionner la **#110** par Nassim (carte à gauche, onglets Profil public · Mon cursus · Photo et avatar · Compte ; migration `20261128030000_social_profil_infos.sql`, `db push --dry-run` d'abord), puis tester connecté. Tant qu'elle n'est pas fusionnée, `/profil` reste la page linéaire de social.
-3. **Questionnaire « Trouver une formation »** : appliquer la présentation **3 « Profil qui se remplit »** (choix de Milyan, `docs/equipe/front/schemas/questionnaire-3.png`) : à gauche le profil qui se construit au fil des réponses, à droite la question. Front code, **Théau relit** (fichiers de reco : `features/reco/components/orientation-wizard.tsx`, `orientation-steps.tsx`, `choice-group.tsx` ; ne pas toucher aux questions ni à la logique de `questionnaire.ts`).
-4. **Accueil recentré sur les 3 piliers** : action principale « Trouver une formation » ✨ et la recherche ; montrer un vrai classement (reco + avis) et de vraies questions d'étudiants plutôt que des contenus fictifs ; retirer ou réduire ce qui reste en « Exemple ». Proposer d'abord des **PNG** (préférence durable de Milyan). Pas de frise (retirée à sa demande).
-5. Ensuite seulement : suggestions de la barre de l'accueil sur le vrai catalogue (aujourd'hui 73 exemples inventés dans `lib/mock/accueil.ts`), h2 manquant dans la recherche (titres des cartes en h3 juste après le h1), nouvelle critique `/impeccable critique` pour comparer au 23/40.
+### Recadrage (demande de Milyan, 28/11 5h) · où on en est
+L'appli doit servir d'abord : 1) **la recommandation** (questionnaire « Trouver une formation », icône « AI ») ; 2) **des classements non biaisés** (avis d'étudiants vérifiés + reco) ; 3) **la partie sociale**. Fait en session 3 : voir « Fait ». Reste, par ordre :
+1. **Filtres de la recherche** (T-FRT-27) : public / privé et alternance (déjà en base), puis C2 v1.4 chargée sur dev : `is_state_recognized` (+ `state_recognition`), `tuition_per_year_eur` (+ `tuition_text`), `has_boarding`, `has_star_class`. Règle d'Edouard : n'afficher un filtre que si la liste contient des formations concernées. « Diplôme reconnu » : retirer seulement les `false`, garder les `null` (« non renseigné »).
+2. **Classement de l'accueil** : une seule formation a 3 avis sur dev (master de Rennes, démo). Attendre les avis de démo de Nassim (Q-FRT-12), rien à coder.
+3. **Chiffres des étudiants sur l'onglet École** (demande de Milyan) : il faut une fonction SQL de social qui agrège `student_facts` par établissement (`student_fact_stats` est par formation et la table est privée) : Q-FRT-11.
+4. Recherche « ENS » en prépa : 238 résultats en local, Milyan pense à une erreur de sa part ; à revérifier s'il le revoit.
 
 **Pour reprendre** :
-1. Q-FRT-10 répondue par Théau : avec `?niveau=licence`, reco proposera « Où en es-tu ? » limité à bac + 1, + 2, + 3 (L1/L2 → post-bac, L3 → master) ; rien à faire côté front.
-2. La #111 de social (messages) est fusionnée : ajouter `/messages` et `/moderation` à `web/src/lib/routes.ts` et à C9 (#39) (T-FRT-21).
-3. Piège : après un changement de branche ou de nom d'export, supprimer `web/.next` avant de relancer `npm run dev` (sinon « Lazy element type… undefined » ou styles figés) ; ne pas lancer `npm run build` pendant `npm run dev`.
-4. Piège : le hook de garde bloque toute commande qui contient un envoi Git tant qu'on est sur `main`, même si la commande change de branche avant ; créer la branche dans une commande à part.
-5. Une migration de social doit être horodatée après les dernières appliquées sur dev, sinon `db push` refuse (hors ordre).
+1. Avant de coder, `git switch main && git pull`, supprimer `web/.next`, relancer `npm run dev`.
+2. Piège : après un changement de branche ou de nom d'export, supprimer `web/.next` avant de relancer `npm run dev` (sinon « Lazy element type… undefined » ou styles figés) ; ne pas lancer `npm run build` pendant `npm run dev`.
+3. Piège : le hook de garde bloque tout envoi Git tant que le dossier principal est sur `main`, **même depuis un `git worktree`** ; mettre le dossier principal sur une branche avant.
+4. Une migration de social doit être horodatée après les dernières appliquées sur dev, sinon `db push` refuse (hors ordre).
+5. Pour voir une page réservée aux comptes sans compte (captures) : remplacer localement `if (user === null)` par `if (user === null && false)` dans `app/(reco)/resultats/page.tsx`, capturer, puis `git checkout --` le fichier. Ne jamais commiter.
+6. Captures et relevés : `puppeteer-core` pilote le Chrome installé (scripts dans le dossier temporaire de session) ; un relevé des textes qui commencent par une minuscule a servi à harmoniser les majuscules.
+7. Approuver une PR des autres avec `gh pr review --approve` seulement quand Milyan le demande explicitement.
 
 ## Prochaines tâches
 - [x] T-FRT-01 · Lancer `demarrage` (entretien de cadrage)
@@ -97,10 +93,13 @@ Tout le reste (stories, contenus « Exemple », gadgets) passe après ou dispara
 - [ ] T-FRT-18 · Accueil : remplacer les stories, questions et parcours fictifs par du contenu de social, ou les garder marqués « Exemple » (stories : « on verra plus tard », décision de Milyan ; « message privé » des parcours : Nassim s'en charge, 28/11)
 - [x] T-FRT-19 · Recherche en langage courant, fiche robuste aux images (#88), bouton « Retour » (#89), libellés des spécialisations C2 v1.2 (#104)
 - [x] T-FRT-20 · Aspect du bouton : « Trouver une formation » avec une étoile (#164). Historique : bouton « Chercher une formation » (vers la reco) : propositions en PNG dans `docs/equipe/front/schemas/` (#119) ; Milyan garde le fond (le bouton mène toujours au questionnaire « se laisser guider »), seul l'aspect change
-- [ ] T-FRT-21 · Après la #111 : en-tête vérifié (icône « Messages »), `/messages` et `/moderation` dans `routes.ts` et C9, et dans un menu si utile
+- [x] T-FRT-21 · `/messages` et `/moderation` dans `routes.ts` (#167, #184) ; reste à les citer dans le texte de C9
 - [x] T-FRT-23 · Formations proches sur la fiche : `<SimilarFormations>` de reco à la fin de l'onglet Formations quand une formation est mise en avant (C5 v1.3, #107 approuvée, #122)
-- [ ] T-FRT-24 · Recadrage (voir « Plan de recadrage » dans l'État) : bugs de l'accueil connecté, questionnaire présentation 3, accueil centré sur reco + classements + social
-- [ ] T-FRT-22 · Profil en tableau de bord + infos facultatives (PR #110, renfort de social) : tester connecté après la migration
+- [x] T-FRT-24 · Recadrage : bugs de l'accueil connecté (#167), questionnaire présentation 3 (#168), accueil centré sur le classement (#179, #197)
+- [x] T-FRT-22 · Profil en tableau de bord (#110) puis maquette B (#190), badge unifié avec l'aperçu de « Mon cursus » (#181 dans #190)
+- [ ] T-FRT-25 · #195 fusionnée (migration à confirmer par Nassim) ; faire fusionner #198 (FAQ B), puis tester connecté
+- [ ] T-FRT-26 · Chiffres des étudiants sur l'onglet École, dès que social fournit l'agrégat par établissement (Q-FRT-11)
+- [ ] T-FRT-27 · Filtres de la recherche (public, alternance, puis C2 v1.4 : reconnaissance, coût, internat, classe étoilée), voir l'État
 
 ## Choix techniques locaux
 | Choix | Décision | Raison |
@@ -140,10 +139,14 @@ Tout le reste (stories, contenus « Exemple », gadgets) passe après ou dispara
 - [x] Q-FRT-07 → tous · 27/11 16h · Règle d'accès proposée : sans compte, on explore, on cherche et on voit le résumé d'une formation ; avec compte seulement, le détail complet, les canaux, les messages privés et le contact des ambassadeurs. On valide au prochain point ? · Besoin pour : point de 18h · Réponse (équipe, 27/11 17h) : oui, et `/resultats` réservé aux comptes comme le souhaite reco (D-EQ-05)
 - [x] Q-FRT-08 → social · 27/11 19h45 · Avatar des comptes (demande de Milyan) : avatar à choisir pour tous (couleur + icône ou initiale, composants `Avatar` et `AvatarPicker` prêts dans `web/src/components/profil/`), et vraie photo seulement pour les étudiants vérifiés. Proposition pour C6 v2 : colonnes `avatar_color`, `avatar_icon`, `avatar_path` dans `profiles` (exposées par `public_profiles`) ; bucket Storage `avatars` en lecture publique, écriture dans son propre dossier `<uid>/` réservée aux affiliations vérifiées, 2 Mo, JPEG/PNG/WebP ; photo signalable (T-SOC-11). D'accord, et front le code-t-il en renfort par-dessus ta PR #58, ou tu le fais ? · Besoin pour : J2 · Réponse (Milyan, 27/11 20h) : Nassim s'en charge lui-même · Réponse de Nassim (notée le 28/11) : fait par social dans la #91 (C6 v2), avatar couleur + icône pour tous, photo réservée aux étudiants vérifiés **et majeurs**, contrôlée par la base et par Storage ; ma #90 (doublon) fermée, les infos en plus viennent dans la #110
 - [x] Q-FRT-10 → reco · 28/11 2h · Le niveau « Je suis en » de l'accueil (Lycée, Prépa, Licence, Master, et désormais « Tous » par défaut) est passé à `/orientation?niveau=`. Aujourd'hui `licence` mène au parcours post-bac, alors que la recherche, pour un étudiant en licence, montre les masters, licences pro et écoles d'ingénieur. Un étudiant en licence doit-il arriver sur le parcours master (proposition de front, la réorientation restant possible par « Je suis dans une autre situation ») ? Sans `niveau` (choix « Tous »), le questionnaire commence par « Où en es-tu ? » : c'est bien ça ? · Besoin pour : J3 · Réponse de Théau (28/11) : « Licence » couvre deux cas ; avec `?niveau=licence`, reco proposera « Où en es-tu ? » limité à bac + 1, + 2, + 3 (L1/L2 → post-bac, L3 → master), dans `questionnaire.ts` ; sans niveau, le questionnaire commence par « Où en es-tu ? » avec tous les niveaux
-- [ ] Q-FRT-09 → social · 28/11 1h · Produit d'abord (D-FRT-07) : peux-tu ajuster `03-PLANNING.md` (critères de J2 à J4 : l'application marche sur tout le catalogue et dans les cas vides ; la vidéo est tournée sur ce produit, scénario en annexe) ? · Besoin pour : point de 9h
+- [x] Q-FRT-09 → social · 28/11 1h · Produit d'abord (D-FRT-07) : peux-tu ajuster `03-PLANNING.md` (critères de J2 à J4 : l'application marche sur tout le catalogue et dans les cas vides ; la vidéo est tournée sur ce produit, scénario en annexe) ? · Besoin pour : point de 9h · Réponse (Nassim, 28/11 7h30) : fait, les critères de J2 à J4 suivent D-FRT-07 (planning mis à jour à 4h)
+- [ ] Q-FRT-11 → social · 28/11 8h · Milyan veut les « chiffres des étudiants » (ceux de la page Formation) résumés sur l'onglet École de la fiche. `student_fact_stats` est par formation et `student_facts` est privée : peux-tu ajouter une fonction (security definer) qui agrège par établissement, avec le même seuil de 3 étudiants ? Front affiche ensuite le résultat. · Besoin pour : J3
+- [ ] Q-FRT-12 → social · 28/11 8h · Le classement de l'accueil (`review_aggregates`, 3 avis au moins) n'a qu'une formation sur dev. Peux-tu ajouter des avis de démo (`is_demo`, 3 à 5 par formation) sur 4 à 5 formations de niveaux variés (BUT, licence, BTS, diplôme de l'ENSAI…), avec des affiliations de démo cohérentes pour les badges ? · Besoin pour : vidéo (J4)
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 28/11 8h15 · Fin de session 3. Choix de Milyan : classement C puis titre « Notre classement, puis le tien personnalisé » et accroche « Classé par ceux qui y étudient, pas par les écoles » ; profil B ; FAQ B (accordéon par thème) ; titre de l'accueil « Et après ? » ; Établissements avant Formations dans la recherche. Approuvées à la demande de Milyan : #173 (C6 v3), #177 (D-REC-04), #160 (C2 v1.2) ; fusionnées : #39 (C9 v2), #110, #138, #170, #190. Q-FRT-11 et Q-FRT-12 posées à social.
+- 28/11 6h30 · Majuscules harmonisées sur toutes les pages publiques (relevé automatique dans Chrome) ; `/resultats` harmonisé ; demande à Théau de retirer le `toLowerCase()` de `engine/explain.ts` (ligne 79) dans sa #176.
 - 28/11 5h · Recadrage demandé par Milyan (plan dans l'État) : l'appli sert d'abord la recommandation, les classements non biaisés (reco + avis) et le social. Frise retirée, accueil recentré, « Trouver une formation » ✨ (#164). #107 (C5 v1.3 et v1.4) et #137 (C6 v2.1) approuvées. Bugs relevés par Milyan : accueil flouté même connecté, cursus qui ne s'enregistre pas. Questionnaire : présentation 3 retenue, à coder (Théau relit).
 - 28/11 4h · Tri des établissements (#153), rappel « Compléter mon cursus » (#155), #110 rebasée sur le cursus de social (onglet « Mon cursus », migration renommée 030000), badges longs vérifiés (3 lignes sur mobile, suggestion envoyée à Nassim).
 - 28/11 2h30 · Critique impeccable (23/40, 2 sous-agents) ; P0 domaines (#144), « N autres formations » (#151), frise (#149, retirée ensuite), niveau « Où en es-tu ? » (#136), adresse étudiante à la connexion (#138, à relire).

@@ -21,7 +21,10 @@ const textes = t.recherche;
 const lienCarte =
   "after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring";
 
-/** Carte de formation : toute la carte mène à l'onglet Formations de la fiche. */
+/**
+ * Carte de formation : toute la carte mène à la page de la formation (social, D-SOC-09) ; le nom de
+ * l'établissement mène à sa fiche, onglet École (choix de Milyan, 28/11 : la fiche d'abord).
+ */
 export function CarteFormationResultat({ formation: f }: { formation: ResultatFormation }) {
   const { titre, precision } = decouperIntitule(f.name);
   const faits = [
@@ -42,7 +45,13 @@ export function CarteFormationResultat({ formation: f }: { formation: ResultatFo
       </h3>
       {precision && <p className="-mt-2 text-sm text-pretty text-muted-foreground">{precision}</p>}
       <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">{nomEtablissement(f.etablissement.name)}</span>
+        {/* Au-dessus du lien de la carte (z-10) : un clic sur le nom ouvre la fiche de l'établissement. */}
+        <Link
+          href={routes.etablissement(f.etablissement.id)}
+          className="relative z-10 rounded-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {nomEtablissement(f.etablissement.name)}
+        </Link>
         {f.etablissement.city && (
           <>
             <MapPinIcon aria-hidden className="ml-1 size-3.5" />
