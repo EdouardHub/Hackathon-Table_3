@@ -17,7 +17,7 @@ export const PSEUDO_REGEX = /^[A-Za-z0-9_.-]{3,30}$/;
 
 /** Infos facultatives du profil (C6 v3) : mêmes limites que la migration *_social_profil_infos.sql. */
 export const BIO_MAX = 200;
-export const INTERETS_MAX = 3;
+export const INTERETS_MAX = 5;
 
 /** Âge en années révolues à une date donnée. `naissance` au format AAAA-MM-JJ. Renvoie null si la date est invalide. */
 export function calculerAge(naissance: string, aujourdHui: Date = new Date()): number | null {

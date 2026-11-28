@@ -20,8 +20,8 @@ import {
   calculerAge,
   cheminDeRetour,
 } from "./lib/profil";
-import { estIdDomaine } from "@/lib/data/domaines";
-import { estNiveau } from "@/lib/niveaux";
+import { estIdDomaineOnisep } from "@/lib/data/domaines";
+import { estNiveauActuel } from "./lib/niveaux";
 import { rechercher } from "@/lib/data/recherche";
 import { CHIFFRES_PAR_TYPE, decrireFormations } from "./lib/chiffres";
 import { textesSocial } from "./textes";
@@ -188,9 +188,9 @@ export async function enregistrerInfosProfil(_precedent: EtatInfosProfil, formDa
   const niveau = texte("niveau");
   const bio = texte("bio");
   const interets = [...new Set(formData.getAll("interets").map(String))];
-  if (niveau && !estNiveau(niveau)) return { statut: "erreur", message: textes.erreurBase };
+  if (niveau && !estNiveauActuel(niveau)) return { statut: "erreur", message: textes.erreurBase };
   if (bio.length > BIO_MAX) return { statut: "erreur", message: textes.erreurBio };
-  if (interets.length > INTERETS_MAX || !interets.every(estIdDomaine)) {
+  if (interets.length > INTERETS_MAX || !interets.every(estIdDomaineOnisep)) {
     return { statut: "erreur", message: textes.erreurInterets };
   }
 

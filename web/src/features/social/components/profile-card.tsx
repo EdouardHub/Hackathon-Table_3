@@ -1,9 +1,9 @@
 import { BadgeCheck } from "lucide-react";
 import { Avatar, type ChoixAvatar } from "@/components/profil/avatar";
-import { DOMAINES } from "@/lib/data/domaines";
-import { LIBELLES_NIVEAU } from "@/lib/niveaux";
+import { DOMAINES_ONISEP } from "@/lib/data/domaines";
 import { cn } from "@/lib/utils";
 import { etablissementCourt, morceauxBadge } from "../lib/badge-court";
+import { libelleNiveauActuel } from "../lib/niveaux";
 import type { MesInfos, ResumeCursus } from "../lib/profil-infos";
 import { textesSocial } from "../textes";
 
@@ -36,9 +36,9 @@ export function texteBadgeProfil(cursus: ResumeCursus | null | undefined, etabli
  */
 export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursus, nombreReponses, email, className }: Props) {
   const badge = texteBadgeProfil(cursus, etablissementVerifie);
-  const domaines = DOMAINES.filter((d) => infos.interets.includes(d.id));
+  const domaines = DOMAINES_ONISEP.filter((d) => infos.interets.includes(d.id));
   const chiffres = [
-    { valeur: infos.niveau ? LIBELLES_NIVEAU[infos.niveau] : "—", libelle: textes.niveau },
+    { valeur: infos.niveau ? libelleNiveauActuel(infos.niveau) : "—", libelle: textes.niveau },
     { valeur: nombreReponses === null || nombreReponses === undefined ? "—" : String(nombreReponses), libelle: textes.reponses },
     { valeur: cursus?.promo ? String(cursus.promo) : "—", libelle: textes.promoLibelle },
   ];
