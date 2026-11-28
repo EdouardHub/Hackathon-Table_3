@@ -10,6 +10,8 @@ import {
   type ProgramScope,
   type TagLink,
 } from "./candidates";
+import type { OnisepJob } from "../jobs";
+import { MOCK_ONISEP_JOBS } from "../mocks/onisep-jobs";
 import { checked, chunks, IDS_PER_REQUEST, PAGE_SIZE, readPages, type Page, type RowsResult } from "./supabase-pages";
 import { likePattern } from "./text-match";
 
@@ -31,19 +33,23 @@ export const PLATFORMS: Record<Track, readonly string[]> = {
  */
 export const SPECIALIZATION_TYPES: readonly string[] = ["specialized_master", "master_of_science", "specialized_engineering_degree"];
 
-/** Plateformes de chaque périmètre ; `null` après un bac + 5 : filtré par niveau d'entrée, toutes plateformes. */
-const SCOPE_PLATFORMS: Record<ProgramScope, readonly string[] | null> = {
-  post_bac: PLATFORMS.post_bac,
-  master: PLATFORMS.master,
-  post_master: null,
+/**
+ * Formations de chaque périmètre, en filtre PostgREST `or` (sur `programs` ou sur sa table liée).
+ * C2 v1.2 : `entry_level` 3 = M1, 4 = M2 à entrée directe ou MSc, 5 = mastère ou ingénieur spécialisé.
+ */
+const SCOPE_FILTERS: Record<ProgramScope, string> = {
+  post_bac: `admission_platform.in.(${PLATFORMS.post_bac.join(",")})`,
+  master: `admission_platform.in.(${PLATFORMS.master.join(",")})`,
+  after_m1: `admission_platform.in.(${PLATFORMS.master.join(",")}),entry_level.eq.4`,
+  post_master: "entry_level.gte.4",
 };
+/** Un lycéen ne voit ni master à entrée directe (Q-DAT-08) ni spécialisation après un bac + 5. */
 const SCOPE_EXCLUDED_TYPES: Record<ProgramScope, readonly string[]> = {
-  post_bac: SPECIALIZATION_TYPES,
+  post_bac: [...SPECIALIZATION_TYPES, "master"],
   master: [],
+  after_m1: [],
   post_master: [],
 };
-/** C2 v1.2 : niveau d'entrée minimal après un bac + 5 (4 = MSc, 5 = mastère ou ingénieur spécialisé ; 3 = M1). */
-const POST_MASTER_MIN_ENTRY_LEVEL = 4;
 
 /** Valeur PostgREST `in.(…)` des types exclus du périmètre ; `null` s'il n'y en a aucun. */
 function excludedTypes(scope: ProgramScope): string | null {
@@ -90,6 +96,35 @@ const OUTCOMES_RETRY_MS = 60_000;
 const MAX_OUTCOMES = 20_000;
 let outcomesCache: { outcomes: ReadonlyMap<string, ProgramOutcome>; expiresAt: number } | null = null;
 
+/** Liens métier → étiquette lus au plus pour l'écran des métiers (environ 1 000 métiers ONISEP). */
+const MAX_JOB_LINKS = 10_000;
+const MOCK_JOBS = new Map(MOCK_ONISEP_JOBS.map((job) => [job.id, job]));
+
+function field(row: unknown, name: string): string | null {
+  const value = typeof row === "object" && row !== null ? (row as Record<string, unknown>)[name] : null;
+  return typeof value === "string" ? value : null;
+}
+
+/** Identifiants triés par nombre de liens (étiquettes en commun), puis par identifiant (départage stable). */
+function rankByOverlap(jobIds: readonly string[], limit: number): string[] {
+  const counts = new Map<string, number>();
+  for (const id of jobIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts]
+    .sort(([idA, countA], [idB, countB]) => countB - countA || idA.localeCompare(idB))
+    .slice(0, limit)
+    .map(([id]) => id);
+}
+
+/** Maquette de C3 v1.1, tant que `job_tags` n'existe pas sur la base. */
+function mockJobsForTags(tagIds: readonly string[], limit: number): OnisepJob[] {
+  const wanted = new Set(tagIds);
+  const links = MOCK_ONISEP_JOBS.flatMap((job) => job.tagIds.filter((tagId) => wanted.has(tagId)).map(() => job.id));
+  return rankByOverlap(links, limit).flatMap((id) => {
+    const job = MOCK_JOBS.get(id);
+    return job ? [{ ...job, tagIds: [...job.tagIds] }] : [];
+  });
+}
+
 /** Lecture des formations dans Supabase (lecture publique, RLS de data). Toujours avec une limite. */
 export function createSupabaseProgramRepository(client: ServerClient): ProgramRepository {
   return {
@@ -101,9 +136,7 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
         return results.flatMap(toCandidates);
       }
       const baseQuery = () => {
-        const platforms = SCOPE_PLATFORMS[scope];
-        let query = client.from("programs").select(COLUMNS);
-        query = platforms === null ? query.gte("entry_level", POST_MASTER_MIN_ENTRY_LEVEL) : query.in("admission_platform", [...platforms]);
+        let query = client.from("programs").select(COLUMNS).or(SCOPE_FILTERS[scope]);
         const excluded = excludedTypes(scope);
         if (excluded) query = query.not("degree_type", "in", excluded);
         if (keywords.length > 0) query = query.or(keywordFilter(keywords));
@@ -123,7 +156,6 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
     async findTagLinks({ scope, tagIds }): Promise<TagLink[]> {
       if (tagIds.length === 0) return [];
       // Tri sur la clé primaire : des pages stables, lues en parallèle après la première.
-      const platforms = SCOPE_PLATFORMS[scope];
       const excluded = excludedTypes(scope);
       const page = (from: number, withCount: boolean) => {
         let query = client
@@ -132,11 +164,8 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
             "program_id,tag_id,programs!inner(name,admission_platform,degree_type,entry_level)",
             withCount ? { count: "exact" } : undefined,
           )
-          .in("tag_id", [...tagIds]);
-        query =
-          platforms === null
-            ? query.gte("programs.entry_level", POST_MASTER_MIN_ENTRY_LEVEL)
-            : query.in("programs.admission_platform", [...platforms]);
+          .in("tag_id", [...tagIds])
+          .or(SCOPE_FILTERS[scope], { referencedTable: "programs" });
         if (excluded) query = query.not("programs.degree_type", "in", excluded);
         return query.order("program_id").order("tag_id").range(from, from + PAGE_SIZE - 1);
       };
@@ -168,6 +197,65 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
         outcomesCache = { outcomes: new Map(), expiresAt: Date.now() + OUTCOMES_RETRY_MS };
       }
       return outcomesCache.outcomes;
+    },
+
+    async findJobTags(jobIds): Promise<ReadonlyMap<string, string[]>> {
+      const result = new Map<string, string[]>();
+      for (const id of jobIds) {
+        const mock = MOCK_JOBS.get(id);
+        if (mock) result.set(id, [...mock.tagIds]);
+      }
+      const realIds = jobIds.filter((id) => !MOCK_JOBS.has(id));
+      if (realIds.length === 0) return result;
+      const { data, error } = await client.from("job_tags").select("job_id,tag_id").in("job_id", [...realIds]);
+      if (error) {
+        // Avant le chargement des métiers ONISEP (C3 v1.1) : métier ignoré, la recommandation continue.
+        console.warn(`[reco] étiquettes des métiers indisponibles (${error.code}) : ${error.message}`);
+        return result;
+      }
+      for (const row of data ?? []) {
+        const jobId = field(row, "job_id");
+        const tagId = field(row, "tag_id");
+        if (jobId && tagId) result.set(jobId, [...(result.get(jobId) ?? []), tagId]);
+      }
+      return result;
+    },
+
+    async findJobsForTags(tagIds, limit): Promise<{ jobs: OnisepJob[]; isMock: boolean }> {
+      if (tagIds.length === 0) return { jobs: [], isMock: false };
+      const page: Page = (from, withCount) =>
+        client
+          .from("job_tags")
+          .select("job_id,tag_id", withCount ? { count: "exact" } : undefined)
+          .in("tag_id", [...tagIds])
+          .order("job_id")
+          .order("tag_id")
+          .range(from, from + PAGE_SIZE - 1);
+      try {
+        const links = await readPages(page, MAX_JOB_LINKS, "liens métier");
+        const ids = rankByOverlap(links.map((row) => field(row, "job_id")).filter((id): id is string => id !== null), limit);
+        if (ids.length === 0) return { jobs: [], isMock: false };
+        const [labels, jobLinks] = await Promise.all([
+          client.from("tags").select("id,label").in("id", ids).eq("is_obsolete", false),
+          client.from("job_tags").select("job_id,tag_id").in("job_id", ids).limit(PAGE_SIZE),
+        ]);
+        const labelOf = new Map(checked(labels).map((row) => [field(row, "id"), field(row, "label")]));
+        const tagsOf = new Map<string, string[]>();
+        for (const row of checked(jobLinks)) {
+          const jobId = field(row, "job_id");
+          const tagId = field(row, "tag_id");
+          if (jobId && tagId) tagsOf.set(jobId, [...(tagsOf.get(jobId) ?? []), tagId]);
+        }
+        const jobs = ids.flatMap((id) => {
+          const label = labelOf.get(id);
+          return label ? [{ id, label, tagIds: tagsOf.get(id) ?? [] }] : [];
+        });
+        return { jobs, isMock: false };
+      } catch (error: unknown) {
+        // Table `job_tags` absente (avant C3 v1.1 sur la base) : métiers de maquette, badge « Exemple ».
+        console.warn("[reco] métiers ONISEP indisponibles, maquette :", error instanceof Error ? error.message : error);
+        return { jobs: mockJobsForTags(tagIds, limit), isMock: true };
+      }
     },
   };
 }

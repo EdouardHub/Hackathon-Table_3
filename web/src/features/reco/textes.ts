@@ -19,6 +19,9 @@ export const recoTextes = {
     jusquA: (max: number) => `Jusqu'à ${max} choix.`,
     lectureFormation: "Lecture de ta formation…",
     suggere: "suggéré",
+    rechercheMetiers: "Recherche des métiers…",
+    metiersOnisep: "Métiers de la liste officielle de l'ONISEP, choisis d'après tes centres d'intérêt.",
+    aucunMetier: "Pas de métier ONISEP trouvé pour tes choix : indique plutôt une famille de métiers.",
     suggestionsDapres: (formation: string) =>
       `En tête de liste : nos suggestions d'après « ${formation} ». Coche celles qui te correspondent.`,
     provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
@@ -152,9 +155,9 @@ export const recoTextes = {
     peuDeResultats: "Peu de formations correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
     masterIndisponible: "Les formations de master ne sont pas encore chargées (Mon Master arrive bientôt).",
     specialisationsIndisponibles:
-      "Tu as déjà un bac + 5 : on te propose des spécialisations (MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Aucune n'est disponible pour l'instant.",
+      "Tu as déjà un bac + 5 : on te propose des formations de fin de cursus (M2 à entrée directe, MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Aucune n'est disponible pour l'instant.",
     peuDeSpecialisations:
-      "Tu as déjà un bac + 5 : on te propose des spécialisations (MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Peu correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
+      "Tu as déjà un bac + 5 : on te propose des formations de fin de cursus (M2 à entrée directe, MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Peu correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
   },
   /** Composant `<SimilarFormations>` de la fiche établissement (T-REC-18) */
   formationsProches: {

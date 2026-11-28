@@ -37,3 +37,11 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
 | [aspect-reco-4.png](aspect-reco-4.png) | Aspect 4 | « Chercher une formation » en contour bleu + flèche |
 | [aspect-reco-5.png](aspect-reco-5.png) | Aspect 5 | « Me laisser guider », étincelle dans un rond blanc |
 | [aspect-reco-6.png](aspect-reco-6.png) | Aspect 6 | Bouton flottant « Être guidé » en bas à droite |
+| [questionnaire-planche.png](questionnaire-planche.png) | Questionnaire de reco (`/orientation`) | 6 présentations possibles des questions (mêmes questions, même ordre, seule la présentation change), côte à côte (28/11, à choisir puis à valider avec reco) |
+| [questionnaire-0-actuel.png](questionnaire-0-actuel.png) | Questionnaire, actuel | Une question par écran, liste de choix, barre de progression fine |
+| [questionnaire-1.png](questionnaire-1.png) | Questionnaire 1 | Tuiles illustrées et étapes nommées en haut |
+| [questionnaire-2.png](questionnaire-2.png) | Questionnaire 2 | Conversation : questions en bulles de What'Sup, réponses visibles au-dessus |
+| [questionnaire-3.png](questionnaire-3.png) | Questionnaire 3 | Profil qui se remplit à gauche, question à droite |
+| [questionnaire-4.png](questionnaire-4.png) | Questionnaire 4 | Tout sur une page, sections repliables, réponses modifiables |
+| [questionnaire-5.png](questionnaire-5.png) | Questionnaire 5 | Plein écran, choix au clavier (A, B, C…), Entrée pour valider |
+| [questionnaire-6.png](questionnaire-6.png) | Questionnaire 6 | Cartes empilées, durée estimée |

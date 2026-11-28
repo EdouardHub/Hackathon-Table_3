@@ -1,5 +1,6 @@
 import { MAX_PROJECT_LENGTH, parseRecoRequest } from "./request-validation";
 import { JOBS, ONISEP_DOMAINS, ONISEP_SUBJECTS, keepSubjectsOf } from "./taxonomy";
+import { isOnisepJob, jobOptionsKey, type JobOptions, type OnisepJob } from "./jobs";
 import type { FormatPreferences, MasterProfile, PostBacProfile, RecoRequest } from "./types";
 
 /**
@@ -99,6 +100,51 @@ export function keepSpecialization(
   return specialization.filter((id) => kept.has(id) || suggested.has(id));
 }
 
+/** Centres d'intérêt qui déterminent les métiers proposés : domaines et sous-domaines du parcours. */
+export function jobInterests(answers: OrientationAnswers): { track: Track; domains: string[]; subjects: string[] } | null {
+  const track = trackOf(answers.level);
+  if (track === null) return null;
+  return track === "master"
+    ? { track, domains: answers.disciplines, subjects: answers.specialization }
+    : { track, domains: answers.interestDomains, subjects: answers.favoriteSubjects };
+}
+
+/** Clé de la liste des métiers pour les réponses actuelles (`null` sans parcours). */
+export function currentJobOptionsKey(answers: OrientationAnswers): string | null {
+  const interests = jobInterests(answers);
+  return interests === null ? null : jobOptionsKey(interests.track, interests.domains, interests.subjects);
+}
+
+const ONISEP_JOB_ID = /^met\.onisep-[a-z0-9-]{1,50}$/;
+const MAX_JOB_LABEL_LENGTH = 200;
+
+function parseJob(value: unknown): OnisepJob | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { id, label, tagIds } = value as Record<string, unknown>;
+  if (typeof id !== "string" || !ONISEP_JOB_ID.test(id)) return null;
+  if (typeof label !== "string" || label.trim() === "" || label.length > MAX_JOB_LABEL_LENGTH) return null;
+  return { id, label, tagIds: knownIds(tagIds, new Set([...DOMAIN_IDS, ...SUBJECT_IDS])) };
+}
+
+/** Réponse de `POST /api/reco/metiers` → liste de métiers ; métiers mal formés écartés. */
+export function parseJobOptions(key: string, data: unknown): JobOptions | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { jobs, isMock, viaLlm } = data as Record<string, unknown>;
+  if (!Array.isArray(jobs)) return null;
+  return {
+    key,
+    jobs: jobs.map(parseJob).filter((job): job is OnisepJob => job !== null),
+    isMock: isMock === true,
+    viaLlm: viaLlm === true,
+  };
+}
+
+/** Métiers gardés : les familles de reco, et les métiers ONISEP encore proposés pour ce profil. */
+export function keepTargetJobs(targetJobs: readonly string[], jobOptions: JobOptions | null): string[] {
+  const offered = new Set(jobOptions?.jobs.map((job) => job.id) ?? []);
+  return targetJobs.filter((id) => (isOnisepJob(id) ? offered.has(id) : JOB_IDS.has(id)));
+}
+
 export interface OrientationAnswers {
   level: Level | null;
   bacType: PostBacProfile["bacType"] | null;
@@ -114,17 +160,20 @@ export interface OrientationAnswers {
   project: string;
   /** Suggestions tirées de la formation actuelle (parcours master), `null` tant qu'elle n'est pas lue */
   suggestions: ProgramSuggestions | null;
+  /** Métiers ONISEP proposés à l'écran des métiers (D-REC-02), `null` tant qu'ils ne sont pas lus */
+  jobOptions: JobOptions | null;
 }
 
 const MASTER_LEVELS: readonly Level[] = ["bac_plus_3", "bac_plus_4", "bac_plus_5"];
 
-/** Les domaines ONISEP d'abord, puis leurs sous-domaines (C3 v1). */
+/** Les domaines ONISEP d'abord, puis leurs sous-domaines (C3 v1), puis les métiers ONISEP (C3 v1.1). */
 const POST_BAC_STEPS: readonly StepId[] = [
   "level",
   "bacType",
   "specialties",
   "interestDomains",
   "favoriteSubjects",
+  "targetJobs",
   "format",
   "project",
 ];
@@ -155,6 +204,7 @@ export function initialAnswers(project: string): OrientationAnswers {
     format: { duration: "any", apprenticeship: "any", sector: "any" },
     project: project.slice(0, MAX_PROJECT_LENGTH),
     suggestions: null,
+    jobOptions: null,
   };
 }
 
@@ -214,7 +264,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             currentProgram: answers.currentProgram,
             disciplines: answers.disciplines,
             specialization: keepSpecialization(answers.specialization, answers.disciplines, answers.suggestions),
-            targetJobs: answers.targetJobs,
+            targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions),
             orientation: answers.orientation,
             format: answers.format,
           },
@@ -228,6 +278,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             specialties: answers.bacType === "general" ? answers.specialties : [],
             favoriteSubjects: keepSubjectsOf(answers.favoriteSubjects, answers.interestDomains),
             interestDomains: answers.interestDomains,
+            targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions),
             format: answers.format,
           },
           project,

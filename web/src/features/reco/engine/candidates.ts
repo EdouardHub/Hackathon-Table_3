@@ -1,15 +1,18 @@
+import type { OnisepJob } from "../jobs";
 import type { RecoRequest } from "../types";
 
 /**
- * Formations proposées au profil (C2 v1.2, Q-DAT-07) : post-bac (Parcoursup et ONISEP, sans
- * spécialisation après un bac + 5) ; master (Mon Master, entrée en M1) ; après un bac + 5
- * (`entry_level` ≥ 4 : MSc, mastères spécialisés, ingénieurs spécialisés ; plus aucun M1).
+ * Formations proposées au profil (C2 v1.2, Q-DAT-07, Q-DAT-08) : post-bac (Parcoursup et ONISEP, sans
+ * master ni spécialisation après un bac + 5) ; master après un bac + 3 (Mon Master, entrée en M1) ;
+ * après un bac + 4 (Mon Master et `entry_level` = 4 : M2 à entrée directe, MSc) ; après un bac + 5
+ * (`entry_level` ≥ 4 : M2 à entrée directe, MSc, mastères spécialisés, ingénieurs spécialisés ; plus aucun M1).
  */
-export type ProgramScope = "post_bac" | "master" | "post_master";
+export type ProgramScope = "post_bac" | "master" | "after_m1" | "post_master";
 
 export function scopeFor(request: RecoRequest): ProgramScope {
   if (request.track === "post_bac") return "post_bac";
-  return request.profile.currentLevel === "bac_plus_5" ? "post_master" : "master";
+  if (request.profile.currentLevel === "bac_plus_5") return "post_master";
+  return request.profile.currentLevel === "bac_plus_4" ? "after_m1" : "master";
 }
 
 /** Une formation candidate, avec les champs de C1 et C2 utiles au score et à l'affichage. */
@@ -83,6 +86,13 @@ export interface ProgramRepository {
   findTagLinks(query: TagLinkQuery): Promise<TagLink[]>;
   /** Insertion à 18 mois par formation ; vide si la table manque ou ne répond pas */
   findOutcomes(): Promise<ReadonlyMap<string, ProgramOutcome>>;
+  /** Étiquettes (`job_tags`) de métiers ONISEP choisis (C3 v1.1) ; métier inconnu = absent */
+  findJobTags(jobIds: readonly string[]): Promise<ReadonlyMap<string, string[]>>;
+  /**
+   * Métiers ONISEP reliés à au moins une de ces étiquettes, du plus grand au plus petit nombre
+   * d'étiquettes en commun, `limit` au plus. Maquette (`isMock`) tant que la table manque.
+   */
+  findJobsForTags(tagIds: readonly string[], limit: number): Promise<{ jobs: OnisepJob[]; isMock: boolean }>;
 }
 
 const PLATFORMS = ["parcoursup", "monmaster", "direct"] as const;
