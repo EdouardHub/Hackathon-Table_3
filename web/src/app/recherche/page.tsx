@@ -106,7 +106,7 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
             {vueEtablissements
               ? etablissements.map((e) => (
                   <li key={e.id}>
-                    <CarteEtablissementResultat etablissement={e} />
+                    <CarteEtablissementResultat etablissement={e} tri={criteres.tri} />
                   </li>
                 ))
               : formations.map((f) => (

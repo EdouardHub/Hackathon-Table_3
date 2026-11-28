@@ -105,7 +105,9 @@ export function TriRecherche({ criteres }: { criteres: CriteresRecherche }) {
       ? criteres.q
         ? textes.tris.explicationPertinence(criteres.q)
         : textes.tris.explicationSansMot
-      : textes.tris.explications[criteres.tri];
+      : criteres.type === "ecole"
+        ? textes.tris.explicationsEtablissements[criteres.tri]
+        : textes.tris.explications[criteres.tri];
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">

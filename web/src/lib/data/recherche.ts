@@ -30,7 +30,8 @@ export type TriRecherche = "pertinence" | "selectives" | "accessibles" | "nom";
 export const TRIS: TriRecherche[] = ["pertinence", "selectives", "accessibles", "nom"];
 
 export type ResultatFormation = Formation & { etablissement: Etablissement };
-export type ResultatEtablissement = Etablissement & { nombreFormations: number };
+/** `tauxMin` / `tauxMax` : taux d'accès extrêmes de ses formations retenues (null si aucun connu). */
+export type ResultatEtablissement = Etablissement & { nombreFormations: number; tauxMin: number | null; tauxMax: number | null };
 
 export type ResultatsRecherche = {
   /** Les MAX_RESULTATS premiers ; les totaux donnent le nombre réel. */
@@ -335,17 +336,34 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
       const visible = nombreFormations > 0 || (parNom && !filtresActifs) || (mots.length === 0 && !filtresActifs);
       if (!visible) return null;
       // Une formation retenue vaut au moins « tous les mots trouvés » pour son établissement.
-      return { resultat: { ...e, nombreFormations }, score: p.score, tous: p.tous || nombreFormations > 0 };
+      return { resultat: { ...e, nombreFormations, tauxMin: null, tauxMax: null }, score: p.score, tous: p.tous || nombreFormations > 0 };
     })
     .filter((e) => e !== null);
 
+  // Taux d'accès de chaque établissement, d'après ses formations retenues : le plus bas (« Plus sélectives »)
+  // et le plus haut (« Plus accessibles »). Sans taux connu, l'établissement passe en fin de liste.
+  const taux = new Map<string, { min: number; max: number }>();
+  for (const f of resultatsFormations) {
+    if (f.accessRate === null) continue;
+    const t = taux.get(f.institutionId);
+    taux.set(f.institutionId, t ? { min: Math.min(t.min, f.accessRate), max: Math.max(t.max, f.accessRate) } : { min: f.accessRate, max: f.accessRate });
+  }
+  const nomEtab = (a: { resultat: Etablissement }, b: { resultat: Etablissement }) => a.resultat.name.localeCompare(b.resultat.name, "fr");
+  const pertinenceEtab = (a: { score: number; resultat: ResultatEtablissement }, b: { score: number; resultat: ResultatEtablissement }) =>
+    b.score - a.score || b.resultat.nombreFormations - a.resultat.nombreFormations || nomEtab(a, b);
+
   const resultatsEtablissements = filtrerComplets(candidatsEtablissements)
-    .sort((a, b) =>
-      criteres.tri === "nom"
-        ? a.resultat.name.localeCompare(b.resultat.name, "fr")
-        : b.score - a.score || b.resultat.nombreFormations - a.resultat.nombreFormations || a.resultat.name.localeCompare(b.resultat.name, "fr"),
-    )
-    .map((x) => x.resultat);
+    .sort((a, b) => {
+      if (criteres.tri === "nom") return nomEtab(a, b);
+      if (criteres.tri === "selectives") {
+        return (taux.get(a.resultat.id)?.min ?? 999) - (taux.get(b.resultat.id)?.min ?? 999) || pertinenceEtab(a, b);
+      }
+      if (criteres.tri === "accessibles") {
+        return (taux.get(b.resultat.id)?.max ?? -1) - (taux.get(a.resultat.id)?.max ?? -1) || pertinenceEtab(a, b);
+      }
+      return pertinenceEtab(a, b);
+    })
+    .map((x) => ({ ...x.resultat, tauxMin: taux.get(x.resultat.id)?.min ?? null, tauxMax: taux.get(x.resultat.id)?.max ?? null }));
 
   return {
     formations: resultatsFormations.slice(0, MAX_RESULTATS),

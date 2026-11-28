@@ -60,7 +60,9 @@ export function CarteFormationResultat({ formation: f }: { formation: ResultatFo
   );
 }
 
-export function CarteEtablissementResultat({ etablissement: e }: { etablissement: ResultatEtablissement }) {
+/** `tri` : avec « Plus sélectives » ou « Plus accessibles », la carte montre le taux qui justifie son rang. */
+export function CarteEtablissementResultat({ etablissement: e, tri }: { etablissement: ResultatEtablissement; tri?: string }) {
+  const taux = tri === "selectives" ? e.tauxMin : tri === "accessibles" ? e.tauxMax : null;
   return (
     <article className="relative flex h-full flex-col gap-2 rounded-2xl border border-border bg-background p-5 transition-colors hover:border-primary/50 hover:bg-accent/40">
       <p className="text-sm text-muted-foreground">
@@ -81,6 +83,11 @@ export function CarteEtablissementResultat({ etablissement: e }: { etablissement
         )}
         <span className="font-semibold text-foreground tabular-nums">{textes.compteFormations(e.nombreFormations)}</span>
       </p>
+      {taux !== null && (
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {tri === "selectives" ? textes.tauxLePlusBas(formaterTaux(taux) ?? "") : textes.tauxLePlusHaut(formaterTaux(taux) ?? "")}
+        </p>
+      )}
     </article>
   );
 }
