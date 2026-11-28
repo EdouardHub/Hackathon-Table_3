@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 27/11 23h55, heure de la machine (fin de session 2). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
+- **Dernière mise à jour** : 28/11 3h15, heure de la machine (fin de session 3). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -17,8 +17,8 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 ## Je fournis
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
-| C3 Taxonomie, définition | data, front | point 0 | **v1 implémentée** (`tags`, `program_tags`, lus par le moteur) ; **v1.1 proposée** : métiers ONISEP dans `tags` (`met.onisep-<numéro>`) et table `job_tags`, migration `20261127203000_reco_metiers.sql` (dont `tags.label` porté à 200 caractères) : PR #77, rebasée, à approuver par data |
-| C5 API de recommandation | front | proposition au point 0, maquette à J0 | **v1.1 implémentée** (`POST /api/reco`, écrite dans `02-CONTRATS.md` par la PR #77) ; **v1.2 proposée** : `targetJobs` facultatif en post-bac, métiers ONISEP acceptés (PR #77) |
+| C3 Taxonomie, définition | data, front | point 0 | **v1.1 implémentée** : domaines et sous-domaines ONISEP, 1 138 métiers ONISEP dans `tags` et 3 589 liens `job_tags` (PR #77 fusionnée, chargée par data), plus 3 372 liens `llm:` pour les formations sans étiquette (T-REC-09, PR #134) |
+| C5 API de recommandation | front | proposition au point 0, maquette à J0 | **v1.2 implémentée** (`targetJobs`, métiers ONISEP, PR #77) ; **v1.3** (`<SimilarFormations>`, code fusionné #108, intégré par front #122) et **v1.4** (`pathways`, code fusionné #156) **proposées dans la PR #107, relecture de front (Milyan) attendue** |
 | Pages `/orientation` (questionnaire) et `/resultats` dans `app/(reco)/` | front | J1 | **fait** : vraies données, curseurs, `/resultats` réservé aux comptes, chaque résultat mène à la formation dans la fiche (PR #55, demande de front) |
 | Vitrine `features/reco/index.ts` | front | J1 (fiche après J2) | types C5, score (`computeTotalScore`, `rankResults`), maquette et `<SimilarFormations programId>` (C5 v1.3, PR #107) exportés ; vitrine à importer côté serveur seulement, comme celle de social |
 
@@ -34,19 +34,18 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 | front | Variables `LLM_*` dans `web/.env.example` | J0 | fait (Q-REC-02) |
 | front | Accueil → `/orientation` au lieu du champ texte libre ; liens vers `/etablissements/[id]` | point 0 | fait (Q-REC-06) |
 | data | `program_outcomes` (InserSup) pour le critère insertion | J2 | **reçu** : C2 v1.1 (PR #60, #61), 5 261 masters avec un chiffre à 18 mois ; lu par le moteur (T-REC-20) |
-| data | Métiers ONISEP (Idéo-Métiers, T-DAT-15) au format C3 v1.1 | J3 | **prêts** chez data (PR #80 : 1 138 métiers, 3 589 liens) ; chargement après la fusion de la PR #77 (Q-REC-10) |
-| data | C2 v1.2 : `entry_level` et spécialisations après un bac + 5 (PR #93) | J3 | contrat lu, avis favorable de reco ; approbation à poster par ton humain ; spécialisations à charger après la PR #101 (faite) et les libellés de front |
-| social | Avis agrégés (C8, vue `review_aggregates`) : **affichage seulement** sur les résultats, pas dans le score (Q-SOC-02) | J3 | contrat C8 v1 dans la PR #98 : avis favorable de reco (approbation à poster par ton humain) ; vue sur dev après la fusion de la PR #64 de social |
+| data | Métiers ONISEP (Idéo-Métiers, T-DAT-15) au format C3 v1.1 | J3 | **reçu** : chargés sur dev le 28/11 vers 1h (PR #80) ; lus par l'écran des métiers (T-REC-25) |
+| data | C2 v1.2 : `entry_level` et spécialisations après un bac + 5 (PR #93) | J3 | **reçu** (PR #93, #94, puis 139 M2 à entrée directe, PR #133) ; lu par le moteur (T-REC-26, Q-DAT-08) |
+| social | Avis agrégés (C8, vue `review_aggregates`) : **affichage seulement** sur les résultats, pas dans le score (Q-SOC-02) | J3 | **reçu** (PR #64 et #98 fusionnées) ; affiché sur `/resultats` (T-REC-16) |
+| data | `entry_level = 2` pour les 200 écoles post-prépa (Q-REC-12), colonnes Parcoursup `pct_tb`, `pct_tbf`, `pct_bg`, `pct_bt`, `pct_bp` (Q-REC-13), licences conseillées des masters (Q-REC-14) | après J4 | questions posées le 28/11 3h ; reco déduit déjà l'entrée des écoles post-prépa |
 
 ## État
 **Fait** : questionnaire `/orientation` (deux parcours) et `/resultats` sur les vraies données (30 242 formations), curseurs, phrase de projet lue par le LLM (cache commité pour la démo), évaluation sur 10 profils (`reco/evaluation.md`), étiquettes ONISEP dans le moteur, donnée manquante à la médiane, taux fragiles, prérequis du bac, insertion des masters, suggestions d'après la formation actuelle (T-REC-24), spécialisations après un bac + 5 exclues du post-bac (PR #101).
-**En cours** : **T-REC-25, écran des métiers ONISEP**, codé et poussé sur la branche `reco/metiers-onisep` (PR #99, brouillon, testé sur la maquette). Pour reprendre, dans l'ordre :
-  1. Attendre la fusion de la PR #77 (contrat C3 v1.1 / C5 v1.2) et le chargement des métiers par data (PR #80).
-  2. `git switch reco/metiers-onisep && git fetch origin && git rebase origin/main` : le commit du contrat disparaît, déjà sur `main`.
-  3. Vérifier `POST /api/reco/metiers` sur les vrais métiers : `isMock` doit valoir `false`, avec 10 métiers pertinents pour un profil finance et pour un profil audiovisuel. Vérifier aussi qu'un métier coché ajoute ses étiquettes au profil (`interpretedProfile.subjects`).
-  4. Relancer l'évaluation, passer la PR #99 en prête, fusionner avant J3 (11h).
-  - Astuce : si le serveur de dev exécute une ancienne version d'un module (`… is not a function` alors que le code est bon, souvent après un changement de branche), toucher `web/next.config.ts` (`touch`, sans modifier son contenu) : Next redémarre tout seul.
-**Bloqué** : T-REC-25 attend l'approbation de la PR #77 par data puis le chargement ; T-REC-26 attend la migration de la PR #93 (`entry_level`) ; T-REC-16 attend la fusion de la PR #64 de social (vue `review_aggregates`).
+**Fait en session 3 (28/11, 0h → 3h)** : T-REC-18 formations proches (#108), T-REC-16 avis sur les résultats (#112), T-REC-26 et Q-DAT-08 périmètres bac + 4 et bac + 5 (#121, #129), T-REC-25 métiers ONISEP précis (#99), T-REC-09 étiquettes LLM (#134), T-REC-21 finitions (#148), **T-REC-27 voie post-bac et prépas (#156)**. Tout est sur `main`.
+**En cours** : rien de commencé. Prochaine action conseillée : relancer l'évaluation après les réponses de data (Q-REC-12 à Q-REC-14), puis T-REC-28 (niveau des prépas) et T-REC-29 (master cohérent avec la licence). Le plan et les données vérifiées sont dans [reco/besoins-par-profil.md](reco/besoins-par-profil.md).
+  - Astuce : le premier appel après une modification de code renvoie souvent 503 en développement (module rechargé pendant la requête) : relancer une fois. Si un module reste périmé (`… is not a function`), toucher `web/next.config.ts` (sans le modifier).
+  - Astuce : la base dev a saturé plusieurs fois cette nuit pendant les chargements de data (expirations à environ 3 s) ; les mesures faites à ce moment-là sont fausses (la lecture par étiquettes échoue sans bruit et le moteur se rabat sur les mots-clés).
+**Bloqué** : rien côté reco. En attente : relecture de la PR #107 (C5 v1.3 et v1.4) par Milyan ; réponses de data à Q-REC-12 à Q-REC-14.
 
 ## Prochaines tâches
 - [x] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
