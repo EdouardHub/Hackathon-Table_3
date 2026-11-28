@@ -186,8 +186,15 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
     case "goal":
       return (
         <>
-          <Hint>{q.goal.aide}</Hint>
-          <ChoiceGroup layout="list" labelledBy={headingId} options={labelled(o.goal, STUDY_GOALS)} value={answers.goal} onChange={(goal) => onChange({ goal })} />
+          {/* Santé (PASS, LAS) : « continuer » veut dire rester dans la santé, et l'aide dit ce qui manque. */}
+          <Hint>{answers.currentStudies === "health" ? q.goal.aideSante : q.goal.aide}</Hint>
+          <ChoiceGroup
+            layout="list"
+            labelledBy={headingId}
+            options={labelled(answers.currentStudies === "health" ? o.goalSante : o.goal, STUDY_GOALS)}
+            value={answers.goal}
+            onChange={(goal) => onChange({ goal })}
+          />
         </>
       );
     case "bacType":
