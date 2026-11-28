@@ -1,0 +1,36 @@
+institution_id,class_code,class_label,year_of_study,is_star,students,school_year,source,license,imported_at
+uai-0310036w,BCPST,BCPST (BIO.CHIM.PHYS.SC TERRE),1,false,96,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,BCPST,BCPST (BIO.CHIM.PHYS.SC TERRE),2,false,96,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,CL. PREPAR. ECON.&COMMERC.GENER.,CL. PREPAR. ECON.&COMMERC.GENER.,1,false,91,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,CL. PREPAR. ECON.&COMMERC.GENER.,CL. PREPAR. ECON.&COMMERC.GENER.,2,false,91,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,CL.PREPA.ECOLE NATION. CHARTES,CL.PREPA.ECOLE NATION. CHARTES,1,false,34,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,CL.PREPA.ECOLE NATION. CHARTES,CL.PREPA.ECOLE NATION. CHARTES,2,false,34,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,LETTRES 1ERE ANNEE,LETTRES 1ERE ANNEE,1,false,46,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,LETTRES ENS ULM 2EME ANNEE,LETTRES ENS ULM 2EME ANNEE,2,false,38,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,MP,MP (MATHEMATIQUE ET PHYSIQUE),2,false,43,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,MP*,MP * (MATHEMATIQUE ET PHYSIQUE),2,true,40,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,MP2I S1,MP2I S1 (MATH. PHYS. ING. INFOR.),1,false,48,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,MPI,MPI (MATH. PHYSIQ. INFORMATIQUE),2,false,23,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,MPI*,MPI * (MATH. PHYS. INFORMATIQUE),2,true,21,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,MPSI,MPSI (MATH. PHYS. SC.INGENIEUR),1,false,141,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,PC,PC (PHYSIQUE ET CHIMIE),2,false,39,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,PC*,PC * (PHYSIQUE ET CHIMIE),2,true,35,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,PCSI,PCSI (PHYS.CHIMIE SCI.INGENIEUR),1,false,95,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0310036w,PSI*,PSI * (PHYSIQUE ET SC. INGENIEUR),2,true,45,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,CL. PREPAR. ECON.&COMMERC.GENER.,CL. PREPAR. ECON.&COMMERC.GENER.,1,false,47,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,CL. PREPAR. ECON.&COMMERC.GENER.,CL. PREPAR. ECON.&COMMERC.GENER.,2,false,46,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,LETTRES 1ERE ANNEE,LETTRES 1ERE ANNEE,1,false,93,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,LETTRES ENS ULM 2EME ANNEE,LETTRES ENS ULM 2EME ANNEE,2,false,103,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,MP,MP (MATHEMATIQUE ET PHYSIQUE),2,false,39,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,MP*,MP * (MATHEMATIQUE ET PHYSIQUE),2,true,121,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,MP2I S1,MP2I S1 (MATH. PHYS. ING. INFOR.),1,false,45,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,MPI*,MPI * (MATH. PHYS. INFORMATIQUE),2,true,39,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,MPSI,MPSI (MATH. PHYS. SC.INGENIEUR),1,false,143,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,PC*,PC * (PHYSIQUE ET CHIMIE),2,true,124,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,PCSI,PCSI (PHYS.CHIMIE SCI.INGENIEUR),1,false,95,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0750655e,PSI*,PSI * (PHYSIQUE ET SC. INGENIEUR),2,true,44,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0910626l,MP*,MP * (MATHEMATIQUE ET PHYSIQUE),2,true,40,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0910626l,MPSI,MPSI (MATH. PHYS. SC.INGENIEUR),1,false,79,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0910626l,PC*,PC * (PHYSIQUE ET CHIMIE),2,true,43,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0910626l,PCSI,PCSI (PHYS.CHIMIE SCI.INGENIEUR),1,false,48,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
+uai-0910626l,PSI,PSI (PHYSIQUE ET SC. INGENIEUR),2,false,46,2025-2026,mesr-cpge-2025-2026,Licence Ouverte v2.0 (Etalab),2026-11-28
