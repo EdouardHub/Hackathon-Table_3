@@ -124,6 +124,14 @@ create table public.programs (
   admitted_pct_general_bac     numeric(5, 2), -- v1.3 : Parcoursup pct_bg, % de bacs généraux
   admitted_pct_techno_bac      numeric(5, 2), -- v1.3 : Parcoursup pct_bt, % de bacs technologiques
   admitted_pct_vocational_bac  numeric(5, 2), -- v1.3 : Parcoursup pct_bp, % de bacs professionnels
+  admitted_pct_same_academy    numeric(5, 2), -- v1.3 : Parcoursup pct_aca_orig, % de la même académie (néo-bacheliers)
+  admitted_pct_same_academy_idf numeric(5, 2), -- v1.3 : Parcoursup pct_aca_orig_idf, idem, Paris, Créteil et Versailles réunies
+  admitted_pct_same_school     numeric(5, 2), -- v1.3 : Parcoursup pct_etab_orig, % du même lycée (BTS, prépas ; néo-bacheliers)
+  admitted_pct_scholarship     numeric(5, 2), -- v1.3 : Parcoursup pct_bours, % de boursiers (néo-bacheliers)
+  admitted_total               integer,      -- v1.3 : Parcoursup acc_tot, tous les admis (base de admitted_pct_women)
+  admitted_pct_women           numeric(5, 2), -- v1.3 : Parcoursup pct_f, % de filles parmi tous les admis
+  boarding_applicants          integer,      -- v1.3 : Parcoursup nb_voe_pp_internat, candidats à l'internat (prépas seulement)
+  admitted_boarding            integer,      -- v1.3 : Parcoursup acc_internat, admis en internat (prépas seulement)
   apprenticeship     boolean,              -- Mon Master : connu pour tous ; ailleurs true si l'intitulé le dit, sinon null
   url                text,                 -- fiche officielle (Parcoursup, ONISEP) ; null pour Mon Master
   description        text,                 -- texte pour la recherche sémantique de reco, avec « Domaines ONISEP : … » quand ils sont connus
@@ -181,14 +189,15 @@ create table public.program_outcomes (
   - Master ONISEP d'1 an : c'est un M2 (Mon Master ne recrute qu'en M1), donc `entry_level = 4` (28/11, aujourd'hui les 4 masters d'1 an des ENS).
   - M2 à entrée directe (T-DAT-20, chargés sur dev le 28/11 01h30) : 135 masters ONISEP d'1 an absents de Mon Master (Master ABC de l'ENSTIB…), en `degree_type = 'master'`, `admission_platform = 'direct'`, `entry_level = 4`. **Pour un consommateur** : un `master` en candidature `direct` n'est jamais une formation post-bac (reco l'exclut du post-bac, PR #129). Les masters ONISEP de 2 ans absents de Mon Master restent hors périmètre (doublons possibles).
   - Maquette : `data/sorties/programmes_specialisation_exemple.csv` (vraies lignes : un mastère spécialisé, un MSc, un ingénieur spécialisé, un BUT, un M1, le diplôme de l'ENS Rennes).
-- **v1.3 · Profil des admis Parcoursup (proposée)** : migration `20261128033000_data_admis_parcoursup.sql`, demandée par reco (Q-REC-13, T-REC-28). Ajout de 6 colonnes, rien ne change pour les lecteurs actuels.
+- **v1.3 · Profil des admis Parcoursup, internat et recrutement des prépas (proposée)** : migration `20261128033000_data_admis_parcoursup.sql`, demandée par reco (Q-REC-13, T-REC-28), complétée pour la fiche prépa de la proposition « résultats utiles » (`docs/equipe/data/proposition-resultats-utiles.md`). Ajout de 14 colonnes, rien ne change pour les lecteurs actuels.
+  - Internat et recrutement (ajout du 28/11 05h30) : `boarding_applicants` et `admitted_boarding` ne sont remplis que pour les **986 prépas** (Parcoursup ne les donne pas ailleurs) ; 738 ont au moins un interne. `boarding_applicants = 0` : personne n'a demandé l'internat, en général parce qu'il n'y en a pas (à dire « pas d'internat sur Parcoursup », pas « pas d'internat »). Exemple : MPSI de Louis-le-Grand, 356 demandes et 63 internes sur 144 admis ; 37 % de la même académie (58 % d'Île-de-France), 17 % de boursiers. `admitted_pct_women` se lit sur tous les admis (`admitted_total`) ; les autres pourcentages sur les admis néo-bacheliers (`admitted_new_bac`).
   - Pourquoi : le taux d'accès seul ne dit pas le niveau d'une formation. Deux prépas MPSI peuvent prendre autant de monde, mais pas les mêmes élèves : au lycée Bellevue, 3 % des admis avaient la mention Très bien ; à Lakanal, 87 %, plus 11 % avec félicitations. Et la part de bacs technologiques et professionnels remplace par un chiffre la règle écrite des prérequis du bac de reco.
   - Source : Parcoursup 2025 (`fr-esr-parcoursup`, Licence Ouverte v2.0), la même ligne que `access_rate`, champs `acc_neobac`, `pct_tb`, `pct_tbf`, `pct_bg`, `pct_bt`, `pct_bp`. Les noms de colonnes sont en anglais (CLAUDE.md), le champ Parcoursup est rappelé en commentaire.
   - Sens : les pourcentages portent sur les **admis néo-bacheliers** (bac de l'année), pas sur tous les admis ni sur les candidats. `admitted_pct_very_good` et `admitted_pct_highest_honours` sont deux cases distinctes : « mention Très bien ou mieux » = leur somme. `general + techno + vocational` font 100 (arrondis du ministère).
   - Contenu (28/11 03h30, construit, pas encore chargé) : les 14 252 formations Parcoursup ont `admitted_new_bac` ; 13 954 ont les pourcentages ; les 298 autres n'ont aucun admis néo-bachelier (`admitted_new_bac = 0`, pourcentages `null`). Formations Mon Master et ONISEP : tout à `null`.
   - **Pour un consommateur** : 3 143 formations ont moins de 10 admis néo-bacheliers ; leurs pourcentages sont fragiles (un BTS à 5 admis peut afficher « 100 % de bacs pro »). Conseil : ne pas comparer ni afficher un pourcentage sous 10 admis, ou le dire (« sur 5 admis »).
   - Garanties : chiffres de la source, jamais recalculés ni estimés ; `null` = inconnu ; contraintes `0 ≤ pourcentage ≤ 100` et `admitted_new_bac ≥ 0`.
-  - Maquette : `data/sorties/programs_admis_exemple.csv` (vraies lignes : deux MPSI de niveaux opposés, un BUT Science des données, un BTS à 5 admis, une formation sans admis néo-bachelier, le master de la démo à `null`).
+  - Maquette : `data/sorties/programs_admis_exemple.csv` (vraies lignes : les MPSI de Louis-le-Grand et de Fermat (internat, recrutement), deux MPSI de niveaux opposés, un BUT Science des données, un BTS à 5 admis, une formation sans admis néo-bachelier, le master de la démo à `null`).
 - **v1.4 · Colonnes des filtres (proposée)** : migration `20261128061000_data_filtres.sql`, demandée par front (Milyan) pour remplacer les curseurs par des filtres (proposition « résultats utiles », `docs/equipe/data/proposition-resultats-utiles.md`). Ajout de colonnes, rien ne change pour les lecteurs actuels. Public ou privé et alternance existent déjà (`institutions.sector`, `programs.apprenticeship`).
   - **Filtres par type** : un filtre n'a de sens que pour certains types de formation. Front ne l'affiche que si la liste de résultats en contient.
 

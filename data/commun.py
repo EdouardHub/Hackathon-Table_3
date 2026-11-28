@@ -33,21 +33,30 @@ CHAMPS_PSUP = [
     "g_olocalisation_des_formations", "fili", "lib_for_voe_ins", "fil_lib_voe_acc", "form_lib_voe_acc",
     "detail_forma", "select_form", "capa_fin", "voe_tot", "taux_acces_ens", "lien_form_psup",
     "acc_neobac", "pct_tb", "pct_tbf", "pct_bg", "pct_bt", "pct_bp",
+    "acc_tot", "nb_voe_pp_internat", "acc_internat", "pct_f", "pct_aca_orig", "pct_aca_orig_idf", "pct_etab_orig", "pct_bours",
 ]
 
 # C2 v1.3 (Q-REC-13) : profil des admis néo-bacheliers, colonne de `programs` → champ Parcoursup.
 PROFIL_ADMIS = {
     "admitted_pct_very_good": "pct_tb", "admitted_pct_highest_honours": "pct_tbf",
     "admitted_pct_general_bac": "pct_bg", "admitted_pct_techno_bac": "pct_bt", "admitted_pct_vocational_bac": "pct_bp",
+    "admitted_pct_same_academy": "pct_aca_orig", "admitted_pct_same_academy_idf": "pct_aca_orig_idf",
+    "admitted_pct_same_school": "pct_etab_orig", "admitted_pct_scholarship": "pct_bours",
 }
 
 
 def profil_admis(f: dict) -> dict:
-    """Admis néo-bacheliers et leurs pourcentages ; tout à null quand il n'y a aucun admis néo-bachelier."""
-    n = f.get("acc_neobac")
-    if not n:
-        return {"admitted_new_bac": n, **{col: None for col in PROFIL_ADMIS}}
-    return {"admitted_new_bac": n, **{col: f.get(champ) for col, champ in PROFIL_ADMIS.items()}}
+    """Admis, internat et profil des admis. Les pourcentages PROFIL_ADMIS portent sur les admis néo-bacheliers :
+    null quand il n'y en a aucun. La part de filles porte sur tous les admis : null quand il n'y a aucun admis."""
+    n, total = f.get("acc_neobac"), f.get("acc_tot")
+    return {
+        "admitted_total": total,
+        "admitted_new_bac": n,
+        "boarding_applicants": f.get("nb_voe_pp_internat"),
+        "admitted_boarding": f.get("acc_internat"),
+        "admitted_pct_women": f.get("pct_f") if total else None,
+        **{col: (f.get(champ) if n else None) for col, champ in PROFIL_ADMIS.items()},
+    }
 
 # Écoles absentes de Parcoursup (recrutement sur concours), prises dans ROR, avec leur UAI trouvée dans
 # les structures de l'ONISEP le 27/11. Leur id reste « ror-… » (publié en premier, utilisé par social) ;
