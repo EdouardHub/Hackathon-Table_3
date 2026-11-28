@@ -1,8 +1,10 @@
 domain,institution_id,includes_subdomains,audience,source
 assas-universite.fr,uai-0756305w,true,all,site-web-mesr
 cyu.fr,uai-0952259p,true,all,site-web-mesr
+eleve.ensai.fr,ror-00k206f19,true,students,dns-mx
 ensae.fr,ror-01fz7mn40,true,all,ror
 ensai.fr,ror-00k206f19,true,all,ror
+etudiant.univ-rennes.fr,uai-0353074b,true,students,dns-mx
 ices.fr,uai-0851415b,true,all,site-web-mesr
 pantheonsorbonne.fr,uai-0751717j,true,all,site-web-mesr
 parisnanterre.fr,uai-0921204j,true,all,site-web-mesr
