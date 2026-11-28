@@ -24,13 +24,23 @@ export function RealtimeRefresh({ table, filtre }: Props) {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const supabase = createClient();
-    const canal = supabase
-      .channel(`social-${table}-${filtre}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table, filter: filtre }, () => router.refresh())
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table, filter: filtre }, () => router.refresh())
-      .subscribe();
+    let canal: ReturnType<typeof supabase.channel> | null = null;
+    let annule = false;
+    // Le temps réel vérifie les droits de lecture avec le jeton envoyé à l'abonnement : sans la session
+    // de l'utilisateur, il s'abonne en visiteur anonyme, qui ne lit ni le Canal ni les messages privés.
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (annule) return;
+      canal = supabase
+        .channel(`social-${table}-${filtre}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table, filter: filtre }, () => router.refresh())
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table, filter: filtre }, () => router.refresh())
+        .subscribe();
+    })();
     return () => {
-      void supabase.removeChannel(canal);
+      annule = true;
+      if (canal) void supabase.removeChannel(canal);
     };
   }, [router, table, filtre]);
 
