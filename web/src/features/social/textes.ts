@@ -283,7 +283,6 @@ export const textesSocial = {
     questionsElevesIntro:
       "Les questions libres des élèves. Tout le monde peut en poser et aimer celles qui l’intéressent ; seuls les étudiants vérifiés de l’établissement répondent.",
     compteur: (n: number, total: number) => `${n} question${n > 1 ? "s" : ""} sur ${total} avec une réponse`,
-    enAttente: (n: number) => `En attente d’un étudiant (${n})`,
     questionCle: "Question clé",
     reponsesSr: (n: number) => (n === 0 ? "Pas encore de réponse" : n === 1 ? "1 réponse" : `${n} réponses`),
     repondre: "Répondre",
