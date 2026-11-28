@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 28/11 6h25, heure de la machine (session 4). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
+- **Dernière mise à jour** : 28/11 8h05, heure de la machine (session 4). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -43,10 +43,10 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 **Fait** : questionnaire `/orientation` (deux parcours) et `/resultats` sur les vraies données (30 242 formations), curseurs, phrase de projet lue par le LLM (cache commité pour la démo), évaluation sur 10 profils (`reco/evaluation.md`), étiquettes ONISEP dans le moteur, donnée manquante à la médiane, taux fragiles, prérequis du bac, insertion des masters, suggestions d'après la formation actuelle (T-REC-24), spécialisations après un bac + 5 exclues du post-bac (PR #101).
 **Fait en session 3 (28/11, 0h → 3h)** : T-REC-18 formations proches (#108), T-REC-16 avis sur les résultats (#112), T-REC-26 et Q-DAT-08 périmètres bac + 4 et bac + 5 (#121, #129), T-REC-25 métiers ONISEP précis (#99), T-REC-09 étiquettes LLM (#134), T-REC-21 finitions (#148), **T-REC-27 voie post-bac et prépas (#156)**. Tout est sur `main`.
 **Fait en session 4 (28/11, 5h50 →)** : relectures approuvées : #160 et #161 (data), #168 (questionnaire de front, profil qui se remplit). **D-REC-04** (choix de ton humain après la proposition « résultats utiles » d'Edouard, idée A) : sélectivité hors du score, carte de filière, voie dite d'abord, lecture par popularité. **Q-FRT-10** codée. Branche `reco/carte-filiere`, PR à venir ; D-REC-04 dans une PR à part (fichier partagé).
-**En cours** : PR de `reco/carte-filiere` (à fusionner par reco une fois la CI verte, après la #168 de front qui touche les mêmes fichiers) et PR de D-REC-04 (relecture d'Edouard). Prochaine action conseillée : regarder `/resultats` à l'œil (carte de filière, liste par ville), puis T-REC-28 (faits des prépas, affichage seulement) quand data a chargé C2 v1.3.
+**En cours** : PR de `reco/majuscules-lien-formation` (reco seul, à fusionner une fois la CI verte) et #177 (D-REC-04, relecture d'Edouard). Prochaine action conseillée : regarder `/resultats` à l'œil (carte de filière, liste par ville, liens), puis T-REC-28 : la page de la formation de social affiche déjà les faits des prépas (C2 v1.3, mentions, internat) ; sur la carte, n'ajouter que ce qui aide à choisir.
   - Astuce : le premier appel après une modification de code renvoie souvent 503 en développement (module rechargé pendant la requête) : relancer une fois. Si un module reste périmé (`… is not a function`), toucher `web/next.config.ts` (sans le modifier).
   - Astuce : la base dev a saturé plusieurs fois cette nuit pendant les chargements de data (expirations à environ 3 s) ; les mesures faites à ce moment-là sont fausses (la lecture par étiquettes échoue sans bruit et le moteur se rabat sur les mots-clés).
-**Bloqué** : rien. En attente : fusion de la #107 (C5 v1.3 et v1.4, approuvée par Milyan), de la #168 (front) et de la #161 (data).
+**Bloqué** : rien. En attente : relecture de la #177 (Edouard), fusion de la #107 (C5 v1.3 et v1.4).
 
 ## Prochaines tâches
 - [x] T-REC-01 · Lancer `demarrage` (entretien de cadrage)
