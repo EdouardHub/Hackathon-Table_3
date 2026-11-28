@@ -150,6 +150,49 @@ begin
 end;
 $$;
 
+-- 7. FAQ par modèles (D-SOC-06) : réponses des étudiants vérifiés de démo, si la migration est appliquée.
+--    Les questions de modèle n'ont pas d'auteur : elles restent d'une remise à zéro à l'autre, seules
+--    leurs réponses de démo partent avec les comptes.
+do $$
+begin
+  if to_regclass('public.faq_templates') is not null then
+    create temp table demo_faq (template_id text, auteur uuid, delai interval, texte text) on commit drop;
+    insert into demo_faq values
+      ('tronc_universite.1.1', 'de000000-0000-4000-8000-000000000002', '6 days',
+       'J''ai une chambre Crous à Beaulieu pour environ 300 € par mois, aide au logement déduite. En colocation privée, compte plutôt 400 à 450 € près du métro.'),
+      ('tronc_universite.1.1', 'de000000-0000-4000-8000-000000000005', '5 days',
+       'Je suis en colocation à Villejean, 420 € charges comprises. Le plus simple : chercher dès juin, les annonces de juillet partent en une journée.'),
+      ('tronc_universite.1.2', 'de000000-0000-4000-8000-000000000004', '4 days',
+       'Depuis la gare, le métro b met une quinzaine de minutes jusqu''au campus de Beaulieu, avec un passage toutes les 2 à 4 minutes aux heures de pointe.'),
+      ('tronc_universite.2.1', 'de000000-0000-4000-8000-000000000006', '3 days',
+       'Il y a un RU sur le campus, autour de 3,30 € le repas. Entre midi et 12 h 30, compte 15 minutes d''attente ; après 13 h, presque rien.'),
+      ('master.1.1', 'de000000-0000-4000-8000-000000000002', '5 days',
+       'Dans ma promo de M1, environ la moitié vient d''une licence de maths ou de MIASHS, un quart d''une licence d''économie, et le reste d''écoles ou de l''étranger.'),
+      ('master.1.1', 'de000000-0000-4000-8000-000000000003', '4 days',
+       'Pareil en M2 : beaucoup de MIASHS et de maths appliquées. Quelques-uns viennent d''un BUT Science des données, après une L3.'),
+      ('master.2.2', 'de000000-0000-4000-8000-000000000003', '3 days',
+       'L''alternance commence en M2 : deux semaines à la fac, deux semaines en entreprise. Le M1 se fait en formation initiale.'),
+      ('master.3.1', 'de000000-0000-4000-8000-000000000005', '2 days',
+       'Stage de 2 à 4 mois en fin de M1 (avril à juillet), puis stage de 6 mois en M2 si tu n''es pas en alternance.'),
+      ('master.4.1', 'de000000-0000-4000-8000-000000000003', '1 day',
+       'Les M2 de l''an dernier sont surtout data scientist ou chargé d''études statistiques, dans la banque, l''assurance et la santé. Deux sont partis en thèse.');
+
+    insert into public.questions (institution_id, template_id, author_id, body)
+    select distinct 'uai-0353074b', t.id, null::uuid, t.body
+    from demo_faq d join public.faq_templates t on t.id = d.template_id
+    on conflict (institution_id, template_id) where template_id is not null do nothing;
+
+    insert into public.answers (question_id, author_id, body, is_official, is_demo, created_at)
+    select q.id, d.auteur, d.texte, true, true, now() - d.delai
+    from demo_faq d
+    join public.questions q on q.institution_id = 'uai-0353074b' and q.template_id = d.template_id;
+    raise notice 'Réponses de démo dans la FAQ : %', (select count(*) from demo_faq);
+  else
+    raise notice 'FAQ par modèles absente (migration *_social_faq_modeles). Relancer ce script après sa fusion.';
+  end if;
+end;
+$$;
+
 -- Bilan.
 select (select count(*) from public.profiles where id in (select id from demo_comptes)) as comptes,
        (select count(*) from public.questions where author_id in (select id from demo_comptes)) as questions,
