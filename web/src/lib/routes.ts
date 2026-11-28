@@ -1,7 +1,8 @@
 import type { Niveau } from "@/lib/niveaux";
 
 export type OngletFiche = "ecole" | "formations" | "social";
-export type OngletSocial = "faq" | "questions" | "canal";
+/** Sous-onglets de l’onglet Social (Q-SOC-10) : les questions des élèves sont dans la FAQ depuis D-SOC-06. */
+export type OngletSocial = "faq" | "canal";
 
 /**
  * Contrat C9 (docs/commun/02-CONTRATS.md) : URL des pages et leurs paramètres.
@@ -67,6 +68,12 @@ export const routes = {
   /** Donner, modifier ou supprimer son avis sur un établissement (social, étudiants vérifiés ; C8). */
   avisEtablissement: (institutionId: string) => `/social/${encodeURIComponent(institutionId)}/avis`,
 
+  /** Page d'une formation (social, en cours de construction : ne pas y lier avant sa fusion). */
+  formation: (programId: string) => `/formations/${encodeURIComponent(programId)}`,
+
+  /** Profil public d'un membre (social, Q-SOC-10) ; le message privé part de cette page. */
+  membre: (userId: string) => `/membres/${encodeURIComponent(userId)}`,
+
   /** Une question et ses réponses (social). */
   question: (institutionId: string, questionId: string) =>
     `/social/${encodeURIComponent(institutionId)}/questions/${encodeURIComponent(questionId)}`,
@@ -77,6 +84,9 @@ export const routes = {
 
   /** Messages privés entre membres (social, comptes majeurs ; la page gère elle-même le cas d'un mineur). */
   messages: "/messages",
+
+  /** Modération des signalements (social, modérateurs seulement). */
+  moderation: "/moderation",
 
   /** Connexion, puis retour sur `suivant` (chemin interne commençant par « / », sinon social renvoie à l'accueil). */
   connexionPuis: (suivant: string) => `/connexion?suivant=${encodeURIComponent(suivant)}`,
