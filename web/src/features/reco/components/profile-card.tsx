@@ -115,17 +115,13 @@ interface ProfileCardProps {
   onEdit: (index: number) => void;
 }
 
-/** Le profil qui se construit au fil des réponses : écrans passés (modifiables), écran en cours, écrans à venir. */
+/** Le profil qui se construit au fil des réponses : écrans passés (modifiables) et écran en cours. */
 function ProfileSections({ steps, index, answers, onEdit }: ProfileCardProps) {
-  const upcoming: string[] = [];
   const sections = steps.flatMap((step, i) => {
     const label = p.sections[step];
     const values = stepValues(step, answers);
-    // Écran pas encore atteint et sans réponse : regroupé dans la ligne « à venir ».
-    if (i > index && values.length === 0) {
-      upcoming.push(label);
-      return [];
-    }
+    // Écran pas encore atteint et sans réponse : pas affiché (la barre de progression dit ce qu'il reste).
+    if (i > index && values.length === 0) return [];
     const current = i === index;
     const body = (
       <>
@@ -161,17 +157,7 @@ function ProfileSections({ steps, index, answers, onEdit }: ProfileCardProps) {
     ];
   });
 
-  return (
-    <div className="flex flex-col gap-4">
-      <ol className="flex flex-col gap-3">{sections}</ol>
-      {upcoming.length > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {upcoming.join(" · ")}
-          <span className="block text-base">{p.aVenir}</span>
-        </p>
-      )}
-    </div>
-  );
+  return <ol className="flex flex-col gap-3">{sections}</ol>;
 }
 
 /** Carte à gauche des questions, sur ordinateur (présentation 3). */

@@ -32,7 +32,6 @@ export const recoTextes = {
     titre: "Ton profil, en direct",
     resumeMobile: "Ton profil",
     enCours: "En cours",
-    aVenir: "À venir",
     sansPreference: "Sans préférence",
     modifier: (section: string) => `Modifier : ${section}`,
     sections: {
