@@ -1,3 +1,4 @@
+import { SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginButton } from "@/features/social";
@@ -33,9 +34,10 @@ export function SiteHeader() {
           </Suspense>
           <Link
             href={routes.orientation()}
-            className={cn(buttonVariants(), "hidden h-10 px-4 text-sm font-semibold sm:inline-flex")}
+            className={cn(buttonVariants(), "hidden h-10 gap-2 px-4 text-sm font-semibold sm:inline-flex")}
           >
-            {t.entete.chercher}
+            <SparklesIcon aria-hidden className="size-4" />
+            {t.entete.guide}
           </Link>
         </nav>
       </div>
