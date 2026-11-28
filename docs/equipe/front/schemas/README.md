@@ -54,3 +54,7 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
 | [classement-a.png](classement-a.png) | Classement A | Liste classée : rang, formation, note des étudiants vérifiés, nombre d'avis, filtrée par niveau |
 | [classement-b.png](classement-b.png) | Classement B | Quatre podiums, un par critère d'avis (ambiance, pédagogie, accompagnement, cadre de vie) |
 | [classement-c.png](classement-c.png) | Classement C | Classement des avis à gauche, entrée « Ton classement à toi » vers la recommandation à droite |
+| [profil-planche.png](profil-planche.png) | Profil (`/profil`) | 3 façons de remplacer les blocs, onglets gardés (28/11, à choisir). Références de la bibliothèque design-md : Vercel, Airbnb, Notion |
+| [profil-a.png](profil-a.png) | Profil A | Réglages en sections : menu vertical, un bloc par réglage avec sa barre « Enregistrer » (Vercel) |
+| [profil-b.png](profil-b.png) | Profil B | Carte d'identité à gauche, lignes « valeur · Modifier » à droite, sans blocs (Airbnb) ; chiffres de la carte à confirmer |
+| [profil-c.png](profil-c.png) | Profil C | Formulaire sans cadres et aperçu de la carte en direct ; niveaux en pastilles (L1… M2), 5 domaines sur 20 (Notion) |
