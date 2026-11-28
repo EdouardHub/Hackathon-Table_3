@@ -191,7 +191,8 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
     admis.length > 0 ? textes.sourceAdmis : null,
     insertion ? "InserSup" : null,
   ]
-    .filter(Boolean)
+    .flatMap((source) => (source ? source.split(", ") : []))
+    .filter((source, i, toutes) => toutes.indexOf(source) === i) // « ONISEP » une seule fois
     .join(", ");
   const lienFaq = `${routes.social(etablissement.id)}?faq=${encodeURIComponent(type)}&formation=${encodeURIComponent(id)}`;
 
