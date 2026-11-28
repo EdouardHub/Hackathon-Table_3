@@ -7,6 +7,7 @@ import { intituleComplet, nomEtablissement } from "@/lib/data/intitules";
 import { sourcesAffichees } from "@/lib/data/sources";
 import { routes } from "@/lib/routes";
 import type { ResultReviews } from "../reviews/review-summaries";
+import { locationsByCity } from "../locations";
 import { recoTextes } from "../textes";
 import { CRITERIA, type ProgramLocation, type RecoResult, type Weights } from "../types";
 import { ResultReviewsSummary } from "./result-reviews";
@@ -61,12 +62,17 @@ interface ResultCardProps {
   reviews: ResultReviews | undefined;
 }
 
+/**
+ * Une carte par formation. Proposée par plusieurs établissements, c'est une carte de filière
+ * (D-REC-04) : aucun établissement en tête, tous listés par ville.
+ */
 function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps) {
   const { summary, explanation } = result;
+  const locationCount = result.locationCount ?? 1;
+  const isFiliere = locationCount > 1;
   const unknownCriteria = CRITERIA.filter((criterion) => result.scores[criterion] === null && weights[criterion] > 0);
-  const details = [summary.city, summary.durationYears === null ? null : t.annees(summary.durationYears)]
-    .filter((detail): detail is string => detail !== null)
-    .join(" · ");
+  const duration = summary.durationYears === null ? null : t.annees(summary.durationYears);
+  const details = [isFiliere ? null : summary.city, duration].filter((detail): detail is string => detail !== null).join(" · ");
 
   return (
     <Card>
@@ -79,12 +85,16 @@ function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps)
             </p>
             <CardTitle className="mt-1 text-lg leading-snug">{intituleComplet(summary.programName)}</CardTitle>
             <CardDescription className="mt-1">
-              <Link
-                href={routes.etablissement(result.institutionId, "formations", { formation: result.programId })}
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {nomEtablissement(summary.institutionName)}
-              </Link>
+              {isFiliere ? (
+                <span className="font-medium text-foreground/80">{t.proposeeDans(locationCount)}</span>
+              ) : (
+                <Link
+                  href={routes.etablissement(result.institutionId, "formations", { formation: result.programId })}
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {nomEtablissement(summary.institutionName)}
+                </Link>
+              )}
               {details && ` · ${details}`}
             </CardDescription>
           </div>
@@ -112,21 +122,20 @@ function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps)
             {t.nonRenseigne} {unknownCriteria.map((criterion) => recoTextes.criteresTitre[criterion]).join(", ")}
           </p>
         )}
-        {reviews && <ResultReviewsSummary reviews={reviews} institutionId={result.institutionId} />}
-        {result.otherLocations && result.otherLocations.length > 0 && (
-          <OtherLocations locations={result.otherLocations} total={(result.locationCount ?? 1) - 1} />
-        )}
+        {/* Avis d'un seul établissement : pas sur une carte de filière, où il le mettrait en avant. */}
+        {reviews && !isFiliere && <ResultReviewsSummary reviews={reviews} institutionId={result.institutionId} />}
+        {isFiliere && <FiliereLocations locations={locationsByCity(result)} total={locationCount} />}
       </CardContent>
     </Card>
   );
 }
 
-/** Autres établissements qui proposent la même formation (liste dépliable, sans JavaScript). */
-function OtherLocations({ locations, total }: { locations: readonly ProgramLocation[]; total: number }) {
+/** Établissements d'une filière, rangés par ville (liste dépliable, sans JavaScript). */
+function FiliereLocations({ locations, total }: { locations: readonly ProgramLocation[]; total: number }) {
   return (
     <details className="rounded-lg border border-border">
       <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-        {t.aussiDans(total)}
+        {t.voirEtablissements(total)}
       </summary>
       <ul className="divide-y divide-border px-3 pb-2 text-sm">
         {locations.map((location) => {

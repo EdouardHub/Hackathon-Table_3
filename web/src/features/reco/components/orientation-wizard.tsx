@@ -17,7 +17,7 @@ import {
   parseProgramSuggestions,
   stepsFor,
   type OrientationAnswers,
-  type Track,
+  type LevelScope,
 } from "../questionnaire";
 import { recoTextes } from "../textes";
 import { StepContent } from "./orientation-steps";
@@ -33,7 +33,7 @@ interface OrientationWizardProps {
   /** Phrase de projet venue de l'accueil (`?projet=`) */
   initialProject: string;
   /** Parcours suggéré par l'accueil (`?niveau=`), `null` sinon */
-  suggestedTrack: Track | null;
+  suggestedTrack: LevelScope | null;
   /** `/resultats` est réservé aux comptes (D-EQ-05) : sans connexion, on prévient à la dernière question */
   isLoggedIn: boolean;
 }
@@ -46,7 +46,7 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
   const hasNavigated = useRef(false);
   const [answers, setAnswers] = useState<OrientationAnswers>(() => initialAnswers(initialProject));
   const [stepIndex, setStepIndex] = useState(0);
-  const [levelTrack, setLevelTrack] = useState<Track | null>(suggestedTrack);
+  const [levelTrack, setLevelTrack] = useState<LevelScope | null>(suggestedTrack);
   const [isReading, setIsReading] = useState(false);
   const [isLoadingJobs, setIsLoadingJobs] = useState(false);
   const busyLabel = isReading ? t.lectureFormation : isLoadingJobs ? t.rechercheMetiers : null;
