@@ -15,7 +15,7 @@ import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 import { cn } from "@/lib/utils";
 
-const ORDRE_TYPES: TypeSuggestion[] = ["formation", "ecole", "ville"];
+const ORDRE_TYPES: TypeSuggestion[] = ["ecole", "formation", "ville"];
 const MAX_PAR_TYPE = 4;
 const ICONES = { formation: GraduationCapIcon, ecole: BuildingIcon, ville: MapPinIcon };
 

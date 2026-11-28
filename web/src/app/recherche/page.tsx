@@ -51,8 +51,9 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
   const affiches = vueEtablissements ? etablissements.length : formations.length;
 
   const vues = [
-    { cle: "formations", libelle: textes.vues.formations, n: totalFormations, actif: !vueEtablissements, href: urlRecherche(criteres, { type: criteres.type === "ecole" ? null : criteres.type }) },
+    // Établissements d'abord dans l'ordre d'apparition (choix de Milyan, 28/11) ; la vue par défaut reste Formations.
     { cle: "etablissements", libelle: textes.vues.etablissements, n: totalEtablissements, actif: vueEtablissements, href: urlRecherche(criteres, { type: "ecole" }) },
+    { cle: "formations", libelle: textes.vues.formations, n: totalFormations, actif: !vueEtablissements, href: urlRecherche(criteres, { type: criteres.type === "ecole" ? null : criteres.type }) },
   ];
 
   return (
