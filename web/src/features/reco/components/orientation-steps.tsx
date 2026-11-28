@@ -17,7 +17,7 @@ import {
   type TagOption,
 } from "../taxonomy";
 import { recoTextes } from "../textes";
-import type { FormatPreferences } from "../types";
+import { PATHWAYS, type FormatPreferences, type Pathway } from "../types";
 import { ChoiceGroup, type ChoiceOption } from "./choice-group";
 
 const q = recoTextes.questions;
@@ -209,6 +209,20 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
           value={answers.orientation}
           onChange={(orientation) => onChange({ orientation })}
         />
+      );
+    case "pathways":
+      return (
+        <>
+          <Hint>{q.pathways.aide}</Hint>
+          <ChoiceGroup<Pathway>
+            multiple
+            layout="list"
+            labelledBy={headingId}
+            options={labelled<Pathway>(o.pathway, PATHWAYS)}
+            value={answers.pathways}
+            onChange={(pathways) => onChange({ pathways })}
+          />
+        </>
       );
     case "format":
       return <FormatStep format={answers.format} onChange={(format) => onChange({ format })} />;

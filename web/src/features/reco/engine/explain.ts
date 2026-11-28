@@ -2,6 +2,7 @@ import { ONISEP_ATTRIBUTION, ONISEP_SUBJECTS, TAG_LABELS } from "../taxonomy";
 import { recoTextes } from "../textes";
 import type { Fact, RecoResult } from "../types";
 import type { Candidate, ProgramOutcome } from "./candidates";
+import type { PathwayReason } from "./pathways";
 import type { PrerequisiteGap } from "./prerequisites";
 import { isFragileAccessRate } from "./subscores";
 
@@ -37,6 +38,7 @@ function selectivityPhrase(accessRate: number): string {
 /** Phrase de la carte quand la formation recrute surtout d'autres bacs (T-REC-22). */
 function prerequisitePhrase(gap: PrerequisiteGap): string {
   if (gap.kind === "generalTrack") return t.cursusBacGeneral;
+  if (gap.kind === "technologicalTrack") return t.prepaBacTechno;
   if (gap.kind === "engineering") return t.ingenieurBacPro;
   return t.intituleViseBacs(gap.targeted.map((bac) => t.bacs[bac]).join(t.ou));
 }
@@ -54,11 +56,19 @@ function outcomeFact(outcome: ProgramOutcome): Fact {
   };
 }
 
+/** Phrases tenant à la voie : ce que prépare une prépa, la voie demandée, les spécialités conseillées. */
+function pathwayPhrases(reason: PathwayReason): string[] {
+  if (reason.kind === "stated") return [t.voieIndiquee(recoTextes.options.pathway[reason.pathway])];
+  const specialties = { recommended: [t.specialitesConseillees], other: [t.specialitesAutres], unknown: [] }[reason.specialties];
+  return [t.prepa[reason.family], ...(reason.stated ? [t.voieDemandee] : []), ...specialties];
+}
+
 export function buildExplanation(
   candidate: Candidate,
   matchedTagIds: readonly string[],
   gap: PrerequisiteGap | null = null,
   outcome: ProgramOutcome | null = null,
+  pathwayReason: PathwayReason | null = null,
 ): RecoResult["explanation"] {
   const source = `${SOURCE_LABELS[candidate.source] ?? candidate.source} (${candidate.license})`;
   // Un domaine n'est pas cité quand l'un de ses sous-domaines l'est déjà (plus précis).
@@ -70,7 +80,9 @@ export function buildExplanation(
   // Les libellés ONISEP contiennent des virgules (« Informatique, Internet ») : séparateur « · ».
   const join = (ids: readonly string[]) =>
     ids.map(labelOf).filter((label): label is string => label !== undefined).join(LABEL_SEPARATOR);
-  const parts = [cited.length > 0 ? t.enLien(join(cited)) : t.horsSujet];
+  // Une prépa retenue pour sa destination n'est pas « hors sujet », même sans étiquette citée.
+  const topic = cited.length > 0 ? [t.enLien(join(cited))] : pathwayReason !== null ? [] : [t.horsSujet];
+  const parts = [...topic, ...(pathwayReason !== null ? pathwayPhrases(pathwayReason) : [])];
   if (gap !== null) parts.push(prerequisitePhrase(gap));
   const facts: Fact[] = [];
 

@@ -1,7 +1,7 @@
 import { MAX_PROJECT_LENGTH, parseRecoRequest } from "./request-validation";
 import { JOBS, ONISEP_DOMAINS, ONISEP_SUBJECTS, keepSubjectsOf } from "./taxonomy";
 import { isOnisepJob, jobOptionsKey, type JobOptions, type OnisepJob } from "./jobs";
-import type { FormatPreferences, MasterProfile, PostBacProfile, RecoRequest } from "./types";
+import type { FormatPreferences, MasterProfile, Pathway, PostBacProfile, RecoRequest } from "./types";
 
 /**
  * Modèle du questionnaire `/orientation` : une question par écran, deux parcours
@@ -21,6 +21,7 @@ export type StepId =
   | "disciplines"
   | "specialization"
   | "targetJobs"
+  | "pathways"
   | "orientation"
   | "format"
   | "project";
@@ -155,6 +156,8 @@ export interface OrientationAnswers {
   disciplines: string[];
   specialization: string[];
   targetJobs: string[];
+  /** Voies envisagées après le bac (C5 v1.4), parcours post-bac ; vide = pas encore d'idée */
+  pathways: Pathway[];
   orientation: MasterProfile["orientation"];
   format: FormatPreferences;
   project: string;
@@ -174,6 +177,7 @@ const POST_BAC_STEPS: readonly StepId[] = [
   "interestDomains",
   "favoriteSubjects",
   "targetJobs",
+  "pathways",
   "format",
   "project",
 ];
@@ -200,6 +204,7 @@ export function initialAnswers(project: string): OrientationAnswers {
     disciplines: [],
     specialization: [],
     targetJobs: [],
+    pathways: [],
     orientation: "any",
     format: { duration: "any", apprenticeship: "any", sector: "any" },
     project: project.slice(0, MAX_PROJECT_LENGTH),
@@ -279,6 +284,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             favoriteSubjects: keepSubjectsOf(answers.favoriteSubjects, answers.interestDomains),
             interestDomains: answers.interestDomains,
             targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions),
+            pathways: answers.pathways,
             format: answers.format,
           },
           project,

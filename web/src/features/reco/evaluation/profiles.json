@@ -239,6 +239,62 @@
         { "label": "Licence professionnelle hôtellerie-tourisme", "pattern": "^licence_pro .*(hotel|restauration|tourisme)" },
         { "label": "Licence Économie et gestion", "pattern": "^licence .*economie et gestion" }
       ]
+    },
+    {
+      "id": "terminale-aero-prepa",
+      "label": "Terminale générale maths, physique-chimie et NSI : prépa puis école d'ingénieurs en aéronautique (signalé par Théau le 28/11)",
+      "origin": "manuel",
+      "request": {
+        "track": "post_bac",
+        "profile": {
+          "currentLevel": "terminale",
+          "bacType": "general",
+          "specialties": [
+            "spe.maths",
+            "spe.physique-chimie",
+            "spe.nsi"
+          ],
+          "favoriteSubjects": [
+            "mat.aeronautique",
+            "mat.mathematiques"
+          ],
+          "interestDomains": [
+            "dom.mecanique",
+            "dom.sciences"
+          ],
+          "targetJobs": [
+            "met.onisep-760"
+          ],
+          "format": {
+            "duration": "any",
+            "apprenticeship": "any",
+            "sector": "any"
+          }
+        },
+        "project": "Je veux faire une prépa puis une école d'ingénieur en aéronautique."
+      },
+      "expected": [
+        {
+          "label": "Prépa MPSI",
+          "pattern": "mpsi"
+        },
+        {
+          "label": "Prépa MP2I",
+          "pattern": "mp2i"
+        },
+        {
+          "label": "Prépa PCSI",
+          "pattern": "pcsi"
+        },
+        {
+          "label": "Prépa PTSI",
+          "pattern": "ptsi"
+        },
+        {
+          "label": "Prépa intégrée ou école d'ingénieurs post-bac",
+          "pattern": "engineering_degree|preparatoire integre"
+        }
+      ]
     }
   ]
 }

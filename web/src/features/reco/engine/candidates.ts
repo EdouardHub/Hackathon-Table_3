@@ -22,6 +22,10 @@ export interface Candidate {
   name: string;
   degreeType: string;
   durationYears: number | null;
+  /** C2 v1.2 : années après le bac pour y entrer (0 après le bac, 2 après bac + 2…) ; `null` si inconnu */
+  entryLevel: number | null;
+  /** Niveau de sortie (bac + N) ; avec la durée, donne le niveau d'entrée quand il manque */
+  levelAfterBac: number | null;
   admissionPlatform: "parcoursup" | "monmaster" | "direct";
   accessRate: number | null;
   /** Candidats en phase principale : avec le taux d'accès, donne le nombre de propositions */
@@ -46,6 +50,8 @@ export interface CandidateQuery {
   names?: readonly string[];
   /** Identifiants exacts à lire (formations retenues par leurs étiquettes) */
   ids?: readonly string[];
+  /** Types de diplôme à lire (les prépas d'une voie demandée, C5 v1.4) */
+  degreeTypes?: readonly string[];
   /** Toujours borné : la base contient toute la France (plus de 30 000 formations) */
   limit: number;
 }
@@ -151,6 +157,8 @@ export function parseCandidateRow(row: unknown): Candidate | null {
     name,
     degreeType,
     durationYears: numberOrNull(row.duration_years),
+    entryLevel: numberOrNull(row.entry_level),
+    levelAfterBac: numberOrNull(row.level_after_bac),
     admissionPlatform: platform,
     accessRate: numberOrNull(row.access_rate),
     applicants: numberOrNull(row.applicants),

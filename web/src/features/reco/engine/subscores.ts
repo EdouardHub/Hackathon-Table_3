@@ -1,6 +1,7 @@
 import type { CriterionScores, FormatPreferences } from "../types";
 import type { Candidate, ProgramOutcome } from "./candidates";
 import { tagMatchStrength } from "./keywords";
+import { pathwayFit, type PathwayContext, type PathwayReason } from "./pathways";
 import { PREREQUISITE_FIT_FACTOR, prerequisiteGap, type BacType, type PrerequisiteGap } from "./prerequisites";
 import type { ProfileTag } from "./profile";
 import { normalizeText } from "./text-match";
@@ -126,25 +127,32 @@ export interface ScoringContext {
   bacType: BacType | null;
   /** Insertion des diplômés de cette formation (C2 v1.1), `null` sans chiffre */
   outcome: ProgramOutcome | null;
+  /** Voies de l'élève (C5 v1.4) ; `null` pour le parcours master */
+  pathway: PathwayContext | null;
 }
 
 /**
- * Tous les sous-scores d'une formation, les étiquettes du profil qu'elle reprend et l'éventuel
- * écart avec le bac de l'élève, qui divise l'adéquation.
+ * Tous les sous-scores d'une formation, les étiquettes du profil qu'elle reprend, l'éventuel
+ * écart avec le bac de l'élève (qui divise l'adéquation) et la raison tenant à sa voie.
  */
 export function scoreCandidate(
   candidate: Candidate,
   profile: readonly ProfileTag[],
-  { format, bacType, outcome }: ScoringContext,
-): { scores: CriterionScores; matchedTagIds: string[]; gap: PrerequisiteGap | null } {
+  { format, bacType, outcome, pathway }: ScoringContext,
+): { scores: CriterionScores; matchedTagIds: string[]; gap: PrerequisiteGap | null; pathwayReason: PathwayReason | null } {
   const normalizedName = normalizeText(candidate.name);
   const fit = fitScore(profile, normalizedName, normalizeText(candidate.description ?? ""), candidate.tagIds);
+  // Une prépa vaut par sa destination, une voie demandée remonte (T-REC-27) ; le parcours master n'a pas de voie.
+  const reviewed =
+    pathway !== null && fit.score !== null ? pathwayFit(candidate, normalizedName, fit.score, pathway) : { fit: fit.score, reason: null };
   const gap = bacType === null ? null : prerequisiteGap(bacType, candidate.degreeType, normalizedName);
+  const fitValue = reviewed.fit === null ? null : round(gap !== null ? reviewed.fit * PREREQUISITE_FIT_FACTOR : reviewed.fit);
   return {
     matchedTagIds: fit.matchedTagIds,
     gap,
+    pathwayReason: reviewed.reason,
     scores: {
-      fit: fit.score !== null && gap !== null ? round(fit.score * PREREQUISITE_FIT_FACTOR) : fit.score,
+      fit: fitValue,
       selectivity: selectivityScore(candidate.accessRate, candidate.applicants),
       success: successScore(outcome),
       sector: sectorScore(format.sector, candidate.sector),
