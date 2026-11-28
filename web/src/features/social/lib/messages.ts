@@ -91,6 +91,49 @@ async function versDemandes(lignes: LigneDemande[], userId: string): Promise<Dem
   });
 }
 
+/** Limites des demandes envoyées (D-SOC-02 et D-SOC-08 ; mêmes valeurs que check_contact_request). */
+export const DEMANDES_EN_ATTENTE_MAX = 2;
+export const DEMANDES_PAR_SEMAINE_MAX = 2;
+
+export type QuotaDemandes = {
+  /** Demandes que l'utilisateur peut encore envoyer maintenant (0 à 2). */
+  restantes: number;
+  /** Limite atteinte : « attente » (2 en attente) ou « semaine » (2 sur 7 jours). */
+  bloque: "attente" | "semaine" | null;
+  /** Quand une demande de la semaine se libère (ISO), si c'est la limite de la semaine qui bloque. */
+  libreLe: string | null;
+};
+
+/** Ce qui reste du quota de demandes de l'utilisateur. La base revérifie à l'envoi. */
+export async function quotaDemandes(userId: string): Promise<QuotaDemandes> {
+  const libre: QuotaDemandes = { restantes: DEMANDES_PAR_SEMAINE_MAX, bloque: null, libreLe: null };
+  if (!isSupabaseConfigured) return libre;
+  const supabase = await createClient();
+  const SEPT_JOURS = 7 * 24 * 3600 * 1000;
+  const limite = Date.now() - SEPT_JOURS;
+  const ilYA7Jours = new Date(limite).toISOString();
+  const { data, error } = await supabase
+    .from("contact_requests")
+    .select("status, created_at")
+    .eq("requester_id", userId)
+    .or(`status.eq.pending,created_at.gt.${ilYA7Jours}`)
+    .order("created_at", { ascending: true });
+  if (error || !data) return libre;
+
+  const enAttente = data.filter((d) => d.status === "pending").length;
+  const semaine = data.filter((d) => new Date(d.created_at).getTime() > limite);
+  const resteAttente = Math.max(0, DEMANDES_EN_ATTENTE_MAX - enAttente);
+  const resteSemaine = Math.max(0, DEMANDES_PAR_SEMAINE_MAX - semaine.length);
+  const restantes = Math.min(resteAttente, resteSemaine);
+  if (restantes > 0) return { restantes, bloque: null, libreLe: null };
+  if (resteSemaine === 0) {
+    const plusAncienne = semaine[semaine.length - DEMANDES_PAR_SEMAINE_MAX] ?? semaine[0];
+    const libreLe = new Date(new Date(plusAncienne.created_at).getTime() + SEPT_JOURS).toISOString();
+    return { restantes: 0, bloque: "semaine", libreLe };
+  }
+  return { restantes: 0, bloque: "attente", libreLe: null };
+}
+
 /** Toutes les demandes et conversations de l'utilisateur, les plus récentes d'abord. */
 export async function listDemandes(userId: string): Promise<DemandeContact[]> {
   if (!isSupabaseConfigured) return [];

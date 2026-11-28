@@ -90,6 +90,7 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
           ) : (
             <Signature
               pseudo={question.authorPseudo}
+              userId={question.authorId}
               avatar={question.authorAvatar}
               badge={badges.get(question.authorId) ?? CANDIDAT}
               date={question.createdAt}

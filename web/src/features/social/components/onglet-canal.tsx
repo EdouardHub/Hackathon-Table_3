@@ -76,6 +76,7 @@ export async function OngletCanal({ institutionId, chemin, utilisateurId, profil
                 <li key={message.id} className={cn("flex flex-col gap-1.5 rounded-xl p-3", mien ? "bg-accent/40" : "bg-muted")}>
                   <Signature
                     pseudo={message.authorPseudo}
+                    userId={message.authorId}
                     avatar={message.authorAvatar}
                     badge={badges.get(message.authorId) ?? { kind: "candidate", isDemo: false }}
                     date={message.createdAt}

@@ -7,12 +7,20 @@ import { ContactRequestForm } from "@/features/social/components/contact-request
 import { Signature } from "@/features/social/components/question-card";
 import { lireProfilsPublics, type ProfilPublic } from "@/features/social/lib/avatars";
 import { getBadges, type Badge } from "@/features/social/lib/badges";
-import { estMajeur } from "@/features/social/lib/messages";
+import { estMajeur, quotaDemandes } from "@/features/social/lib/messages";
 import { getEspace } from "@/features/social/lib/questions";
 import { textesSocial } from "@/features/social/textes";
 import { createClient } from "@/lib/supabase/server";
 
 const textes = textesSocial.messages;
+const dateLibre = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Paris",
+});
 
 export const metadata: Metadata = { title: textes.titre };
 
@@ -32,8 +40,9 @@ export default async function NouvelleDemandePage({ searchParams }: PageProps<"/
   if (!utilisateur.profileComplete) redirect(`/profil?suivant=${encodeURIComponent(chemin)}`);
 
   const valide = /^[0-9a-f-]{36}$/i.test(destinataireId) && destinataireId !== utilisateur.id;
-  const [majeur, espace, profils, badges] = await Promise.all([
+  const [majeur, quota, espace, profils, badges] = await Promise.all([
     estMajeur(),
+    quotaDemandes(utilisateur.id),
     valide ? getEspace(institutionId) : Promise.resolve(null),
     valide ? lireProfilsPublics(await createClient(), [destinataireId]) : Promise.resolve(new Map<string, ProfilPublic>()),
     valide ? getBadges([destinataireId, utilisateur.id], institutionId) : Promise.resolve(new Map<string, Badge>()),
@@ -56,11 +65,22 @@ export default async function NouvelleDemandePage({ searchParams }: PageProps<"/
         <>
           <header className="flex flex-col gap-3">
             <h1 className="text-3xl md:text-4xl">{textes.nouvelleTitre(destinataire.pseudo)}</h1>
-            <Signature pseudo={destinataire.pseudo} avatar={destinataire.avatar} badge={badge} />
+            <Signature pseudo={destinataire.pseudo} userId={destinataireId} avatar={destinataire.avatar} badge={badge} />
             <p className="text-base text-muted-foreground">{textes.etablissement(espace.shortName ?? espace.name)}</p>
             <p className="text-lg text-muted-foreground">{textes.nouvelleIntro}</p>
           </header>
-          <ContactRequestForm action={demanderContact.bind(null, espace.id, destinataireId)} />
+          {quota.restantes > 0 ? (
+            <>
+              <p className="text-sm text-muted-foreground">{textes.quotaRestant(quota.restantes)}</p>
+              <ContactRequestForm action={demanderContact.bind(null, espace.id, destinataireId)} />
+            </>
+          ) : (
+            <p role="status" className="text-lg text-pretty">
+              {quota.bloque === "semaine" && quota.libreLe
+                ? textes.quotaSemaineAtteint(dateLibre.format(new Date(quota.libreLe)))
+                : textes.erreurQuota}
+            </p>
+          )}
         </>
       )}
     </div>

@@ -160,6 +160,7 @@ function QuestionEleve({
     <li className="flex flex-col gap-3 rounded-2xl bg-muted p-5">
       <Signature
         pseudo={question.authorPseudo}
+        userId={question.authorId}
         avatar={question.authorAvatar}
         badge={badges.get(question.authorId) ?? CANDIDAT}
         date={question.createdAt}

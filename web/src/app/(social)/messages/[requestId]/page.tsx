@@ -65,6 +65,7 @@ export default async function ConversationPage({ params }: PageProps<"/messages/
             signature={
               <Signature
                 pseudo={pseudoDe(candidatId)}
+                userId={candidatId}
                 avatar={avatarDe(candidatId)}
                 badge={badgeDe(candidatId)}
                 date={demande.createdAt}
@@ -83,7 +84,7 @@ export default async function ConversationPage({ params }: PageProps<"/messages/
               key={m.id}
               mien={m.authorId === moi}
               signature={
-                <Signature pseudo={pseudoDe(m.authorId)} avatar={avatarDe(m.authorId)} badge={badgeDe(m.authorId)} date={m.createdAt} />
+                <Signature pseudo={pseudoDe(m.authorId)} userId={m.authorId} avatar={avatarDe(m.authorId)} badge={badgeDe(m.authorId)} date={m.createdAt} />
               }
               texte={m.body}
               demo={m.isDemo}
