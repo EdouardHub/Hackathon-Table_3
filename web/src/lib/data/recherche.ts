@@ -9,7 +9,7 @@ import {
 } from "./etablissements";
 import { LIBELLE_DIPLOME, LIBELLE_TYPE_ETABLISSEMENT } from "./libelles";
 import type { Etablissement, Formation, TypeDiplome } from "./types";
-import { DOMAINES, groupeDuTag, type IdDomaine } from "./domaines";
+import { DOMAINES, groupeDuTag, MOTS_CLES_DOMAINE, type IdDomaine } from "./domaines";
 import { MOTS_INTENTION, SYNONYMES } from "./synonymes";
 import { domainesMaquette, etablissementsMaquette, formationsMaquette } from "@/lib/mock/etablissements";
 import type { Niveau } from "@/lib/niveaux";
@@ -130,44 +130,71 @@ const DUREE_CACHE_MS = 10 * 60 * 1000;
 export const MAX_RESULTATS = 60;
 const DOMAINES_IDS = DOMAINES.map((d) => d.id);
 
+/** Si les domaines n'ont pas pu être lus, on réessaie vite au lieu de garder 10 min un catalogue sans domaines. */
+const DUREE_CACHE_SANS_DOMAINES_MS = 30 * 1000;
+/** Pages lues en même temps : assez pour aller vite, pas trop pour ne pas saturer la base (statement timeout). */
+const PAGES_EN_PARALLELE = 8;
+
 let cache: { catalogue: Promise<Catalogue | null>; expire: number } | null = null;
 
-/** Lit toute une table par pages de 1 000 lignes (en parallèle), avec un filtre facultatif. */
+/** Exécute une lecture, et la retente deux fois (délai croissant) si la base répond par une erreur passagère. */
+async function avecReessais<T>(lecture: () => PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
+  let derniere = "";
+  for (let essai = 0; essai < 3; essai += 1) {
+    if (essai > 0) await new Promise((fin) => setTimeout(fin, 400 * essai));
+    const { data, error } = await lecture();
+    if (!error) return data as T;
+    derniere = error.message;
+  }
+  throw new Error(derniere);
+}
+
+/**
+ * Lit toute une table par pages de 1 000 lignes (8 à la fois), avec un intervalle facultatif sur une colonne
+ * (`>= de` et `< a`) : contrairement à un LIKE, un intervalle profite de l'index de la colonne.
+ */
 async function toutLire<T>(
   table: string,
   colonnes: string,
   ordre: string[],
-  filtre?: { colonne: string; motif: string },
+  intervalle?: { colonne: string; de: string; a: string },
 ): Promise<T[]> {
   const { url, key } = requireSupabaseEnv();
   const supabase = createSupabaseClient(url, key, { auth: { persistSession: false } });
-  let compte = supabase.from(table).select("*", { count: "exact", head: true });
-  if (filtre) compte = compte.like(filtre.colonne, filtre.motif);
-  const { count, error } = await compte;
+  const filtrer = <Q extends { gte: (c: string, v: string) => Q; lt: (c: string, v: string) => Q }>(requete: Q) =>
+    intervalle ? requete.gte(intervalle.colonne, intervalle.de).lt(intervalle.colonne, intervalle.a) : requete;
+
+  const { count, error } = await filtrer(supabase.from(table).select("*", { count: "exact", head: true }));
   if (error) throw new Error(error.message);
   const pages = Math.ceil((count ?? 0) / TAILLE_PAGE);
-  const resultats = await Promise.all(
-    Array.from({ length: pages }, (_, i) => {
-      let requete = supabase.from(table).select(colonnes);
-      if (filtre) requete = requete.like(filtre.colonne, filtre.motif);
-      for (const colonne of ordre) requete = requete.order(colonne);
-      return requete.range(i * TAILLE_PAGE, (i + 1) * TAILLE_PAGE - 1).returns<T[]>();
-    }),
-  );
-  const erreur = resultats.find((r) => r.error)?.error;
-  if (erreur) throw new Error(erreur.message);
-  return resultats.flatMap((r) => r.data ?? []);
+
+  const lignes: T[] = [];
+  for (let debut = 0; debut < pages; debut += PAGES_EN_PARALLELE) {
+    const lot = Array.from({ length: Math.min(PAGES_EN_PARALLELE, pages - debut) }, (_, k) => {
+      const i = debut + k;
+      return avecReessais<T[]>(() => {
+        let requete = filtrer(supabase.from(table).select(colonnes));
+        for (const colonne of ordre) requete = requete.order(colonne);
+        return requete.range(i * TAILLE_PAGE, (i + 1) * TAILLE_PAGE - 1).returns<T[]>();
+      });
+    });
+    for (const page of await Promise.all(lot)) lignes.push(...(page ?? []));
+  }
+  return lignes;
 }
 
-/** Domaines par formation ; table vide (et pas d'erreur) tant que C3 n'est pas chargée. */
-async function lireDomaines(): Promise<Map<string, Set<IdDomaine>>> {
+/**
+ * Domaines par formation (étiquettes ONISEP `dom.*` de C3). `ok` est faux si la lecture a échoué :
+ * le catalogue n'est alors gardé que 30 s, pour retrouver vite le filtre par domaine.
+ */
+async function lireDomaines(): Promise<{ domaines: Map<string, Set<IdDomaine>>; ok: boolean }> {
   const domaines = new Map<string, Set<IdDomaine>>();
   try {
     const liens = await toutLire<{ program_id: string; tag_id: string }>(
       "program_tags",
       "program_id, tag_id",
-      ["program_id", "tag_id"],
-      { colonne: "tag_id", motif: "dom.%" },
+      ["tag_id", "program_id"],
+      { colonne: "tag_id", de: "dom.", a: "dom/" }, // « / » suit « . » : tous les identifiants « dom.* »
     );
     for (const { program_id, tag_id } of liens) {
       const groupe = groupeDuTag(tag_id);
@@ -176,20 +203,22 @@ async function lireDomaines(): Promise<Map<string, Set<IdDomaine>>> {
       ensemble.add(groupe);
       domaines.set(program_id, ensemble);
     }
+    return { domaines, ok: true };
   } catch (erreur) {
     console.warn(`[recherche] étiquettes C3 indisponibles (${(erreur as Error).message}).`);
+    return { domaines, ok: false };
   }
-  return domaines;
 }
 
 async function lireDepuisSupabase(): Promise<Catalogue | null> {
   try {
-    const [inst, prog, domaines] = await Promise.all([
+    const [inst, prog, { domaines, ok }] = await Promise.all([
       toutLire<LigneInstitution>("institutions", COLONNES_INSTITUTION, ["id"]),
       toutLire<LigneProgramme>("programs", COLONNES_PROGRAMME, ["id"]),
       lireDomaines(),
     ]);
     if (inst.length === 0) return null;
+    if (!ok && cache) cache.expire = Date.now() + DUREE_CACHE_SANS_DOMAINES_MS;
     return { etablissements: inst.map(versEtablissement), formations: prog.map(versFormation), domaines, isDemo: false };
   } catch (erreur) {
     console.warn(`[recherche] Supabase indisponible (${(erreur as Error).message}), repli sur la maquette.`);
@@ -217,6 +246,12 @@ async function lireCatalogue(): Promise<Catalogue> {
     domaines: new Map(Object.entries(domainesMaquette).map(([id, liste]) => [id, new Set(liste)])),
     isDemo: true,
   };
+}
+
+/** Vrai si un mot de l'intitulé commence par un mot-clé du domaine (secours sans étiquettes ONISEP). */
+function correspondAuDomaine(nom: string, domaine: IdDomaine) {
+  const mots = normaliser(nom).split(/[^a-z0-9]+/);
+  return MOTS_CLES_DOMAINE[domaine].some((cle) => mots.some((mot) => mot.startsWith(cle)));
 }
 
 /** Si certains résultats contiennent tous les mots de la recherche, on ne garde qu'eux. */
@@ -248,6 +283,8 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
       if (!etablissement) return null;
       if (criteres.niveau && !DIPLOMES_VISES[criteres.niveau].includes(f.degreeType)) return null;
       if (criteres.domaine && domaineDisponible && !domaines.get(f.id)?.has(criteres.domaine)) return null;
+      // Secours : sans étiquettes ONISEP, le domaine filtre par mots-clés de l'intitulé plutôt que de tout montrer.
+      if (criteres.domaine && !domaineDisponible && !correspondAuDomaine(f.name, criteres.domaine)) return null;
 
       if (mots.length === 0) return { resultat: { ...f, etablissement }, score: 0, tous: true };
       const champs: Champ[] =
@@ -273,7 +310,7 @@ export async function rechercher(criteres: CriteresRecherche): Promise<Resultats
   // Un établissement sort s'il a une formation retenue, ou si son nom ou sa ville correspond.
   const compte = new Map<string, number>();
   for (const f of resultatsFormations) compte.set(f.institutionId, (compte.get(f.institutionId) ?? 0) + 1);
-  const filtresActifs = criteres.niveau !== null || (criteres.domaine !== null && domaineDisponible);
+  const filtresActifs = criteres.niveau !== null || criteres.domaine !== null;
 
   const candidatsEtablissements = etablissements
     .map((e) => {
