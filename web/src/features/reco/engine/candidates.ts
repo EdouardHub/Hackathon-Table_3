@@ -55,6 +55,11 @@ export interface Candidate {
   institutionName: string;
   city: string | null;
   sector: "public" | "private" | null;
+  /** C2 v1.4 : diplôme reconnu par l'État, coût par an (ONISEP), internat, classe étoilée ; `null` = inconnu */
+  stateRecognized: boolean | null;
+  tuitionPerYear: number | null;
+  hasBoarding: boolean | null;
+  hasStarClass: boolean | null;
   /** Étiquettes C3 de la formation (`program_tags`, posées par data d'après l'ONISEP) */
   tagIds: readonly string[];
 }
@@ -187,6 +192,10 @@ export function parseCandidateRow(row: unknown): Candidate | null {
     institutionName,
     city: stringOrNull(row.institutions.city),
     sector: sector === "public" || sector === "private" ? sector : null,
+    stateRecognized: typeof row.is_state_recognized === "boolean" ? row.is_state_recognized : null,
+    tuitionPerYear: numberOrNull(row.tuition_per_year_eur),
+    hasBoarding: typeof row.has_boarding === "boolean" ? row.has_boarding : null,
+    hasStarClass: typeof row.has_star_class === "boolean" ? row.has_star_class : null,
     tagIds,
   };
 }

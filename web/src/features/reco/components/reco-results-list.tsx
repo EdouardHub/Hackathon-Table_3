@@ -8,6 +8,7 @@ import { sourcesAffichees } from "@/lib/data/sources";
 import { routes } from "@/lib/routes";
 import type { ResultReviews } from "../reviews/review-summaries";
 import { locationsByCity } from "../locations";
+import { NO_FILTERS, hasActiveFilters, passesFilters, type ResultFilters } from "../results-filters";
 import { recoTextes } from "../textes";
 import { CRITERIA, type ProgramLocation, type RecoResult, type Weights } from "../types";
 import { ResultReviewsSummary } from "./result-reviews";
@@ -41,15 +42,17 @@ interface RecoResultsListProps {
   isMock: boolean;
   /** Avis vérifiés (C8) par identifiant de formation ; absent = pas assez d'avis */
   reviews: Readonly<Record<string, ResultReviews>>;
+  /** Filtres actifs : une carte de filière n'affiche que les établissements qui les passent */
+  filters?: ResultFilters;
 }
 
 /** Liste classée des formations (présentation seule ; l'état des curseurs est dans `RecoResultsView`). */
-export function RecoResultsList({ results, weights, isMock, reviews }: RecoResultsListProps) {
+export function RecoResultsList({ results, weights, isMock, reviews, filters = NO_FILTERS }: RecoResultsListProps) {
   return (
     <ol className="flex flex-col gap-4">
       {results.map((result, position) => (
         <li key={result.programId}>
-          <ResultCard result={result} rank={position + 1} weights={weights} isMock={isMock} reviews={reviews[result.programId]} />
+          <ResultCard result={result} rank={position + 1} weights={weights} isMock={isMock} reviews={reviews[result.programId]} filters={filters} />
         </li>
       ))}
     </ol>
@@ -63,13 +66,14 @@ interface ResultCardProps {
   /** Donnée fictive : badge « Exemple » obligatoire (DESIGN.md) */
   isMock: boolean;
   reviews: ResultReviews | undefined;
+  filters: ResultFilters;
 }
 
 /**
  * Une carte par formation. Proposée par plusieurs établissements, c'est une carte de filière
  * (D-REC-04) : aucun établissement en tête, tous listés par ville.
  */
-function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps) {
+function ResultCard({ result, rank, weights, isMock, reviews, filters }: ResultCardProps) {
   const { summary, explanation } = result;
   const locationCount = result.locationCount ?? 1;
   const isFiliere = locationCount > 1;
@@ -136,10 +140,18 @@ function ResultCard({ result, rank, weights, isMock, reviews }: ResultCardProps)
         )}
         {/* Avis d'un seul établissement : pas sur une carte de filière, où il le mettrait en avant. */}
         {reviews && !isFiliere && <ResultReviewsSummary reviews={reviews} institutionId={result.institutionId} />}
-        {isFiliere && <FiliereLocations locations={locationsByCity(result)} total={locationCount} />}
+        {isFiliere && <FiliereLocations {...filteredLocations(result, locationCount, filters)} />}
       </CardContent>
     </Card>
   );
+}
+
+/** Établissements d'une filière à afficher : tous, ou seulement ceux qui passent les filtres actifs. */
+function filteredLocations(result: RecoResult, locationCount: number, filters: ResultFilters): { locations: ProgramLocation[]; total: number } {
+  const all = locationsByCity(result);
+  if (!hasActiveFilters(filters)) return { locations: all, total: locationCount };
+  const kept = all.filter((location) => passesFilters(location.filters, filters));
+  return { locations: kept, total: kept.length };
 }
 
 /** Établissements d'une filière, rangés par ville (liste dépliable, sans JavaScript). */

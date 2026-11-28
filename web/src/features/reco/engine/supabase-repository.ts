@@ -19,6 +19,7 @@ type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
 const COLUMNS =
   "id,institution_id,name,degree_type,duration_years,entry_level,level_after_bac,admission_platform,access_rate,applicants,apprenticeship," +
+  "is_state_recognized,tuition_per_year_eur,has_boarding,has_star_class," +
   "description,source,license,is_demo,institutions(name,city,sector),program_tags(tag_id)";
 
 /** Plateformes d'admission par parcours : Parcoursup = post-bac, Mon Master = master. */

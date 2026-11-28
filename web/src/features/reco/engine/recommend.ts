@@ -92,6 +92,14 @@ function toScored(candidate: Candidate, profile: readonly ProfileTag[], request:
       degreeType: candidate.degreeType,
       durationYears: candidate.durationYears,
       admissionPlatform: candidate.admissionPlatform,
+      filters: {
+        sector: candidate.sector,
+        apprenticeship: candidate.apprenticeship,
+        stateRecognized: candidate.stateRecognized,
+        tuitionPerYear: candidate.tuitionPerYear,
+        hasBoarding: candidate.hasBoarding,
+        hasStarClass: candidate.hasStarClass,
+      },
     },
     scores,
     totalScore: 0, // calculé par rankResults avec les poids de la réponse
