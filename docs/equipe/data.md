@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 28/11 02h50 (session 3 : Q-SOC-08, spécialisations, métiers, Q-REC-11, T-DAT-20 prêt)
+- **Dernière mise à jour** : 28/11 03h05 (session 3 : Q-SOC-08, spécialisations, métiers, Q-REC-11, T-DAT-20 prêt, C4 v1.1 proposée)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -20,7 +20,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 |---|---|---|---|
 | C1 Établissement | reco, social, front | J0 | v1.1 implémenté sur dev : + `institution_media` (186 logos, 486 IUT/UFR qui reprennent celui de leur université, 537 photos, Wikimedia Commons ; PR #71, #72, #82) |
 | C2 Formation | reco, front, social | J0 | **v1.2 implémentée sur dev** (28/11 00h50) : `entry_level` + 3 types de spécialisation après bac + 5 (313 mastères spécialisés, 100 MSc, 32 ingénieurs spécialisés) ; v1.1 : `program_outcomes`, insertion InserSup, 5 261 masters |
-| C4 Domaines e-mail → établissement | social | J1 | implémenté sur dev : 965 domaines, dont **89 domaines étudiants** (`audience = 'students'`, 85 établissements, trouvés par le DNS) ; 4 faux domaines retirés (Q-SOC-08, T-DAT-19) ; C4 v1.1 (sens de `audience`) à écrire par la skill `contrat` |
+| C4 Domaines e-mail → établissement | social | J1 | implémenté sur dev : 967 domaines, dont **89 domaines étudiants** (`audience = 'students'`, 85 établissements, trouvés par le DNS) ; 4 faux domaines retirés (Q-SOC-08, T-DAT-19) ; **v1.1 proposée** (PR #127 : sens de `audience`, source `dns-mx`, D-DAT-05), relecture de social demandée |
 | C3 Taxonomie, remplissage | reco, front | J2 | **v1.1 chargée sur dev** (28/11 01h55) : 152 étiquettes de domaine et de sous-domaine + 1 138 métiers ONISEP (`met.onisep-*`), 126 705 liens formation → étiquette, 3 589 liens métier → étiquette (`job_tags`) |
 | Mon Master | reco | J2 | fait : 7 467 masters sur dev, 90 % avec leurs domaines ONISEP |
 | Projet Supabase « dev » | tous | J0 | `hackathon-table3-dev` (Paris, id `wtsdmczgzqfrnnatzrbc`) ; invitations des 3 autres à vérifier |
@@ -64,7 +64,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - **CLI Supabase** : `npx supabase …` (Homebrew refuse de l'installer : Command Line Tools trop anciens) ; `db push` vise la base locale par défaut, il faut `--remote`.
 - **Hook de garde** : depuis `main`, toute commande qui contient un envoi Git est bloquée, même la suppression d'une branche, et même si les mots n'apparaissent que dans un texte ; créer d'abord la branche `data/…` dans une commande séparée.
 - **Questions reçues déjà répondues** (réponses dans le Journal, c'est à leurs auteurs de cocher ; le hook peut encore les afficher) : Q-FRT-01, Q-FRT-02, Q-REC-01, Q-REC-03, Q-REC-04, Q-REC-05, Q-SOC-05. Q-FRT-07 et Q-SOC-03 : tranchées par D-EQ-05, data d'accord.
-- **Prochaine action conseillée** : quand reco a répondu à Q-DAT-08, passer `M2_DIRECTS_ACTIFS` à `True`, reconstruire, vérifier (+135 M2, +17 établissements, +7 domaines, +3 diplômes d'ingénieur de l'ENSAIA), puis `--sync`. Ensuite C4 v1.1 et la note `entry_level` de C2 par la skill `contrat`.
+- **Prochaine action conseillée** : fusionner la PR #127 (C4 v1.1 + précision C2) après la relecture de social ou reco ; quand reco a répondu à Q-DAT-08, passer `M2_DIRECTS_ACTIFS` à `True`, reconstruire, vérifier (+135 M2, +17 établissements, +7 domaines, +3 diplômes d'ingénieur de l'ENSAIA), puis `--sync`.
 - **Corrections d'étiquettes à la main** : `CORRECTIONS_PAR_MENTION` dans `data/onisep.py` (mention, étiquettes à retirer, étiquettes à ajouter en source `manual`). Un lien `manual` n'est jamais purgé par `--sync` : si une correction est retirée du code, ses liens restent dans la base et doivent être supprimés à la main.
 - **Cache construit sur une branche** : `data/cache/referentiel/` contient ce que la dernière construction a produit, sur la branche où elle a tourné. Avant un `--sync`, toujours reconstruire depuis la branche voulue (la construction de la PR #94 ajoute 445 spécialisations et 9 établissements, que front ne sait pas encore afficher).
 - **Domaines étudiants** (`data/domaines_etudiants.py`) : réponses DNS en cache dans `data/cache/dns/` (3 700 noms) ; supprimer ce dossier pour tout revérifier. Le DNS du réseau de l'ENSAI donne une vue interne : le script passe par le DNS public de Cloudflare.
