@@ -18,7 +18,7 @@ SORTIE = Path(sys.argv[2])
 
 
 # Accélération globale par plan, pour caler chaque plan sur le commentaire d'Edouard (tournage.md).
-FACTEUR = {"v0": 1.1, "v1": 1.2, "v2": 1.15, "v3": 1.1, "v4": 1.5}
+FACTEUR = {"v0": 1.3, "v1": 1.0, "v2": 1.35, "v3": 1.2, "v4": 1.75}
 PLAN_COURANT = ["v1"]
 
 
