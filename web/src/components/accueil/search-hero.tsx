@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LevelChips } from "./level-chips";
 import { useNiveau } from "./niveau-context";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
-import { exemplesRecherche, suggestions, type Suggestion, type TypeSuggestion } from "@/lib/mock/accueil";
+import { exemplesPourNiveau, suggestions, type Suggestion, type TypeSuggestion } from "@/lib/mock/accueil";
 import type { Niveau } from "@/lib/niveaux";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
@@ -23,19 +23,19 @@ function normaliser(texte: string) {
 }
 
 /** Suggestions qui contiennent tous les mots tapés, celles du niveau choisi en premier. */
-function chercherSuggestions(requete: string, niveau: Niveau) {
+function chercherSuggestions(requete: string, niveau: Niveau | null) {
   const mots = normaliser(requete).split(/\s+/).filter(Boolean);
   if (mots.length === 0) return [];
   const trouvees = suggestions.filter((s) => {
     const texte = normaliser(`${s.libelle} ${s.detail}`);
     return mots.every((mot) => texte.includes(mot));
   });
-  trouvees.sort((a, b) => Number(b.niveaux.includes(niveau)) - Number(a.niveaux.includes(niveau)));
+  if (niveau) trouvees.sort((a, b) => Number(b.niveaux.includes(niveau)) - Number(a.niveaux.includes(niveau)));
   return ORDRE_TYPES.flatMap((type) => trouvees.filter((s) => s.type === type).slice(0, MAX_PAR_TYPE));
 }
 
 /** Texte d'exemple qui change toutes les 3 s (fixe si les animations sont réduites). */
-function useExempleTournant(niveau: Niveau, actif: boolean) {
+function useExempleTournant(niveau: Niveau | null, actif: boolean) {
   const reduit = usePrefersReducedMotion();
   const [etat, setEtat] = useState({ niveau, index: 0 });
   const index = etat.niveau === niveau ? etat.index : 0;
@@ -49,8 +49,8 @@ function useExempleTournant(niveau: Niveau, actif: boolean) {
     return () => window.clearInterval(minuteur);
   }, [niveau, reduit, actif]);
 
-  const exemples = exemplesRecherche[niveau];
-  return { exemple: exemples[index % exemples.length], cle: `${niveau}-${index}`, reduit };
+  const exemples = exemplesPourNiveau(niveau);
+  return { exemple: exemples[index % exemples.length], cle: `${niveau ?? "tous"}-${index}`, reduit };
 }
 
 export function SearchHero() {
@@ -68,7 +68,7 @@ export function SearchHero() {
   function aller(suggestion?: Suggestion) {
     const q = suggestion?.libelle ?? requete.trim();
     setOuvert(false);
-    router.push(routes.recherche({ q: q || undefined, type: suggestion?.type, niveau }));
+    router.push(routes.recherche({ q: q || undefined, type: suggestion?.type, niveau: niveau ?? undefined }));
   }
 
   function surEnvoi(event: FormEvent<HTMLFormElement>) {
@@ -240,7 +240,7 @@ export function SearchHero() {
         </form>
 
         <Link
-          href={routes.orientation(niveau)}
+          href={routes.orientation(niveau ?? undefined)}
           className="mt-5 rounded-sm text-base font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           {t.accueil.recherche.perdu}

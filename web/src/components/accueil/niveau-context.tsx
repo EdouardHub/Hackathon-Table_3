@@ -1,23 +1,24 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import type { Niveau } from "@/lib/niveaux";
+import type { ChoixNiveau } from "@/lib/niveaux";
 
-type ValeurNiveau = { niveau: Niveau; choisirNiveau: (niveau: Niveau) => void };
+type ValeurNiveau = { niveau: ChoixNiveau; choisirNiveau: (niveau: ChoixNiveau) => void };
 
 const NiveauContext = createContext<ValeurNiveau | null>(null);
 
 /**
- * Niveau choisi sur l'accueil, partagé par toutes les sections.
- * Il est reflété dans l'URL (?niveau=) pour qu'un lien garde le contexte.
+ * Niveau où l'élève en est (« Je suis en … »), partagé par toutes les sections de l'accueil.
+ * null = « Tous » (aucun filtre). Il est reflété dans l'URL (?niveau=) pour qu'un lien garde le contexte.
  */
-export function NiveauProvider({ niveauInitial, children }: { niveauInitial: Niveau; children: ReactNode }) {
-  const [niveau, setNiveau] = useState(niveauInitial);
+export function NiveauProvider({ niveauInitial, children }: { niveauInitial: ChoixNiveau; children: ReactNode }) {
+  const [niveau, setNiveau] = useState<ChoixNiveau>(niveauInitial);
 
-  const choisirNiveau = useCallback((suivant: Niveau) => {
+  const choisirNiveau = useCallback((suivant: ChoixNiveau) => {
     setNiveau(suivant);
     const url = new URL(window.location.href);
-    url.searchParams.set("niveau", suivant);
+    if (suivant) url.searchParams.set("niveau", suivant);
+    else url.searchParams.delete("niveau");
     window.history.replaceState(null, "", url);
   }, []);
 

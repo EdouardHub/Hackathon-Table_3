@@ -17,6 +17,7 @@ import { Suspense, use } from "react";
 import { DOMAINES, type IdDomaine } from "@/lib/data/domaines";
 import type { NombresParDomaine } from "@/lib/data/recherche";
 import { domaines as maquette } from "@/lib/mock/accueil";
+import type { Niveau } from "@/lib/niveaux";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
 
@@ -32,6 +33,12 @@ const ICONES: Record<IdDomaine, LucideIcon> = {
 };
 
 const nombre = new Intl.NumberFormat("fr-FR");
+
+/** Nombre fictif de la maquette pour un niveau ; pour « Tous », la somme des niveaux. */
+function nombreMaquette(parNiveau: Record<Niveau, number> | undefined, niveau: Niveau | null) {
+  if (!parNiveau) return 0;
+  return niveau ? parNiveau[niveau] : Object.values(parNiveau).reduce((a, b) => a + b, 0);
+}
 const textes = t.accueil.domaines;
 
 /** Grille des 8 grands domaines ; `nombres` null pendant le chargement. */
@@ -49,12 +56,12 @@ function Grille({ nombres }: { nombres: NombresParDomaine | null | undefined }) 
             nombres === undefined
               ? null
               : reels
-                ? reels[domaine.id][niveau]
-                : (maquette.find((d) => d.id === domaine.id)?.nombreFormations[niveau] ?? 0);
+                ? reels[domaine.id][niveau ?? "tous"]
+                : nombreMaquette(maquette.find((d) => d.id === domaine.id)?.nombreFormations, niveau);
           return (
             <li key={domaine.id}>
               <Link
-                href={routes.recherche({ domaine: domaine.id, niveau })}
+                href={routes.recherche({ domaine: domaine.id, niveau: niveau ?? undefined })}
                 className="group flex h-full min-h-32 flex-col justify-between gap-4 rounded-2xl border border-border bg-background p-4 transition-colors hover:border-primary/50 hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-5"
               >
                 <Icone aria-hidden strokeWidth={1.6} className="size-7 text-foreground" />

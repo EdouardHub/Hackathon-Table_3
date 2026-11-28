@@ -15,7 +15,7 @@ import type { Niveau } from "@/lib/niveaux";
 /** Exemples affichés tour à tour dans la barre de recherche. */
 export const exemplesRecherche: Record<Niveau, string[]> = {
   lycee: ["Licence de psycho à Lyon…", "BTS audiovisuel à Rennes…", "PASS à Bordeaux…"],
-  prepa: ["Prépa ECG à Paris…", "MPSI à Lyon…", "Prépa littéraire à Nantes…"],
+  prepa: ["École d’ingénieurs à Lyon…", "École de commerce à Paris…", "Licence de maths (L3)…"],
   licence: ["Licence de droit à Lille…", "Licence pro en alternance…", "L3 d’informatique à Toulouse…"],
   master: ["Master data science…", "Master de psychologie clinique…", "Master en alternance à Rennes…"],
 };
@@ -428,6 +428,14 @@ export const parcours: Parcours[] = [
 ];
 
 /** Filtre une liste de contenus sur le niveau choisi. */
-export function pourNiveau<T extends { niveaux: Niveau[] }>(liste: T[], niveau: Niveau): T[] {
-  return liste.filter((element) => element.niveaux.includes(niveau));
+export function pourNiveau<T extends { niveaux: Niveau[] }>(liste: T[], niveau: Niveau | null): T[] {
+  // null = « Tous » : tout le contenu, sans filtre.
+  return niveau ? liste.filter((element) => element.niveaux.includes(niveau)) : liste;
+}
+
+/** Exemples de la barre de recherche pour « Tous » : un ou deux de chaque niveau, mélangés. */
+export function exemplesPourNiveau(niveau: Niveau | null): string[] {
+  if (niveau) return exemplesRecherche[niveau];
+  const parNiveau = Object.values(exemplesRecherche);
+  return [0, 1].flatMap((i) => parNiveau.map((liste) => liste[i]).filter(Boolean));
 }
