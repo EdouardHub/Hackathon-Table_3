@@ -428,9 +428,13 @@ Pages de `web/src/app/(social)/` (URL tenues dans C9) :
 | `/connexion?suivant=&erreur=` | connexion par e-mail + mot de passe ; lien par e-mail pour la première connexion ou le mot de passe oublié |
 | `/auth/confirm` | arrivée depuis le lien de l'e-mail (`token_hash`), puis `/profil` ou `suivant` |
 | `/profil?suivant=` | création du profil, pseudo, avatar et photo, vérification, mot de passe, déconnexion |
-| `/social/[institutionId]?onglet=faq\|questions\|canal&formation=` | onglet Social ; `questions` par défaut |
+| `/social/[institutionId]?onglet=faq\|canal&formation=` | onglet Social : FAQ (par défaut, avec les questions des élèves) et Canal (D-SOC-06) |
 | `/social/[institutionId]/questions/[questionId]` | une question et ses réponses, en temps réel |
 | `/social/[institutionId]/avis` | donner, modifier ou supprimer son avis (PR #64) |
+| `/formations/[id]` | page d'une formation : chiffres officiels, anciens, chiffres des étudiants (D-SOC-09) |
+| `/membres/[id]` | profil public d'un membre et bouton « Envoyer un message privé » (D-SOC-07, D-SOC-10) |
+| `/messages`, `/messages/nouveau?a=&etablissement=`, `/messages/[requestId]` | messages privés (D-SOC-02, D-SOC-08) |
+| `/moderation` | file des signalements, modérateurs seulement |
 
 - **Maquette** : pas de fausses données à part : les composants lisent la base dev, où `demo.sql` remplit l'espace du master de la démo (`uai-0353074b`).
 - **Garanties** : les propriétés ci-dessus ne changent pas sans nouvelle version ; un composant sans données (Supabase non configuré, aucun avis) s'affiche vide, sans erreur ; aucun ne demande à front de lire une table de social.
@@ -475,9 +479,15 @@ public.review_count(p_institution text) returns integer   -- nombre d'avis visib
 | `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) | public |
 | `/profil` | social | `suivant` (même règle, après la création du profil) | compte requis |
 | `/auth/confirm` | social | route technique, cible du lien de l'e-mail ; ne pas la lier depuis le site (doit rester dans les Redirect URLs de Supabase : `http://localhost:3000/**`) | — |
-| `/social/[institutionId]` | social | `onglet` = `faq` \| `questions` \| `canal` (défaut `questions`) · `formation` = C2 `programs.id` | lecture partielle sans compte (Q-SOC-03) |
+| `/social/[institutionId]` | social | `onglet` = `faq` \| `canal` (défaut `faq` ; l'ancien `questions` ouvre les questions des élèves de la FAQ, D-SOC-06) · `formation` = C2 `programs.id` | lecture partielle sans compte (Q-SOC-03) |
 | `/social/[institutionId]/questions/[questionId]` | social | — | idem |
 | `/social/[institutionId]/avis` | social | — (donner ou modifier son avis, étudiant vérifié de l'établissement) | compte requis |
+| `/formations/[id]` | social | `id` = C2 `programs.id` (`routes.formation`) | public |
+| `/membres/[id]` | social | `id` = id de l'utilisateur (UUID, `routes.membre`) | public : pseudo, avatar, badges ; compte requis pour le niveau, les domaines, la présentation et le message privé (D-SOC-10) |
+| `/messages` | social | — | compte requis, majeurs |
+| `/messages/nouveau` | social | `a` = id du destinataire (UUID) · `etablissement` = C1 `institutions.id` où il est vérifié | compte requis, majeurs |
+| `/messages/[requestId]` | social | — | les deux participants |
+| `/moderation` | social | — | modérateurs |
 
 ```ts
 // web/src/lib/routes.ts : à utiliser pour tout lien vers une autre page
@@ -502,3 +512,4 @@ routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2
   - v1 · 27/11 17h · Milyan (front) · première version : URL réellement en place sur `main` et URL annoncées par social (C7) et reco.
   - v1 · 27/11 17h45 · relue par social (Nassim) : paramètres `suivant` et `erreur` de `/connexion`, `/profil?suivant=`, route `/auth/confirm`, `routes.connexionPuis()`. Statut : validé.
   - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1) ; nouveaux paramètres `formation` et `bac` de la fiche (schéma de Milyan, #53) ; `tri` de `/recherche` (#70) ; page `/social/[id]/avis` (social, #64, Q-SOC-07).
+  - v2.1 · 28/11 08h40 · Nassim (social) · lignes de social à jour : onglets `faq` et `canal` de `/social/[id]` (D-SOC-06), pages `/formations/[id]`, `/membres/[id]`, `/messages…`, `/moderation`. Ajout sans changement cassant : l'ancien `onglet=questions` marche toujours.
