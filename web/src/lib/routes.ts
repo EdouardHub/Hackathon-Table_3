@@ -68,7 +68,7 @@ export const routes = {
   /** Donner, modifier ou supprimer son avis sur un établissement (social, étudiants vérifiés ; C8). */
   avisEtablissement: (institutionId: string) => `/social/${encodeURIComponent(institutionId)}/avis`,
 
-  /** Page d'une formation (social, en cours de construction : ne pas y lier avant sa fusion). */
+  /** Page d'une formation (social, D-SOC-09) : chiffres officiels, anciens, chiffres des étudiants, avis. */
   formation: (programId: string) => `/formations/${encodeURIComponent(programId)}`,
 
   /** Profil public d'un membre (social, Q-SOC-10) ; le message privé part de cette page. */
