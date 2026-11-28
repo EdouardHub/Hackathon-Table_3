@@ -50,8 +50,21 @@ export interface PostBacProfile {
   targetJobs?: string[];
   /** C5 v1.4 (facultatif) : voies envisagées ; absent = pas de préférence (ou « je ne sais pas encore ») */
   pathways?: Pathway[];
+  /** C5 v1.5 (facultatif, bac + 1 et bac + 2 seulement) : formation suivie en ce moment */
+  currentStudies?: CurrentStudies;
+  /**
+   * C5 v1.5 (facultatif, bac + 1 et bac + 2 seulement) : `continue` = formations accessibles après un
+   * bac + 2 (licences pro, écoles d'ingénieurs) ; absent ou `reorient` = formations post-bac (Parcoursup)
+   */
+  goal?: StudyGoal;
   format: FormatPreferences;
 }
+
+/** C5 v1.5 : formation suivie par un étudiant en bac + 1 ou bac + 2. */
+export type CurrentStudies = "licence" | "cpge" | "health" | "bts_but" | "other";
+
+/** C5 v1.5 : ce que veut un étudiant en bac + 1 ou bac + 2. */
+export type StudyGoal = "continue" | "reorient";
 
 /** Parcours master (Mon Master) : bac+3 et au-delà. */
 export interface MasterProfile {

@@ -37,6 +37,8 @@ export const recoTextes = {
     modifier: (section: string) => `Modifier : ${section}`,
     sections: {
       level: "Niveau",
+      currentStudies: "En ce moment",
+      goal: "Ton but",
       bacType: "Bac",
       specialties: "Spécialités",
       interestDomains: "Domaines",
@@ -58,6 +60,11 @@ export const recoTextes = {
       aide: "On adapte les questions à ton niveau.",
       autreSituation: "Je suis dans une autre situation",
     },
+    currentStudies: { titre: "Quelle formation suis-tu en ce moment ?" },
+    goal: {
+      titre: "Tu veux plutôt…",
+      aide: "Continuer : on te montre les formations accessibles après un bac+2 (licences pro, écoles d'ingénieurs…).",
+    },
     bacType: { titre: "Quel bac prépares-tu, ou as-tu obtenu ?" },
     specialties: { titre: "Quelles sont tes spécialités ?" },
     favoriteSubjects: { titre: "Qu'est-ce qui te plaît le plus dans ces domaines ?" },
@@ -73,6 +80,8 @@ export const recoTextes = {
     orientation: { titre: "Après tes études, tu vises plutôt…" },
     pathways: {
       titre: "Quel type de formation envisages-tu après le bac ?",
+      /** Bac + 1 ou bac + 2 qui se réoriente : « après le bac » n'a plus de sens (C5 v1.5) */
+      titreReorientation: "Vers quel type de formation veux-tu te réorienter ?",
       aide: "Plusieurs choix possibles. Passe la question si tu ne sais pas encore : on te montrera toutes les voies.",
     },
     format: {
@@ -92,11 +101,22 @@ export const recoTextes = {
       seconde: "En seconde",
       premiere: "En première",
       terminale: "En terminale",
-      bac_plus_1: "Bac+1, je veux me réorienter",
-      bac_plus_2: "Bac+2, je veux me réorienter",
+      bac_plus_1: "Bac+1 (L1, prépa, PASS ou LAS…)",
+      bac_plus_2: "Bac+2 (L2, prépa, BTS, BUT…)",
       bac_plus_3: "Bac+3 (licence, BUT…), je vise un master",
       bac_plus_4: "Bac+4 (M1, 2e année d'école…)",
       bac_plus_5: "Bac+5 ou plus",
+    },
+    currentStudies: {
+      licence: "Une licence à l'université",
+      cpge: "Une classe prépa (CPGE)",
+      health: "Des études de santé (PASS, LAS)",
+      bts_but: "Un BTS ou un BUT",
+      other: "Autre chose",
+    },
+    goal: {
+      continue: "Continuer dans ma voie, et voir ce qui s'ouvre après un bac+2",
+      reorient: "Me réorienter vers une autre formation post-bac",
     },
     bacType: { general: "Général", technological: "Technologique", vocational: "Professionnel" },
     duration: { short: "Courtes (2 à 3 ans)", long: "Longues (5 ans ou plus)", any: "Peu importe" },

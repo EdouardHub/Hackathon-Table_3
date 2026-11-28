@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { MAX_SPECIALTIES, keepSpecialization, levelsFor, type LevelScope, type OrientationAnswers, type StepId } from "../questionnaire";
-import { MAX_PROGRAM_LENGTH, MAX_PROJECT_LENGTH } from "../request-validation";
+import { CURRENT_STUDIES, MAX_PROGRAM_LENGTH, MAX_PROJECT_LENGTH, STUDY_GOALS } from "../request-validation";
 import {
   JOBS,
   ONISEP_ATTRIBUTION,
@@ -171,6 +171,23 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
               {q.level.autreSituation}
             </Button>
           )}
+        </>
+      );
+    case "currentStudies":
+      return (
+        <ChoiceGroup
+          layout="list"
+          labelledBy={headingId}
+          options={labelled(o.currentStudies, CURRENT_STUDIES)}
+          value={answers.currentStudies}
+          onChange={(currentStudies) => onChange({ currentStudies })}
+        />
+      );
+    case "goal":
+      return (
+        <>
+          <Hint>{q.goal.aide}</Hint>
+          <ChoiceGroup layout="list" labelledBy={headingId} options={labelled(o.goal, STUDY_GOALS)} value={answers.goal} onChange={(goal) => onChange({ goal })} />
         </>
       );
     case "bacType":
