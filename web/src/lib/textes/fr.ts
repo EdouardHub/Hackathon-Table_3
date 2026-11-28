@@ -31,10 +31,16 @@ export const fr = {
     verrou: "Réservé aux membres",
   },
   accueil: {
-    titre: "Trouve ta prochaine formation",
-    intro: "Cherche une formation, une école ou une ville, puis demande à ceux qui y sont.",
-    niveauLabel: "Où en es-tu ?",
+    // Piste A de la critique impeccable (frise « Tu es ici »), choix de Milyan le 28/11.
+    titre: "Où en es-tu, et où veux-tu aller ?",
+    intro: "Cherche parmi les formations réelles, puis pose tes questions à des étudiants vérifiés qui y sont.",
+    niveauLabel: "Ton étape aujourd’hui",
     tousNiveaux: "Tous les niveaux",
+    frise: {
+      ici: "Tu es ici",
+      viser: (etat: string) => `On te montre ce que tu peux viser quand tu es ${etat}.`,
+      tous: "Tous les niveaux : aucune formation n’est écartée. Choisis ton étape pour ne voir que ce que tu peux viser.",
+    },
     recherche: {
       label: "Chercher une formation, une école ou une ville",
       bouton: "Rechercher",
