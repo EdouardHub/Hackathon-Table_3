@@ -23,6 +23,7 @@ type LigneFormation = {
   institution_id: string;
   level_after_bac: number | null;
   duration_years: number | null;
+  admission_platform: string;
   is_selective: boolean | null;
   capacity: number | null;
   applicants: number | null;
@@ -46,7 +47,10 @@ type FaitsComplementaires = {
   has_boarding?: boolean | null;
   boarding_note?: string | null;
   star_classes?: string[] | null;
+  admitted_new_bac?: number | null;
   admitted_pct_very_good?: number | null;
+  admitted_pct_highest_honours?: number | null;
+  admitted_pct_same_academy?: number | null;
   admitted_pct_general_bac?: number | null;
   admitted_pct_techno_bac?: number | null;
   admitted_pct_vocational_bac?: number | null;
@@ -64,7 +68,7 @@ async function lireFaitsComplementaires(id: string): Promise<FaitsComplementaire
   const [filtres, admis] = await Promise.all([
     lire("state_recognition, tuition_text, has_boarding, boarding_note, star_classes"),
     lire(
-      "admitted_pct_very_good, admitted_pct_general_bac, admitted_pct_techno_bac, admitted_pct_vocational_bac, admitted_pct_scholarship, admitted_boarding",
+      "admitted_new_bac, admitted_pct_very_good, admitted_pct_highest_honours, admitted_pct_same_academy, admitted_pct_general_bac, admitted_pct_techno_bac, admitted_pct_vocational_bac, admitted_pct_scholarship, admitted_boarding",
     ),
   ]);
   return { ...filtres, ...admis };
@@ -74,7 +78,7 @@ async function lireFormation(id: string): Promise<LigneFormation | null> {
   if (!isSupabaseConfigured) return null;
   const supabase = await createClient();
   const colonnes =
-    "id, name, degree_type, institution_id, level_after_bac, duration_years, is_selective, capacity, applicants, access_rate, apprenticeship, url, source, license, institutions(id, name, short_name, city, kind)";
+    "id, name, degree_type, institution_id, level_after_bac, duration_years, admission_platform, is_selective, capacity, applicants, access_rate, apprenticeship, url, source, license, institutions(id, name, short_name, city, kind)";
   const avecPiste = await supabase.from("programs").select(`${colonnes}, parcoursup_track`).eq("id", id).maybeSingle();
   if (!avecPiste.error) return avecPiste.data as unknown as LigneFormation | null;
   const { data } = await supabase.from("programs").select(colonnes).eq("id", id).maybeSingle();
@@ -115,7 +119,7 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
       lireFaitsComplementaires(id),
     ]);
 
-  const officiels: { libelle: string; valeur: string }[] = [];
+  const officiels: { libelle: string; valeur: string; note?: string }[] = [];
   if (formation.capacity != null) officiels.push({ libelle: textes.places, valeur: entier.format(formation.capacity) });
   if (formation.applicants != null) officiels.push({ libelle: textes.candidats, valeur: entier.format(formation.applicants) });
   if (formation.access_rate != null) {
@@ -130,32 +134,61 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
       valeur: `${pourcent.format(Number(insertion.employment_rate))} %${insertion.scope === "mention" ? ` (${textes.emploiMention})` : ""}`,
     });
   }
-  // C2 v1.4 (#178) : reconnaissance, coût, internat, classes étoilées.
-  if (faits.state_recognition) {
+  // C2 v1.4 (#178) : chaque fait seulement pour les types concernés (« Filtres par type » de C2, remarque de data).
+  const horsPlateforme = formation.admission_platform === "direct"; // écoles d'art, de cinéma, de commerce, privées
+  const lycee = etablissement.kind === "lycee";
+  const universite = ["university", "ufr", "iut"].includes(etablissement.kind);
+  if (horsPlateforme && faits.state_recognition) {
     officiels.push({ libelle: textes.reconnaissance, valeur: textes.reconnaissances[faits.state_recognition] ?? faits.state_recognition });
   }
-  if (faits.tuition_text) officiels.push({ libelle: textes.cout, valeur: faits.tuition_text });
-  if (faits.has_boarding != null) {
-    officiels.push({ libelle: textes.internat, valeur: faits.has_boarding ? textes.oui : textes.non });
-  }
-  if (faits.star_classes && faits.star_classes.length > 0) {
-    officiels.push({ libelle: textes.classesEtoilees, valeur: faits.star_classes.join(", ") });
-  }
-  // C2 v1.3 (#161) : profil des admis Parcoursup.
-  const admis: { libelle: string; valeur: string }[] = [];
-  const taux = (n: number | null | undefined) => (n == null ? null : `${pourcent.format(Number(n))} %`);
-  if (faits.admitted_pct_very_good != null) admis.push({ libelle: textes.admisTresBien, valeur: taux(faits.admitted_pct_very_good)! });
-  if (faits.admitted_pct_general_bac != null) {
-    admis.push({
-      libelle: textes.admisBacs,
-      valeur: [faits.admitted_pct_general_bac, faits.admitted_pct_techno_bac, faits.admitted_pct_vocational_bac].map((n) => taux(n) ?? "?").join(" · "),
+  if (horsPlateforme && faits.tuition_text) officiels.push({ libelle: textes.cout, valeur: faits.tuition_text });
+  // Internat : « Oui » ou « Non » pour une prépa ou un BTS en lycée ; ailleurs, seulement s'il y en a un.
+  const internatPertinent = type === "cpge" || (type === "bts" && lycee);
+  if (faits.has_boarding != null && (internatPertinent || (faits.has_boarding && !universite))) {
+    officiels.push({
+      libelle: textes.internat,
+      valeur: faits.has_boarding ? textes.oui : textes.non,
+      note: faits.has_boarding ? (faits.boarding_note ?? undefined) : undefined,
     });
   }
-  if (faits.admitted_pct_scholarship != null) admis.push({ libelle: textes.admisBoursiers, valeur: taux(faits.admitted_pct_scholarship)! });
-  if (faits.admitted_boarding != null) admis.push({ libelle: textes.admisInternes, valeur: entier.format(faits.admitted_boarding) });
+  if (type === "cpge" && faits.star_classes && faits.star_classes.length > 0) {
+    officiels.push({ libelle: textes.classesEtoilees, valeur: faits.star_classes.join(", ") });
+  }
+  // C2 v1.3 (#161) : profil des admis Parcoursup. Pas de pourcentage sous 10 admis néo-bacheliers (remarque de data).
+  const admis: { libelle: string; valeur: string }[] = [];
+  const taux = (n: number | null | undefined) => (n == null ? null : `${pourcent.format(Number(n))} %`);
+  const assezDAdmis = faits.admitted_new_bac != null && faits.admitted_new_bac >= 10;
+  if (assezDAdmis) {
+    // « Très bien » = mention Très bien + félicitations du jury (comptées à part dans C2).
+    if (faits.admitted_pct_very_good != null || faits.admitted_pct_highest_honours != null) {
+      admis.push({
+        libelle: textes.admisTresBien,
+        valeur: taux(Number(faits.admitted_pct_very_good ?? 0) + Number(faits.admitted_pct_highest_honours ?? 0))!,
+      });
+    }
+    if (faits.admitted_pct_general_bac != null) {
+      admis.push({
+        libelle: textes.admisBacs,
+        valeur: [faits.admitted_pct_general_bac, faits.admitted_pct_techno_bac, faits.admitted_pct_vocational_bac]
+          .map((n) => taux(n) ?? "?")
+          .join(" · "),
+      });
+    }
+    if (faits.admitted_pct_scholarship != null) admis.push({ libelle: textes.admisBoursiers, valeur: taux(faits.admitted_pct_scholarship)! });
+    if (type === "cpge" && faits.admitted_pct_same_academy != null) {
+      admis.push({ libelle: textes.admisMemeAcademie, valeur: taux(faits.admitted_pct_same_academy)! });
+    }
+  }
+  if (internatPertinent && faits.admitted_boarding != null && faits.admitted_boarding > 0) {
+    admis.push({ libelle: textes.admisInternes, valeur: entier.format(faits.admitted_boarding) });
+  }
+  const trop = faits.admitted_new_bac != null && faits.admitted_new_bac < 10 ? faits.admitted_new_bac : null;
   const sources = [
     SOURCES[formation.source] ?? formation.source,
-    faits.state_recognition || faits.tuition_text || faits.has_boarding != null ? "ONISEP, RNCP, ministère" : null,
+    officiels.some((o) => ([textes.reconnaissance, textes.cout, textes.internat, textes.classesEtoilees] as string[]).includes(o.libelle))
+      ? "ONISEP, RNCP, ministère"
+      : null,
+    admis.length > 0 ? textes.sourceAdmis : null,
     insertion ? "InserSup" : null,
   ]
     .filter(Boolean)
@@ -203,10 +236,12 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
               <div key={o.libelle} className="rounded-2xl bg-muted p-4">
                 <dt className="text-sm text-muted-foreground">{o.libelle}</dt>
                 <dd className="mt-1 text-xl font-semibold">{o.valeur}</dd>
+                {o.note && <dd className="mt-1 text-sm text-muted-foreground">{o.note}</dd>}
               </div>
             ))}
           </dl>
         )}
+        {trop !== null && <p className="text-sm text-muted-foreground">{textes.admisTropPeu(trop)}</p>}
         {admis.length > 0 && (
           <>
             <h3 className="text-lg">{textes.admisTitre}</h3>
