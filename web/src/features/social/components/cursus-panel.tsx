@@ -4,6 +4,7 @@ import { BadgeCheck } from "lucide-react";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { EtatCursus } from "../actions";
+import type { GROUPES_NIVEAUX } from "../lib/niveaux";
 import { textesSocial } from "../textes";
 
 const textes = textesSocial.cursus;
@@ -18,7 +19,8 @@ type Props = {
   action: (precedent: EtatCursus, formData: FormData) => Promise<EtatCursus>;
   etablissement: string;
   groupes: GroupeFormations[];
-  niveaux: readonly string[];
+  /** Niveaux rangés par famille (licence, master, santé…). */
+  niveaux: typeof GROUPES_NIVEAUX;
   annees: number[];
   valeurs: {
     programId: string | null;
@@ -100,10 +102,14 @@ export function CursusPanel({ action, etablissement, groupes, niveaux, annees, v
               className={classeChamp}
             >
               <option value="">{textes.niveauVide}</option>
-              {niveaux.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
+              {niveaux.map((groupe) => (
+                <optgroup key={groupe.libelle} label={groupe.libelle}>
+                  {groupe.niveaux.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>

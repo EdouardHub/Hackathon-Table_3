@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { ChoixAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { AVATAR_VIDE, COLONNES_AVATAR, versChoixAvatar, type LigneAvatar } from "./avatars";
+import type { NiveauCursus } from "./niveaux";
 import { AGE_MAJORITE, calculerAge } from "./profil";
 
 /** Statuts de vérification d'une affiliation (C6, proposition de social). */
@@ -18,8 +19,8 @@ export type Affiliation = {
   institutionId: string;
   /** Cursus déclaré sur /profil (C6 v2.1) : formation de l'établissement ou d'une composante. */
   programId: string | null;
-  /** Niveau déclaré : « L3 », « M1 », « 2A »… (liste fixe, NIVEAUX_CURSUS). */
-  level: string | null;
+  /** Niveau déclaré : « L3 », « M1 », « PASS », « 2A »… (liste fixe, NIVEAUX_CURSUS ; la base refuse le reste). */
+  level: NiveauCursus | null;
   /** Promo déclarée : année du diplôme. */
   promoYear: number | null;
   status: VerificationStatus;
@@ -77,7 +78,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const affiliations = ((lignesAffiliations ?? []) as {
     institution_id: string;
     program_id: string | null;
-    level_label: string | null;
+    level_label: NiveauCursus | null;
     promo_year: number | null;
     verification_status: VerificationStatus;
   }[]).map((a) => ({

@@ -88,7 +88,7 @@ P2, avant J3 (sam. 11 h) :
 - [x] T-SOC-23 · Remarques non bloquantes d'Edouard : temps réel des `UPDATE` (badge « Exemple », compteurs, demande acceptée) ; index `channel_messages (author_id, created_at)` ; colonnes préfixées dans les politiques des « j'aime » ; premier message d'une demande signalable par son destinataire ; domaine étudiant de la maison mère pour le badge, seulement sous un domaine général de la maison mère (#95 et correction d'Edouard sur la #130 : `@iut-rennes.univ-rennes.fr` ne vérifie plus, `@insa-rennes.fr` vérifie toujours) ; `demo.sql` en `etudiant.univ-rennes.fr` · PR des ajustements (19/19)
 - [ ] T-SOC-24 · Test à la main sur dev : Canal à deux navigateurs, « j'aime », 3 signalements puis `/moderation`, FAQ, Léa → Hugo en privé
 - [x] T-SOC-25 · Cursus déclaré sur `/profil` (D-SOC-05) : formation de son école (ou d'une composante), niveau (liste fixe) et promo, affichés dans le badge (Canal, réponses, avis), promo affichée par défaut ; C6 v2.1 · PR #135 et #137, fusionnées, migration appliquée sur dev
-- [ ] T-SOC-26 · Remarques non bloquantes sur le cursus : ajouter les niveaux des études de santé (PASS, LAS, DFGSM…) et des écoles d'art (DN MADE 1 à 3) à `is_known_level` et `NIVEAUX_CURSUS` (Edouard, #135) ; typer `level` avec l'union de `NIVEAUX_CURSUS` plutôt qu'en `string` (Théau, #137)
+- [x] T-SOC-26 · Remarques non bloquantes sur le cursus : niveaux des études de santé (PASS, LAS 1 à 3, DFGSM 2 et 3, DFASM 1 à 3, Internat) et DN MADE 1 à 3 ajoutés, niveaux rangés par famille dans le menu ; `level` typé `NiveauCursus` (C6 v2.2) · PR des niveaux (5/5)
 
 ## Choix techniques locaux
 - **Affiliations plutôt que rôles** : le statut « vérifié » dépend de l'établissement consulté ; « candidat » = non affilié à cet espace.
@@ -127,6 +127,7 @@ P2, avant J3 (sam. 11 h) :
 
 ## Journal
 *(Le plus récent en haut.)*
+- 28/11 02h15 · T-SOC-26 : 13 niveaux ajoutés (santé, DN MADE) en base et dans `lib/niveaux.ts` (liste unique, rangée par famille), `level` typé `NiveauCursus` (C6 v2.2). Migration essayée sur dev dans une transaction annulée (5/5).
 - 28/11 02h · Fusion de #130 (approuvée par Edouard après correction de la maison mère), #135 (cursus, approuvée par Edouard), #143 (drapeau des demandes cachées déplacé dans `contact_requests_hidden` : il était lisible par l'API, remarque d'Edouard ; politique par `contact_request_hidden_for_me` pour éviter un oracle) et #137 (C6 v2.1, approuvée par Milyan et Théau) ; migrations 021000, 022000 et 023000 appliquées sur dev. #141 (menu FAQ et formulaire d'avis remis à l'ancienne valeur après l'envoi) fusionnée.
 - 28/11 01h45 · Cursus déclaré (T-SOC-25) : formation, niveau et promo sur `/profil`, garde-fous en base (formation de son établissement, niveau en liste fixe), migration essayée sur dev dans une transaction annulée (9/9). C6 v2.1 proposée (PR #137) ; requête à front (Q-SOC-09).
 - 28/11 01h15 · Ajustements après la relecture d'Edouard (D-SOC-03 sur le masquage, maison mère pour le badge, demande de contact signalable, temps réel des mises à jour, index, politiques préfixées) : migration essayée sur dev dans une transaction annulée, 19/19. Reste le point sur l'âge (T-SOC-22).

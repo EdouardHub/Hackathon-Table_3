@@ -17,7 +17,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
 | C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
-| C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2.1 proposée : cursus déclaré, PR #135) | 2.1 |
+| C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2.2 proposée : niveau typé, niveaux de santé et DN MADE) | 2.2 |
 | C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
 | C8 | Avis agrégés par établissement et par formation | social | reco, front | proposé (implémenté dans la PR #64) | 1 |
 | C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | validé | 1 |
@@ -278,7 +278,7 @@ type RecoRequest =
   - v1.2 · 27/11 20h40 · reco · `targetJobs` facultatif en post-bac, métiers ONISEP acceptés.
 
 ### C6 · Utilisateur, profil, statut vérifié
-- Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v2 implémentée ; v2.1 (cursus déclaré) proposée, codée dans la PR #135, relecture de front et de reco demandée · Version : 2.1
+- Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v2.1 implémentée ; v2.2 (niveau typé, niveaux de santé et DN MADE) proposée · Version : 2.2
 - **Principe** : pas de rôle global. « Vérifié » vaut toujours *pour un établissement donné* (licence à Rennes 2, candidat à Rennes) : utiliser `getBadge` ou `<VerifiedBadge>`, ne jamais recalculer.
 - **Définition** (migrations `*_social_profiles`, `*_social_affiliations`, `*_social_avatars`) :
 
@@ -306,7 +306,7 @@ export type CurrentUser = {
   affiliations: {
     institutionId: string;
     programId: string | null;   // v2.1 · formation déclarée (de l'établissement ou d'une composante), null = non dite
-    level: string | null;       // v2.1 · niveau déclaré : « L3 », « M1 », « 2A »… (liste fixe NIVEAUX_CURSUS)
+    level: NiveauCursus | null; // v2.2 · niveau déclaré, union des valeurs de NIVEAUX_CURSUS (import type { NiveauCursus } from "@/features/social")
     promoYear: number | null;   // v2.1 · promo déclarée : année du diplôme
     status: VerificationStatus;
   }[];
@@ -325,13 +325,14 @@ export type Badge = {
 export async function getBadge(userId: string, institutionId: string): Promise<Badge>;
 ```
 - **Règles** : `verified` si l'utilisateur a une affiliation `email_verified`, `sponsored` ou `manual_verified` à l'établissement, à sa maison mère (`parent_id` de C1) ou à l'une de ses composantes ; `declared` s'il n'a qu'une affiliation déclarée ; sinon `candidate`. La vérification par e-mail utilise C4, sur une adresse prouvée par le lien de connexion ; si l'établissement a un domaine `audience = 'students'`, seul celui-ci vérifie (PR #95). Compte : 17 ans minimum. Photo (v2) : réservée aux étudiants vérifiés **et majeurs**, contrôlée par la base et par Storage (2 Mo, JPEG, PNG ou WebP).
-- **Cursus déclaré (v2.1)** : sur `/profil`, un étudiant vérifié choisit sa formation parmi celles de son établissement et de ses composantes, son niveau dans une liste fixe (L1 à M2, LP, BUT 1 à 3, BTS 1 et 2, CPGE 1 et 2, 1A à 5A, Doctorat, Diplômé) et sa promo (année du diplôme). La base refuse une formation d'un autre établissement et un niveau hors liste (`program_belongs_to`, `is_known_level`). Ce sont des informations **déclarées** : seul l'établissement est vérifié.
+- **Cursus déclaré (v2.1)** : sur `/profil`, un étudiant vérifié choisit sa formation parmi celles de son établissement et de ses composantes, son niveau dans une liste fixe, rangée par famille (`GROUPES_NIVEAUX`, exportée par la vitrine) : L1 à L3 et LP, M1 et M2, BUT 1 à 3, BTS 1 et 2, CPGE 1 et 2, études de santé (PASS, LAS 1 à 3, DFGSM 2 et 3, DFASM 1 à 3, Internat, depuis la v2.2), DN MADE 1 à 3 (v2.2), 1A à 5A, Doctorat, Diplômé et sa promo (année du diplôme). La base refuse une formation d'un autre établissement et un niveau hors liste (`program_belongs_to`, `is_known_level`). Ce sont des informations **déclarées** : seul l'établissement est vérifié.
 - **Maquette** : comptes de démo de `web/src/features/social/demo/demo.sql` (Léa candidate ; Hugo vérifié à l'Université de Rennes, M1 du master `mm-1701347rrjgm`, ce qui donne le badge « Étudiant vérifié · Université Rennes · Master … · M1 »), sur la base dev.
 - **Garanties** : l'`id` d'un utilisateur ne change jamais ; ni l'e-mail ni la date de naissance ne sont lisibles par un autre utilisateur (RLS) ; tout contenu d'un compte de démo est `is_demo` (PR #97) ; `getCurrentUser` lit la base une seule fois par requête.
 - **Historique** :
   - v1 · 27/11 18h30 · Nassim (social) · profils, affiliations, `getCurrentUser`, `getBadge` (PR #20 et #27). Proposition présentée hors réunion (le point 0 n'a pas eu lieu) ; utilisée par front depuis Q-SOC-04.
   - v2 · 27/11 22h30 · Nassim (social) · avatar (Q-FRT-08 de front) : 3 colonnes dans `public_profiles`, champ `avatar` de `CurrentUser`. Ajout sans changement cassant.
   - v2.1 · 28/11 01h50 · Nassim (social) · cursus déclaré sur `/profil` (formation, niveau, promo) : `level` et `promoYear` dans `CurrentUser.affiliations`, badges plus complets (D-SOC-05). Ajout sans changement cassant.
+  - v2.2 · 28/11 02h15 · Nassim (social) · `level` typé `NiveauCursus` (suggestion de Théau sur la #137), niveaux des études de santé et des DN MADE (remarque d'Edouard sur la #135). Rien ne casse : les valeurs possibles sont les mêmes, plus 13 nouvelles.
 
 ### C7 · Composants et pages de social
 - Fournisseur : social · Consommateur : front · Statut : implémenté (`<ReviewsSummary>` et `<ReviewsList>` dans la PR #64) · Version : 1
