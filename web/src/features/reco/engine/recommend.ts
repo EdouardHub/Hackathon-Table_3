@@ -123,6 +123,9 @@ const PASS_NAME = /\bpass\b|acces specifique sante/;
 /** Recrutement au plus après un an d'études (PASS, LAS) : pas les écoles qui recrutent à bac + 2. */
 const HEALTH_MAX_ENTRY_LEVEL = 1;
 
+/** Intitulé d'ingénierie (« ingénieur », « ingénierie ») : écarté de « continuer en santé ». */
+const ENGINEERING_NAME = /ingenie/;
+
 /** Formation de santé (sous-domaine médical, paramédical ou santé en général), hors PASS, qui recrute au plus à bac + 1. */
 function isHealthContinuation({ candidate, inputs }: Scored): boolean {
   const name = normalizeText(candidate.name);
@@ -130,6 +133,9 @@ function isHealthContinuation({ candidate, inputs }: Scored): boolean {
   return (
     inputs.matchedTagIds.some((id) => HEALTH_SUBJECTS.includes(id)) &&
     !PASS_NAME.test(name) &&
+    // Continuer en santé, ce n'est pas partir en ingénierie (cycles préparatoires, CMI, écoles d'ingénieurs).
+    candidate.degreeType !== "engineering_degree" &&
+    !ENGINEERING_NAME.test(name) &&
     (entry === null || entry <= HEALTH_MAX_ENTRY_LEVEL)
   );
 }
