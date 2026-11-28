@@ -15,7 +15,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
 | C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
-| C4 | Domaines e-mail → établissement | data | social | implémenté | 1 |
+| C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
 | C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2 proposée : avatar, PR #91) | 2 |
 | C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
@@ -161,11 +161,13 @@ create table public.program_outcomes (
   - Nouveaux types : `specialized_master` (mastère spécialisé, label de la Conférence des grandes écoles, 313), `master_of_science` (Master of Science, 100), `specialized_engineering_degree` (diplôme d'ingénieur spécialisé, 20, dont ceux de l'IFP School, auparavant en `engineering_degree`). Aucun n'est un diplôme national de master. Tous en `admission_platform = 'direct'`, sans statistiques, avec leurs étiquettes ONISEP.
   - Libellés proposés pour front : « Mastère spécialisé », « Master of Science (MSc) », « Diplôme d'ingénieur spécialisé ». Pour le filtre de niveau, ils relèvent d'un niveau « bac + 5 et plus ».
   - Usage pour reco : à un profil master `bac_plus_5`, proposer les formations dont `entry_level >= 4`, plutôt que des M1 (`entry_level = 3`).
-  - Manque connu : les M2 à entrée directe (Master ABC de l'ENSTIB, par exemple) sont absents de Mon Master, et l'ONISEP ne nomme pas toujours leur parcours. Ils restent à ajouter.
+  - Master ONISEP d'1 an : c'est un M2 (Mon Master ne recrute qu'en M1), donc `entry_level = 4` (28/11, aujourd'hui les 4 masters d'1 an des ENS).
+  - M2 à entrée directe (T-DAT-20, chargés sur dev le 28/11 01h30) : 135 masters ONISEP d'1 an absents de Mon Master (Master ABC de l'ENSTIB…), en `degree_type = 'master'`, `admission_platform = 'direct'`, `entry_level = 4`. **Pour un consommateur** : un `master` en candidature `direct` n'est jamais une formation post-bac (reco l'exclut du post-bac, PR #129). Les masters ONISEP de 2 ans absents de Mon Master restent hors périmètre (doublons possibles).
   - Maquette : `data/sorties/programmes_specialisation_exemple.csv` (vraies lignes : un mastère spécialisé, un MSc, un ingénieur spécialisé, un BUT, un M1, le diplôme de l'ENS Rennes).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
   - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
+  - v1.2, précision · 28/11 01h35 · Edouard (data) · `entry_level = 4` pour un master ONISEP d'1 an ; 135 M2 à entrée directe chargés après Q-DAT-08 (aucun champ ne change).
   - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
 
 ### C3 · Taxonomie
@@ -215,7 +217,7 @@ create table public.job_tags (
   - v1.1 · 27/11 20h40 · reco · métiers ONISEP (Idéo-Métiers) et table `job_tags` ; aucune colonne existante ne change.
 
 ### C4 · Domaines e-mail → établissement
-- Fournisseur : data · Consommateur : social · Statut : implémenté (relecture d'un consommateur demandée) · Version : 1
+- Fournisseur : data · Consommateur : social · Statut : validé (v1.1 relue par social, partie C2 par reco) et implémenté sur dev · Version : 1.1
 - **Définition** (même migration) :
 
 ```sql
@@ -223,8 +225,8 @@ create table public.institution_email_domains (
   domain              text primary key,    -- en minuscules, sans '@' : 'ensai.fr', 'univ-rennes.fr'
   institution_id      text not null references public.institutions (id),
   includes_subdomains boolean not null default true,  -- 'eleve.ensai.fr' et 'etudiant.univ-rennes.fr' correspondent
-  audience            text not null default 'all',    -- students | staff | all
-  source              text not null        -- 'site-web-mesr', 'site-web-onisep', 'ror'
+  audience            text not null default 'all',    -- students | staff | all (sens : voir « Audience », v1.1)
+  source              text not null        -- 'site-web-mesr', 'site-web-onisep', 'ror', 'dns-mx' (v1.1)
 );
 
 -- Établissement de l'adresse : domaine exact, ou sous-domaine si includes_subdomains ;
@@ -234,11 +236,19 @@ public.institution_for_email(email text) returns text   -- id C1
 -- institution_for_email('x@etudiant.univ-rennes.fr')        → 'uai-0353074b'
 ```
 - **Règles** : plusieurs domaines par établissement possibles ; un établissement sans domaine connu n'a pas de ligne (repli : vérification manuelle de social) ; un domaine posé sur une université vaut pour ses composantes par `parent_id` (c'est `is_verified_for` de social qui le prend en compte).
-- **Contenu** (27/11 18h) : 880 domaines, tirés des sites officiels (liste du ministère, ONISEP) et de ROR. Pour éviter les faux « étudiants vérifiés », ne sont **jamais** retenus : les sites des lycées, IFSI, MFR, CFA et associations (souvent un hôpital, une fédération ou un réseau), les domaines académiques ou partagés (`ac-*.fr`, `gouv.fr`, hébergeurs) ; un site partagé entre une fiche officielle et ses antennes va à la fiche officielle.
-- **Maquette** : `supabase/seed/institution_email_domains.csv`.
-- **Garanties** : la signature de `institution_for_email` ne change pas sans nouvelle version ; un domaine n'est jamais rattaché à un établissement s'il est partagé par plusieurs établissements sans fiche officielle commune.
+- **Contenu** (28/11 01h05, base dev) : 967 domaines, dont **89 domaines étudiants** pour 85 établissements (50 universités sur 73, 22 écoles d'ingénieurs sur 98, 9 écoles de commerce sur 72, 4 écoles d'art sur 179). Contenu de la v1 (27/11 18h) : 880 domaines, tirés des sites officiels (liste du ministère, ONISEP) et de ROR. Pour éviter les faux « étudiants vérifiés », ne sont **jamais** retenus : les sites des lycées, IFSI, MFR, CFA et associations (souvent un hôpital, une fédération ou un réseau), les domaines académiques ou partagés (`ac-*.fr`, `gouv.fr`, hébergeurs) ; un site partagé entre une fiche officielle et ses antennes va à la fiche officielle.
+- **Audience (v1.1)** : le schéma ne change pas, seul le sens de la colonne est fixé.
+  - `students` : domaine des **adresses étudiantes** (`eleve.ensai.fr`, `etudiant.univ-rennes.fr`). Là où un établissement en a au moins un, c'est **le seul** qui donne le badge « étudiant vérifié » : son domaine général ne vérifie plus personne (règle de social, T-SOC-17, `verify_my_email_affiliation`). Le personnel n'a donc plus le badge dans ces établissements.
+  - `all` : domaine général, tiré du site web (étudiants et personnel confondus). Il vérifie seulement là où aucun domaine `students` n'est connu.
+  - `staff` : prévu, jamais rempli par data aujourd'hui ; social ne le fait jamais vérifier.
+- **Domaines étudiants (v1.1, source `dns-mx`)** : pour chaque domaine d'une université ou d'une école sans maison mère, data demande au DNS public (Cloudflare, DNS sur HTTPS) si `etu.`, `etud.`, `etudiant(s).`, `eleve(s).` ou `student(s).` devant ce domaine **reçoit vraiment des e-mails** (enregistrement MX). Un nom inventé sert de témoin : un domaine qui accepte n'importe quel nom (« joker ») est écarté. Le préfixe `edu.` est écarté (il peut désigner les enseignants). Rien n'est déduit d'un nom seul. Le domaine étudiant est rattaché au même établissement que le domaine général. Preuve par domaine (serveurs de messagerie, date) : `data/sorties/domaines_etudiants.csv`.
+- **Jamais retenus (v1.1)**, quelle que soit la source : raccourcisseurs de liens (`bit.ly`…), collectivités (`*agglo*`, `*metropole*`) et ministère des Armées (`defense.gouv.fr`), en plus des exclusions de la v1 (Q-SOC-08).
+- **Maquette** : `supabase/seed/institution_email_domains.csv` (avec deux lignes `students` : `eleve.ensai.fr`, `etudiant.univ-rennes.fr`) ; liste complète des domaines étudiants : `data/sorties/domaines_etudiants.csv`.
+- **Garanties** : la signature de `institution_for_email` ne change pas sans nouvelle version ; un domaine n'est jamais rattaché à un établissement s'il est partagé par plusieurs établissements sans fiche officielle commune ; un domaine `students` a toujours une preuve publique (MX) ou un test réel ; un établissement sans domaine `students` garde son domaine général en `all`.
+- **Limite connue** : une ancienne adresse étudiante qui reçoit encore des e-mails passerait pour l'actuelle ; et les composantes (IUT, UFR) ont parfois leur propre domaine de site (`iut-rennes.univ-rennes.fr`), sans domaine étudiant (suggestion faite à social dans la PR #95 : chercher aussi le domaine étudiant de la maison mère).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · fonction proposée en Q-DAT-02 et acceptée par social ; règles d'exclusion des domaines ajoutées après vérification d'un échantillon.
+  - v1.1 · 28/11 01h05 · Edouard (data) · sens de `audience` (règle T-SOC-17 de social), domaines étudiants `dns-mx`, exclusions de Q-SOC-08 (D-DAT-05) ; schéma inchangé.
 
 ### C5 · API de recommandation
 - Fournisseur : reco · Consommateurs : front, pages de reco · Statut : v1.1 implémenté ; v1.2 proposée · Version : 1.2
