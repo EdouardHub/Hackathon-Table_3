@@ -113,7 +113,7 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
     } catch {
       // Réseau, base ou LLM indisponible : familles de métiers en repli.
     }
-    setAnswers((previous) => ({ ...previous, jobOptions, targetJobs: keepTargetJobs(previous.targetJobs, jobOptions) }));
+    setAnswers((previous) => ({ ...previous, jobOptions, targetJobs: keepTargetJobs(previous.targetJobs, jobOptions, previous.searchedJobs) }));
   }
 
   async function next(): Promise<void> {

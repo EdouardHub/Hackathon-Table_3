@@ -18,6 +18,7 @@ import {
 import { recoTextes } from "../textes";
 import { PATHWAYS, type FormatPreferences, type Pathway } from "../types";
 import { ChoiceGroup, type ChoiceOption } from "./choice-group";
+import { JobSearch } from "./job-search";
 import { ProgramCombobox } from "./program-combobox";
 
 const q = recoTextes.questions;
@@ -127,6 +128,8 @@ function OnisepJobsStep({ answers, onChange, headingId }: Pick<StepContentProps,
         value={answers.targetJobs}
         onChange={(targetJobs) => onChange({ targetJobs })}
       />
+      {/* Si la liste proposée ne suffit pas : recherche dans tous les métiers de l'ONISEP. */}
+      <JobSearch answers={answers} onChange={onChange} />
       <p className="mt-4 text-sm text-muted-foreground">{ONISEP_ATTRIBUTION}</p>
     </>
   );

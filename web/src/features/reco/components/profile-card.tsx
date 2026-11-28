@@ -24,7 +24,7 @@ const CHIP_STEPS: readonly StepId[] = [
 ];
 
 function tagLabels(ids: readonly string[], answers: OrientationAnswers): string[] {
-  const jobs = new Map(answers.jobOptions?.jobs.map((job) => [job.id, job.label]));
+  const jobs = new Map([...(answers.jobOptions?.jobs ?? []), ...answers.searchedJobs].map((job) => [job.id, job.label]));
   return ids.flatMap((id) => {
     const label = jobs.get(id) ?? TAG_LABELS.get(id);
     return label ? [label] : [];
