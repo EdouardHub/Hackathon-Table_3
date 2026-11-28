@@ -154,7 +154,7 @@ export async function recommend(
     groups = rankAndGroup(scored, weights);
     if (groups.length === 0 && scope === "post_master") {
       relaxations.push({ criterion: "domain", message: messages.specialisationsIndisponibles });
-    } else if (groups.length === 0 && scope === "master") {
+    } else if (groups.length === 0 && (scope === "master" || scope === "after_m1")) {
       relaxations.push({ criterion: "domain", message: messages.masterIndisponible });
     } else if (extraCandidates.length > 0) {
       const message = scope === "post_master" ? messages.peuDeSpecialisations : profile.length === 0 ? messages.sansInterets : messages.peuDeResultats;

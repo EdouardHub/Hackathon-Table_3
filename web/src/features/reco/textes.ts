@@ -155,9 +155,9 @@ export const recoTextes = {
     peuDeResultats: "Peu de formations correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
     masterIndisponible: "Les formations de master ne sont pas encore chargées (Mon Master arrive bientôt).",
     specialisationsIndisponibles:
-      "Tu as déjà un bac + 5 : on te propose des spécialisations (MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Aucune n'est disponible pour l'instant.",
+      "Tu as déjà un bac + 5 : on te propose des formations de fin de cursus (M2 à entrée directe, MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Aucune n'est disponible pour l'instant.",
     peuDeSpecialisations:
-      "Tu as déjà un bac + 5 : on te propose des spécialisations (MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Peu correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
+      "Tu as déjà un bac + 5 : on te propose des formations de fin de cursus (M2 à entrée directe, MSc, mastères spécialisés, diplômes d'ingénieur spécialisé), pas des entrées en M1. Peu correspondent exactement à tes centres d'intérêt : d'autres, moins proches, sont aussi affichées.",
   },
   /** Composant `<SimilarFormations>` de la fiche établissement (T-REC-18) */
   formationsProches: {
