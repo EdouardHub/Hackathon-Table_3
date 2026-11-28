@@ -16,7 +16,12 @@ export type VerificationStatus =
 
 export type Affiliation = {
   institutionId: string;
+  /** Cursus déclaré sur /profil (C6 v2.1) : formation de l'établissement ou d'une composante. */
   programId: string | null;
+  /** Niveau déclaré : « L3 », « M1 », « 2A »… (liste fixe, NIVEAUX_CURSUS). */
+  level: string | null;
+  /** Promo déclarée : année du diplôme. */
+  promoYear: number | null;
   status: VerificationStatus;
 };
 
@@ -55,7 +60,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
 
   const [lecture, { data: lignesAffiliations }] = await Promise.all([
     lireProfil(`pseudo, birth_date, ${COLONNES_AVATAR}`),
-    supabase.from("affiliations").select("institution_id, program_id, verification_status").eq("user_id", userId),
+    supabase
+      .from("affiliations")
+      .select("institution_id, program_id, level_label, promo_year, verification_status")
+      .eq("user_id", userId),
   ]);
   // Repli tant que la migration des avatars n'est pas appliquée sur la base : sans lui, tout le monde
   // paraîtrait « sans profil ».
@@ -67,8 +75,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
 
   const age = calculerAge(profil.birth_date);
   const affiliations = ((lignesAffiliations ?? []) as {
-    institution_id: string; program_id: string | null; verification_status: VerificationStatus;
-  }[]).map((a) => ({ institutionId: a.institution_id, programId: a.program_id, status: a.verification_status }));
+    institution_id: string;
+    program_id: string | null;
+    level_label: string | null;
+    promo_year: number | null;
+    verification_status: VerificationStatus;
+  }[]).map((a) => ({
+    institutionId: a.institution_id,
+    programId: a.program_id,
+    level: a.level_label,
+    promoYear: a.promo_year,
+    status: a.verification_status,
+  }));
 
   return {
     id: userId,

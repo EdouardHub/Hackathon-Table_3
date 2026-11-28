@@ -5,6 +5,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
 import { seDeconnecter } from "@/features/social/actions";
 import { AvatarPanel } from "@/features/social/components/avatar-panel";
+import { MonCursus } from "@/features/social/components/mon-cursus";
 import { PasswordPanel } from "@/features/social/components/password-panel";
 import { ProfileForm } from "@/features/social/components/profile-form";
 import { VerificationPanel } from "@/features/social/components/verification-panel";
@@ -52,6 +53,8 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
       )}
 
       {existe && <VerificationPanel etablissementVerifie={await getOwnVerifiedInstitutionName()} />}
+
+      {existe && <MonCursus />}
 
       {existe && <PasswordPanel email={email} />}
 
