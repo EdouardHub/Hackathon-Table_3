@@ -162,12 +162,12 @@ create table public.program_outcomes (
   - Libellés proposés pour front : « Mastère spécialisé », « Master of Science (MSc) », « Diplôme d'ingénieur spécialisé ». Pour le filtre de niveau, ils relèvent d'un niveau « bac + 5 et plus ».
   - Usage pour reco : à un profil master `bac_plus_5`, proposer les formations dont `entry_level >= 4`, plutôt que des M1 (`entry_level = 3`).
   - Master ONISEP d'1 an : c'est un M2 (Mon Master ne recrute qu'en M1), donc `entry_level = 4` (28/11, aujourd'hui les 4 masters d'1 an des ENS).
-  - M2 à entrée directe (T-DAT-20) : **prêts mais pas chargés**. 135 masters ONISEP d'1 an absents de Mon Master (Master ABC de l'ENSTIB…), en `degree_type = 'master'`, `admission_platform = 'direct'`, `entry_level = 4`. Data ne les charge qu'après l'accord de reco (Q-DAT-08) : le parcours post-bac de reco prend toute la candidature `direct` et doit d'abord exclure `master`. Les masters ONISEP de 2 ans absents de Mon Master restent hors périmètre (doublons possibles).
+  - M2 à entrée directe (T-DAT-20, chargés sur dev le 28/11 01h30) : 135 masters ONISEP d'1 an absents de Mon Master (Master ABC de l'ENSTIB…), en `degree_type = 'master'`, `admission_platform = 'direct'`, `entry_level = 4`. **Pour un consommateur** : un `master` en candidature `direct` n'est jamais une formation post-bac (reco l'exclut du post-bac, PR #129). Les masters ONISEP de 2 ans absents de Mon Master restent hors périmètre (doublons possibles).
   - Maquette : `data/sorties/programmes_specialisation_exemple.csv` (vraies lignes : un mastère spécialisé, un MSc, un ingénieur spécialisé, un BUT, un M1, le diplôme de l'ENS Rennes).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
   - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
-  - v1.2, précision · 28/11 01h05 · Edouard (data) · `entry_level = 4` pour un master ONISEP d'1 an ; M2 à entrée directe prêts, chargés après Q-DAT-08 (aucun champ ne change).
+  - v1.2, précision · 28/11 01h35 · Edouard (data) · `entry_level = 4` pour un master ONISEP d'1 an ; 135 M2 à entrée directe chargés après Q-DAT-08 (aucun champ ne change).
   - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
 
 ### C3 · Taxonomie
