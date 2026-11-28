@@ -165,6 +165,11 @@ La formation précédente et les questions factuelles se remplissent **dans « M
 **Complément (28/11 05h30)** : la même migration ajoute l'internat des prépas (candidats et admis en internat), le recrutement (même académie, même lycée, boursiers) et la part de filles, pour la fiche prépa de la proposition « résultats utiles » ; même source, même ligne.
 **Impact** : reco (T-REC-28), front (peut afficher « X % de mentions Très bien parmi les admis », « 63 internes sur 144 admis »). Social : aucun.
 
+### D-SOC-10 · 28/11 07h50 · Nassim (social)
+**Décision** : le niveau actuel, les domaines d'intérêt et la présentation ne sont plus privés. Un membre connecté les voit sur le profil public `/membres/[id]` d'un autre membre, avec son pseudo, son avatar (photo comprise) et son badge. Un visiteur sans compte voit seulement le pseudo, l'avatar et le badge. Pour un compte de moins de 18 ans, ces trois infos ne sont jamais montrées aux autres, sans dire pourquoi. Remplace la phrase de D-SOC-07 « les infos facultatives restent visibles par leur seul propriétaire ».
+**Pourquoi** : choix de Nassim. Un profil réduit au pseudo et au badge ne dit rien de la personne à qui on veut écrire. La règle des comptes (D-EQ-05) et la protection des 17 ans (photo déjà réservée aux majeurs, D-SOC-04) restent tenues.
+**Impact** : social (fonction `member_infos`, page `/membres/[id]`, carte de `/profil` : « Ce que voient les membres connectés »), contrat C6 v3.2. Front, data, reco : aucun.
+
 ### D-FRT-07 · 28/11 1h · Milyan (front, garde de `main`)
 **Décision** : produit d'abord. On construit une application qui marche pour n'importe quel élève, établissement ou formation du catalogue, et pas un parcours préparé pour le jury. Une fonctionnalité est finie quand elle marche sur les vraies données et dans les cas courants (aucun résultat, aucun avis, visiteur sans compte, téléphone). La vidéo du pitch est tournée sur ce produit ; son scénario devient une annexe (`docs/equipe/front/scenario-demo.md`). `00-VISION.md` est mis à jour en ce sens.
 **Pourquoi** : choix de Milyan. Tout optimiser pour un seul parcours (le master de Rennes, Léa et Hugo) donne une application qui casse dès qu'on sort du script, et ce qu'on montre au jury doit être le vrai produit.

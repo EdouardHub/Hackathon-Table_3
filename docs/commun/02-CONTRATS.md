@@ -17,7 +17,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
 | C5 | API de recommandation (et formations proches) | reco | front | implémenté (proposées : v1.2 `targetJobs` post-bac, v1.3 `<SimilarFormations>`, v1.4 `pathways`) | 1.4 |
-| C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2.2 proposée : niveau typé, niveaux de santé et DN MADE) | 2.2 |
+| C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté en v3.1 (v3.2 proposée : infos du profil visibles des membres connectés) | 3.2 |
 | C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
 | C8 | Avis agrégés par établissement et par formation | social | reco, front | proposé (implémenté dans la PR #64) | 1 |
 | C9 | Pages, URL et paramètres | front (coordonne ; chaque rôle tient ses lignes) | tous | implémenté | 2 |
@@ -346,7 +346,7 @@ import { SimilarFormations } from "@/features/reco";
   - v1.4 · 28/11 3h · reco · voies post-bac `pathways` (T-REC-27).
 
 ### C6 · Utilisateur, profil, statut vérifié
-- Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v2.1 implémentée ; v2.2 (niveau typé, niveaux de santé et DN MADE) proposée · Version : 2.2
+- Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v3.1 implémentée (PR #110, #195) ; v3.2 (infos du profil visibles des membres connectés, D-SOC-10) proposée · Version : 3.2
 - **Principe** : pas de rôle global. « Vérifié » vaut toujours *pour un établissement donné* (licence à Rennes 2, candidat à Rennes) : utiliser `getBadge` ou `<VerifiedBadge>`, ne jamais recalculer.
 - **Définition** (migrations `*_social_profiles`, `*_social_affiliations`, `*_social_avatars`) :
 
@@ -394,6 +394,24 @@ export async function getBadge(userId: string, institutionId: string): Promise<B
 ```
 - **Règles** : `verified` si l'utilisateur a une affiliation `email_verified`, `sponsored` ou `manual_verified` à l'établissement, à sa maison mère (`parent_id` de C1) ou à l'une de ses composantes ; `declared` s'il n'a qu'une affiliation déclarée ; sinon `candidate`. La vérification par e-mail utilise C4, sur une adresse prouvée par le lien de connexion ; si l'établissement a un domaine `audience = 'students'`, seul celui-ci vérifie (PR #95). Compte : 17 ans minimum. Photo (v2) : réservée aux étudiants vérifiés **et majeurs**, contrôlée par la base et par Storage (2 Mo, JPEG, PNG ou WebP).
 - **Cursus déclaré (v2.1)** : sur `/profil`, un étudiant vérifié choisit sa formation parmi celles de son établissement et de ses composantes, son niveau dans une liste fixe, rangée par famille (`GROUPES_NIVEAUX`, exportée par la vitrine) : L1 à L3 et LP, M1 et M2, BUT 1 à 3, BTS 1 et 2, CPGE 1 et 2, études de santé (PASS, LAS 1 à 3, DFGSM 2 et 3, DFASM 1 à 3, Internat, depuis la v2.2), DN MADE 1 à 3 (v2.2), 1A à 5A, Doctorat, Diplômé et sa promo (année du diplôme). La base refuse une formation d'un autre établissement et un niveau hors liste (`program_belongs_to`, `is_known_level`). Ce sont des informations **déclarées** : seul l'établissement est vérifié.
+- **Infos facultatives (v3, v3.1)** : sur `/profil`, chacun peut indiquer son niveau actuel, 5 domaines d'intérêt au plus et une présentation courte (pas de ville, choix de Nassim). La base refuse toute valeur hors liste. Depuis la v3.1 (PR #195, demande de Milyan) : niveau actuel = Seconde, Première, Terminale puis la liste du cursus (`GROUPES_NIVEAUX_ACTUELS`), les anciennes valeurs `lycee`, `prepa`, `licence`, `master` restant acceptées ; domaines = les 20 domaines ONISEP de C3 (`dom.*`), les anciens grands domaines ayant été convertis.
+- **Visibilité (v3.2, D-SOC-10, remplace « privées » de la v3)** : un **membre connecté** voit le niveau actuel, les domaines et la présentation d'un autre membre sur son profil public `/membres/[id]`, avec le pseudo, l'avatar (photo comprise) et le badge. Un visiteur sans compte ne voit que le pseudo, l'avatar et le badge. Pour un compte de **moins de 18 ans**, ces trois infos ne sont jamais montrées aux autres, et rien n'indique pourquoi (comme pour la demande cachée, D-SOC-04 : on ne révèle pas qu'un membre est mineur). Elles restent hors de `public_profiles`, lisible sans compte.
+
+```sql
+-- Table profiles (lecture directe : son propriétaire seulement, politique profiles_select_own)
+current_level text,           -- v3.1 · 'Seconde' | 'Première' | 'Terminale' | une valeur de NIVEAUX_CURSUS ; anciennes 'lycee' | 'prepa' | 'licence' | 'master' ; null = non dit
+interests     text[] not null default '{}',  -- v3.1 · 5 au plus, ids dom.* de C3 (DOMAINES_ONISEP de web/src/lib/data/domaines.ts)
+bio           text            -- 200 caractères au plus, null = aucune
+
+-- v3.2 · lecture par un autre membre (security definer)
+public.member_infos(p_user uuid) returns table (current_level text, interests text[], bio text)
+-- Réservée aux connectés. 1 ligne pour un membre existant ; pour un compte de moins de 18 ans, les trois
+-- colonnes sont vides, exactement comme un profil non rempli (on ne révèle pas l'âge).
+public.member_badges(p_user uuid) returns table (institution_id text, kind text, institution_name text,
+  program_name text, level_label text, promo_year smallint, is_demo boolean)
+-- v3.2 · badges du membre dans tous ses établissements (mêmes colonnes et mêmes réglages que badges_for), lisible par tous.
+-- select * from public.member_infos('…uuid d''Hugo…');  → ('M1', '{dom.sciences,dom.informatique-internet}', 'En M1 à Rennes…')
+```
 - **Maquette** : comptes de démo de `web/src/features/social/demo/demo.sql` (Léa candidate ; Hugo vérifié à l'Université de Rennes, M1 du master `mm-1701347rrjgm`, ce qui donne le badge « Étudiant vérifié · Université Rennes · Master … · M1 »), sur la base dev.
 - **Garanties** : l'`id` d'un utilisateur ne change jamais ; ni l'e-mail ni la date de naissance ne sont lisibles par un autre utilisateur (RLS) ; tout contenu d'un compte de démo est `is_demo` (PR #97) ; `getCurrentUser` lit la base une seule fois par requête.
 - **Historique** :
@@ -401,6 +419,9 @@ export async function getBadge(userId: string, institutionId: string): Promise<B
   - v2 · 27/11 22h30 · Nassim (social) · avatar (Q-FRT-08 de front) : 3 colonnes dans `public_profiles`, champ `avatar` de `CurrentUser`. Ajout sans changement cassant.
   - v2.1 · 28/11 01h50 · Nassim (social) · cursus déclaré sur `/profil` (formation, niveau, promo) : `level` et `promoYear` dans `CurrentUser.affiliations`, badges plus complets (D-SOC-05). Ajout sans changement cassant.
   - v2.2 · 28/11 02h15 · Nassim (social) · `level` typé `NiveauCursus` (suggestion de Théau sur la #137), niveaux des études de santé et des DN MADE (remarque d'Edouard sur la #135). Rien ne casse : les valeurs possibles sont les mêmes, plus 13 nouvelles.
+  - v3 · 28/11 05h10 · Nassim (social) · infos facultatives du profil (niveau actuel, domaines, présentation ; pas de ville), codées par front en renfort (PR #110, demande de Milyan) ; privées, hors de `public_profiles` (D-SOC-07, relecture de social). Ajout sans changement cassant : aucune interface existante ne change.
+  - v3.1 · 28/11 07h50 · Nassim (social) · niveau actuel plus fin (lycée, puis liste du cursus) et 20 domaines ONISEP, 5 au plus ; codé par front en renfort (PR #195, migration `…070000` appliquée sur dev). Anciennes valeurs converties ou acceptées : rien ne casse.
+  - v3.2 · 28/11 07h50 · Nassim (social) · niveau, domaines et présentation visibles des membres connectés sur `/membres/[id]`, jamais pour un mineur (D-SOC-10) : fonctions `member_infos` et `member_badges`. Ajout sans changement cassant.
 
 ### C7 · Composants et pages de social
 - Fournisseur : social · Consommateur : front · Statut : implémenté (`<ReviewsSummary>` et `<ReviewsList>` dans la PR #64) · Version : 1
@@ -421,9 +442,13 @@ Pages de `web/src/app/(social)/` (URL tenues dans C9) :
 | `/connexion?suivant=&erreur=` | connexion par e-mail + mot de passe ; lien par e-mail pour la première connexion ou le mot de passe oublié |
 | `/auth/confirm` | arrivée depuis le lien de l'e-mail (`token_hash`), puis `/profil` ou `suivant` |
 | `/profil?suivant=` | création du profil, pseudo, avatar et photo, vérification, mot de passe, déconnexion |
-| `/social/[institutionId]?onglet=faq\|questions\|canal&formation=` | onglet Social ; `questions` par défaut |
+| `/social/[institutionId]?onglet=faq\|canal&formation=` | onglet Social : FAQ (par défaut, avec les questions des élèves) et Canal (D-SOC-06) |
 | `/social/[institutionId]/questions/[questionId]` | une question et ses réponses, en temps réel |
 | `/social/[institutionId]/avis` | donner, modifier ou supprimer son avis (PR #64) |
+| `/formations/[id]` | page d'une formation : chiffres officiels, anciens, chiffres des étudiants (D-SOC-09) |
+| `/membres/[id]` | profil public d'un membre et bouton « Envoyer un message privé » (D-SOC-07, D-SOC-10) |
+| `/messages`, `/messages/nouveau?a=&etablissement=`, `/messages/[requestId]` | messages privés (D-SOC-02, D-SOC-08) |
+| `/moderation` | file des signalements, modérateurs seulement |
 
 - **Maquette** : pas de fausses données à part : les composants lisent la base dev, où `demo.sql` remplit l'espace du master de la démo (`uai-0353074b`).
 - **Garanties** : les propriétés ci-dessus ne changent pas sans nouvelle version ; un composant sans données (Supabase non configuré, aucun avis) s'affiche vide, sans erreur ; aucun ne demande à front de lire une table de social.
@@ -468,9 +493,15 @@ public.review_count(p_institution text) returns integer   -- nombre d'avis visib
 | `/connexion` | social | `suivant` = chemin interne où revenir après la connexion (doit commencer par `/` ; sinon retour à l'accueil) · `erreur=lien` (posé par social seul) | public |
 | `/profil` | social | `suivant` (même règle, après la création du profil) | compte requis |
 | `/auth/confirm` | social | route technique, cible du lien de l'e-mail ; ne pas la lier depuis le site (doit rester dans les Redirect URLs de Supabase : `http://localhost:3000/**`) | — |
-| `/social/[institutionId]` | social | `onglet` = `faq` \| `questions` \| `canal` (défaut `questions`) · `formation` = C2 `programs.id` | lecture partielle sans compte (Q-SOC-03) |
+| `/social/[institutionId]` | social | `onglet` = `faq` \| `canal` (défaut `faq` ; l'ancien `questions` ouvre les questions des élèves de la FAQ, D-SOC-06) · `formation` = C2 `programs.id` | lecture partielle sans compte (Q-SOC-03) |
 | `/social/[institutionId]/questions/[questionId]` | social | — | idem |
 | `/social/[institutionId]/avis` | social | — (donner ou modifier son avis, étudiant vérifié de l'établissement) | compte requis |
+| `/formations/[id]` | social | `id` = C2 `programs.id` (`routes.formation`) | public |
+| `/membres/[id]` | social | `id` = id de l'utilisateur (UUID, `routes.membre`) | public : pseudo, avatar, badges ; compte requis pour le niveau, les domaines, la présentation et le message privé (D-SOC-10) |
+| `/messages` | social | — | compte requis, majeurs |
+| `/messages/nouveau` | social | `a` = id du destinataire (UUID) · `etablissement` = C1 `institutions.id` où il est vérifié | compte requis, majeurs |
+| `/messages/[requestId]` | social | — | les deux participants |
+| `/moderation` | social | — | modérateurs |
 
 ```ts
 // web/src/lib/routes.ts : à utiliser pour tout lien vers une autre page
@@ -495,3 +526,4 @@ routes.connexionPuis("/social/uai-0350000x");          // "/connexion?suivant=%2
   - v1 · 27/11 17h · Milyan (front) · première version : URL réellement en place sur `main` et URL annoncées par social (C7) et reco.
   - v1 · 27/11 17h45 · relue par social (Nassim) : paramètres `suivant` et `erreur` de `/connexion`, `/profil?suivant=`, route `/auth/confirm`, `routes.connexionPuis()`. Statut : validé.
   - v2 · 27/11 18h15 · Milyan (front) · non cassante : statut « implémenté » (`routes.ts` utilisé par l'accueil, la recherche, la fiche et les composants de social) ; redirection des id fusionnés (alias C1, #31) ; règle pour un id de formation retiré (C2 v1) ; nouveaux paramètres `formation` et `bac` de la fiche (schéma de Milyan, #53) ; `tri` de `/recherche` (#70) ; page `/social/[id]/avis` (social, #64, Q-SOC-07).
+  - v2.1 · 28/11 07h55 · Nassim (social) · lignes de social à jour : onglets `faq` et `canal` de `/social/[id]` (D-SOC-06), pages `/formations/[id]`, `/membres/[id]`, `/messages…`, `/moderation`. Ajout sans changement cassant : l'ancien `onglet=questions` marche toujours.
