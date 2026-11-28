@@ -2,12 +2,12 @@
 
 import { AuthModalProvider } from "./auth-modal";
 import { CtaQuestionnaire } from "./cta-questionnaire";
-import { DomainGrid } from "./domain-grid";
+import { ClassementAvis } from "./classement-avis";
 import { NiveauProvider } from "./niveau-context";
 import { PathsSection } from "./path-card";
 import { QuestionsSection } from "./question-card";
 import { SearchHero } from "./search-hero";
-import type { NombresParDomaine } from "@/lib/data/recherche";
+import type { LigneClassement } from "@/lib/data/classement";
 import type { ChoixNiveau } from "@/lib/niveaux";
 
 /**
@@ -16,11 +16,12 @@ import type { ChoixNiveau } from "@/lib/niveaux";
  */
 export function Accueil({
   niveauInitial,
-  nombresDomaines,
+  classement,
   connecte,
 }: {
   niveauInitial: ChoixNiveau;
-  nombresDomaines: Promise<NombresParDomaine | null>;
+  /** Classement des avis vérifiés (C8), chargé sans bloquer l’affichage. */
+  classement: Promise<LigneClassement[] | null>;
   connecte: boolean;
 }) {
   return (
@@ -30,7 +31,8 @@ export function Accueil({
         <div className="flex flex-col gap-16 pb-20 md:gap-20">
           {/* Stories masquées (décision de Milyan, 28/11) : on décidera plus tard si on les garde.
               Pour les remettre : importer StoriesBar de "./stories-bar" et l'ajouter ici. */}
-          <DomainGrid nombres={nombresDomaines} />
+          {/* « Explorer par domaine » remplacé par le classement sans pub (maquette C, choix de Milyan du 28/11). */}
+          <ClassementAvis classement={classement} />
           <QuestionsSection />
           <PathsSection />
           <CtaQuestionnaire />
