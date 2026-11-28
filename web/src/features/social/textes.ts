@@ -39,7 +39,8 @@ export const textesSocial = {
     erreurConnexion: "La connexion n’a pas pu aboutir. Réessaie dans un instant.",
     emailLabel: "Ton adresse e-mail",
     emailAide:
-      "Étudiant ? Utilise ton adresse de l’établissement : c’est elle qui te donnera le badge « Étudiant vérifié ».",
+      "Tu es étudiant ? Si tu as une adresse e-mail de ton établissement (par exemple en @eleve.ensai.fr), utilise-la : c’est elle qui te donne le badge « Étudiant vérifié ». Sinon, ton adresse personnelle suffit.",
+    creationAide: "Pour créer ton compte, utilise ton adresse e-mail étudiante si tu en as une.",
     envoyer: "Recevoir mon lien de connexion",
     envoiEnCours: "Envoi en cours…",
     envoyeTitre: "Regarde ta boîte mail",
