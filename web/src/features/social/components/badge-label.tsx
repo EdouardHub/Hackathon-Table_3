@@ -1,6 +1,7 @@
 import { BadgeCheck } from "lucide-react";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { cn } from "@/lib/utils";
+import { etablissementCourt, formationCourte } from "../lib/badge-court";
 import type { Badge } from "../lib/badges";
 import { textesSocial } from "../textes";
 
@@ -11,8 +12,8 @@ export function libelleBadge(badge: Badge): string {
   if (badge.kind === "candidate") return textes.candidat;
   const morceaux = [
     badge.kind === "verified" ? textes.verifie : textes.declare,
-    badge.institutionName,
-    badge.programName,
+    badge.institutionName ? etablissementCourt(badge.institutionName) : undefined,
+    badge.programName ? formationCourte(badge.programName) : undefined,
     badge.level,
     badge.promoYear ? textes.promo(badge.promoYear) : undefined,
   ].filter(Boolean);
