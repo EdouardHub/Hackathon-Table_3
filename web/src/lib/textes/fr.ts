@@ -57,6 +57,26 @@ export const fr = {
       suivante: "Diapositive suivante",
       diapo: (n: number, total: number) => `Diapositive ${n} sur ${total}`,
     },
+    classement: {
+      surtitre: "Aucune école ne paie pour être ici",
+      titre: "Le classement, puis le tien",
+      intro:
+        "À gauche, les formations les mieux notées par leurs propres étudiants, vérifiés par l’adresse e-mail de leur établissement. À droite, ton classement à toi, calculé pour ton projet.",
+      titreListe: "Formations les mieux notées par leurs étudiants vérifiés",
+      rang: (n: number) => `Rang ${n}\u00a0:`,
+      surCinq: "/\u00a05",
+      avis: (n: number) => `${n} avis vérifiés`,
+      vide: "Pas encore assez d’avis pour un classement\u00a0: une formation y entre dès que 3 étudiants vérifiés l’ont notée.",
+      indisponible: "Le classement ne se charge pas pour l’instant. Réessaie dans quelques minutes.",
+      methode:
+        "Note = moyenne des 4 critères notés par les étudiants vérifiés (ambiance, pédagogie, accompagnement, cadre de vie), 3 avis au moins. Ce sont des ressentis, pas une évaluation officielle.",
+      tien: {
+        titre: "Ton classement à toi",
+        texte:
+          "Réponds à quelques questions\u00a0: on classe les formations selon ton niveau, tes goûts et ce qui compte pour toi (sélectivité, alternance, public ou privé…). Chaque chiffre vient d’une source citée.",
+        bouton: "Trouver une formation",
+      },
+    },
     domaines: {
       titre: "Explorer par domaine",
       formations: (n: string) => `${n} formations`,
