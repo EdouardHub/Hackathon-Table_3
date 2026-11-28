@@ -4,7 +4,7 @@
 - **Dossiers possédés** : `web/` sauf les dossiers de reco et de social (voir CLAUDE.md), `.github/workflows/`, `README.md`
 - **Autre responsabilité** : garde `main` (intégration, gel du code, vidéo du pitch)
 - **Renfort de** : social
-- **Dernière mise à jour** : 28/11 8h15 (fin de session 3 : recadrage fait en grande partie, PR de renfort à faire fusionner par Nassim, voir « Pour reprendre »)
+- **Dernière mise à jour** : 28/11 10h05 (fin de session 4 : #198 à faire relire par Nassim, liste des améliorations du front par priorité dans l'État)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ front`.*
 
@@ -33,7 +33,7 @@ Faire l'application : le squelette, le design, les pages qui assemblent les briq
 |---|---|---|---|
 | data | C1, C2 (+ logos, photos, insertion) | J0 | reçu : C1 v1.1, C2 v1.1 implémentés, France entière + ONISEP + Mon Master, `institution_media` chargée (1 209 logos et photos, vérifiés sur la fiche) ; C2 v1.2 (#93 approuvée, données #94 à charger) |
 | reco | C5, URL de la page résultats, vitrine `features/reco/index.ts` | J1 | reçu : `/orientation`, `/resultats` en place, liens vers la fiche avec `formation` (#55) |
-| social | C6, C7, C8 | J1 | reçus et branchés : `<LoginButton />` (avatar, #91), `<SocialLink>`, `<ReviewsSummary>` + `<ReviewsList>` sur l'onglet École (#106) ; C8 (`review_aggregates`) lu par le classement de l'accueil (#179) ; C6 v3 approuvée (#173) |
+| social | C6, C7, C8 | J1 | reçus et branchés : `<LoginButton />` (avatar, #91), `<SocialLink>`, `<ReviewsSummary>` + `<ReviewsList>` sur l'onglet École (#106) ; C8 (`review_aggregates`) lu par le classement de l'accueil (#179) ; C6 v3 à v3.2 fusionnée (#173) ; profil public `/membres/[id]` fusionné (#196) |
 | social | Avis de démo sur 4 à 5 formations de niveaux variés (Q-FRT-12) ; chiffres des étudiants agrégés par établissement (Q-FRT-11) | J3 | demandés le 28/11 8h |
 | data | C2 v1.4 (filtres : reconnaissance, coût, internat, classe étoilée) | J3 | reçu et chargé sur dev (#178, #189) : filtres de la recherche à coder (T-FRT-27) |
 
@@ -53,11 +53,18 @@ Faire l'application : le squelette, le design, les pages qui assemblent les briq
 - formations proches `<SimilarFormations>` sur la fiche (#122) ; libellés des spécialisations C2 v1.2 (#104) ; vrais avis (#106) ; rappel « Compléter mon cursus » sur l'accueil pour un étudiant vérifié sans formation (#155, Q-SOC-09) ;
 - skills perso installées (dans `~/.claude/skills`, pas dans le dépôt) : `impeccable` et `ui-ux-pro-max` ; critique impeccable du 28/11 : 23/40 (archive locale `web/.impeccable/`, ignorée par Git) ; maquettes PNG dans `docs/equipe/front/schemas/` (accueil, bouton de la reco, questionnaire).
 - **session 3 (28/11 5h15-8h15), recadrage** : accueil sans flou pour un membre (#167) ; icône « AI » originale sur les boutons vers le questionnaire (`components/marque/icone-ia.tsx`, #169 ; l'image fournie avait un filigrane Dreamstime, non reprise) ; titre de l'accueil « Et après ? » (#169) ; questionnaire en présentation 3 avec la carte « Ton profil, en direct », suggestions du catalogue pour la formation actuelle (`/api/catalogue/suggestions`, front) et `/resultats` harmonisé (intitulés, majuscules, sources lisibles) (#168, Théau) ; majuscules sur toutes les pages publiques (relevé automatique, #175 et autres) ; **classement de l'accueil** à la place des domaines (#179, maquette C : `lib/data/classement.ts` lit `review_aggregates`, `components/accueil/classement-avis.tsx`) puis titre « Notre classement, puis le tien personnalisé », accroche « Classé par ceux qui y étudient, pas par les écoles », 8 au plus (#197) ; recherche : Établissements avant Formations, écoles d'abord dans les suggestions (#187), nom de l'établissement d'une carte → fiche (#197) ; renforts de social fusionnés : badge court (#170), profil en tableau de bord (#110), profil maquette B (#190, carte d'identité + lignes « valeur · Modifier ») ; maquettes PNG : classement (#171), profil (#183), FAQ (#188, #193).
-**En cours** : rien d'entamé dans le code. #195 (profil : niveau actuel fin et 20 domaines ONISEP, C6 v3.1) **fusionnée par Nassim** : vérifier avec lui que la migration `20261128070000_social_profil_niveaux_domaines.sql` est appliquée sur dev (sinon l'enregistrement des domaines échoue), et C6 en v3.1 dans les contrats. PR de front ouvertes : **#198** (FAQ en accordéon par thème, maquette B, et carte du profil sans « Ce que voient les autres » ; relecture de Nassim) ; #118 (vision, fusion automatique programmée). #197 fusionnée.
+**En cours** : **#198** (branche `front/faq-accordeon`, CI verte) : FAQ en accordéon par thème (maquette B, `features/social/components/onglet-faq.tsx`) et carte du profil sans « Ce que voient les autres ». `origin/main` y a été fusionné le 28/11 10h (avec #197 : le titre « Notre classement, puis le tien personnalisé » s'affiche bien en local). Nassim a donné son accord pour ce renfort ; il doit relire puis fusionner. Ensuite, tester connecté sur une fiche (`/etablissements/<id>?onglet=social`). Migration `20261128070000_social_profil_niveaux_domaines.sql` appliquée sur dev (Nassim) ; #118, #173 et #196 fusionnées.
 **Bloqué** : rien.
 
 ### Recadrage (demande de Milyan, 28/11 5h) · où on en est
-L'appli doit servir d'abord : 1) **la recommandation** (questionnaire « Trouver une formation », icône « AI ») ; 2) **des classements non biaisés** (avis d'étudiants vérifiés + reco) ; 3) **la partie sociale**. Fait en session 3 : voir « Fait ». Reste, par ordre :
+L'appli doit servir d'abord : 1) **la recommandation** (questionnaire « Trouver une formation », icône « AI ») ; 2) **des classements non biaisés** (avis d'étudiants vérifiés + reco) ; 3) **la partie sociale**. Fait en session 3 : voir « Fait ».
+
+**Améliorations du front par priorité (liste proposée à Milyan le 28/11 10h, J3 à 11h, J4 à 14h)** :
+- P1, pour la démo : filtres de la recherche (T-FRT-27, détail ci-dessous) ; faire fusionner #198 ; remplacer les questions et parcours fictifs de l'accueil (`lib/mock/accueil.ts`, encore marqués « Exemple ») par de vraies questions de la FAQ, ou les retirer (T-FRT-18) ; passe de finition (T-FRT-15 : téléphone, sans compte, cas vides, accessibilité avec web-design-guidelines).
+- P2, dès que social répond : chiffres des étudiants sur l'onglet École (T-FRT-26, Q-FRT-11) ; vérifier le classement avec les avis de démo (Q-FRT-12) ; lien vers le profil public `/membres/[id]` (#196) depuis les avis et réponses si social ne l'a pas mis partout.
+- P3 : fiche selon le type (prépa : internat, classe étoilée, avec C2 v1.4) ; citer `/messages`, `/moderation`, `/membres/[id]`, `/formations/[id]` dans le texte de C9 ; nouvelle critique `impeccable` (23/40 au départ) ; scénario de la vidéo (T-FRT-06).
+
+Détail des points en attente :
 1. **Filtres de la recherche** (T-FRT-27) : public / privé et alternance (déjà en base), puis C2 v1.4 chargée sur dev : `is_state_recognized` (+ `state_recognition`), `tuition_per_year_eur` (+ `tuition_text`), `has_boarding`, `has_star_class`. Règle d'Edouard : n'afficher un filtre que si la liste contient des formations concernées. « Diplôme reconnu » : retirer seulement les `false`, garder les `null` (« non renseigné »).
 2. **Classement de l'accueil** : une seule formation a 3 avis sur dev (master de Rennes, démo). Attendre les avis de démo de Nassim (Q-FRT-12), rien à coder.
 3. **Chiffres des étudiants sur l'onglet École** (demande de Milyan) : il faut une fonction SQL de social qui agrège `student_facts` par établissement (`student_fact_stats` est par formation et la table est privée) : Q-FRT-11.
@@ -97,7 +104,7 @@ L'appli doit servir d'abord : 1) **la recommandation** (questionnaire « Trouver
 - [x] T-FRT-23 · Formations proches sur la fiche : `<SimilarFormations>` de reco à la fin de l'onglet Formations quand une formation est mise en avant (C5 v1.3, #107 approuvée, #122)
 - [x] T-FRT-24 · Recadrage : bugs de l'accueil connecté (#167), questionnaire présentation 3 (#168), accueil centré sur le classement (#179, #197)
 - [x] T-FRT-22 · Profil en tableau de bord (#110) puis maquette B (#190), badge unifié avec l'aperçu de « Mon cursus » (#181 dans #190)
-- [ ] T-FRT-25 · #195 fusionnée (migration à confirmer par Nassim) ; faire fusionner #198 (FAQ B), puis tester connecté
+- [ ] T-FRT-25 · #195 fusionnée, migration appliquée sur dev ; reste : faire fusionner #198 (FAQ B, relecture de Nassim), puis tester connecté
 - [ ] T-FRT-26 · Chiffres des étudiants sur l'onglet École, dès que social fournit l'agrégat par établissement (Q-FRT-11)
 - [ ] T-FRT-27 · Filtres de la recherche (public, alternance, puis C2 v1.4 : reconnaissance, coût, internat, classe étoilée), voir l'État
 
@@ -144,6 +151,7 @@ L'appli doit servir d'abord : 1) **la recommandation** (questionnaire « Trouver
 - [ ] Q-FRT-12 → social · 28/11 8h · Le classement de l'accueil (`review_aggregates`, 3 avis au moins) n'a qu'une formation sur dev. Peux-tu ajouter des avis de démo (`is_demo`, 3 à 5 par formation) sur 4 à 5 formations de niveaux variés (BUT, licence, BTS, diplôme de l'ENSAI…), avec des affiliations de démo cohérentes pour les badges ? · Besoin pour : vidéo (J4)
 
 ## Journal
+- 28/11 10h05 · Fin de session 4. `origin/main` fusionné dans #198 (le titre du classement de la #197 n'était pas visible parce que le serveur tournait sur cette branche, plus ancienne) ; vérifié en local. Liste des améliorations du front par priorité dans l'État. #173 et #196 de social fusionnées.
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
 - 28/11 8h15 · Fin de session 3. Choix de Milyan : classement C puis titre « Notre classement, puis le tien personnalisé » et accroche « Classé par ceux qui y étudient, pas par les écoles » ; profil B ; FAQ B (accordéon par thème) ; titre de l'accueil « Et après ? » ; Établissements avant Formations dans la recherche. Approuvées à la demande de Milyan : #173 (C6 v3), #177 (D-REC-04), #160 (C2 v1.2) ; fusionnées : #39 (C9 v2), #110, #138, #170, #190. Q-FRT-11 et Q-FRT-12 posées à social.
 - 28/11 6h30 · Majuscules harmonisées sur toutes les pages publiques (relevé automatique dans Chrome) ; `/resultats` harmonisé ; demande à Théau de retirer le `toLowerCase()` de `engine/explain.ts` (ligne 79) dans sa #176.
