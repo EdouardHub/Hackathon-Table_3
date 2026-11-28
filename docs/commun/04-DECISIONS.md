@@ -189,3 +189,8 @@ La formation précédente et les questions factuelles se remplissent **dans « M
 **Décision** : au questionnaire, un étudiant en bac + 1 ou bac + 2 dit quelle formation il suit (licence, prépa, santé, BTS ou BUT, autre) et s'il veut continuer ou se réorienter. Continuer : formations accessibles après un bac + 2 (licences pro, écoles d'ingénieurs), sans l'écran « après le bac ». Se réorienter : parcours post-bac, écran des voies retitré « Vers quel type de formation veux-tu te réorienter ? ».
 **Pourquoi** : signalé par Théau. « Bac+1 » et « Bac+2 » voulaient dire « je me réoriente », alors que la plupart sont en L2, en prépa, en santé ou en BTS ou BUT et veulent continuer. La base a de quoi leur répondre : 922 formations recrutent après un bac + 2.
 **Impact** : reco (questionnaire, moteur, PR #205), contrat C5 v1.5 (deux champs facultatifs, rien ne casse). Front, data, social : aucun.
+
+### D-REC-06 · 28/11 11h45 · theauclt (reco)
+**Décision** : `/resultats` a des filtres qui retirent des formations (public, alternance, diplôme reconnu par l'État, internat, classe étoilée, coût maximal), au-dessus des curseurs, qui restent. Un filtre n'apparaît que s'il change la liste ; une carte de filière reste si un de ses établissements passe.
+**Pourquoi** : proposition « résultats utiles » d'Edouard (D-DAT-07) : un curseur réordonne, un filtre retire. Choix de Théau. Les curseurs restent parce que la vidéo de démo en bouge un.
+**Impact** : reco (PR #217), contrat C5 v1.6 (champ facultatif `filters`, rien ne casse). Front, data, social : aucun.

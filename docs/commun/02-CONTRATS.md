@@ -16,7 +16,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.4 : colonnes des filtres ; v1.3 proposée : profil des admis, internat et recrutement des prépas) | 1.4 |
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
-| C5 | API de recommandation (et formations proches) | reco | front | implémenté (v1.1 à v1.4) ; v1.5 proposée : bac + 1 et bac + 2, continuer ou se réorienter | 1.5 |
+| C5 | API de recommandation (et formations proches) | reco | front | implémenté (v1.1 à v1.5) ; v1.6 proposée : faits des filtres de `/resultats` | 1.6 |
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté en v3.1 (v3.2 proposée : infos du profil visibles des membres connectés) | 3.2 |
 | C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
 | C8 | Avis agrégés par établissement et par formation | social | reco, front | proposé (implémenté dans la PR #64) | 1 |
@@ -305,7 +305,7 @@ public.institution_for_email(email text) returns text   -- id C1
   - v1.1 · 28/11 01h05 · Edouard (data) · sens de `audience` (règle T-SOC-17 de social), domaines étudiants `dns-mx`, exclusions de Q-SOC-08 (D-DAT-05) ; schéma inchangé.
 
 ### C5 · API de recommandation
-- Fournisseur : reco · Consommateurs : front, pages de reco · Statut : v1.1 à v1.4 implémentées (validées dans la #107) ; v1.5 proposée · Version : 1.5
+- Fournisseur : reco · Consommateurs : front, pages de reco · Statut : v1.1 à v1.5 implémentées (v1.5 validée dans la #207) ; v1.6 proposée · Version : 1.6
 - **Route** : `POST /api/reco` (serveur ; le LLM n'est jamais appelé depuis le navigateur). 400 si l'entrée est invalide, 503 si la base ne répond pas ; un résultat vide n'est jamais une erreur (élargissement automatique, signalé dans `relaxations`).
 - **Définition de référence** : `web/src/features/reco/types.ts`, importable par `import type { RecoRequest, RecoResponse } from "@/features/reco"`. Résumé :
 
@@ -323,6 +323,7 @@ type RecoRequest =
       project?: string; weights?: Partial<Weights> };
 // RecoResponse : interpretedProfile, weights, relaxations, results (50 au plus : programId, institutionId, summary,
 // scores, totalScore, explanation { text, source, facts }, otherLocations?, locationCount?), meta { model, durationMs, version, isMock }
+// v1.6 : summary.filters? et otherLocations[].filters? : { sector, apprenticeship, stateRecognized, tuitionPerYear, hasBoarding, hasStarClass } (null = inconnu)
 ```
   - Critères : `fit`, `selectivity` (plus sélective = mieux ; taux fragile, sous 5 propositions, compté comme inconnu), `success` (insertion à 18 mois des masters, C2 v1.1), `sector`, `apprenticeship`, `duration`. Donnée manquante : affichée « non renseignée », comptée à la médiane de la liste au classement.
   - Depuis D-REC-04 (28/11) : `selectivity` reste calculée et affichée, mais son poids par défaut vaut 0 et elle n'a pas de curseur ; une formation proposée dans plusieurs établissements a une seule carte, et `otherLocations` est rangée par ville (aucun établissement mis en avant). La forme de la réponse ne change pas.
@@ -339,12 +340,13 @@ import { SimilarFormations } from "@/features/reco";
   - Emplacement proposé à front, dernière ligne de la `<section>` de `OngletFormations` : `{selectionnee && <SimilarFormations programId={selectionnee.id} className="mt-6" />}`.
   - Comme celle de social, la vitrine `@/features/reco` s'importe désormais côté serveur seulement (composants serveur, routes) : un composant `"use client"` qui l'importerait casserait la build.
 - **v1.4 · Voies post-bac** : `pathways?: Pathway[]` dans le profil post-bac, facultatif ; `Pathway = "cpge" | "engineering_school" | "but" | "bts" | "licence" | "art_school"` (liste `PATHWAYS` de `web/src/features/reco/types.ts`). Rempli par la question « Quel type de formation envisages-tu après le bac ? » du questionnaire ; le moteur y ajoute les voies lues dans la phrase de projet (LLM, liste fermée, puis mots-clés). Effet : une prépa est jugée sur sa destination (écoles d'ingénieurs, de commerce, agro-véto, ENS) et sur les spécialités conseillées ; une voie demandée remonte dans le classement ; un lycéen ne voit plus les formations qui recrutent à bac + 2 (écoles post-prépa). Une valeur hors liste rend la requête invalide (400). Ajout facultatif : rien ne casse (T-REC-27, anomalie « aucune CPGE pour un projet prépa puis école d'ingénieur »).
-- **v1.5 (proposée) · Bac + 1 et bac + 2 : continuer ou se réorienter** (T-REC-34, signalé par Théau : un étudiant en bac + 1 ou bac + 2 était toujours traité comme en réorientation). Deux champs facultatifs dans le profil post-bac, gardés seulement quand `currentLevel` vaut `bac_plus_1` ou `bac_plus_2` (ignorés sinon) :
+- **v1.5 · Bac + 1 et bac + 2 : continuer ou se réorienter** (T-REC-34, signalé par Théau : un étudiant en bac + 1 ou bac + 2 était toujours traité comme en réorientation). Deux champs facultatifs dans le profil post-bac, gardés seulement quand `currentLevel` vaut `bac_plus_1` ou `bac_plus_2` (ignorés sinon) :
   - `currentStudies` : formation suivie, `"licence" | "cpge" | "health" | "bts_but" | "other"` (licence, prépa, santé PASS ou LAS, BTS ou BUT, autre). Enregistrée et affichée, pas encore utilisée dans le score.
   - `goal` : `"continue"` → formations accessibles après un bac + 2 (C2 `entry_level` = 2 : licences pro, écoles d'ingénieurs), sans logique de voie « après le bac » ; absent ou `"reorient"` → parcours post-bac habituel (v1.4).
   - Exception, santé (`currentStudies` = `"health"`, PASS ou LAS) avec `goal` = `"continue"` : formations post-bac du domaine santé (sous-domaines C3 médical, paramédical, santé en général), sans le PASS ni les formations qui recrutent à bac + 2 (code dans la PR #208). Les 2es années de médecine, pharmacie, odontologie et maïeutique ne sont pas dans C2 : elles ne sont jamais proposées.
   - Une valeur hors liste rend la requête invalide (400). Sans ces champs, rien ne change : ajout facultatif, rien ne casse.
   - Exemple : `{ "track": "post_bac", "profile": { "currentLevel": "bac_plus_2", "bacType": "general", "specialties": [], "favoriteSubjects": ["mat.mathematiques"], "interestDomains": ["dom.sciences"], "currentStudies": "cpge", "goal": "continue", "format": { "duration": "any", "apprenticeship": "any", "sector": "any" } } }` → écoles d'ingénieurs et licences pro.
+- **v1.6 (proposée) · Faits des filtres de `/resultats`** (T-REC-36, D-DAT-07). Champ facultatif `filters` dans `summary` et dans chaque `otherLocations[]` : `{ sector: "public" | "private" | null; apprenticeship: boolean | null; stateRecognized: boolean | null; tuitionPerYear: number | null; hasBoarding: boolean | null; hasStarClass: boolean | null }`, lu dans C1 (`sector`) et C2 v1.4 (`apprenticeship`, `is_state_recognized`, `tuition_per_year_eur`, `has_boarding`, `has_star_class`) ; `null` = inconnu, jamais deviné. La page de reco s'en sert pour des filtres qui retirent des formations (même règle que la recherche de front). Ajout facultatif : rien ne casse.
 - **Maquette** : `web/src/features/reco/mocks/reco-responses.ts` (3 profils, `meta.isMock = true`). v1.3 : pas de maquette, le composant lit directement les vraies données ; exemple à ouvrir : `/etablissements/uai-0061817t?onglet=formations&formation=psup-2327` (BUT Science des données). v1.5 : pas de nouvelle maquette, seule la requête gagne deux champs facultatifs.
 - **Garanties** : jamais d'invention (toute formation, tout établissement et tout chiffre viennent de C1 et C2) ; chaque chiffre cité dans `facts` avec sa source ; la route répond sans LLM (explications par gabarit). `<SimilarFormations>` : propriétés stables, aucun appel au LLM, contenu de démonstration marqué « Exemple ».
 - **Historique** :
@@ -354,6 +356,7 @@ import { SimilarFormations } from "@/features/reco";
   - v1.3 · 28/11 0h20 · reco · composant `<SimilarFormations programId>` pour la fiche établissement (T-REC-18).
   - v1.4 · 28/11 3h · reco · voies post-bac `pathways` (T-REC-27).
   - v1.5 · 28/11 10h30 · reco · bac + 1 et bac + 2 : `currentStudies` et `goal` (T-REC-34, code dans la PR #205) ; rappel de D-REC-04 (sélectivité affichée, poids 0, établissements rangés par ville).
+  - v1.6 · 28/11 11h45 · reco · faits des filtres `summary.filters` et `otherLocations[].filters` (T-REC-36, code dans la PR #217).
 
 ### C6 · Utilisateur, profil, statut vérifié
 - Fournisseur : social · Consommateurs : front (en-tête, avatar), reco (personnalisation éventuelle) · Statut : v3.1 implémentée (PR #110, #195) ; v3.2 (infos du profil visibles des membres connectés, D-SOC-10) proposée · Version : 3.2
