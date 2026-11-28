@@ -3,11 +3,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "./current-user";
 
-/** Niveaux déclarables (même liste que is_known_level() en base : pas de texte libre dans un badge). */
-export const NIVEAUX_CURSUS = [
-  "L1", "L2", "L3", "LP", "M1", "M2", "BUT 1", "BUT 2", "BUT 3", "BTS 1", "BTS 2",
-  "CPGE 1", "CPGE 2", "1A", "2A", "3A", "4A", "5A", "Doctorat", "Diplômé",
-] as const;
+export { GROUPES_NIVEAUX, NIVEAUX_CURSUS, estNiveauCursus, type NiveauCursus } from "./niveaux";
+import type { NiveauCursus } from "./niveaux";
 
 /** Années de promo proposées : de 10 ans en arrière (diplômés) à 6 ans en avant. */
 export function anneesDePromo(aujourdhui = new Date()): number[] {
@@ -21,7 +18,7 @@ export type Cursus = {
   institutionId: string;
   institutionName: string;
   programId: string | null;
-  level: string | null;
+  level: NiveauCursus | null;
   promoYear: number | null;
   showProgram: boolean;
   showLevel: boolean;
@@ -59,7 +56,7 @@ export async function mesCursus(): Promise<Cursus[]> {
     institutionId: a.institution_id,
     institutionName: a.institutions?.name ?? a.institution_id,
     programId: a.program_id,
-    level: a.level_label,
+    level: a.level_label as NiveauCursus | null,   // la base n'accepte que la liste (is_known_level)
     promoYear: a.promo_year,
     showProgram: a.show_program,
     showLevel: a.show_level,

@@ -1,5 +1,5 @@
 import { enregistrerCursus } from "../actions";
-import { NIVEAUX_CURSUS, anneesDePromo, formationsPourCursus, mesCursus, type FormationCursus } from "../lib/cursus";
+import { GROUPES_NIVEAUX, anneesDePromo, formationsPourCursus, mesCursus, type FormationCursus } from "../lib/cursus";
 import { textesSocial } from "../textes";
 import { CursusPanel, type GroupeFormations } from "./cursus-panel";
 
@@ -37,7 +37,7 @@ export async function MonCursus() {
           action={enregistrerCursus.bind(null, c.affiliationId)}
           etablissement={c.institutionName}
           groupes={grouper(listes[i])}
-          niveaux={NIVEAUX_CURSUS}
+          niveaux={GROUPES_NIVEAUX}
           annees={annees}
           valeurs={c}
         />

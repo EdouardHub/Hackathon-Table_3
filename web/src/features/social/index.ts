@@ -5,6 +5,8 @@
  */
 export { getCurrentUser } from "./lib/current-user";
 export type { CurrentUser, Affiliation, VerificationStatus } from "./lib/current-user";
+export { NIVEAUX_CURSUS, GROUPES_NIVEAUX } from "./lib/niveaux";
+export type { NiveauCursus } from "./lib/niveaux";
 export { getBadge } from "./lib/badges";
 export type { Badge } from "./lib/badges";
 export { LoginButton } from "./components/login-button";

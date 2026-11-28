@@ -8,7 +8,7 @@ import { estCouleurAvatar, estIconeAvatar } from "@/components/profil/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { AVATARS_BUCKET, CHEMIN_PHOTO_REGEX } from "./lib/avatars";
 import { getCurrentUser } from "./lib/current-user";
-import { NIVEAUX_CURSUS, anneesDePromo } from "./lib/cursus";
+import { anneesDePromo, estNiveauCursus } from "./lib/cursus";
 import { TABLES_JAIME, type CibleJAime } from "./lib/likes";
 import { AGE_MINIMUM, MOT_DE_PASSE_MAX, MOT_DE_PASSE_MIN, PSEUDO_REGEX, calculerAge, cheminDeRetour } from "./lib/profil";
 import { textesSocial } from "./textes";
@@ -292,7 +292,7 @@ export async function enregistrerCursus(affiliationId: string, _precedent: EtatC
   const niveau = String(formData.get("niveau") ?? "") || null;
   const promoBrute = String(formData.get("promo") ?? "");
   const promo = promoBrute ? Number(promoBrute) : null;
-  if (niveau && !(NIVEAUX_CURSUS as readonly string[]).includes(niveau)) return { statut: "erreur", message: textes.erreurNiveau };
+  if (niveau && !estNiveauCursus(niveau)) return { statut: "erreur", message: textes.erreurNiveau };
   if (promo !== null && !anneesDePromo().includes(promo)) return { statut: "erreur", message: textes.erreurPromo };
 
   const supabase = await createClient();
