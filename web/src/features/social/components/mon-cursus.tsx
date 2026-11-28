@@ -1,7 +1,9 @@
 import { enregistrerCursus } from "../actions";
+import { mesFormationsPrecedentes } from "../lib/anciens";
 import { GROUPES_NIVEAUX, anneesDePromo, formationsPourCursus, mesCursus, type FormationCursus } from "../lib/cursus";
 import { textesSocial } from "../textes";
 import { CursusPanel, type GroupeFormations } from "./cursus-panel";
+import { FormationsPrecedentes } from "./formations-precedentes";
 
 const textes = textesSocial.cursus;
 const ORDRE = Object.keys(textes.groupes);
@@ -28,20 +30,32 @@ export async function MonCursus() {
   if (cursus.length === 0) return <p className="text-base text-muted-foreground">{textes.nonVerifie}</p>;
 
   const annees = anneesDePromo();
-  const listes = await Promise.all(cursus.map((c) => formationsPourCursus(c.institutionId)));
+  const anneesDeSortie = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - i);
+  const [listes, precedentes] = await Promise.all([
+    Promise.all(cursus.map((c) => formationsPourCursus(c.institutionId))),
+    mesFormationsPrecedentes(),
+  ]);
   return (
     <>
       {cursus.map((c, i) => (
-        <CursusPanel
-          key={c.affiliationId}
-          action={enregistrerCursus.bind(null, c.affiliationId)}
-          etablissement={c.institutionName}
-          abreviation={c.institutionShortName}
-          groupes={grouper(listes[i])}
-          niveaux={GROUPES_NIVEAUX}
-          annees={annees}
-          valeurs={c}
-        />
+        <div key={c.affiliationId} className="flex flex-col gap-4">
+          <CursusPanel
+            action={enregistrerCursus.bind(null, c.affiliationId)}
+            etablissement={c.institutionName}
+            abreviation={c.institutionShortName}
+            groupes={grouper(listes[i])}
+            niveaux={GROUPES_NIVEAUX}
+            annees={annees}
+            valeurs={c}
+          />
+          {/* Formation précédente : « Où vont les anciens » (D-SOC-09). */}
+          <FormationsPrecedentes
+            affiliationId={c.affiliationId}
+            etablissement={c.institutionShortName ?? c.institutionName}
+            precedentes={precedentes.get(c.affiliationId) ?? []}
+            annees={anneesDeSortie}
+          />
+        </div>
       ))}
     </>
   );

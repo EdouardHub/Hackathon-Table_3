@@ -22,14 +22,16 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 ### Type d'une formation (premier critère qui s'applique)
 | Type | Règle (C1, C2) |
 |---|---|
-| PASS et L.AS | `parcoursup_track` = `PASS` ou `Licence_Las` (C2 v1.3, PR #161 de data) ; en attendant son chargement, intitulé qui contient « accès spécifique santé », « PASS » ou « L.AS » (seules 63 L.AS sur 513 le disent dans leur nom) |
+| PASS et L.AS | `parcoursup_track` = `PASS` ou `Licence_Las` (C2 v1.3, PR #161 de data) ; en attendant son chargement, `degree_type` = `licence` ou `other` (les PASS sont en `other`) et intitulé qui contient « accès spécifique santé », « PASS » ou « L.AS » (seules 63 L.AS sur 513 le disent dans leur nom) |
 | Paramédical et social | `parcoursup_track` = `IFSI` (soins infirmiers) ou `EFTS` (travail social : éducateur, assistant de service social) ; hors Parcoursup, seulement pour `degree_type` = `school_degree`, `other` ou `rncp_title` (jamais un BTS), intitulé qui contient « kinésithérap », « orthophon », « ergothérap », « psychomotric », « manipulateur », « orthoptie », « audioprothés » ou « pédicur » |
 | Sciences Po | établissement dont le nom contient « Sciences Po » ou « études politiques » |
 | Art et architecture | `degree_type = 'dn_made'`, ou `kind = 'art_school'`, ou **école d'architecture** (nom de l'établissement qui contient « école nationale supérieure d'architecture » ou « école d'architecture »). Jamais sur l'intitulé de la formation : il attrape des BTS (« Architectures en métal ») |
 | Ingénieur | `degree_type` dans `engineering_degree`, `specialized_engineering_degree` |
 | Commerce | `kind = 'business_school'` (sauf `cpge` et `bts`) |
-| Prépa, BTS, BUT, Licence, Master | `degree_type` = `cpge`, `bts`, `but`, `licence`, `master` |
-| Autres formations | tout le reste : `licence_pro`, `deust`, `school_degree`, `rncp_title`, `other`, `specialized_master`, `master_of_science` |
+| Prépa, BTS, BUT | `degree_type` = `cpge`, `bts`, `but` |
+| Licence | `degree_type` = `licence` ou `licence_pro` |
+| Master | `degree_type` = `master`, `master_of_science` ou `specialized_master` (hors écoles de commerce, déjà en Commerce) |
+| Autres formations | tout le reste : `deust`, `school_degree`, `rncp_title`, `other` |
 
 *Règles relues par data (Edouard, 28/11 5h) : `parcoursup_track` plutôt que l'intitulé pour les L.AS, l'IFSI et le travail social ; l'architecture limitée aux écoles d'architecture.*
 
@@ -324,7 +326,7 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 - Quelles spécialisations ou poursuites d'études sont possibles après le diplôme d'État ?
 
 ## Autres formations
-*(Nouveau modèle : licences pro, DEUST, bachelors, MSc, mastères spécialisés, titres RNCP et formations sans type précis.)*
+*(Nouveau modèle : DEUST, bachelors, titres RNCP et formations sans type précis. Les licences pro vont avec les licences, les MSc et mastères spécialisés avec les masters.)*
 ### Admission et rythme
 - ★ Comment as-tu été admis (dossier, entretien, concours), et qu'est-ce qui a compté ?
 - À quoi ressemble une semaine type, et combien de travail personnel faut-il ?
