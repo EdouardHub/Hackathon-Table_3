@@ -326,12 +326,11 @@ export async function getBadge(userId: string, institutionId: string): Promise<B
 ```
 - **Règles** : `verified` si l'utilisateur a une affiliation `email_verified`, `sponsored` ou `manual_verified` à l'établissement, à sa maison mère (`parent_id` de C1) ou à l'une de ses composantes ; `declared` s'il n'a qu'une affiliation déclarée ; sinon `candidate`. La vérification par e-mail utilise C4, sur une adresse prouvée par le lien de connexion ; si l'établissement a un domaine `audience = 'students'`, seul celui-ci vérifie (PR #95). Compte : 17 ans minimum. Photo (v2) : réservée aux étudiants vérifiés **et majeurs**, contrôlée par la base et par Storage (2 Mo, JPEG, PNG ou WebP).
 - **Cursus déclaré (v2.1)** : sur `/profil`, un étudiant vérifié choisit sa formation parmi celles de son établissement et de ses composantes, son niveau dans une liste fixe, rangée par famille (`GROUPES_NIVEAUX`, exportée par la vitrine) : L1 à L3 et LP, M1 et M2, BUT 1 à 3, BTS 1 et 2, CPGE 1 et 2, études de santé (PASS, LAS 1 à 3, DFGSM 2 et 3, DFASM 1 à 3, Internat, depuis la v2.2), DN MADE 1 à 3 (v2.2), 1A à 5A, Doctorat, Diplômé et sa promo (année du diplôme). La base refuse une formation d'un autre établissement et un niveau hors liste (`program_belongs_to`, `is_known_level`). Ce sont des informations **déclarées** : seul l'établissement est vérifié.
-- **Infos facultatives (v3)** : sur `/profil` (onglets du tableau de bord), chacun peut indiquer son niveau actuel, sa ville, 3 grands domaines d'intérêt au plus et une présentation courte. Ces infos sont **privées** (D-SOC-07) : lisibles par leur seul propriétaire, absentes de `public_profiles`, jamais affichées à un autre membre. Le profil public montre seulement le pseudo, l'avatar et le badge du cursus. La base refuse toute valeur hors liste.
+- **Infos facultatives (v3)** : sur `/profil` (onglets du tableau de bord), chacun peut indiquer son niveau actuel, 3 grands domaines d'intérêt au plus et une présentation courte (pas de ville, choix de Nassim). Ces infos sont **privées** (D-SOC-07) : lisibles par leur seul propriétaire, absentes de `public_profiles`, jamais affichées à un autre membre. Le profil public montre seulement le pseudo, l'avatar et le badge du cursus. La base refuse toute valeur hors liste.
 
 ```sql
 -- Table profiles (lecture : son propriétaire seulement, politique profiles_select_own)
 current_level text,           -- 'lycee' | 'prepa' | 'licence' | 'master' (NIVEAUX de web/src/lib/niveaux.ts), null = non dit
-city          text,           -- 60 caractères au plus, null = non dite
 interests     text[] not null default '{}',  -- 3 au plus, ids de web/src/lib/data/domaines.ts
 bio           text            -- 200 caractères au plus, null = aucune
 ```
@@ -342,7 +341,7 @@ bio           text            -- 200 caractères au plus, null = aucune
   - v2 · 27/11 22h30 · Nassim (social) · avatar (Q-FRT-08 de front) : 3 colonnes dans `public_profiles`, champ `avatar` de `CurrentUser`. Ajout sans changement cassant.
   - v2.1 · 28/11 01h50 · Nassim (social) · cursus déclaré sur `/profil` (formation, niveau, promo) : `level` et `promoYear` dans `CurrentUser.affiliations`, badges plus complets (D-SOC-05). Ajout sans changement cassant.
   - v2.2 · 28/11 02h15 · Nassim (social) · `level` typé `NiveauCursus` (suggestion de Théau sur la #137), niveaux des études de santé et des DN MADE (remarque d'Edouard sur la #135). Rien ne casse : les valeurs possibles sont les mêmes, plus 13 nouvelles.
-  - v3 · 28/11 05h10 · Nassim (social) · infos facultatives du profil (niveau actuel, ville, domaines, présentation), codées par front en renfort (PR #110, demande de Milyan) ; privées, hors de `public_profiles` (D-SOC-07, relecture de social). Ajout sans changement cassant : aucune interface existante ne change.
+  - v3 · 28/11 05h10 · Nassim (social) · infos facultatives du profil (niveau actuel, domaines, présentation ; pas de ville), codées par front en renfort (PR #110, demande de Milyan) ; privées, hors de `public_profiles` (D-SOC-07, relecture de social). Ajout sans changement cassant : aucune interface existante ne change.
 
 ### C7 · Composants et pages de social
 - Fournisseur : social · Consommateur : front · Statut : implémenté (`<ReviewsSummary>` et `<ReviewsList>` dans la PR #64) · Version : 1
