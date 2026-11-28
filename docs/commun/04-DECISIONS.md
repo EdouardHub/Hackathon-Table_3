@@ -111,3 +111,13 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Décision** : les messages privés passent du pitch à l'appli. Seul un candidat majeur demande le contact d'un étudiant vérifié de l'établissement, jamais l'inverse ; l'étudiant lit un premier message avant d'accepter ou de refuser ; 2 demandes en attente au plus ; rien sous 18 ans, dans un sens comme dans l'autre. La conversation n'est lisible que par ses deux participants ; un message signalé arrive dans la file de modération.
 **Pourquoi** : échanger en tête-à-tête avec un étudiant vérifié est le prolongement naturel des questions-réponses, et le sas, le quota et l'âge minimum gardent la sécurité des lycéens. Annule la réponse donnée à Q-FRT-05 le 27/11 (« pas de messages privés montrés comme disponibles »).
 **Impact** : front (l'accueil peut mener vers la vraie page `/messages` pour un compte majeur ; icône « Messages » dans `<LoginButton />`), social (PR #111). Data et reco : aucun.
+
+### D-SOC-03 · 28/11 01h15 · Nassim (social)
+**Décision** : un avis ou une réponse n'est masqué automatiquement qu'au 3e signalement d'étudiants vérifiés de l'établissement. Les signalements des autres membres arrivent quand même dans la file de modération, sans masquer. Pour les questions et les messages (Canal, messages privés), 3 signalements de membres suffisent toujours.
+**Pourquoi** : remarque d'Edouard sur la #109. Sans cette règle, trois comptes Gmail créés par le personnel d'une école suffiraient à cacher un avis négatif d'un étudiant, ce qui contredit notre argument d'indépendance.
+**Impact** : social (migration `20261128021000_social_ajustements`). Front, data, reco : aucun.
+
+### D-SOC-04 · 28/11 01h35 · Nassim (social)
+**Décision** : une demande de contact adressée à un étudiant vérifié de moins de 18 ans est enregistrée sans erreur, mais ne lui est jamais montrée. Le candidat la voit « en attente », comme face à quelqu'un qui ne répond pas ; elle compte dans son quota de 2 et il peut la retirer.
+**Pourquoi** : remarque d'Edouard sur la #111. Le badge « vérifié » est public ; un refus visible (« cette personne ne peut pas recevoir de demande ») révélait qu'un étudiant vérifié (un L1 de 17 ans) est mineur. Hors quota, le quota l'aurait révélé aussi.
+**Impact** : social (migration `20261128021000_social_ajustements`). Front, data, reco : aucun.

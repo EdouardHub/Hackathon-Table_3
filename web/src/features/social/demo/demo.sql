@@ -88,11 +88,11 @@ insert into public.affiliations
   (user_id, institution_id, program_id, level_label, verification_status, verified_email_domain, verified_at, is_demo)
 values
   ('de000000-0000-4000-8000-000000000001', 'uai-0350937d', 'psup-4755',       'L3', 'email_verified', 'univ-rennes2.fr', now(), true),
-  ('de000000-0000-4000-8000-000000000002', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'univ-rennes.fr',  now(), true),
-  ('de000000-0000-4000-8000-000000000003', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'univ-rennes.fr',  now(), true),
-  ('de000000-0000-4000-8000-000000000004', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'univ-rennes.fr',  now(), true),
-  ('de000000-0000-4000-8000-000000000005', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'univ-rennes.fr',  now(), true),
-  ('de000000-0000-4000-8000-000000000006', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'univ-rennes.fr',  now(), true);
+  ('de000000-0000-4000-8000-000000000002', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000003', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000004', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000005', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000006', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'etudiant.univ-rennes.fr', now(), true);
 
 -- 5. Trois questions de candidats sur le master, déjà répondues par des étudiants vérifiés.
 with q as (

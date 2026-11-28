@@ -5,9 +5,10 @@ import { DemoBadge } from "@/components/accueil/demo-badge";
 import { Avatar } from "@/components/profil/avatar";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
-import { repondreDemande } from "@/features/social/actions";
+import { repondreDemande, signaler } from "@/features/social/actions";
 import { dateCourte } from "@/features/social/components/question-card";
 import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
+import { ReportButton } from "@/features/social/components/report-button";
 import { estMajeur, listDemandes, type DemandeContact } from "@/features/social/lib/messages";
 import { textesSocial } from "@/features/social/textes";
 
@@ -65,6 +66,7 @@ async function Messagerie({ userId }: { userId: string }) {
                       {textes.refuser}
                     </Button>
                   </form>
+                  <ReportButton action={signaler.bind(null, "contact_request", d.id, "/messages")} verifie={false} />
                 </div>
               </li>
             ))}
