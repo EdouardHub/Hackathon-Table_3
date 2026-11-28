@@ -140,6 +140,24 @@ function rankAndGroup(scored: readonly Scored[], weights: Weights): RecoResult[]
  * seule voie pour les métiers et les formations sans étiquette) et par étiquettes ONISEP
  * (`program_tags`), pré-classées sur leurs liens puis chargées par identifiant.
  */
+/** Attente avant de relancer une lecture de la base qui a échoué. */
+const RETRY_DELAY_MS = 300;
+
+/**
+ * Une lecture de la base qui échoue est relancée une fois : quand la base est chargée, une requête
+ * dépasse parfois le délai de 3 s, et sans relance la liste perdait sans bruit ses formations
+ * étiquetées (ou la page affichait « indisponible »).
+ */
+async function retriedOnce<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (error: unknown) {
+    console.warn("[reco] lecture de la base relancée :", error instanceof Error ? error.message : error);
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    return read();
+  }
+}
+
 async function findProfileCandidates(
   repository: ProgramRepository,
   scope: ProgramScope,
@@ -148,18 +166,20 @@ async function findProfileCandidates(
   withCpge: boolean,
 ): Promise<Candidate[]> {
   const [byKeywords, links, cpge] = await Promise.all([
-    keywords.length > 0 ? repository.findCandidates({ scope, keywords, limit: CANDIDATE_LIMIT }) : Promise.resolve([]),
-    // Les étiquettes enrichissent la liste ; si leur lecture échoue, les mots-clés suffisent.
-    repository.findTagLinks({ scope, tagIds: retrievalTags(profile) }).catch((error: unknown) => {
+    keywords.length > 0 ? retriedOnce(() => repository.findCandidates({ scope, keywords, limit: CANDIDATE_LIMIT })) : Promise.resolve([]),
+    // Les étiquettes enrichissent la liste ; si leur lecture échoue deux fois, les mots-clés suffisent.
+    retriedOnce(() => repository.findTagLinks({ scope, tagIds: retrievalTags(profile) })).catch((error: unknown) => {
       console.error("[reco] lecture des étiquettes impossible, mots-clés seuls :", error instanceof Error ? error.message : error);
       return [];
     }),
     // Les prépas n'ont pas les mots du projet dans leur intitulé (« CPGE - MPSI ») : lues à part (T-REC-27).
-    withCpge ? repository.findCandidates({ scope, keywords: [], degreeTypes: ["cpge"], limit: CPGE_LIMIT }) : Promise.resolve([]),
+    withCpge
+      ? retriedOnce(() => repository.findCandidates({ scope, keywords: [], degreeTypes: ["cpge"], limit: CPGE_LIMIT }))
+      : Promise.resolve([]),
   ]);
   const known = new Set(byKeywords.map((candidate) => candidate.id));
   const ids = topTaggedPrograms(links, profile, TAG_CANDIDATE_LIMIT).filter((id) => !known.has(id));
-  const byTags = ids.length > 0 ? await repository.findCandidates({ scope, keywords: [], ids, limit: ids.length }) : [];
+  const byTags = ids.length > 0 ? await retriedOnce(() => repository.findCandidates({ scope, keywords: [], ids, limit: ids.length })) : [];
   const seen = new Set([...known, ...byTags.map((candidate) => candidate.id)]);
   return [...byKeywords, ...byTags, ...cpge.filter((candidate) => !seen.has(candidate.id))];
 }

@@ -1,6 +1,6 @@
 # Évaluation de la reco (T-REC-11)
 
-*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 28/11/2026 06:16:48, sur la base dev. Ne pas modifier à la main : relancer le script.*
+*Rapport généré par `web/src/features/reco/evaluation/run-evaluation.mjs` le 28/11/2026 08:33:21, sur la base dev. Ne pas modifier à la main : relancer le script.*
 
 **Score global : 26 attendus sur 52 trouvés dans les 10 premières formations (50 %).**
 Dans toute la liste renvoyée (50 formations au plus) : 42 sur 52 (81 %).
@@ -27,7 +27,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'aime les maths et je voudrais travailler dans la data. »
 - Attendus (2 / 5) : BUT Science des données : rang 1 · Licence MIASHS ou maths appliquées : rang 47 · Prépa MPSI ou MP2I : rang 12 · Formation en statistique : rang 3 · Licence ou BUT informatique : rang 24
-- 50 formations renvoyées en 3.9 s
+- 50 formations renvoyées en 3.1 s
 
 1. **93 %** · C.M.I - Cursus Master en Ingénierie - Mathématiques - Parcours Science des données (other) · Université de Bretagne Sud - Site de Vannes, Vannes · adéquation 88 %, sélectivité 44 % · parcoursup
 2. **87 %** · cycle pluridisciplinaire d'études supérieures - Sciences des données, arts et cultures (school_degree) · Université Paris sciences et lettres, Paris 6e Arrondissement, 2 établissements · adéquation 91 %, sélectivité n. r. · direct
@@ -61,7 +61,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je veux devenir data scientist dans la finance, idéalement en alternance. »
 - Attendus (5 / 5) : Master de statistique : rang 3 · Master d'actuariat : rang 1 · Master de science des données : rang 2 · Master de finance quantitative ou d'économétrie : rang 1 · Master de maths appliquées : rang 1
-- 50 formations renvoyées en 1.9 s
+- 50 formations renvoyées en 1.4 s
 
 1. **80 %** · Master Mathématiques et informatique appliquées aux sciences humaines et sociales - miashs - Ingénierie de la donnée et actuariat-finance en alternance (master) · Facultés libres de l'Ouest, Angers · adéquation 71 %, sélectivité n. r. · monmaster
 2. **77 %** · Master Mathématiques et informatique appliquées aux sciences humaines et sociales - miashs - Ingénierie continue pour les écosystèmes logiciels et données (ICE-LD) (master) · Université Toulouse - Jean Jaurès, Toulouse · adéquation 71 %, sélectivité 97 % · monmaster
@@ -95,7 +95,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je répare des voitures et des motos, je veux continuer dans l'entretien des véhicules. »
 - Attendus (2 / 5) : BTS Maintenance des véhicules : rang 10 · BTS Maintenance des matériels : absent · Formation moto ou motocycles : rang 5 · Carrosserie : absent · Après-vente automobile : absent
-- 50 formations renvoyées en 1.7 s
+- 50 formations renvoyées en 1.4 s
 
 1. **78 %** · CUPGE - Sciences pour l'ingénieur (other) · Université de Toulouse, Toulouse · adéquation 70 %, sélectivité 43 % · parcoursup
 2. **78 %** · CUPGE - Cycle Universitaire Préparatoire aux Grandes Ecoles - CUPGE Scientifique - Cycle Universitaire Préparatoire aux Grandes Ecoles d'ingénieur (other) · CY Cergy Paris Université, Cergy · adéquation 70 %, sélectivité 51 % · parcoursup
@@ -112,7 +112,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je rêve de créer des applications mobiles innovantes qui simplifient la vie quotidienne. Je veux allier logique et créativité dans un secteur en pleine expansion. »
 - Attendus (2 / 4) : BUT Informatique : rang 35 · Licence Informatique : rang 42 · BTS Services informatiques aux organisations : rang 6 · Prépa MP2I ou MPSI : rang 2
-- 50 formations renvoyées en 2.5 s
+- 50 formations renvoyées en 2.4 s
 
 1. **79 %** · bachelor développeur informatique - jeu vidéo (school_degree) · Gaming Campus Paris, Puteaux · adéquation 79 %, sélectivité n. r. · direct
 2. **70 %** · CPGE - MPSI (cpge) · Lycée Saint-Louis (6ème), Paris 6e Arrondissement, 124 établissements · adéquation 70 %, sélectivité 87 % · parcoursup
@@ -129,7 +129,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « J'ai réalisé que mon ancienne voie ne me plaisait pas. Je veux maintenant aider les personnes vulnérables et travailler dans le secteur médico-social avec empathie. »
 - Attendus (1 / 5) : BUT Carrières sociales : rang 10 · Licence de sociologie : absent · Licence de sciences de l'éducation : absent · Licence de psychologie : rang 41 · Diplôme d'État du travail social (éducateur, assistant de service social) : rang 13
-- 50 formations renvoyées en 2.1 s
+- 50 formations renvoyées en 1.8 s
 
 1. **70 %** · CPGE - B/L - Lettres et sciences sociales (cpge) · Lycée Janson De Sailly, Paris 16e Arrondissement, 31 établissements · adéquation 70 %, sélectivité 87 % · parcoursup
 2. **70 %** · classe préparatoire de lettres et sciences humaines (2e année ENS Lyon) spécialité lettres modernes (cpge) · Lycée Lapérouse, Nouméa · adéquation 70 %, sélectivité n. r. · direct
@@ -197,7 +197,7 @@ Méthode : chaque profil est envoyé à `POST /api/reco` avec les poids par déf
 
 - Phrase de projet : « Je veux faire une prépa puis une école d'ingénieur en aéronautique. »
 - Attendus (5 / 5) : Prépa MPSI : rang 1 · Prépa MP2I : rang 3 · Prépa PCSI : rang 2 · Prépa PTSI : rang 4 · Prépa intégrée ou école d'ingénieurs post-bac : rang 10
-- 50 formations renvoyées en 3.0 s
+- 50 formations renvoyées en 2.8 s
 
 1. **99 %** · CPGE - MPSI (cpge) · Lycée Saint-Louis (6ème), Paris 6e Arrondissement, 124 établissements · adéquation 99 %, sélectivité 87 % · parcoursup
 2. **99 %** · CPGE - PCSI (cpge) · Lycée Saint-Louis (6ème), Paris 6e Arrondissement, 138 établissements · adéquation 99 %, sélectivité 79 % · parcoursup
