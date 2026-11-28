@@ -15,7 +15,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
 | C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
-| C4 | Domaines e-mail → établissement | data | social | implémenté (v1.1 proposée : sens de `audience`, domaines étudiants) | 1.1 |
+| C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
 | C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
 | C6 | Utilisateur, profil, statut vérifié | social | front, reco | implémenté (v2 proposée : avatar, PR #91) | 2 |
 | C7 | Composants et pages de social | social | front | implémenté (avis : PR #64) | 1 |
@@ -217,7 +217,7 @@ create table public.job_tags (
   - v1.1 · 27/11 20h40 · reco · métiers ONISEP (Idéo-Métiers) et table `job_tags` ; aucune colonne existante ne change.
 
 ### C4 · Domaines e-mail → établissement
-- Fournisseur : data · Consommateur : social · Statut : v1.1 proposée (relecture de social demandée), implémentée sur dev · Version : 1.1
+- Fournisseur : data · Consommateur : social · Statut : validé (v1.1 relue par social, partie C2 par reco) et implémenté sur dev · Version : 1.1
 - **Définition** (même migration) :
 
 ```sql
