@@ -32,7 +32,22 @@ CHAMPS_PSUP = [
     "cod_aff_form", "cod_uai", "g_ea_lib_vx", "contrat_etab", "ville_etab", "region_etab_aff",
     "g_olocalisation_des_formations", "fili", "lib_for_voe_ins", "fil_lib_voe_acc", "form_lib_voe_acc",
     "detail_forma", "select_form", "capa_fin", "voe_tot", "taux_acces_ens", "lien_form_psup",
+    "acc_neobac", "pct_tb", "pct_tbf", "pct_bg", "pct_bt", "pct_bp",
 ]
+
+# C2 v1.3 (Q-REC-13) : profil des admis néo-bacheliers, colonne de `programs` → champ Parcoursup.
+PROFIL_ADMIS = {
+    "admitted_pct_very_good": "pct_tb", "admitted_pct_highest_honours": "pct_tbf",
+    "admitted_pct_general_bac": "pct_bg", "admitted_pct_techno_bac": "pct_bt", "admitted_pct_vocational_bac": "pct_bp",
+}
+
+
+def profil_admis(f: dict) -> dict:
+    """Admis néo-bacheliers et leurs pourcentages ; tout à null quand il n'y a aucun admis néo-bachelier."""
+    n = f.get("acc_neobac")
+    if not n:
+        return {"admitted_new_bac": n, **{col: None for col in PROFIL_ADMIS}}
+    return {"admitted_new_bac": n, **{col: f.get(champ) for col, champ in PROFIL_ADMIS.items()}}
 
 # Écoles absentes de Parcoursup (recrutement sur concours), prises dans ROR, avec leur UAI trouvée dans
 # les structures de l'ONISEP le 27/11. Leur id reste « ror-… » (publié en premier, utilisé par social) ;
@@ -276,6 +291,7 @@ def construire(formations_psup: Iterable[dict], tout_le_ministere: bool = False)
             "capacity": f.get("capa_fin"),
             "applicants": f.get("voe_tot"),
             "access_rate": f.get("taux_acces_ens"),
+            **profil_admis(f),
             "apprenticeship": True if "apprentissage" in (libelle or "").lower() else None,
             "url": f.get("lien_form_psup"),
             "description": " · ".join(x for x in [f.get("fil_lib_voe_acc"), f.get("detail_forma"), f.get("form_lib_voe_acc")] if x),

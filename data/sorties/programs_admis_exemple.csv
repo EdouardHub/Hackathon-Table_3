@@ -1,0 +1,7 @@
+id,institution_id,name,degree_type,access_rate,admitted_new_bac,admitted_pct_very_good,admitted_pct_highest_honours,admitted_pct_general_bac,admitted_pct_techno_bac,admitted_pct_vocational_bac,source,license
+psup-11783,uai-9720003w,CPGE - MPSI,cpge,84,30,3.0,0.0,100.0,0.0,0.0,parcoursup-2025,Licence Ouverte v2.0 (Etalab)
+psup-11012,uai-0920145h,CPGE - MPSI,cpge,16,46,87.0,11.0,100.0,0.0,0.0,parcoursup-2025,Licence Ouverte v2.0 (Etalab)
+psup-2327,uai-0061817t,BUT - Science des données,but,43,15,7.0,7.0,93.0,7.0,0.0,parcoursup-2025,Licence Ouverte v2.0 (Etalab)
+psup-2020,uai-0011119l,BTS - Production - Europlastics et composites à référentiel commun européen - option Pilotage et Optimisation de la production,bts,88,5,0.0,0.0,0.0,0.0,100.0,parcoursup-2025,Licence Ouverte v2.0 (Etalab)
+psup-30692,uai-0010016m,"FCIL - Administrateur réseau, infrastructure et système numérique",other,,0,,,,,,parcoursup-2025,Licence Ouverte v2.0 (Etalab)
+mm-1701347rrjgm,uai-0353074b,"Master Mathématiques appliquées, statistique - Science des Données, Statistique et Econométrie",master,15.45,,,,,,,monmaster-2026,Licence Ouverte v2.0 (Etalab)

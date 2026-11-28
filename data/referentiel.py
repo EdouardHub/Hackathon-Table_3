@@ -49,7 +49,8 @@ TABLES_CHARGEES = ["institutions", "institution_identifiers", "programs", "insti
                    "tags", "program_tags", "job_tags", "program_outcomes", "institution_media"]
 
 if __name__ == "__main__":
-    formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france")
+    # Clé de cache changée quand CHAMPS_PSUP change (v1.3 : profil des admis), pour retélécharger.
+    formations = export_mesr(JEU_PARCOURSUP, CHAMPS_PSUP, "psup-france-v13")
     tables = ajouter_filtres(ajouter_liens_llm(ajouter_medias(ajouter_insertion(ajouter_domaines_etudiants(
         enrichir(ajouter_masters(construire(formations, tout_le_ministere=True))))))))
 
