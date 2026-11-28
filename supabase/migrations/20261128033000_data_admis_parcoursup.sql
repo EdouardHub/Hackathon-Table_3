@@ -21,7 +21,8 @@ alter table public.programs
   add column admitted_pct_same_academy  numeric(5, 2) check (admitted_pct_same_academy between 0 and 100),
   add column admitted_pct_same_academy_idf numeric(5, 2) check (admitted_pct_same_academy_idf between 0 and 100),
   add column admitted_pct_same_school   numeric(5, 2) check (admitted_pct_same_school between 0 and 100),
-  add column admitted_pct_scholarship   numeric(5, 2) check (admitted_pct_scholarship between 0 and 100);
+  add column admitted_pct_scholarship   numeric(5, 2) check (admitted_pct_scholarship between 0 and 100),
+  add column parcoursup_track           text          check (char_length(parcoursup_track) between 1 and 40);
 
 comment on column public.programs.admitted_new_bac is
   'C2 v1.3 · Parcoursup acc_neobac : admis néo-bacheliers, base des pourcentages admitted_pct_*. Moins de 10 : pourcentages fragiles.';
@@ -51,3 +52,5 @@ comment on column public.programs.admitted_pct_same_school is
   'C2 v1.3 · Parcoursup pct_etab_orig : % des admis néo-bacheliers venant du même lycée (BTS, prépas).';
 comment on column public.programs.admitted_pct_scholarship is
   'C2 v1.3 · Parcoursup pct_bours : % de boursiers parmi les admis néo-bacheliers.';
+comment on column public.programs.parcoursup_track is
+  'C2 v1.3 · Parcoursup fili : filière Parcoursup (BTS, Licence, Licence_Las, PASS, CPGE, BUT, IFSI, EFTS, Ecole d''Ingénieur, Ecole de Commerce, Autre formation). Seul moyen sûr de reconnaître une L.AS (450 sur 513 ne le disent pas dans leur nom). null hors Parcoursup.';

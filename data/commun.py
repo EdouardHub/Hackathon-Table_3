@@ -296,6 +296,7 @@ def construire(formations_psup: Iterable[dict], tout_le_ministere: bool = False)
             "level_after_bac": niv,
             "duration_years": duree,
             "admission_platform": "parcoursup",
+            "parcoursup_track": f.get("fili"),  # C2 v1.3 : filière Parcoursup (PASS, Licence_Las, IFSI, EFTS…)
             "is_selective": f.get("select_form") == "formation sélective",
             "capacity": f.get("capa_fin"),
             "applicants": f.get("voe_tot"),
