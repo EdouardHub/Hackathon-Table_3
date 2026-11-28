@@ -1,0 +1,57 @@
+import "server-only";
+import { cache } from "react";
+import { estIdDomaine, type IdDomaine } from "@/lib/data/domaines";
+import { estNiveau, type Niveau } from "@/lib/niveaux";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "./current-user";
+import { mesCursus } from "./cursus";
+
+/** Infos facultatives du profil de l'utilisateur connecté (C6 v3). */
+export type MesInfos = {
+  niveau: Niveau | null;
+  interets: IdDomaine[];
+  bio: string | null;
+  /** Faux tant que la migration *_social_profil_infos n'est pas appliquée : la page affiche un aperçu. */
+  basePrete: boolean;
+};
+
+const VIDE: MesInfos = { niveau: null, interets: [], bio: null, basePrete: false };
+
+type Ligne = { current_level: string | null; interests: string[] | null; bio: string | null };
+
+/** Lit les infos facultatives de l'utilisateur connecté, ou null s'il n'a pas encore de profil. */
+export const getMesInfos = cache(async (): Promise<MesInfos | null> => {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur?.profileComplete) return null;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("current_level, interests, bio")
+    .eq("id", utilisateur.id)
+    .maybeSingle<Ligne>();
+  // Colonnes absentes (migration pas encore appliquée) : le profil s'affiche comme avant.
+  if (error || !data) return VIDE;
+
+  return {
+    niveau: estNiveau(data.current_level) ? data.current_level : null,
+    interets: (data.interests ?? []).filter(estIdDomaine),
+    bio: data.bio,
+    basePrete: true,
+  };
+});
+
+/** Cursus déclaré principal (C6 v2.1, PR #135) : pour la carte du profil, le premier établissement vérifié. */
+export type ResumeCursus = { formation: string | null; niveau: string | null; promo: number | null };
+
+export const getResumeCursus = cache(async (): Promise<ResumeCursus | null> => {
+  const [premier] = await mesCursus();
+  if (!premier) return null;
+  let formation: string | null = null;
+  if (premier.programId) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("programs").select("name").eq("id", premier.programId).maybeSingle<{ name: string }>();
+    formation = data?.name ?? null;
+  }
+  return { formation, niveau: premier.level, promo: premier.promoYear };
+});
