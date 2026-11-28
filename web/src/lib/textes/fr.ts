@@ -11,7 +11,8 @@ export const fr = {
   },
   entete: {
     seConnecter: "Se connecter",
-    chercher: "Chercher une formation",
+    // Mène au questionnaire de reco : « Être guidé » partout (critique impeccable, P1 libellés d’action).
+    guide: "Être guidé",
     accueil: "What'Sup, accueil",
   },
   navigation: {
@@ -72,10 +73,10 @@ export const fr = {
       echangerAvec: (prenom: string) => `Échanger avec ${prenom} (compte requis)`,
     },
     cta: {
-      titre: "Pas d’idée ? 3 minutes pour des recommandations sur mesure",
+      titre: "Pas d’idée ? Laisse-toi guider",
       texte:
-        "Réponds à quelques questions sur tes goûts et ton projet. On te propose des formations qui te correspondent.",
-      bouton: "Chercher une formation",
+        "Quelques questions sur ce que tu aimes et ce que tu vises, puis des formations réelles, avec la raison de chaque choix.",
+      bouton: "Être guidé",
     },
   },
   fiche: {
@@ -194,7 +195,7 @@ export const fr = {
       titre: "Aucun résultat",
       texte: "Essaie un mot plus court, retire un filtre, ou laisse-toi guider par le questionnaire.",
       effacer: "Effacer les filtres",
-      questionnaire: "Répondre au questionnaire",
+      questionnaire: "Être guidé",
     },
     demo: "Résultats tirés des données de démonstration : l’échantillon réel de data arrive bientôt.",
   },
