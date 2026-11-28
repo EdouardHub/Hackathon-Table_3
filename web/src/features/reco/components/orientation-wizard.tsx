@@ -152,7 +152,7 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
           aria-label={t.progression(index + 1, steps.length)}
           className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
         >
-          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
         </div>
         <p className="shrink-0 text-sm text-muted-foreground">{t.progression(index + 1, steps.length)}</p>
       </div>
@@ -173,7 +173,7 @@ export function OrientationWizard({ initialProject, suggestedTrack, isLoggedIn }
       </div>
 
       {isLast && !isLoggedIn && (
-        <p className="mt-8 flex items-start gap-2 rounded-lg bg-muted px-4 py-3 text-base text-muted-foreground">
+        <p className="mt-8 flex items-start gap-2 rounded-xl bg-muted px-4 py-3 text-base text-muted-foreground">
           <LockIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
           {t.compteRequis}
         </p>

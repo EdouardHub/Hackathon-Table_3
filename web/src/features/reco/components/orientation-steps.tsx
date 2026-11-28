@@ -197,7 +197,7 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
           maxLength={MAX_PROGRAM_LENGTH}
           placeholder={q.currentProgram.exemple}
           onChange={(event) => onChange({ currentProgram: event.target.value })}
-          className="h-11 bg-card px-4 text-base"
+          className="h-11 rounded-xl bg-card px-4 text-base"
         />
       );
     case "orientation":
@@ -223,7 +223,7 @@ export function StepContent({ step, answers, onChange, headingId, levelTrack, on
             maxLength={MAX_PROJECT_LENGTH}
             placeholder={q.project.exemple}
             onChange={(event) => onChange({ project: event.target.value })}
-            className="min-h-24 resize-y bg-card px-4 py-3 text-base leading-relaxed"
+            className="min-h-24 resize-y rounded-xl bg-card px-4 py-3 text-base leading-relaxed"
           />
         </>
       );
@@ -234,15 +234,15 @@ function FormatStep({ format, onChange }: { format: FormatPreferences; onChange:
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <h2 id="format-duree" className="mb-2 text-sm font-medium">{q.format.duree}</h2>
+        <h2 id="format-duree" className="mb-2 text-base font-semibold">{q.format.duree}</h2>
         <ChoiceGroup labelledBy="format-duree" options={labelled(o.duration, ["short", "long", "any"] as const)} value={format.duration} onChange={(duration) => onChange({ ...format, duration })} />
       </section>
       <section>
-        <h2 id="format-alternance" className="mb-2 text-sm font-medium">{q.format.alternance}</h2>
+        <h2 id="format-alternance" className="mb-2 text-base font-semibold">{q.format.alternance}</h2>
         <ChoiceGroup labelledBy="format-alternance" options={labelled(o.apprenticeship, ["yes", "no", "any"] as const)} value={format.apprenticeship} onChange={(apprenticeship) => onChange({ ...format, apprenticeship })} />
       </section>
       <section>
-        <h2 id="format-statut" className="mb-2 text-sm font-medium">{q.format.statut}</h2>
+        <h2 id="format-statut" className="mb-2 text-base font-semibold">{q.format.statut}</h2>
         <ChoiceGroup labelledBy="format-statut" options={labelled(o.sector, ["public", "private", "any"] as const)} value={format.sector} onChange={(sector) => onChange({ ...format, sector })} />
       </section>
     </div>

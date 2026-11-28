@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon } from "lucide-react";
 import { useRef, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 
@@ -34,14 +35,24 @@ interface MultipleChoiceProps<T extends string> extends BaseProps<T> {
 export type ChoiceGroupProps<T extends string> = SingleChoiceProps<T> | MultipleChoiceProps<T>;
 
 const BASE =
-  "min-h-10 border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-10 items-center gap-2 border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+/** DESIGN.md : pilules pour les choix courts, options de liste arrondies à 12 px (`rounded-xl`). */
 const SHAPE = {
-  wrap: "rounded-full px-4 py-2 text-sm sm:text-base",
-  list: "w-full rounded-lg px-4 py-3 text-left text-base",
+  wrap: "rounded-full px-4 py-2 text-sm font-medium sm:text-base",
+  list: "w-full justify-between rounded-xl px-4 py-3 text-left text-base",
 };
 const ARROW_STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-const OFF = "border-border bg-background text-secondary-foreground hover:border-primary/40 hover:bg-accent";
-const ON = "border-primary bg-primary text-primary-foreground";
+const OFF = "border-border bg-background text-foreground hover:border-primary/40 hover:bg-accent";
+/** Pilule choisie en bleu plein (comme les pastilles actives) ; ligne choisie en `accent` (« option active »). */
+const ON = {
+  wrap: "border-primary bg-primary text-primary-foreground",
+  list: "border-primary bg-accent text-accent-foreground",
+};
+const BADGE = {
+  onWrap: "bg-primary-foreground/20 text-primary-foreground",
+  onList: "bg-background text-accent-foreground",
+  off: "bg-accent text-accent-foreground",
+};
 
 /**
  * Choix sous forme de boutons : radio (un seul choix) ou boutons à bascule (plusieurs choix).
@@ -105,20 +116,24 @@ export function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>) {
             onClick={() => select(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             disabled={isFull && !selected}
-            className={cn(BASE, SHAPE[layout], selected ? ON : OFF)}
+            className={cn(BASE, SHAPE[layout], selected ? ON[layout] : OFF)}
             {...ariaProps}
           >
-            {option.label}
-            {option.badge && (
-              <span
-                className={cn(
-                  "ml-2 inline-block rounded-full px-2 py-0.5 align-middle text-xs font-medium",
-                  selected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-accent text-accent-foreground",
-                )}
-              >
-                {option.badge}
-              </span>
-            )}
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {option.label}
+              {option.badge && (
+                <span
+                  className={cn(
+                    "inline-block rounded-full px-2 py-0.5 text-xs font-medium",
+                    !selected ? BADGE.off : layout === "wrap" ? BADGE.onWrap : BADGE.onList,
+                  )}
+                >
+                  {option.badge}
+                </span>
+              )}
+            </span>
+            {/* Coche : l'état choisi ne repose pas sur la couleur seule (le rôle ARIA le dit aux lecteurs d'écran) */}
+            {selected && <CheckIcon aria-hidden="true" className="size-4 shrink-0" />}
           </button>
         );
       })}
