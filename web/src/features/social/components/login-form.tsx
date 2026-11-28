@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlertIcon, MailCheckIcon } from "lucide-react";
+import { CircleAlertIcon, GraduationCapIcon, MailCheckIcon } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,9 +92,11 @@ function ChampEmail({ email, setEmail, invalide, aide }: ChampEmailProps) {
         placeholder="prenom.nom@exemple.fr"
         className="h-12 rounded-xl px-4 text-base md:text-base"
       />
+      {/* Création du compte : l'adresse étudiante donne le badge vérifié, on le dit clairement (demande de Milyan). */}
       {aide && (
-        <p id="email-aide" className="text-sm text-muted-foreground">
-          {textes.emailAide}
+        <p id="email-aide" className="flex gap-2.5 rounded-xl bg-accent p-3 text-sm text-accent-foreground">
+          <GraduationCapIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>{textes.emailAide}</span>
         </p>
       )}
     </div>
@@ -142,9 +144,12 @@ function FormulaireMotDePasse({
         </Button>
       </form>
       <Ou />
-      <Button type="button" variant="outline" onClick={versLien} className={classeBoutonSecondaire}>
-        {textes.premiereFoisBouton}
-      </Button>
+      <div className="flex flex-col gap-2">
+        <Button type="button" variant="outline" onClick={versLien} className={classeBoutonSecondaire}>
+          {textes.premiereFoisBouton}
+        </Button>
+        <p className="text-sm text-muted-foreground">{textes.creationAide}</p>
+      </div>
     </div>
   );
 }
