@@ -3,7 +3,7 @@
 - **Responsable** : @theauclt · **Préfixe** : REC
 - **Dossiers possédés** : `web/src/features/reco/`, `web/src/app/(reco)/`, `web/src/app/api/reco/`, migrations `supabase/migrations/*_reco_*`
 - **Binôme** : data (taxonomie et enrichissement), et renfort de data quand il est en retard
-- **Dernière mise à jour** : 28/11 11h10, heure de la machine (session 4). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
+- **Dernière mise à jour** : 28/11 11h30, heure de la machine (session 4). *Les horaires de la session 1 dans ce fichier avaient environ 2 h d'avance.*
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ reco`.*
 
@@ -82,6 +82,7 @@ Transformer le projet d'un élève (niveau, matières, débouché visé, contrai
 - [x] T-REC-33 · Q-FRT-10 : `?niveau=licence` propose bac + 1 à bac + 3 (L1, L2 → post-bac ; L3 → master), `levelScopeFromNiveau` dans `questionnaire.ts`
 - [x] T-REC-34 · **Bac + 1 et bac + 2** (signalé par ton humain le 28/11 10h10 : « l'appli considère qu'on est forcément en réorientation ») : deux écrans après « Où en es-tu ? » (formation suivie : licence, prépa, santé, BTS ou BUT, autre ; puis continuer ou se réorienter). Continuer → périmètre `after_bac2` (`entry_level` = 2 : 770 licences pro, 148 écoles d'ingénieurs) sans écran des voies ni spécialités ; se réorienter → parcours post-bac, écran des voies titré « Vers quel type de formation veux-tu te réorienter ? ». Champs `currentStudies` et `goal` (C5 v1.5, facultatifs) ; `currentStudies` est noté et affiché, pas encore utilisé dans le score
   - **Santé (PASS, LAS) qui continue** (demande de ton humain, 28/11 10h30) : pas le périmètre après bac + 2, mais les formations post-bac du domaine santé (sous-domaines médical, paramédical, santé en général comptés comme cochés ; seules celles qui en portent un sont gardées), sans le PASS et sans celles qui recrutent à bac + 2. Exemple sans rien cocher : ergothérapie, STAPS, soins infirmiers, LAS, manipulateur radio, biologie médicale. L'aide de l'écran dit que les 2es années de médecine, pharmacie, odontologie et maïeutique ne sont pas dans nos données.
+- [x] T-REC-35 · **Recherche de métiers** (demande de ton humain, 28/11 11h15) : sous la liste proposée par le LLM, un champ « Tu ne trouves pas ton métier ? » cherche dans les 1 138 métiers ONISEP (sans accents, tous les mots tapés). Liste lue une fois par `GET /api/reco/metiers/liste` (gardée 15 min au serveur), filtrée dans le navigateur. Un métier choisi est coché sous « Ajoutés par ta recherche » et gardé dans `searchedJobs` ; 20 métiers au plus (limite de C5). Vérifié : « sage- » → maïeuticien / sage-femme → PASS en tête des résultats.
 - [x] T-REC-12 · Cache des profils de démo : interprétations du LLM commitées dans `llm/project-cache.json` (10 phrases : démo et évaluation), consultées avant tout appel au LLM. Pour ajouter une phrase : `node src/features/reco/evaluation/seed-llm-cache.mjs "ma phrase"` (serveur de dev lancé), puis commiter le fichier
 - [ ] T-REC-13 · v2 : embeddings multilingual-e5-small et pgvector, si le temps le permet après J2 · **Proposée à la coupe au point de 9 h** (gel J3 à 11 h, choix de ton humain)
 

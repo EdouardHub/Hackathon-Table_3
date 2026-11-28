@@ -145,9 +145,13 @@ export function parseJobOptions(key: string, data: unknown): JobOptions | null {
   };
 }
 
-/** Métiers gardés : les familles de reco, et les métiers ONISEP encore proposés pour ce profil. */
-export function keepTargetJobs(targetJobs: readonly string[], jobOptions: JobOptions | null): string[] {
-  const offered = new Set(jobOptions?.jobs.map((job) => job.id) ?? []);
+/** Métiers gardés : les familles de reco, les métiers ONISEP encore proposés pour ce profil et ceux trouvés par la recherche. */
+export function keepTargetJobs(
+  targetJobs: readonly string[],
+  jobOptions: JobOptions | null,
+  searchedJobs: readonly OnisepJob[] = [],
+): string[] {
+  const offered = new Set([...(jobOptions?.jobs.map((job) => job.id) ?? []), ...searchedJobs.map((job) => job.id)]);
   return targetJobs.filter((id) => (isOnisepJob(id) ? offered.has(id) : JOB_IDS.has(id)));
 }
 
@@ -174,6 +178,8 @@ export interface OrientationAnswers {
   suggestions: ProgramSuggestions | null;
   /** Métiers ONISEP proposés à l'écran des métiers (D-REC-02), `null` tant qu'ils ne sont pas lus */
   jobOptions: JobOptions | null;
+  /** Métiers ONISEP ajoutés par la recherche de l'écran des métiers, hors liste proposée */
+  searchedJobs: OnisepJob[];
 }
 
 const MASTER_LEVELS: readonly Level[] = ["bac_plus_3", "bac_plus_4", "bac_plus_5"];
@@ -223,6 +229,7 @@ export function initialAnswers(project: string): OrientationAnswers {
     project: project.slice(0, MAX_PROJECT_LENGTH),
     suggestions: null,
     jobOptions: null,
+    searchedJobs: [],
   };
 }
 
@@ -306,7 +313,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             currentProgram: answers.currentProgram,
             disciplines: answers.disciplines,
             specialization: keepSpecialization(answers.specialization, answers.disciplines, answers.suggestions),
-            targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions),
+            targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions, answers.searchedJobs),
             orientation: answers.orientation,
             format: answers.format,
           },
@@ -320,7 +327,7 @@ export function buildRecoRequest(answers: OrientationAnswers): RecoRequest | nul
             specialties: answers.bacType === "general" && !continuing ? answers.specialties : [],
             favoriteSubjects: keepSubjectsOf(answers.favoriteSubjects, answers.interestDomains),
             interestDomains: answers.interestDomains,
-            targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions),
+            targetJobs: keepTargetJobs(answers.targetJobs, answers.jobOptions, answers.searchedJobs),
             pathways: continuing ? [] : answers.pathways,
             ...(afterBac ? { currentStudies: answers.currentStudies ?? undefined, goal: answers.goal ?? undefined } : {}),
             format: answers.format,

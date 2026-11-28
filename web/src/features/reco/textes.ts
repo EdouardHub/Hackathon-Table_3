@@ -21,6 +21,16 @@ export const recoTextes = {
     suggere: "Suggéré",
     rechercheMetiers: "Recherche des métiers…",
     metiersOnisep: "Métiers de la liste officielle de l'ONISEP, choisis d'après tes centres d'intérêt.",
+    /** Recherche dans tous les métiers ONISEP, sous la liste proposée */
+    rechercheMetier: {
+      titre: "Tu ne trouves pas ton métier ? Cherche-le parmi les métiers de l'ONISEP.",
+      exemple: "Ex. : sage-femme, ébéniste, data scientist…",
+      aucun: "Aucun métier de l'ONISEP ne correspond.",
+      indisponible: "La recherche de métiers est indisponible pour l'instant.",
+      liste: "Métiers de l'ONISEP",
+      ajoutes: "Ajoutés par ta recherche",
+      plafond: (max: number) => `${max} métiers au plus : retire-en un pour en ajouter un autre.`,
+    },
     aucunMetier: "Pas de métier ONISEP trouvé pour tes choix : indique plutôt une famille de métiers.",
     suggestionsDapres: (formation: string) =>
       `En tête de liste : nos suggestions d'après « ${formation} ». Coche celles qui te correspondent.`,
