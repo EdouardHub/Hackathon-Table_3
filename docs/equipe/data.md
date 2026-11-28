@@ -3,7 +3,7 @@
 - **Responsable** : Edouard (@EdouardHub) · **Préfixe** : DAT
 - **Dossiers possédés** : `data/`, `supabase/seed/`, migrations `supabase/migrations/*_data_*`
 - **Renfort désigné** : reco (@theauclt)
-- **Dernière mise à jour** : 28/11 02h10 (session 3 : Q-SOC-08, spécialisations, métiers, Q-REC-11, M2 à entrée directe, étiquettes LLM chargés, C4 v1.1 validée)
+- **Dernière mise à jour** : 28/11 02h15 (fin de session 3, `fin`)
 
 *Seul le responsable modifie ce fichier. Les autres le lisent ; leurs questions vont dans leur propre fichier, adressées `→ data`.*
 
@@ -18,8 +18,8 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 ## Je fournis
 | Contrat | À qui | Pour quand | Statut |
 |---|---|---|---|
-| C1 Établissement | reco, social, front | J0 | v1.1 implémenté sur dev : + `institution_media` (186 logos, 486 IUT/UFR qui reprennent celui de leur université, 537 photos, Wikimedia Commons ; PR #71, #72, #82) |
-| C2 Formation | reco, front, social | J0 | **v1.2 implémentée sur dev** (28/11 00h40) : `entry_level` + 3 types de spécialisation après bac + 5 (313 mastères spécialisés, 100 MSc, 32 ingénieurs spécialisés) ; v1.1 : `program_outcomes`, insertion InserSup, 5 261 masters |
+| C1 Établissement | reco, social, front | J0 | v1.1 implémenté sur dev : 5 890 établissements ; `institution_media` (186 logos, 486 IUT/UFR qui reprennent celui de leur université, 537 photos, Wikimedia Commons ; PR #71, #72, #82) |
+| C2 Formation | reco, front, social | J0 | **v1.2 implémentée sur dev** : 30 871 formations ; `entry_level` + 3 types de spécialisation après bac + 5 (313 mastères spécialisés, 100 MSc, 32 ingénieurs spécialisés) ; 139 masters d'1 an (M2) en `direct` avec `entry_level = 4`, dont 135 M2 à entrée directe (T-DAT-20) ; v1.1 : `program_outcomes`, insertion InserSup, 5 261 masters |
 | C4 Domaines e-mail → établissement | social | J1 | **v1.1 validée et implémentée sur dev** (PR #127, relue par social ; D-DAT-05) : 974 domaines, dont 89 domaines étudiants (`audience = 'students'`, 85 établissements, trouvés par le DNS) ; 4 faux domaines retirés (Q-SOC-08) |
 | C3 Taxonomie, remplissage | reco, front | J2 | **v1.1 chargée sur dev** : 152 étiquettes de domaine et de sous-domaine + 1 138 métiers ONISEP, 130 579 liens formation → étiquette (127 075 ONISEP, 132 manuels Q-REC-11, 3 372 LLM de reco pour 1 102 formations, poids 0,6) ; 40 formations restent sans étiquette ; 3 589 liens métier → étiquette |
 | Mon Master | reco | J2 | fait : 7 467 masters sur dev, 90 % avec leurs domaines ONISEP |
@@ -30,25 +30,25 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 |---|---|---|---|
 | reco | Relecture de la migration C3 (`tags`, `program_tags`) écrite par data d'après sa proposition | J2 | fait : approuvée par reco (PR #40, fusionnée) ; poids uniforme 1 gardé, reco pondère au calcul |
 | reco | Validation des étiquettes `data/sorties/tags.csv` ; ajout de `spe.*` et `met.*` par reco | J2 | fait : reco s'en sert (`web/src/features/reco/taxonomy-onisep.ts`) et ajoute 13 `spe.*` et 16 `met.*` (source `manual`, jamais purgées par `--sync`) |
-| reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | après J2 | facultatif |
+| reco | Script d'étiquetage LLM pour les formations sans étiquette ONISEP, dans `data/enrichissement/` | après J2 | fait : PR #134 de reco (T-REC-09), 3 372 liens pour 1 102 formations, chargés ; relus à chaque construction |
 | un consommateur (reco, social ou front) | Relecture de la PR #34 (C1, C2, C4 v1 dans `02-CONTRATS.md`) | J2 | fait : approuvée par social, fusionnée |
 | reco, social, front | Choix de l'établissement et du master du scénario de démo | J2 | fait chez social (`mm-1701347rrjgm`, Université de Rennes) ; histoire de la vidéo de front (lycéenne) encore à aligner (master chez social) |
 | reco | PR #77 : limite de `tags.label` à 200 (un libellé ONISEP fait 126 caractères) | J3 | fait : corrigée par reco, réapprouvée par data, fusionnée par reco, migration appliquée sur dev (28/11 00h50) |
 | reco et front | Relecture de la PR #93 (C2 v1.2) | J3 | fait : approuvée par reco et front, fusionnée |
 | front | Libellés de `specialized_master`, `master_of_science`, `specialized_engineering_degree` (sinon `resultats.tsx` plante) | avant le chargement de la PR #94 | fait : PR #104 de front (Q-DAT-06) |
+| tous | Décision sur la base de la démo (J4) | J4 | proposée par data dans le chat (rester sur dev, dernier rechargement depuis `main` au gel) ; à trancher au point d'équipe (T-DAT-23) |
 
 ## État
 **Fait** :
 - Cadrage du rôle ; `main` protégée (ruleset « Protection de main » : PR obligatoire, squash, **CI « lint, typage, build » obligatoire**) ; projet Supabase dev créé.
 - Migration `20261127164000_data_referentiel.sql` appliquée sur dev (tables C1, C2, C4, RLS en lecture publique, `institution_for_email`).
-- Référentiel France entière chargé sur dev (27/11 18h) : **5 861 établissements, 30 242 formations** (14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 ONISEP hors Parcoursup), **880 domaines e-mail**, environ 850 composantes (IUT, UFR) rattachées à leur université par `parent_id`.
+- **Contenu de dev** (28/11 02h, identique à une construction depuis `main` : dernier `--sync` à 0 ligne périmée) : **5 890 établissements, 30 871 formations** (14 252 Parcoursup 2025, 7 467 masters Mon Master 2026, le reste de l'ONISEP, dont 433 spécialisations après bac + 5 et 135 M2 à entrée directe), **974 domaines e-mail** dont 89 étudiants, 1 290 étiquettes (dont 1 138 métiers ONISEP), 130 579 liens formation → étiquette (dont 132 `manual` et 3 372 `llm:`), 3 589 liens métier → étiquette, 10 522 lignes d'insertion, 1 219 logos et photos.
 - Couverture : liste du ministère 245/245 présents, 222/245 avec des formations (91 %) ; par domaine ONISEP, Parcoursup seul → nous : arts 29 % → 98 %, information-communication et audiovisuel 31 % → 93 %, santé et social 52 % → 91 % ; tous les domaines entre 84 % et 98 % (`data/sorties/couverture_domaines.csv`). Page du pitch (graphique par domaine) : artifact privé d'Edouard, « Aucune formation oubliée ».
-- Relectures pour social : PR #20 approuvée (fusionnée), PR #27 approuvée après la correction `program_id … on delete set null`. Session 3 : #91, #97 et #95 approuvées, #64 commentée (approbation de 20h39 toujours valable).
-- Q-SOC-08 (T-DAT-19) chargé sur dev (27/11 23h40) : 4 faux domaines retirés, 89 domaines étudiants pour 85 établissements (dont l'ENSAI et Rennes), aucune autre ligne modifiée.
+- Relectures : social #20, #27 (session 1) ; #64, #91, #95, #97, #103, #105, #109, #111, #130, #135, #143 (session 3, toutes approuvées ; #130 après une correction de la règle de la maison mère) ; reco #77, #134.
+- Session 3 (27/11 23h – 28/11 02h15) : Q-SOC-08 (domaines étudiants par le DNS, C4 v1.1 validée), C2 v1.2 chargée (spécialisations), métiers ONISEP (C3 v1.1), Q-REC-11 (étiquettes de la mention du master de la démo), T-DAT-20 (M2 à entrée directe), étiquettes LLM de reco. Détail dans le Journal.
 
 **En cours** (rien d'entamé sans être poussé) :
-- Rien sur les spécialisations : terminé (voir État et Journal du 28/11 00h40).
-- Rien d'entamé. En attente : En pause, choix d'Edouard : tester par le DNS les 116 domaines propres d'établissements rattachés (mesuré : 10 domaines étudiants pour 9 écoles, dont Centrale Nantes, l'ENSSAT et l'ENSCR ; `student.junia.com` à écarter, `junia.com` étant rattaché à l'ISA Lille seule).
+- Rien d'entamé : tout est poussé et fusionné. Piste en pause : T-DAT-22.
 
 **Bloqué** : rien.
 
@@ -63,19 +63,22 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 - **Vérifier la base sans secret** : connecteur Supabase, projet `wtsdmczgzqfrnnatzrbc` (requêtes `select` seulement).
 - **CLI Supabase** : `npx supabase …` (Homebrew refuse de l'installer : Command Line Tools trop anciens) ; `db push` vise la base locale par défaut, il faut `--remote`.
 - **Hook de garde** : depuis `main`, toute commande qui contient un envoi Git est bloquée, même la suppression d'une branche, et même si les mots n'apparaissent que dans un texte ; créer d'abord la branche `data/…` dans une commande séparée.
-- **Questions reçues déjà répondues** (réponses dans le Journal, c'est à leurs auteurs de cocher ; le hook peut encore les afficher) : Q-FRT-01, Q-FRT-02, Q-REC-01, Q-REC-03, Q-REC-04, Q-REC-05, Q-SOC-05. Q-FRT-07 et Q-SOC-03 : tranchées par D-EQ-05, data d'accord.
-- **Prochaine action conseillée** : rien d'obligatoire avant J3 (11h). Si Edouard le décide : la piste DNS des domaines propres d'établissements rattachés. Avant J4 : la base de démo (proposition envoyée à l'équipe : rester sur dev, dernier rechargement depuis `main` au gel).
+- **Questions reçues déjà répondues** (réponses dans le Journal, c'est à leurs auteurs de cocher ; le hook peut encore les afficher) : Q-FRT-01, Q-FRT-02, Q-REC-01, Q-REC-03, Q-REC-04, Q-REC-05, Q-REC-08, Q-REC-11 (cochée par reco), Q-SOC-05, Q-SOC-08 (cochée par social). Q-FRT-07 et Q-SOC-03 : tranchées par D-EQ-05, data d'accord.
+- **Prochaine action conseillée** : rien d'obligatoire avant J3 (samedi 11h). Si Edouard le décide : T-DAT-22 (environ 10 min). Avant J4 (samedi 14h) : T-DAT-23 (base de la démo).
 - **Étiquettes du LLM** : `data/referentiel.py` relit `data/enrichissement/program_tags_llm.csv` (écrit par reco, T-REC-09) à chaque construction. Un lien `llm:` n'est jamais purgé par `--sync` : si reco relance son script et retire des liens, il faut les supprimer à la main dans la base.
 - **Corrections d'étiquettes à la main** : `CORRECTIONS_PAR_MENTION` dans `data/onisep.py` (mention, étiquettes à retirer, étiquettes à ajouter en source `manual`). Un lien `manual` n'est jamais purgé par `--sync` : si une correction est retirée du code, ses liens restent dans la base et doivent être supprimés à la main.
-- **Cache construit sur une branche** : `data/cache/referentiel/` contient ce que la dernière construction a produit, sur la branche où elle a tourné. Avant un `--sync`, toujours reconstruire depuis la branche voulue (la construction de la PR #94 ajoute 445 spécialisations et 9 établissements, que front ne sait pas encore afficher).
+- **Cache construit sur une branche** : `data/cache/referentiel/` contient ce que la dernière construction a produit, sur la branche où elle a tourné. Avant un `--sync`, toujours reconstruire depuis `main` (ou la branche voulue), puis comparer les chiffres avec dev avant de charger.
 - **Domaines étudiants** (`data/domaines_etudiants.py`) : réponses DNS en cache dans `data/cache/dns/` (3 700 noms) ; supprimer ce dossier pour tout revérifier. Le DNS du réseau de l'ENSAI donne une vue interne : le script passe par le DNS public de Cloudflare.
-- **Migrations sur dev** (28/11 00h35) : toutes celles de `main` sont appliquées, y compris `…223000_data_niveau_entree` (`db push --remote=<url> --include-all --yes` ; `--db-url` est obsolète). Une migration plus ancienne que la dernière appliquée demande toujours `--include-all`.
+- **M2 à entrée directe** : interrupteur `M2_DIRECTS_ACTIFS = True` dans `data/onisep.py`. Il suppose que reco exclut `degree_type = 'master'` du parcours post-bac (PR #129) : ne pas changer l'un sans l'autre.
+- **Migrations sur dev** (28/11 02h15) : toutes celles de `main` sont appliquées (dernière : social `…021000`). Social applique lui-même les siennes (#135 `…022000` et #143 `…023000`, en attente de sa fusion). Une migration plus ancienne que la dernière appliquée demande `--include-all` (`--db-url` est obsolète, utiliser `--remote`).
 - **Appliquer une migration sur dev** : `DB=$(grep '^DATABASE_URL=' data/.env | cut -d= -f2- | tr -d "\"'")` puis `npx supabase db push --remote="$DB" --dry-run` (aperçu), puis la même commande avec `--yes` (la CLI exige une confirmation explicite : la demander à Edouard). Si une migration plus récente est déjà sur dev (social `…210000`, reco `…203000`), ajouter `--include-all`. Masquer l'adresse dans la sortie (`sed -E 's#postgres(ql)?://[^[:space:]]+#<adresse masquée>#g'`).
 - **Voir un changement dans l'appli** : la recherche de front garde le catalogue 10 min en mémoire (`DUREE_CACHE_MS`, `web/src/lib/data/recherche.ts`) : redémarrer `npm run dev` dans `web/` pour le voir tout de suite.
 - **Wikimedia** (logos) limite le débit : `data/medias.py` fait des pauses et reprend sur 429 ; tout est en cache dans `data/cache/wikidata/`.
 - **Tester sans toucher à dev** : Postgres 17 de Homebrew (`/opt/homebrew/opt/postgresql@17/bin`) ; `initdb` dans le dossier temporaire, démarrage avec `LC_ALL=fr_FR.UTF-8` et `-c listen_addresses=localhost -c unix_socket_directories=''` (le chemin du dossier temporaire est trop long pour une socket) ; créer les rôles `anon` et `authenticated`, appliquer les migrations, puis `DATABASE_URL=postgresql://postgres@localhost:<port>/postgres uv run --project data data/load.py …` (la variable d'environnement passe avant `data/.env`). Le dossier chargé doit être dans le dépôt (`data/cache/…`).
 
 ## Prochaines tâches
+- [ ] T-DAT-22 · Domaines étudiants des écoles rattachées (piste DNS, **en pause**, choix d'Edouard) : `data/domaines_etudiants.py` ne teste que les établissements sans maison mère (`not parent_id`). Tester aussi les 116 domaines propres d'établissements rattachés, mais jamais les sous-domaines du site de la maison mère (`iut-rennes.univ-rennes.fr`). Mesuré le 28/11 : 10 domaines pour 9 écoles (Centrale Nantes `eleves.ec-nantes.fr`, ENSSAT `etu.enssat.fr`, ENSCR `eleves.ensc-rennes.fr`, Polytech Lille, INSA Hauts-de-France, Esisar, IUT de Blagnac, Purpan, ISA Lille) ; écarter `student.junia.com` (`junia.com` n'est rattaché qu'à l'ISA Lille). Environ 10 min
+- [ ] T-DAT-23 · Base de la démo (J4) : proposition de data (rester sur dev ; au gel de `main`, reconstruction, `--sync`, puis vérification du parcours : ENSAI, master de Rennes `mm-1701347rrjgm`, Léa et Hugo) à faire valider au point d'équipe
 - [x] T-DAT-19 · Q-SOC-08 (J2) : 4 faux domaines retirés (`DOMAINES_EXCLUS`), 89 domaines étudiants trouvés par le DNS pour 85 établissements (`data/domaines_etudiants.py`, liste dans `data/sorties/domaines_etudiants.csv`), chargés sur dev
 - [x] T-DAT-21 · Spécialisations après bac + 5 et `entry_level` (C2 v1.2, D-DAT-04) : PR #93 et #94 prêtes, en attente de relecture et des libellés de front · fait le 28/11 00h40 : PR #93 fusionnée, migration appliquée, PR #94 chargée sur dev
 - [x] T-DAT-20 · M2 à entrée directe : chargés sur dev le 28/11 01h25 (`M2_DIRECTS_ACTIFS = True`, après la PR #129 de reco). Règle : une fiche master ONISEP d'1 an est forcément un M2 (Mon Master ne recrute qu'en M1) → `admission_platform = 'direct'`, `entry_level = 4`, parcours unique dans le nom. 135 M2 sur 166 (31 déjà reliés à un master de Mon Master, écartés). Les masters ONISEP de 2 ans absents de Mon Master restent hors périmètre (doublons possibles)
@@ -155,6 +158,7 @@ Une force voulue de l'application : **ne pas oublier les formations discrètes**
 
 ## Journal
 *(Le plus récent en haut. Format : `- 27/11 16h · ce qui a été fait ou décidé`)*
+- 28/11 02h15 · Fin de session 3 (`fin`). Tout est fusionné sur `main` et chargé sur dev ; `main` reproduit dev. Rien en cours. En pause : T-DAT-22 (domaines étudiants des écoles rattachées). À faire avant J4 : T-DAT-23 (base de la démo).
 - 28/11 02h05 · Relectures de social, approuvées (fusion par social) : PR #143 (le drapeau « demande cachée à un mineur » sort de `contact_requests` vers `contact_requests_hidden`, illisible par l'API et le temps réel : la fuite d'âge signalée sur la #130 est corrigée) et PR #135 (cursus déclaré sur le profil : la formation doit appartenir à l'établissement ou à une composante, `program_belongs_to`, et le niveau vient d'une liste fixe). Remarque laissée : la liste des niveaux n'a rien pour les études de santé ni pour les écoles d'art.
 - 28/11 02h00 · C4 v1.1 validée : PR #127 approuvée par social (partie C2 relue par reco dans le chat), passée en « validé », fusionnée.
 - 28/11 01h55 · PR #134 fusionnée par reco. Reconstruction depuis `main` puis `--sync` : 0 ligne périmée, `main` reproduit exactement la base dev. Évaluation de reco avec les étiquettes LLM : 21 → 22 profils sur 47 avec la bonne formation dans le top 10. Reco confirme : les 139 M2 sont vus par les profils bac + 4 et bac + 5, jamais par le post-bac.
