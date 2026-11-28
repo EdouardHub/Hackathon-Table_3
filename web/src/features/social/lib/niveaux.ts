@@ -13,7 +13,8 @@ export const GROUPES_NIVEAUX = [
     niveaux: ["PASS", "LAS 1", "LAS 2", "LAS 3", "DFGSM 2", "DFGSM 3", "DFASM 1", "DFASM 2", "DFASM 3", "Internat"],
   },
   { libelle: "Art et design", niveaux: ["DN MADE 1", "DN MADE 2", "DN MADE 3"] },
-  { libelle: "École (ingénieur, commerce, art…)", niveaux: ["1A", "2A", "3A", "4A", "5A"] },
+  // Aussi pour les formations sans niveau à elles : IFSI, pharmacie, dentaire, sages-femmes (Edouard, #158).
+  { libelle: "École et autres formations (1re, 2e… année)", niveaux: ["1A", "2A", "3A", "4A", "5A"] },
   { libelle: "Après le diplôme", niveaux: ["Doctorat", "Diplômé"] },
 ] as const;
 
