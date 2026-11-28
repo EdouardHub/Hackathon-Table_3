@@ -9,14 +9,14 @@ import { seDeconnecter } from "@/features/social/actions";
 import { AvatarPanel } from "@/features/social/components/avatar-panel";
 import { MonCursus } from "@/features/social/components/mon-cursus";
 import { PasswordPanel } from "@/features/social/components/password-panel";
-import { ProfileCard } from "@/features/social/components/profile-card";
+import { ProfileCard, texteBadgeProfil } from "@/features/social/components/profile-card";
 import { ProfileForm } from "@/features/social/components/profile-form";
 import { ProfileInfosForm } from "@/features/social/components/profile-infos-form";
 import { VerificationPanel } from "@/features/social/components/verification-panel";
 import { getOwnEmail, getOwnVerifiedInstitutionName, peutMettrePhoto } from "@/features/social/lib/current-user";
 import { cheminDeRetour } from "@/features/social/lib/profil";
 import { estModerateur } from "@/features/social/lib/moderation";
-import { getMesInfos, getResumeCursus } from "@/features/social/lib/profil-infos";
+import { getMesInfos, getMonNombreReponses, getResumeCursus } from "@/features/social/lib/profil-infos";
 import { textesSocial } from "@/features/social/textes";
 import { cn } from "@/lib/utils";
 
@@ -32,10 +32,10 @@ function premier(valeur: string | string[] | undefined) {
   return Array.isArray(valeur) ? valeur[0] : valeur;
 }
 
-/** Une case du tableau de bord : bordure fine et titre court. */
+/** Une section de réglages (maquette B) : pas de cadre, un filet au-dessus et un titre court. */
 function Case({ titre, children }: { titre: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border p-6">
+    <section className="flex flex-col gap-4 border-t border-border pt-6">
       <h2 className="text-xl">{titre}</h2>
       {children}
     </section>
@@ -70,12 +70,13 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
     );
   }
 
-  const [email, infos, etablissementVerifie, cursus, moderateur] = await Promise.all([
+  const [email, infos, etablissementVerifie, cursus, moderateur, nombreReponses] = await Promise.all([
     getOwnEmail(),
     getMesInfos(),
     getOwnVerifiedInstitutionName(),
     getResumeCursus(),
     estModerateur(),
+    getMonNombreReponses(),
   ]);
   const pseudo = utilisateur.pseudo;
   const mesInfos = infos ?? { niveau: null, interets: [], bio: null, basePrete: false };
@@ -96,6 +97,7 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
           infos={mesInfos}
           etablissementVerifie={etablissementVerifie}
           cursus={cursus}
+          nombreReponses={nombreReponses}
           email={email}
         />
         <form action={seDeconnecter}>
@@ -123,10 +125,13 @@ export default async function ProfilPage({ searchParams }: PageProps<"/profil">)
                 {textesInfos.basePasPrete}
               </p>
             )}
-            <Case titre={textesInfos.titre}>
-              <p className="-mt-2 text-base text-muted-foreground">{textesInfos.intro}</p>
-              <ProfileInfosForm niveau={mesInfos.niveau} interets={mesInfos.interets} bio={mesInfos.bio} />
-            </Case>
+            <p className="-mt-2 text-base text-muted-foreground">{textesInfos.intro}</p>
+            <ProfileInfosForm
+              niveau={mesInfos.niveau}
+              interets={mesInfos.interets}
+              bio={mesInfos.bio}
+              badge={texteBadgeProfil(cursus, etablissementVerifie)}
+            />
           </>
         )}
 

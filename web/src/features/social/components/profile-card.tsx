@@ -1,8 +1,9 @@
-import { BadgeCheck, GraduationCap } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import { Avatar, type ChoixAvatar } from "@/components/profil/avatar";
 import { DOMAINES } from "@/lib/data/domaines";
 import { LIBELLES_NIVEAU } from "@/lib/niveaux";
 import { cn } from "@/lib/utils";
+import { etablissementCourt, morceauxBadge } from "../lib/badge-court";
 import type { MesInfos, ResumeCursus } from "../lib/profil-infos";
 import { textesSocial } from "../textes";
 
@@ -14,57 +15,67 @@ type Props = {
   infos: MesInfos;
   /** Nom de l'établissement où l'utilisateur est vérifié, ou null. */
   etablissementVerifie: string | null;
-  /** Cursus déclaré (formation, niveau, promo), affiché sous la vérification. */
+  /** Cursus déclaré (formation, niveau, promo), affiché dans le badge. */
   cursus?: ResumeCursus | null;
+  /** Nombre de réponses données aux questions des élèves ; null si inconnu. */
+  nombreReponses?: number | null;
   email: string | null;
   className?: string;
 };
 
+/** Texte du badge tel que le voient les autres membres (même calcul que l'aperçu de « Mon cursus »). */
+export function texteBadgeProfil(cursus: ResumeCursus | null | undefined, etablissementVerifie: string | null): string | null {
+  if (cursus) return textes.verifie(morceauxBadge({ ...cursus, promo: cursus.promo ? textes.promo(cursus.promo) : null }).join(" · "));
+  return etablissementVerifie ? textes.verifie(etablissementCourt(etablissementVerifie.split(" (")[0])) : null;
+}
+
 /**
- * Carte de profil : tout le profil d'un coup d'œil, tel que les autres membres le voient
- * (avatar ou photo, pseudo, vérification, niveau, domaines, présentation),
- * plus l'e-mail, visible par l'utilisateur seul.
+ * Carte d'identité du profil (maquette B, choix de Milyan du 28/11, inspirée d'Airbnb) :
+ * avatar, pseudo et badge au centre, trois chiffres réels, domaines et présentation,
+ * tel que le voient les autres membres ; l'e-mail, visible par l'utilisateur seul, en bas.
  */
-export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursus, email, className }: Props) {
-  const ligneCursus = cursus
-    ? [cursus.formation, cursus.niveau, cursus.promo ? textes.promo(cursus.promo) : null].filter(Boolean).join(" · ")
-    : "";
+export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursus, nombreReponses, email, className }: Props) {
+  const badge = texteBadgeProfil(cursus, etablissementVerifie);
   const domaines = DOMAINES.filter((d) => infos.interets.includes(d.id));
+  const chiffres = [
+    { valeur: infos.niveau ? LIBELLES_NIVEAU[infos.niveau] : "—", libelle: textes.niveau },
+    { valeur: nombreReponses === null || nombreReponses === undefined ? "—" : String(nombreReponses), libelle: textes.reponses },
+    { valeur: cursus?.promo ? String(cursus.promo) : "—", libelle: textes.promoLibelle },
+  ];
 
   return (
-    <section aria-labelledby="carte-pseudo" className={cn("flex flex-col gap-5 rounded-2xl border border-border p-6", className)}>
-      <p className="text-sm font-medium text-muted-foreground">{textes.apercu}</p>
+    <section
+      aria-labelledby="carte-pseudo"
+      className={cn("flex flex-col items-center gap-5 rounded-3xl border border-border bg-card p-7 text-center", className)}
+    >
+      <p className="self-stretch text-left text-sm font-medium text-muted-foreground">{textes.apercu}</p>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col items-center gap-3">
         <Avatar pseudo={pseudo} choix={avatar} taille="xl" />
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h2 id="carte-pseudo" className="truncate text-2xl">
-            {pseudo}
-          </h2>
-          {etablissementVerifie ? (
-            <p className="flex items-start gap-1.5 text-sm font-semibold text-primary">
-              <BadgeCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <span>{textes.verifie(etablissementVerifie)}</span>
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">{textes.nonVerifie}</p>
-          )}
-          {ligneCursus && <p className="line-clamp-2 text-sm text-muted-foreground">{ligneCursus}</p>}
-        </div>
+        <h2 id="carte-pseudo" className="max-w-full truncate text-3xl">
+          {pseudo}
+        </h2>
+        {badge ? (
+          <p className="flex items-start justify-center gap-1.5 text-sm font-semibold text-pretty text-primary">
+            <BadgeCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>{badge}</span>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">{textes.nonVerifie}</p>
+        )}
       </div>
 
-      <dl className="grid grid-cols-1 gap-3">
-        <div className="rounded-xl bg-muted p-3">
-          <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <GraduationCap aria-hidden className="size-4" />
-            {textes.niveau}
-          </dt>
-          <dd className="mt-1 font-semibold">{infos.niveau ? LIBELLES_NIVEAU[infos.niveau] : textes.aucuneInfo}</dd>
-        </div>
+      <dl className="grid w-full grid-cols-3 border-t border-border pt-4">
+        {chiffres.map((c, i) => (
+          <div key={c.libelle} className={cn("flex flex-col-reverse gap-0.5 px-2", i > 0 && "border-l border-border")}>
+            <dt className="text-sm text-muted-foreground">{c.libelle}</dt>
+            <dd className="font-heading text-xl font-bold tabular-nums">{c.valeur}</dd>
+          </div>
+        ))}
       </dl>
 
       {domaines.length > 0 ? (
-        <ul className="flex flex-wrap gap-2" aria-label={textesSocial.profilInfos.interetsLabel}>
+        <ul className="flex flex-wrap justify-center gap-2" aria-label={textesSocial.profilInfos.interetsLabel}>
           {domaines.map((d) => (
             <li key={d.id} className="rounded-full border border-border px-3 py-1 text-sm font-medium">
               {d.nom}
@@ -75,11 +86,13 @@ export function ProfileCard({ pseudo, avatar, infos, etablissementVerifie, cursu
         <p className="text-sm text-muted-foreground">{textes.interetsVides}</p>
       )}
 
-      <p className={cn("text-base text-pretty", !infos.bio && "text-muted-foreground")}>{infos.bio ?? textes.bioVide}</p>
+      <p className={cn("self-stretch text-left text-base text-pretty", !infos.bio && "text-muted-foreground")}>
+        {infos.bio ?? textes.bioVide}
+      </p>
 
       {email && (
-        <p className="border-t border-border pt-4 text-sm text-muted-foreground">
-          {textes.emailPrive} : <span className="font-medium break-all text-foreground">{email}</span>
+        <p className="self-stretch border-t border-border pt-4 text-left text-sm text-muted-foreground">
+          {textes.emailPrive}&nbsp;: <span className="font-medium break-all text-foreground">{email}</span>
         </p>
       )}
     </section>

@@ -13,7 +13,7 @@ export function VerificationPanel({ etablissementVerifie }: { etablissementVerif
   const [etat, verifier, enCours] = useActionState(verifierMonAdresse, ETAT_INITIAL);
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-border p-6">
+    <section className="flex flex-col gap-3 border-t border-border pt-6">
       <h2 className="text-xl">{textes.verificationTitre}</h2>
       {etablissementVerifie ? (
         <p className="text-base">{textes.verifieChez(etablissementVerifie)}</p>

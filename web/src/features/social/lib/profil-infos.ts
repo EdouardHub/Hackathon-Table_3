@@ -42,16 +42,41 @@ export const getMesInfos = cache(async (): Promise<MesInfos | null> => {
 });
 
 /** Cursus déclaré principal (C6 v2.1, PR #135) : pour la carte du profil, le premier établissement vérifié. */
-export type ResumeCursus = { formation: string | null; niveau: string | null; promo: number | null };
+/** Cursus déclaré, tel que les autres le voient sur le badge (les morceaux masqués par l'étudiant sont à null). */
+export type ResumeCursus = {
+  etablissement: string;
+  abreviation: string | null;
+  formation: string | null;
+  niveau: string | null;
+  promo: number | null;
+};
 
 export const getResumeCursus = cache(async (): Promise<ResumeCursus | null> => {
   const [premier] = await mesCursus();
   if (!premier) return null;
   let formation: string | null = null;
-  if (premier.programId) {
+  if (premier.programId && premier.showProgram) {
     const supabase = await createClient();
     const { data } = await supabase.from("programs").select("name").eq("id", premier.programId).maybeSingle<{ name: string }>();
     formation = data?.name ?? null;
   }
-  return { formation, niveau: premier.level, promo: premier.promoYear };
+  return {
+    etablissement: premier.institutionName,
+    abreviation: premier.institutionShortName,
+    formation,
+    niveau: premier.showLevel ? premier.level : null,
+    promo: premier.showPromo ? premier.promoYear : null,
+  };
+});
+
+/** Nombre de réponses que l'utilisateur connecté a données (carte du profil). null si inconnu. */
+export const getMonNombreReponses = cache(async (): Promise<number | null> => {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) return null;
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("answers")
+    .select("id", { count: "exact", head: true })
+    .eq("author_id", utilisateur.id);
+  return error ? null : (count ?? 0);
 });

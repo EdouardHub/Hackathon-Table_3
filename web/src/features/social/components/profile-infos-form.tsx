@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import Link from "next/link";
+import { useActionState, useState, type ReactNode } from "react";
 import { classePastille } from "@/components/navigation/onglets";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,59 +13,126 @@ import { BIO_MAX, INTERETS_MAX } from "../lib/profil";
 import { textesSocial } from "../textes";
 
 const textes = textesSocial.profilInfos;
+const lignes = textes.lignes;
 const ETAT_INITIAL: EtatInfosProfil = { statut: "initial" };
 /** Une pastille de choix : l'entrée est masquée, le focus clavier reste visible sur la pastille. */
 const pastille =
   "cursor-pointer rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring";
+const lienModifier =
+  "shrink-0 rounded-sm text-base font-semibold text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+type Champ = "niveau" | "interets" | "bio";
 
 type Props = {
   niveau: Niveau | null;
   interets: IdDomaine[];
   bio: string | null;
+  /** Badge tel que le voient les autres (même texte que la carte), ou null s'il n'y en a pas. */
+  badge: string | null;
 };
 
-/** Infos facultatives du profil (privées, D-SOC-07) : niveau, puis domaines ; la présentation dessous. */
-export function ProfileInfosForm({ niveau, interets, bio }: Props) {
-  const [etat, enregistrer, enCours] = useActionState(enregistrerInfosProfil, ETAT_INITIAL);
+/**
+ * Une ligne « valeur · Modifier » (maquette B) : le titre et la valeur actuelle ; « Modifier » déplie le champ.
+ * Le champ reste dans le formulaire quand la ligne est repliée (masqué), pour que l'envoi garde toutes les valeurs.
+ */
+function Ligne({
+  titre,
+  valeur,
+  ouvert,
+  onBasculer,
+  children,
+}: {
+  titre: string;
+  valeur: ReactNode;
+  ouvert: boolean;
+  onBasculer: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="border-t border-border py-5">
+      <div className="flex items-start justify-between gap-6">
+        <div className="min-w-0">
+          <p className="text-base font-semibold">{titre}</p>
+          {!ouvert && <div className="mt-1 text-base text-pretty text-muted-foreground">{valeur}</div>}
+        </div>
+        <button type="button" onClick={onBasculer} aria-expanded={ouvert} aria-label={ouvert ? lignes.fermer : lignes.modifierLabel(titre)} className={lienModifier}>
+          {ouvert ? lignes.fermer : lignes.modifier}
+        </button>
+      </div>
+      <div hidden={!ouvert} className="mt-4">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Infos facultatives du profil (privées, D-SOC-07), en lignes modifiables une à une. */
+export function ProfileInfosForm({ niveau, interets, bio, badge }: Props) {
+  const [ouverts, setOuverts] = useState<Set<Champ>>(() => new Set());
+  // Après un enregistrement réussi, toutes les lignes se replient.
+  const [etat, enregistrer, enCours] = useActionState(async (precedent: EtatInfosProfil, donnees: FormData) => {
+    const resultat = await enregistrerInfosProfil(precedent, donnees);
+    if (resultat.statut === "enregistre") setOuverts(new Set());
+    return resultat;
+  }, ETAT_INITIAL);
   const [niveauChoisi, setNiveauChoisi] = useState<Niveau | "">(niveau ?? "");
   const [interetsChoisis, setInteretsChoisis] = useState<IdDomaine[]>(interets);
   const [texteBio, setTexteBio] = useState(bio ?? "");
   const plein = interetsChoisis.length >= INTERETS_MAX;
 
+  const basculer = (champ: Champ) =>
+    setOuverts((actuels) => {
+      const suivants = new Set(actuels);
+      if (suivants.has(champ)) suivants.delete(champ);
+      else suivants.add(champ);
+      return suivants;
+    });
   const basculerInteret = (id: IdDomaine) =>
     setInteretsChoisis((liste) => (liste.includes(id) ? liste.filter((x) => x !== id) : [...liste, id]));
+  const nomsInterets = DOMAINES.filter((d) => interetsChoisis.includes(d.id)).map((d) => d.nom);
 
   return (
-    <form action={enregistrer} className="flex flex-col gap-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-6">
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-base font-semibold">{textes.niveauLabel}</legend>
-            <div className="flex flex-wrap gap-2">
-              {[...NIVEAUX, ""].map((valeur) => (
-                <label key={valeur || "aucun"} className={pastille}>
-                  <input
-                    type="radio"
-                    name="niveau"
-                    value={valeur}
-                    checked={niveauChoisi === valeur}
-                    onChange={() => setNiveauChoisi(valeur as Niveau | "")}
-                    className="sr-only"
-                  />
-                  <span className={classePastille(niveauChoisi === valeur)}>
-                    {valeur ? LIBELLES_NIVEAU[valeur as Niveau] : textes.niveauAucun}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+    <form action={enregistrer} className="flex flex-col">
+      <Ligne
+        titre={textes.niveauLabel}
+        valeur={niveauChoisi ? LIBELLES_NIVEAU[niveauChoisi] : textes.carte.aucuneInfo}
+        ouvert={ouverts.has("niveau")}
+        onBasculer={() => basculer("niveau")}
+      >
+        <fieldset>
+          <legend className="sr-only">{textes.niveauLabel}</legend>
+          <div className="flex flex-wrap gap-2">
+            {[...NIVEAUX, ""].map((valeur) => (
+              <label key={valeur || "aucun"} className={pastille}>
+                <input
+                  type="radio"
+                  name="niveau"
+                  value={valeur}
+                  checked={niveauChoisi === valeur}
+                  onChange={() => setNiveauChoisi(valeur as Niveau | "")}
+                  className="sr-only"
+                />
+                <span className={classePastille(niveauChoisi === valeur)}>
+                  {valeur ? LIBELLES_NIVEAU[valeur as Niveau] : textes.niveauAucun}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </Ligne>
 
-        </div>
-
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-base font-semibold">
-            {textes.interetsLabel} <span className="font-normal text-muted-foreground">· {textes.interetsAide(INTERETS_MAX)}</span>
-          </legend>
+      <Ligne
+        titre={textes.interetsLabel}
+        valeur={
+          nomsInterets.length > 0
+            ? `${nomsInterets.join(" · ")} ${lignes.interetsResume(nomsInterets.length, INTERETS_MAX)}`
+            : textes.carte.interetsVides
+        }
+        ouvert={ouverts.has("interets")}
+        onBasculer={() => basculer("interets")}
+      >
+        <fieldset>
+          <legend className="mb-3 text-sm text-muted-foreground">{textes.interetsAide(INTERETS_MAX)}</legend>
           <div className="flex flex-wrap gap-2">
             {DOMAINES.map((domaine) => {
               const coche = interetsChoisis.includes(domaine.id);
@@ -86,42 +154,62 @@ export function ProfileInfosForm({ niveau, interets, bio }: Props) {
             })}
           </div>
         </fieldset>
-      </div>
+      </Ligne>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="bio" className="text-base font-semibold">
+      <Ligne
+        titre={textes.bioLabel}
+        valeur={<span className="line-clamp-2">{texteBio.trim() || textes.carte.bioVide}</span>}
+        ouvert={ouverts.has("bio")}
+        onBasculer={() => basculer("bio")}
+      >
+        <label htmlFor="bio" className="sr-only">
           {textes.bioLabel}
         </label>
         <Textarea
           id="bio"
           name="bio"
           maxLength={BIO_MAX}
-          rows={2}
+          rows={3}
           value={texteBio}
           onChange={(evenement) => setTexteBio(evenement.target.value)}
           aria-describedby="bio-aide"
-          className="min-h-20 rounded-xl px-3 py-2 text-base md:text-base"
+          className="min-h-24 rounded-xl px-3 py-2 text-base md:text-base"
         />
-        <p id="bio-aide" className="text-sm text-muted-foreground tabular-nums">
+        <p id="bio-aide" className="mt-2 text-sm text-muted-foreground tabular-nums">
           {textes.bioAide(BIO_MAX - texteBio.length)}
         </p>
+      </Ligne>
+
+      {/* Le badge se règle dans « Mon cursus » : simple lien, comme sur la maquette B. */}
+      <div className="flex items-start justify-between gap-6 border-y border-border py-5">
+        <div className="min-w-0">
+          <p className="text-base font-semibold">{lignes.badge}</p>
+          <p className="mt-1 text-base text-pretty text-muted-foreground">{badge ?? lignes.badgeVide}</p>
+        </div>
+        <Link href="/profil?onglet=cursus" className={lienModifier}>
+          {lignes.badgeAction}
+        </Link>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button type="submit" disabled={enCours} className="h-11 px-5 text-base font-semibold">
-          {enCours ? textes.enregistrementEnCours : textes.enregistrer}
-        </Button>
-        {etat.statut === "erreur" && (
-          <p role="alert" className="text-base text-destructive">
-            {etat.message}
-          </p>
-        )}
-        {etat.statut === "enregistre" && (
-          <p role="status" className="text-base text-muted-foreground">
-            {textes.enregistre}
-          </p>
-        )}
-      </div>
+      {(ouverts.size > 0 || etat.statut !== "initial") && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
+          {ouverts.size > 0 && (
+            <Button type="submit" disabled={enCours} className="h-11 px-5 text-base font-semibold">
+              {enCours ? textes.enregistrementEnCours : textes.enregistrer}
+            </Button>
+          )}
+          {etat.statut === "erreur" && (
+            <p role="alert" className="text-base text-destructive">
+              {etat.message}
+            </p>
+          )}
+          {etat.statut === "enregistre" && (
+            <p role="status" className="text-base text-muted-foreground">
+              {textes.enregistre}
+            </p>
+          )}
+        </div>
+      )}
     </form>
   );
 }
