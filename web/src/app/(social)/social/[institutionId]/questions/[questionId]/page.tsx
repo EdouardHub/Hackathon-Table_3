@@ -8,7 +8,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/social";
 import { basculerJAime, signaler, supprimerReponse } from "@/features/social/actions";
 import { AnswerForm } from "@/features/social/components/answer-form";
-import { FaqPinForm } from "@/features/social/components/faq-pin-form";
 import { LikeButton } from "@/features/social/components/like-button";
 import { ReponseCard, Signature } from "@/features/social/components/question-card";
 import { ReportButton } from "@/features/social/components/report-button";
@@ -16,7 +15,6 @@ import { RealtimeRefresh } from "@/features/social/components/realtime-refresh";
 import { getBadges, isVerifiedFor } from "@/features/social/lib/badges";
 import { mesJAime } from "@/features/social/lib/likes";
 import { estMajeur } from "@/features/social/lib/messages";
-import { estModerateur } from "@/features/social/lib/moderation";
 import { formationCourte } from "@/features/social/lib/badge-court";
 import { REPONSES_SANS_COMPTE, getEspace, getQuestion } from "@/features/social/lib/questions";
 import { textesSocial } from "@/features/social/textes";
@@ -46,12 +44,12 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
 
   const { question, reponses } = resultat;
   const vide = Promise.resolve(new Set<string>());
-  const [badges, verifie, votes, jAimeReponses, moderateur, majeur] = await Promise.all([
-    getBadges([question.authorId, ...reponses.map((r) => r.authorId)], institutionId),
+  const deModele = question.templateId !== null; // question préécrite de la FAQ : pas d'auteur (D-SOC-06)
+  const [badges, verifie, votes, jAimeReponses, majeur] = await Promise.all([
+    getBadges([...(deModele ? [] : [question.authorId]), ...reponses.map((r) => r.authorId)], institutionId),
     utilisateur ? isVerifiedFor(utilisateur.id, institutionId) : Promise.resolve(false),
     utilisateur ? mesJAime("question", [question.id]) : vide,
     utilisateur ? mesJAime("answer", reponses.map((r) => r.id)) : vide,
-    utilisateur ? estModerateur() : Promise.resolve(false),
     utilisateur?.profileComplete ? estMajeur() : Promise.resolve(false),
   ]);
   // Messages privés : un candidat majeur écrit à un étudiant vérifié, jamais l'inverse.
@@ -87,13 +85,17 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
             {question.isDemo && <DemoBadge />}
           </div>
           <h1 className="text-2xl md:text-3xl">{question.body}</h1>
-          <Signature
-            pseudo={question.authorPseudo}
-            avatar={question.authorAvatar}
-            badge={badges.get(question.authorId) ?? CANDIDAT}
-            date={question.createdAt}
-          />
-          <div className="flex flex-wrap items-center gap-2">
+          {deModele ? (
+            <p className="text-sm text-muted-foreground">{textesSocial.faq.titre}</p>
+          ) : (
+            <Signature
+              pseudo={question.authorPseudo}
+              avatar={question.authorAvatar}
+              badge={badges.get(question.authorId) ?? CANDIDAT}
+              date={question.createdAt}
+            />
+          )}
+          {!deModele && <div className="flex flex-wrap items-center gap-2">
             <LikeButton
               nombre={question.voteCount}
               aime={votes.has(question.id)}
@@ -107,7 +109,7 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
             {peutSignaler(question.authorId) && (
               <ReportButton action={signaler.bind(null, "question", question.id, cheminQuestion)} verifie={verifie} />
             )}
-          </div>
+          </div>}
         </article>
 
         <section aria-labelledby="titre-reponses" className="flex flex-col gap-4">
@@ -159,7 +161,6 @@ export default async function QuestionPage({ params }: PageProps<"/social/[insti
                           {textesSocial.messages.ecrire}
                         </Link>
                       )}
-                      {moderateur && <FaqPinForm answerId={reponse.id} chemin={cheminQuestion} theme={reponse.faqTheme} />}
                     </>
                   }
                 />
