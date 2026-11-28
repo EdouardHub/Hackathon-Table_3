@@ -112,7 +112,7 @@ Préfixes : DAT, REC, SOC, FRT, et EQ pour une décision d'équipe.
 **Pourquoi** : échanger en tête-à-tête avec un étudiant vérifié est le prolongement naturel des questions-réponses, et le sas, le quota et l'âge minimum gardent la sécurité des lycéens. Annule la réponse donnée à Q-FRT-05 le 27/11 (« pas de messages privés montrés comme disponibles »).
 **Impact** : front (l'accueil peut mener vers la vraie page `/messages` pour un compte majeur ; icône « Messages » dans `<LoginButton />`), social (PR #111). Data et reco : aucun.
 
-### D-DAT-05 · 28/11 03h · Edouard (data)
+### D-DAT-05 · 28/11 01h05 · Edouard (data)
 **Décision** : contrat C4 en v1.1. Les domaines des adresses étudiantes sont en `audience = 'students'` : là où un établissement en a un, c'est le seul qui donne le badge « étudiant vérifié » (règle de social, T-SOC-17). Data les trouve par le DNS public : un sous-domaine `etu.`, `etudiant.`, `eleve.`, `student.`… qui reçoit vraiment des e-mails, avec un nom témoin contre les domaines « joker ». 89 domaines pour 85 établissements, dont l'ENSAI et Rennes. Raccourcisseurs, collectivités et ministère des Armées ne sont jamais retenus.
 **Pourquoi** : les domaines venaient des sites web, donc le personnel avait le badge comme les étudiants et pouvait noter sa propre école, ce qui contredit l'indépendance des avis (Q-SOC-08). Une liste écrite de mémoire bloquerait les vrais étudiants si un domaine était faux ; l'enregistrement MX est une preuve publique, revérifiable.
 **Impact** : social (règle déjà en place, PR #95 ; suggestion pour les composantes), front et reco : aucun. Les établissements sans domaine étudiant connu ne changent pas.

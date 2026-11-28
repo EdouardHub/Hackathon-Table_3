@@ -167,7 +167,7 @@ create table public.program_outcomes (
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
   - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
-  - v1.2, précision · 28/11 03h · Edouard (data) · `entry_level = 4` pour un master ONISEP d'1 an ; M2 à entrée directe prêts, chargés après Q-DAT-08 (aucun champ ne change).
+  - v1.2, précision · 28/11 01h05 · Edouard (data) · `entry_level = 4` pour un master ONISEP d'1 an ; M2 à entrée directe prêts, chargés après Q-DAT-08 (aucun champ ne change).
   - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
 
 ### C3 · Taxonomie
@@ -236,7 +236,7 @@ public.institution_for_email(email text) returns text   -- id C1
 -- institution_for_email('x@etudiant.univ-rennes.fr')        → 'uai-0353074b'
 ```
 - **Règles** : plusieurs domaines par établissement possibles ; un établissement sans domaine connu n'a pas de ligne (repli : vérification manuelle de social) ; un domaine posé sur une université vaut pour ses composantes par `parent_id` (c'est `is_verified_for` de social qui le prend en compte).
-- **Contenu** (28/11 03h, base dev) : 967 domaines, dont **89 domaines étudiants** pour 85 établissements (50 universités sur 73, 22 écoles d'ingénieurs sur 98, 9 écoles de commerce sur 72, 4 écoles d'art sur 179). Contenu de la v1 (27/11 18h) : 880 domaines, tirés des sites officiels (liste du ministère, ONISEP) et de ROR. Pour éviter les faux « étudiants vérifiés », ne sont **jamais** retenus : les sites des lycées, IFSI, MFR, CFA et associations (souvent un hôpital, une fédération ou un réseau), les domaines académiques ou partagés (`ac-*.fr`, `gouv.fr`, hébergeurs) ; un site partagé entre une fiche officielle et ses antennes va à la fiche officielle.
+- **Contenu** (28/11 01h05, base dev) : 967 domaines, dont **89 domaines étudiants** pour 85 établissements (50 universités sur 73, 22 écoles d'ingénieurs sur 98, 9 écoles de commerce sur 72, 4 écoles d'art sur 179). Contenu de la v1 (27/11 18h) : 880 domaines, tirés des sites officiels (liste du ministère, ONISEP) et de ROR. Pour éviter les faux « étudiants vérifiés », ne sont **jamais** retenus : les sites des lycées, IFSI, MFR, CFA et associations (souvent un hôpital, une fédération ou un réseau), les domaines académiques ou partagés (`ac-*.fr`, `gouv.fr`, hébergeurs) ; un site partagé entre une fiche officielle et ses antennes va à la fiche officielle.
 - **Audience (v1.1)** : le schéma ne change pas, seul le sens de la colonne est fixé.
   - `students` : domaine des **adresses étudiantes** (`eleve.ensai.fr`, `etudiant.univ-rennes.fr`). Là où un établissement en a au moins un, c'est **le seul** qui donne le badge « étudiant vérifié » : son domaine général ne vérifie plus personne (règle de social, T-SOC-17, `verify_my_email_affiliation`). Le personnel n'a donc plus le badge dans ces établissements.
   - `all` : domaine général, tiré du site web (étudiants et personnel confondus). Il vérifie seulement là où aucun domaine `students` n'est connu.
@@ -248,7 +248,7 @@ public.institution_for_email(email text) returns text   -- id C1
 - **Limite connue** : une ancienne adresse étudiante qui reçoit encore des e-mails passerait pour l'actuelle ; et les composantes (IUT, UFR) ont parfois leur propre domaine de site (`iut-rennes.univ-rennes.fr`), sans domaine étudiant (suggestion faite à social dans la PR #95 : chercher aussi le domaine étudiant de la maison mère).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · fonction proposée en Q-DAT-02 et acceptée par social ; règles d'exclusion des domaines ajoutées après vérification d'un échantillon.
-  - v1.1 · 28/11 03h · Edouard (data) · sens de `audience` (règle T-SOC-17 de social), domaines étudiants `dns-mx`, exclusions de Q-SOC-08 (D-DAT-05) ; schéma inchangé.
+  - v1.1 · 28/11 01h05 · Edouard (data) · sens de `audience` (règle T-SOC-17 de social), domaines étudiants `dns-mx`, exclusions de Q-SOC-08 (D-DAT-05) ; schéma inchangé.
 
 ### C5 · API de recommandation
 - Fournisseur : reco · Consommateurs : front, pages de reco · Statut : v1.1 implémenté ; v1.2 proposée · Version : 1.2
