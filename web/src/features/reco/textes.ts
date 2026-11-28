@@ -18,7 +18,7 @@ export const recoTextes = {
     plusieursChoix: "Plusieurs choix possibles.",
     jusquA: (max: number) => `Jusqu'à ${max} choix.`,
     lectureFormation: "Lecture de ta formation…",
-    suggere: "suggéré",
+    suggere: "Suggéré",
     rechercheMetiers: "Recherche des métiers…",
     metiersOnisep: "Métiers de la liste officielle de l'ONISEP, choisis d'après tes centres d'intérêt.",
     aucunMetier: "Pas de métier ONISEP trouvé pour tes choix : indique plutôt une famille de métiers.",
@@ -31,8 +31,8 @@ export const recoTextes = {
   profil: {
     titre: "Ton profil, en direct",
     resumeMobile: "Ton profil",
-    enCours: "en cours",
-    aVenir: "à venir",
+    enCours: "En cours",
+    aVenir: "À venir",
     sansPreference: "Sans préférence",
     modifier: (section: string) => `Modifier : ${section}`,
     sections: {
@@ -137,7 +137,7 @@ export const recoTextes = {
     aussiDans: (nombre: number) =>
       nombre > 1 ? `Aussi proposée dans ${nombre} autres établissements` : "Aussi proposée dans 1 autre établissement",
     etAutres: (nombre: number) => `Et ${nombre} autres établissements, non affichés.`,
-    tauxAcces: (valeur: string) => `taux d'accès ${valeur} %`,
+    tauxAcces: (valeur: string) => `Taux d'accès ${valeur} %`,
   },
   criteres: {
     fit: "adéquation au projet",
