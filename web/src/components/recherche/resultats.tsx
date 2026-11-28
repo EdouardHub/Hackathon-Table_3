@@ -11,7 +11,7 @@ import {
   LIBELLE_SECTEUR,
   LIBELLE_TYPE_ETABLISSEMENT,
 } from "@/lib/data/libelles";
-import type { CriteresRecherche, ResultatEtablissement, ResultatFormation } from "@/lib/data/recherche";
+import { filtresActifs, SANS_FILTRES, type CriteresRecherche, type ResultatEtablissement, type ResultatFormation } from "@/lib/data/recherche";
 import { decouperIntitule, nomEtablissement } from "@/lib/data/intitules";
 import { routes } from "@/lib/routes";
 import { t } from "@/lib/textes";
@@ -116,9 +116,9 @@ export function EtatVide({ criteres }: { criteres: CriteresRecherche }) {
           <IconeIA className="size-5" />
           {textes.vide.questionnaire}
         </Link>
-        {(criteres.niveau || criteres.domaine) && (
+        {(criteres.niveau || criteres.domaine || filtresActifs(criteres)) && (
           <Link
-            href={urlRecherche(criteres, { niveau: null, domaine: null })}
+            href={urlRecherche(criteres, { niveau: null, domaine: null, ...SANS_FILTRES })}
             className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 px-5 text-base")}
           >
             {textes.vide.effacer}

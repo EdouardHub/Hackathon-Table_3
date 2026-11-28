@@ -5,7 +5,7 @@ import { SourceDonnees } from "@/components/etablissement/source-donnees";
 import { OngletsSoulignes } from "@/components/navigation/onglets";
 import { BarreRecherche, FiltresRecherche, TriRecherche as ChoixTri, urlRecherche } from "@/components/recherche/filtres";
 import { CarteEtablissementResultat, CarteFormationResultat, EtatVide } from "@/components/recherche/resultats";
-import { rechercher, TRIS, type CriteresRecherche, type TriRecherche } from "@/lib/data/recherche";
+import { COUTS_MAX, rechercher, TRIS, type CoutMax, type CriteresRecherche, type TriRecherche } from "@/lib/data/recherche";
 import { DOMAINES, estIdDomaine } from "@/lib/data/domaines";
 import { estNiveau } from "@/lib/niveaux";
 import { t } from "@/lib/textes";
@@ -24,18 +24,27 @@ function lireCriteres(params: Record<string, string | string[] | undefined>): Cr
   const domaine = premier(params.domaine);
   const niveau = premier(params.niveau);
   const tri = premier(params.tri);
+  const secteur = premier(params.secteur);
+  const cout = Number(premier(params.cout));
+  const actif = (cle: string) => premier(params[cle]) === "1";
   return {
     q: premier(params.q).slice(0, 200),
     type: type === "formation" || type === "ecole" || type === "ville" ? type : null,
     domaine: estIdDomaine(domaine) ? domaine : null,
     niveau: estNiveau(niveau) ? niveau : null,
     tri: (TRIS as string[]).includes(tri) ? (tri as TriRecherche) : "pertinence",
+    secteur: secteur === "public" ? "public" : secteur === "prive" ? "private" : null,
+    alternance: actif("alternance"),
+    reconnu: actif("reconnu"),
+    coutMax: (COUTS_MAX as readonly number[]).includes(cout) ? (cout as CoutMax) : null,
+    internat: actif("internat"),
+    etoilee: actif("etoilee"),
   };
 }
 
 export default async function RecherchePage({ searchParams }: PageProps<"/recherche">) {
   const criteres = lireCriteres(await searchParams);
-  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo, motsAjoutes, totalSansNiveau } =
+  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo, motsAjoutes, totalSansNiveau, filtresDisponibles } =
     await rechercher(criteres);
   // Formations que le niveau choisi écarte : on le dit, avec un lien pour tout voir (critique impeccable, P1).
   const masquees = totalSansNiveau === null ? 0 : totalSansNiveau - totalFormations;
@@ -63,7 +72,7 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         <BarreRecherche criteres={criteres} />
       </div>
       <div className="mt-6">
-        <FiltresRecherche criteres={criteres} domaineDisponible={domaineDisponible} />
+        <FiltresRecherche criteres={criteres} domaineDisponible={domaineDisponible} disponibles={filtresDisponibles} />
       </div>
 
       <div className="mt-4">

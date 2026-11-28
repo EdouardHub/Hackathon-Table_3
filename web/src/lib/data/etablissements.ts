@@ -17,12 +17,15 @@ export type LigneProgramme = {
   level_after_bac: number | null; duration_years: number | null; admission_platform: Formation["admissionPlatform"];
   is_selective: boolean | null; capacity: number | null; applicants: number | null; access_rate: number | null;
   apprenticeship: boolean | null; url: string | null; source: string; license: string; imported_at: string; is_demo: boolean;
+  // C2 v1.4 (filtres de la recherche)
+  is_state_recognized: boolean | null; tuition_per_year_eur: number | null; has_boarding: boolean | null; has_star_class: boolean | null;
 };
 
 export const COLONNES_INSTITUTION =
   "id, name, short_name, country_code, city, region, latitude, longitude, kind, sector, website, parent_id, source, license, imported_at, is_demo";
 export const COLONNES_PROGRAMME =
-  "id, institution_id, name, degree_type, level_after_bac, duration_years, admission_platform, is_selective, capacity, applicants, access_rate, apprenticeship, url, source, license, imported_at, is_demo";
+  "id, institution_id, name, degree_type, level_after_bac, duration_years, admission_platform, is_selective, capacity, applicants, access_rate, apprenticeship, url, source, license, imported_at, is_demo, " +
+  "is_state_recognized, tuition_per_year_eur, has_boarding, has_star_class";
 
 export function versEtablissement(l: LigneInstitution): Etablissement {
   return {
@@ -40,6 +43,7 @@ export function versFormation(l: LigneProgramme): Formation {
     applicants: l.applicants, accessRate: l.access_rate === null ? null : Number(l.access_rate),
     apprenticeship: l.apprenticeship, url: l.url, source: l.source, license: l.license,
     importedAt: l.imported_at, isDemo: l.is_demo,
+    stateRecognized: l.is_state_recognized, tuitionPerYear: l.tuition_per_year_eur, hasBoarding: l.has_boarding, hasStarClass: l.has_star_class,
   };
 }
 
