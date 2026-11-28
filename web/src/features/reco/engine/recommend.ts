@@ -1,10 +1,11 @@
 import { rankResults, weightsForFormat } from "../scoring";
 import { recoTextes } from "../textes";
-import type { RecoRequest, RecoResponse, RecoResult, Relaxation, Weights } from "../types";
+import type { Pathway, PostBacProfile, RecoRequest, RecoResponse, RecoResult, Relaxation, Weights } from "../types";
 import { scopeFor, type Candidate, type ProgramOutcome, type ProgramRepository, type ProgramScope } from "./candidates";
 import { buildExplanation } from "./explain";
 import { groupByProgramName } from "./grouping";
 import { keywordsForTags, tagsInText } from "./keywords";
+import { isReachable, pathwaysInText, profileFamilies, wantsCpge, type PathwayContext } from "./pathways";
 import { buildProfile, onisepJobsOf, type ProfileTag } from "./profile";
 import { scoreCandidate } from "./subscores";
 import { retrievalTags, topTaggedPrograms } from "./tag-candidates";
@@ -21,12 +22,16 @@ const TAG_CANDIDATE_LIMIT = 600;
 const RELAXATION_LIMIT = 50;
 /** Établissements lus au plus pour compléter les formations affichées (même intitulé). */
 const LOCATION_LIMIT = 2000;
+/** Prépas lues quand la voie prépa est demandée ou plausible (1 055 en base, regroupées par filière). */
+const CPGE_LIMIT = 400;
 
 const messages = recoTextes.elargissements;
 
-/** Étiquettes tirées de la phrase de projet par le LLM, avec le modèle utilisé. */
+/** Étiquettes (et voies, C5 v1.4) tirées de la phrase de projet par le LLM, avec le modèle utilisé. */
 export interface ProjectInterpretation {
   tags: string[];
+  /** Voies dites dans la phrase (« prépa puis école d'ingénieur » → `cpge`) ; absent dans les anciens caches */
+  pathways?: Pathway[];
   model: string;
 }
 
@@ -45,12 +50,21 @@ interface Scored {
 interface Annexes {
   /** Insertion à 18 mois par formation (masters, C2 v1.1) */
   outcomes: ReadonlyMap<string, ProgramOutcome>;
+  /** Voies de l'élève (C5 v1.4) ; `null` pour le parcours master */
+  pathway: PathwayContext | null;
+  /** Niveau post-bac de l'élève : une formation qui recrute plus haut n'est pas proposée ; `null` en master */
+  postBacLevel: PostBacProfile["currentLevel"] | null;
 }
 
 function toResult(candidate: Candidate, profile: readonly ProfileTag[], request: RecoRequest, annexes: Annexes): RecoResult {
   const bacType = request.track === "post_bac" ? request.profile.bacType : null;
   const outcome = annexes.outcomes.get(candidate.id) ?? null;
-  const { scores, matchedTagIds, gap } = scoreCandidate(candidate, profile, { format: request.profile.format, bacType, outcome });
+  const { scores, matchedTagIds, gap, pathwayReason } = scoreCandidate(candidate, profile, {
+    format: request.profile.format,
+    bacType,
+    outcome,
+    pathway: annexes.pathway,
+  });
   return {
     programId: candidate.id,
     institutionId: candidate.institutionId,
@@ -64,17 +78,24 @@ function toResult(candidate: Candidate, profile: readonly ProfileTag[], request:
     },
     scores,
     totalScore: 0, // calculé par rankResults avec les poids de la réponse
-    explanation: buildExplanation(candidate, matchedTagIds, gap, outcome),
+    explanation: buildExplanation(candidate, matchedTagIds, gap, outcome, pathwayReason),
   };
 }
 
+/**
+ * Sous-scores des formations accessibles : une école post-prépa (niveau d'entrée bac + 2) n'est pas
+ * proposée à un lycéen comme si elle s'ouvrait après le bac (T-REC-27).
+ */
 function scoreAll(
   candidates: readonly Candidate[],
   profile: readonly ProfileTag[],
   request: RecoRequest,
   annexes: Annexes,
 ): Scored[] {
-  return candidates.map((candidate) => ({ candidate, result: toResult(candidate, profile, request, annexes) }));
+  const { postBacLevel } = annexes;
+  return candidates
+    .filter((candidate) => postBacLevel === null || isReachable(candidate, postBacLevel))
+    .map((candidate) => ({ candidate, result: toResult(candidate, profile, request, annexes) }));
 }
 
 /** Classe, puis regroupe les formations de même intitulé (la mieux classée représente le groupe). */
@@ -93,19 +114,34 @@ async function findProfileCandidates(
   scope: ProgramScope,
   profile: readonly ProfileTag[],
   keywords: readonly string[],
+  withCpge: boolean,
 ): Promise<Candidate[]> {
-  const [byKeywords, links] = await Promise.all([
+  const [byKeywords, links, cpge] = await Promise.all([
     keywords.length > 0 ? repository.findCandidates({ scope, keywords, limit: CANDIDATE_LIMIT }) : Promise.resolve([]),
     // Les étiquettes enrichissent la liste ; si leur lecture échoue, les mots-clés suffisent.
     repository.findTagLinks({ scope, tagIds: retrievalTags(profile) }).catch((error: unknown) => {
       console.error("[reco] lecture des étiquettes impossible, mots-clés seuls :", error instanceof Error ? error.message : error);
       return [];
     }),
+    // Les prépas n'ont pas les mots du projet dans leur intitulé (« CPGE - MPSI ») : lues à part (T-REC-27).
+    withCpge ? repository.findCandidates({ scope, keywords: [], degreeTypes: ["cpge"], limit: CPGE_LIMIT }) : Promise.resolve([]),
   ]);
   const known = new Set(byKeywords.map((candidate) => candidate.id));
   const ids = topTaggedPrograms(links, profile, TAG_CANDIDATE_LIMIT).filter((id) => !known.has(id));
   const byTags = ids.length > 0 ? await repository.findCandidates({ scope, keywords: [], ids, limit: ids.length }) : [];
-  return [...byKeywords, ...byTags];
+  const seen = new Set([...known, ...byTags.map((candidate) => candidate.id)]);
+  return [...byKeywords, ...byTags, ...cpge.filter((candidate) => !seen.has(candidate.id))];
+}
+
+/** Voies de l'élève : réponses au questionnaire, lecture du LLM et mots de la phrase de projet (repli). */
+function pathwayContext(request: RecoRequest, profile: readonly ProfileTag[], llmPathways: readonly Pathway[]): PathwayContext | null {
+  if (request.track !== "post_bac") return null;
+  const fromProject = request.project ? pathwaysInText(request.project) : [];
+  return {
+    stated: new Set([...(request.profile.pathways ?? []), ...llmPathways, ...fromProject]),
+    families: profileFamilies(profile, request.project),
+    specialties: request.profile.specialties,
+  };
 }
 
 function interpretedProfile(profile: readonly ProfileTag[], viaLlm: boolean): RecoResponse["interpretedProfile"] {
@@ -135,13 +171,18 @@ export async function recommend(
   const relaxations: Relaxation[] = [];
   const keywords = keywordsForTags(profile.map((tag) => tag.id));
   const scope = scopeFor(request);
+  const pathway = pathwayContext(request, profile, llm?.pathways ?? []);
 
   // L'insertion ne concerne que les masters : pas de lecture pour le parcours post-bac.
   const [candidates, outcomes] = await Promise.all([
-    findProfileCandidates(repository, scope, profile, keywords),
+    findProfileCandidates(repository, scope, profile, keywords, pathway !== null && wantsCpge(pathway)),
     request.track === "master" ? repository.findOutcomes() : Promise.resolve(new Map<string, ProgramOutcome>()),
   ]);
-  const annexes: Annexes = { outcomes };
+  const annexes: Annexes = {
+    outcomes,
+    pathway,
+    postBacLevel: request.track === "post_bac" ? request.profile.currentLevel : null,
+  };
   let scored = scoreAll(candidates, profile, request, annexes)
     .filter(({ result }) => (result.scores.fit ?? 0) > 0);
   let groups = rankAndGroup(scored, weights);

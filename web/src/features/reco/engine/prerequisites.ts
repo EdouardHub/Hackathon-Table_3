@@ -16,6 +16,7 @@ export type BacType = PostBacProfile["bacType"];
 export type PrerequisiteGap =
   | { kind: "name"; targeted: readonly BacType[] }
   | { kind: "generalTrack" }
+  | { kind: "technologicalTrack" }
   | { kind: "engineering" };
 
 /** Adéquation multipliée par ce facteur en cas d'écart. */
@@ -28,7 +29,10 @@ const TARGETED_BAC_PATTERNS: readonly (readonly [BacType, RegExp])[] = [
   ["general", /\b(bacs? generaux|bac general|bacheliers? generaux|series? generales?|post bac general)\b/],
 ];
 
-/** Filières de prépa ouvertes aux bacs technologiques ; les autres (MPSI, ECG, Lettres…) visent les bacs généraux. */
+/**
+ * Filières de prépa réservées aux bacs technologiques (TSI : STI2D et STL ; ECT : STMG ; TB : STL et STAV ;
+ * TPC : STL et STI2D) ; les autres (MPSI, ECG, Lettres…) visent les bacs généraux.
+ */
 const TECHNOLOGICAL_CPGE = /^cpge (tsi|ect|tb|tpc)\b/;
 /** Cursus sélectifs pensés pour les bacs généraux, rangés en « diplôme d'école » dans la base. */
 const GENERAL_TRACK_NAME = /\bcycle pluridisciplinaire d etudes superieures\b/;
@@ -44,8 +48,8 @@ export function prerequisiteGap(bacType: BacType, degreeType: string, normalized
   const targeted = targetedBacs(normalizedName);
   if (targeted.length > 0) return targeted.includes(bacType) ? null : { kind: "name", targeted };
   if (degreeType === "cpge" || GENERAL_TRACK_NAME.test(normalizedName)) {
-    const openTo: readonly BacType[] = TECHNOLOGICAL_CPGE.test(normalizedName) ? ["general", "technological"] : ["general"];
-    return openTo.includes(bacType) ? null : { kind: "generalTrack" };
+    if (TECHNOLOGICAL_CPGE.test(normalizedName)) return bacType === "technological" ? null : { kind: "technologicalTrack" };
+    return bacType === "general" ? null : { kind: "generalTrack" };
   }
   const isEngineering = degreeType === "engineering_degree" || ENGINEERING_PREP_NAME.test(normalizedName);
   if (isEngineering && bacType === "vocational") return { kind: "engineering" };

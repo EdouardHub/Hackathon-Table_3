@@ -29,6 +29,13 @@ export interface FormatPreferences {
   sector: "public" | "private" | "any";
 }
 
+/**
+ * Voies post-bac qu'un élève peut viser (C5 v1.4) : le « comment », à côté du « quoi » (domaines,
+ * métiers). « Prépa puis école d'ingénieur » se dit `cpge` ; une prépa intégrée se dit `engineering_school`.
+ */
+export const PATHWAYS = ["cpge", "engineering_school", "but", "bts", "licence", "art_school"] as const;
+export type Pathway = (typeof PATHWAYS)[number];
+
 /** Parcours post-bac (Parcoursup) : lycéens et réorientation à bac+1 ou bac+2. */
 export interface PostBacProfile {
   currentLevel: "seconde" | "premiere" | "terminale" | "bac_plus_1" | "bac_plus_2";
@@ -41,6 +48,8 @@ export interface PostBacProfile {
   interestDomains: string[];
   /** C5 v1.2 (facultatif) : métiers visés, ONISEP `met.onisep-*` (C3 v1.1) ou familles `met.*` de reco */
   targetJobs?: string[];
+  /** C5 v1.4 (facultatif) : voies envisagées ; absent = pas de préférence (ou « je ne sais pas encore ») */
+  pathways?: Pathway[];
   format: FormatPreferences;
 }
 

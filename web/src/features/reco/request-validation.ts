@@ -1,7 +1,9 @@
 import {
   CRITERIA,
+  PATHWAYS,
   type FormatPreferences,
   type MasterProfile,
+  type Pathway,
   type PostBacProfile,
   type RecoRequest,
   type Weights,
@@ -81,8 +83,10 @@ function parsePostBacProfile(value: unknown): PostBacProfile | null {
   const interestDomains = tagList(value.interestDomains);
   // C5 v1.2 : facultatif (absent = aucun métier) ; invalide s'il est présent et mal formé.
   const targetJobs = value.targetJobs === undefined ? [] : tagList(value.targetJobs);
+  // C5 v1.4 : voies envisagées, facultatives, dans la liste fermée `PATHWAYS`.
+  const pathways = value.pathways === undefined ? [] : pathwayList(value.pathways);
   const format = parseFormat(value.format);
-  if (!currentLevel || !bacType || !specialties || !favoriteSubjects || !interestDomains || !targetJobs || !format) return null;
+  if (!currentLevel || !bacType || !specialties || !favoriteSubjects || !interestDomains || !targetJobs || !pathways || !format) return null;
   return {
     currentLevel,
     bacType,
@@ -90,8 +94,16 @@ function parsePostBacProfile(value: unknown): PostBacProfile | null {
     favoriteSubjects,
     interestDomains,
     ...(targetJobs.length > 0 ? { targetJobs } : {}),
+    ...(pathways.length > 0 ? { pathways } : {}),
     format,
   };
+}
+
+/** Voies de la liste fermée, sans doublon ; `null` si un élément est inconnu. */
+function pathwayList(value: unknown): Pathway[] | null {
+  if (!Array.isArray(value) || value.length > PATHWAYS.length) return null;
+  const pathways = value.map((item) => oneOf(item, PATHWAYS));
+  return pathways.every((item): item is Pathway => item !== null) ? [...new Set(pathways)] : null;
 }
 
 function parseMasterProfile(value: unknown): MasterProfile | null {

@@ -13,6 +13,8 @@ export interface CachedInterpretation {
   /** Texte d'origine, pour relire le fichier */
   phrase: string;
   tags: string[];
+  /** Voies lues dans la phrase de projet (C5 v1.4), revalidées par l'appelant ; absentes des anciennes entrées */
+  pathways?: string[];
   model: string;
   /** Date de l'interprétation (AAAA-MM-JJ) */
   date: string;
@@ -38,7 +40,9 @@ const sections: Readonly<Record<CacheKind, Readonly<Record<string, CachedInterpr
 };
 
 /** Interprétation enregistrée pour ce texte, ou `null`. */
-export function cachedInterpretation(kind: CacheKind, text: string): ProjectInterpretation | null {
+export function cachedInterpretation(kind: CacheKind, text: string): (ProjectInterpretation & { pathways?: unknown }) | null {
   const entry = sections[kind][projectKey(text)];
-  return entry === undefined ? null : { tags: [...entry.tags], model: entry.model };
+  if (entry === undefined) return null;
+  // Voies non typées ici : `interpret-project` les revalide sur la liste fermée, comme une réponse du LLM.
+  return { tags: [...entry.tags], model: entry.model, ...(entry.pathways ? { pathways: [...entry.pathways] as never } : {}) };
 }

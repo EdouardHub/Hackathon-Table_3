@@ -18,7 +18,7 @@ import { likePattern } from "./text-match";
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
 const COLUMNS =
-  "id,institution_id,name,degree_type,duration_years,admission_platform,access_rate,applicants,apprenticeship," +
+  "id,institution_id,name,degree_type,duration_years,entry_level,level_after_bac,admission_platform,access_rate,applicants,apprenticeship," +
   "description,source,license,is_demo,institutions(name,city,sector),program_tags(tag_id)";
 
 /** Plateformes d'admission par parcours : Parcoursup = post-bac, Mon Master = master. */
@@ -128,7 +128,7 @@ function mockJobsForTags(tagIds: readonly string[], limit: number): OnisepJob[] 
 /** Lecture des formations dans Supabase (lecture publique, RLS de data). Toujours avec une limite. */
 export function createSupabaseProgramRepository(client: ServerClient): ProgramRepository {
   return {
-    async findCandidates({ scope, keywords, names, ids, limit }): Promise<Candidate[]> {
+    async findCandidates({ scope, keywords, names, ids, degreeTypes, limit }): Promise<Candidate[]> {
       if (ids) {
         const results = await Promise.all(
           chunks(ids.slice(0, limit), IDS_PER_REQUEST).map((group) => client.from("programs").select(COLUMNS).in("id", group)),
@@ -141,6 +141,7 @@ export function createSupabaseProgramRepository(client: ServerClient): ProgramRe
         if (excluded) query = query.not("degree_type", "in", excluded);
         if (keywords.length > 0) query = query.or(keywordFilter(keywords));
         if (names && names.length > 0) query = query.in("name", [...names]);
+        if (degreeTypes && degreeTypes.length > 0) query = query.in("degree_type", [...degreeTypes]);
         return query;
       };
       // Les plus sélectives d'abord (critère prioritaire), puis, à part, celles sans taux d'accès

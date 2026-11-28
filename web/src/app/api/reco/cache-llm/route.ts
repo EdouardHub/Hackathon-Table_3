@@ -56,7 +56,9 @@ async function fillSection(
       report.failed.push(text);
       continue;
     }
-    entries = { ...entries, [key]: { phrase: text.trim(), tags: interpretation.tags, model: interpretation.model, date } };
+    // Voies (C5 v1.4) gardées si le LLM en a lu : le cache commité donne alors la même voie que le LLM.
+    const pathways = "pathways" in interpretation && interpretation.pathways?.length ? { pathways: interpretation.pathways } : {};
+    entries = { ...entries, [key]: { phrase: text.trim(), tags: interpretation.tags, ...pathways, model: interpretation.model, date } };
     report.added.push(text);
   }
   return entries;

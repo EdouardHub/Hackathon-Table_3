@@ -44,6 +44,10 @@ export const recoTextes = {
     specialization: { titre: "Que veux-tu approfondir ?" },
     targetJobs: { titre: "Quels métiers t'intéressent ?" },
     orientation: { titre: "Après tes études, tu vises plutôt…" },
+    pathways: {
+      titre: "Quel type de formation envisages-tu après le bac ?",
+      aide: "Plusieurs choix possibles. Passe la question si tu ne sais pas encore : on te montrera toutes les voies.",
+    },
     format: {
       titre: "Tes préférences pour la formation",
       duree: "Durée des études",
@@ -71,6 +75,14 @@ export const recoTextes = {
     duration: { short: "Courtes (2 à 3 ans)", long: "Longues (5 ans ou plus)", any: "Peu importe" },
     apprenticeship: { yes: "Oui", no: "Non", any: "Peu importe" },
     sector: { public: "Public", private: "Privé", any: "Peu importe" },
+    pathway: {
+      cpge: "Une classe prépa (CPGE), puis une grande école",
+      engineering_school: "Une école d'ingénieurs dès le bac (prépa intégrée)",
+      but: "Un BUT (bachelor universitaire de technologie, 3 ans)",
+      bts: "Un BTS (2 ans, très concret)",
+      licence: "Une licence à l'université",
+      art_school: "Une école d'art ou un DN MADE",
+    },
     orientation: {
       professional: "Un métier rapidement",
       research: "La recherche (doctorat)",
@@ -138,6 +150,18 @@ export const recoTextes = {
     ingenieurBacPro: "Les cycles d'ingénieurs recrutent rarement après un bac professionnel : moins accessible pour toi.",
     intituleViseBacs: (bacs: string) => `Son intitulé vise les ${bacs} : moins accessible pour toi.`,
     bacs: { general: "bacs généraux", technological: "bacs technologiques", vocational: "bacs professionnels" },
+    /** Une prépa se juge sur ce qu'elle prépare (T-REC-27) */
+    prepa: {
+      engineering: "Prépa scientifique : elle prépare aux concours des écoles d'ingénieurs.",
+      life_sciences: "Prépa BCPST ou TB : elle prépare aux concours des écoles d'agronomie, vétérinaires et de géologie.",
+      business: "Prépa économique et commerciale : elle prépare aux concours des écoles de commerce.",
+      humanities: "Prépa littéraire : elle prépare aux concours des ENS, des écoles de commerce et des IEP.",
+    },
+    voieDemandee: "C'est la voie que tu as indiquée.",
+    prepaBacTechno: "Cette prépa est réservée aux bacs technologiques : moins accessible pour toi.",
+    voieIndiquee: (voie: string) => `C'est la voie que tu as indiquée (${voie.charAt(0).toLowerCase()}${voie.slice(1)}).`,
+    specialitesConseillees: "Filière conseillée avec tes spécialités.",
+    specialitesAutres: "Cette filière conseille d'autres spécialités que les tiennes : vérifie ses attendus sur Parcoursup.",
     ou: " ou ",
     emploiSalarie: (valeur: string) => `${valeur} % en emploi salarié en France 18 mois après le diplôme`,
     dontStable: (valeur: string) => `, dont ${valeur} % en emploi stable`,
