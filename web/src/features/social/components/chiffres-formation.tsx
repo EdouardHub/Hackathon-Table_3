@@ -2,20 +2,17 @@
 
 import { useActionState, useId } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { EtatChiffres } from "../actions";
 import { textesSocial } from "../textes";
 
 const textes = textesSocial.chiffres;
 const ETAT_INITIAL: EtatChiffres = { statut: "initial" };
 
-export type QuestionChiffreClient =
-  | { cle: string; type: "nombre"; min: number; max: number }
-  | { cle: string; type: "choix"; options: string[] };
+export type QuestionChiffreClient = { cle: string; options: string[] };
 
 /**
  * « <Formation> en chiffres », dans « Mon cursus » (D-SOC-09, idée D2) : 3 ou 4 questions factuelles
- * selon le type de formation, sur sa formation actuelle ou précédente. Tout est facultatif.
+ * à tranches fixes selon le type de formation, sur sa formation actuelle ou précédente. Tout est facultatif.
  */
 export function ChiffresFormation({
   action,
@@ -50,32 +47,19 @@ export function ChiffresFormation({
               <label htmlFor={champ} className="text-base font-semibold">
                 {textes.questions[q.cle]}
               </label>
-              {q.type === "nombre" ? (
-                <Input
-                  id={champ}
-                  name={q.cle}
-                  type="number"
-                  inputMode="numeric"
-                  min={q.min}
-                  max={q.max}
-                  defaultValue={valeurs[q.cle] ?? ""}
-                  className="h-11 max-w-48 rounded-xl px-3 text-base md:text-base"
-                />
-              ) : (
-                <select
-                  id={champ}
-                  name={q.cle}
-                  defaultValue={valeurs[q.cle] ?? ""}
-                  className="h-11 w-full max-w-xs rounded-xl border border-input bg-background px-3 text-base"
-                >
-                  <option value="">{textes.aucuneReponse}</option>
-                  {q.options.map((o) => (
-                    <option key={o} value={o}>
-                      {textes.options[o] ?? o}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                id={champ}
+                name={q.cle}
+                defaultValue={valeurs[q.cle] ?? ""}
+                className="h-11 w-full max-w-xs rounded-xl border border-input bg-background px-3 text-base"
+              >
+                <option value="">{textes.aucuneReponse}</option>
+                {q.options.map((o) => (
+                  <option key={o} value={o}>
+                    {textes.options[q.cle]?.[o] ?? o}
+                  </option>
+                ))}
+              </select>
             </div>
           );
         })}

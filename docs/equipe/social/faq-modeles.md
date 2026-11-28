@@ -304,8 +304,8 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 ## Paramédical et social
 ### Institut et mobilité
 - ★ Faut-il le permis et une voiture pour aller sur les lieux de stage de la région ?
-- L'institut est-il rattaché à un hôpital ou installé sur un campus universitaire ?
-- Les étudiants ont-ils accès au self de l'hôpital à tarif étudiant ?
+- L'institut est-il rattaché à un hôpital, à une université ou à une association, et où ont lieu les cours ?
+- Les étudiants ont-ils accès à un restaurant à tarif étudiant (RU, self de l'hôpital ou de l'institut) ?
 
 ### Cours et stages
 - ★ Quel est le rythme entre semaines de cours et semaines de stage sur l'année ?
@@ -322,7 +322,7 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 ### Coût, indemnités et après le diplôme
 - ★ Quels sont les frais de scolarité, et quelles aides existent (bourse sanitaire et sociale de la Région, contrat d'engagement) ?
 - Combien touche-t-on en stage, et les frais kilométriques sont-ils remboursés ?
-- Quel budget faut-il prévoir à la rentrée pour les tenues et le matériel ?
+- Quel budget faut-il prévoir à la rentrée pour le matériel, les livres et, si besoin, les tenues professionnelles ?
 - Quelles spécialisations ou poursuites d'études sont possibles après le diplôme d'État ?
 
 ## Autres formations
@@ -363,5 +363,7 @@ Onglet ouvert par défaut : celui du type de la formation d'où vient l'élève 
 **3. Une question clé par famille (★)**, affichée en premier : celle qui décide le plus souvent d'un vœu (le loyer, le rythme, le coût, la sélection).
 
 **4. Ajouts.** Le modèle « Autres formations » (sans lui, les établissements qui n'ont que des licences pro, des bachelors ou des titres RNCP n'auraient pas de FAQ) ; une famille « Budget » en licence (frais de rentrée, job à côté) ; « Vers quels masters partent les étudiants après la L3 ? » (licence) ; « Arrive-t-on à garder du temps pour dormir, faire du sport ou rentrer chez soi ? » (prépa) ; « Le service de santé étudiante et le soutien psychologique sont-ils faciles d'accès ? » (tronc commun université, repris de PASS).
+
+**6. Paramédical et social** (remarque de data, 28/11 6h45) : trois questions propres à l'hôpital sont reformulées pour valoir aussi pour le travail social (institut de rattachement, restauration, budget de rentrée).
 
 **5. Formulation.** Questions raccourcies, tutoiement, une idée principale par question quand c'était possible, sans changer le sens. En base, espaces insécables avant `? ! :` et dans les guillemets.

@@ -1,27 +1,47 @@
 -- Social · chiffres des étudiants (D-SOC-09, T-SOC-32, idée D2 de data).
--- Quelques questions factuelles selon le type de formation (heures de travail, colles, coût réel, prix de
--- l'internat, taille des TD…), remplies dans « Mon cursus ». On répond pour sa formation actuelle
+-- Quelques questions factuelles selon le type de formation (heures de travail, colles, coût réel, frais
+-- annexes, prix de l'internat, taille des TD…), remplies dans « Mon cursus ». On répond pour sa formation actuelle
 -- (affiliation vérifiée) ou pour une formation précédente déclarée : un élève de l'ENSAI raconte sa prépa,
--- dont personne ne peut être vérifié (aucun lycée n'a de domaine e-mail). Une médiane ou une répartition
--- ne s'affiche qu'à partir de 3 étudiants distincts (seuil de C8).
+-- dont personne ne peut être vérifié (aucun lycée n'a de domaine e-mail). Une répartition ne s'affiche
+-- qu'à partir de 3 étudiants distincts (seuil de C8).
 -- Dépend de : 20261128063000_social_anciens.
+
+-- Réponses en tranches fixes, jamais un nombre libre (remarque de data) : une médiane fiable, et rien qui
+-- permette de reconnaître quelqu'un. Liste des tranches : is_known_student_fact.
+create function public.is_known_student_fact(p_fact text, p_value text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select (p_fact, p_value) in (
+    ('heures_travail', 'moins_20'), ('heures_travail', '20_30'), ('heures_travail', '30_40'),
+    ('heures_travail', '40_50'), ('heures_travail', 'plus_50'),
+    ('colles', '0_1'), ('colles', '2'), ('colles', '3'), ('colles', '4_plus'),
+    ('ambiance', 'entraide'), ('ambiance', 'plutot_entraide'), ('ambiance', 'plutot_competition'), ('ambiance', 'competition'),
+    ('internat_prix', 'moins_300'), ('internat_prix', '300_500'), ('internat_prix', '500_700'), ('internat_prix', 'plus_700'),
+    ('part_pratique', 'moins_25'), ('part_pratique', '25_50'), ('part_pratique', '50_75'), ('part_pratique', 'plus_75'),
+    ('alternance', 'facile'), ('alternance', 'moyen'), ('alternance', 'difficile'),
+    ('taille_td', 'moins_25'), ('taille_td', '25_35'), ('taille_td', '35_45'), ('taille_td', 'plus_45'),
+    ('accompagnement_l1', 'bon'), ('accompagnement_l1', 'moyen'), ('accompagnement_l1', 'faible'),
+    ('heures_cours', 'moins_15'), ('heures_cours', '15_20'), ('heures_cours', '20_25'), ('heures_cours', '25_30'), ('heures_cours', 'plus_30'),
+    ('cout_annuel', 'moins_1000'), ('cout_annuel', '1000_5000'), ('cout_annuel', '5000_10000'),
+    ('cout_annuel', '10000_15000'), ('cout_annuel', 'plus_15000'),
+    ('frais_annexes', 'moins_200'), ('frais_annexes', '200_500'), ('frais_annexes', '500_1000'), ('frais_annexes', 'plus_1000'),
+    ('admission', 'concours'), ('admission', 'dossier'), ('admission', 'entretien'), ('admission', 'mixte')
+  );
+$$;
 
 create table public.student_facts (
   id           uuid primary key default gen_random_uuid(),
   user_id      uuid not null references public.profiles (id) on delete cascade,
   program_id   text not null references public.programs (id) on delete cascade,
-  fact         text not null check (fact in (
-                 'heures_travail', 'colles', 'ambiance', 'internat_prix', 'part_pratique', 'alternance',
-                 'taille_td', 'accompagnement_l1', 'heures_cours', 'cout_annuel', 'admission')),
-  value_num    numeric check (value_num between 0 and 100000),
-  value_choice text check (value_choice in (
-                 'entraide', 'plutot_entraide', 'plutot_competition', 'competition',
-                 'moins_25', '25_50', '50_75', 'plus_75', 'facile', 'moyen', 'difficile',
-                 'bon', 'faible', 'concours', 'dossier', 'entretien', 'mixte')),
+  fact         text not null,
+  value        text not null,
   is_demo      boolean not null default false,
   updated_at   timestamptz not null default now(),
   unique (user_id, program_id, fact),
-  check ((value_num is null) <> (value_choice is null))
+  check (public.is_known_student_fact(fact, value))
 );
 
 create index student_facts_program_idx on public.student_facts (program_id);
@@ -91,35 +111,47 @@ create trigger student_facts_mark_demo
   after insert on public.student_facts
   for each row execute function public.mark_demo_student_fact();
 
--- Agrégats d'une formation, une ligne par question ayant au moins 3 étudiants distincts :
--- médiane pour un nombre, répartition { choix: nombre } pour un choix.
+-- Agrégats d'une formation, une ligne par question ayant au moins 3 étudiants distincts : répartition
+-- { tranche: nombre }. L'appli en tire la tranche médiane (tranches ordonnées) ou la plus fréquente.
 create function public.student_fact_stats(p_program text)
-returns table (fact text, students integer, median numeric, distribution jsonb, demo boolean)
+returns table (fact text, students integer, distribution jsonb, demo boolean)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
   with base as (
-    select f.fact, f.user_id, f.value_num, f.value_choice, f.is_demo
+    select f.fact, f.user_id, f.value, f.is_demo
     from public.student_facts f
     where f.program_id = p_program and public.can_describe_program(f.user_id, f.program_id)
   ),
   totaux as (
-    select b.fact, count(distinct b.user_id) as n,
-           percentile_cont(0.5) within group (order by b.value_num) as med,
-           bool_or(b.is_demo) as d
-    from base b group by b.fact
+    select b.fact, count(distinct b.user_id) as n, bool_or(b.is_demo) as d from base b group by b.fact
   ),
   repartitions as (
-    select x.fact, jsonb_object_agg(x.value_choice, x.c) as r
-    from (select b.fact, b.value_choice, count(*) as c from base b where b.value_choice is not null group by 1, 2) x
+    select x.fact, jsonb_object_agg(x.value, x.c) as r
+    from (select b.fact, b.value, count(*) as c from base b group by 1, 2) x
     group by x.fact
   )
-  select t.fact, t.n::integer, round(t.med::numeric, 1), r.r, t.d
-  from totaux t left join repartitions r on r.fact = t.fact
+  select t.fact, t.n::integer, r.r, t.d
+  from totaux t join repartitions r on r.fact = t.fact
   where t.n >= 3;
 $$;
 
 revoke execute on function public.student_fact_stats(text) from public;
 grant execute on function public.student_fact_stats(text) to anon, authenticated;
+
+/* ---------- FAQ : questions du modèle paramédical valables aussi pour le travail social (remarque de data) ---------- */
+
+update public.faq_templates set body = v.body
+from (values
+  ('paramedical.1.2', 'L’institut est-il rattaché à un hôpital, à une université ou à une association, et où ont lieu les cours ?'),
+  ('paramedical.1.3', 'Les étudiants ont-ils accès à un restaurant à tarif étudiant (RU, self de l’hôpital ou de l’institut) ?'),
+  ('paramedical.4.3', 'Quel budget faut-il prévoir à la rentrée pour le matériel, les livres et, si besoin, les tenues professionnelles ?')
+) as v(id, body)
+where faq_templates.id = v.id;
+
+-- Les questions déjà créées dans un établissement gardent une copie du texte : on la met à jour aussi.
+update public.questions q set body = t.body
+from public.faq_templates t
+where q.template_id = t.id and t.id in ('paramedical.1.2', 'paramedical.1.3', 'paramedical.4.3');

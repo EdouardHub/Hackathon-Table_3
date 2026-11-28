@@ -12,27 +12,31 @@ import { typeDeFormation, type TypeFaq } from "./faq";
 
 export type CleChiffre =
   | "heures_travail" | "colles" | "ambiance" | "internat_prix" | "part_pratique" | "alternance"
-  | "taille_td" | "accompagnement_l1" | "heures_cours" | "cout_annuel" | "admission";
+  | "taille_td" | "accompagnement_l1" | "heures_cours" | "cout_annuel" | "frais_annexes" | "admission";
 
-export type QuestionChiffre =
-  | { cle: CleChiffre; type: "nombre"; min: number; max: number }
-  | { cle: CleChiffre; type: "choix"; options: string[] };
+/**
+ * Une question = une liste de tranches fixes (jamais un nombre libre, remarque de data), dans l'ordre.
+ * `ordonnee` : la page affiche la tranche médiane ; sinon la réponse la plus fréquente.
+ * Même liste que is_known_student_fact en base.
+ */
+export type QuestionChiffre = { cle: CleChiffre; options: string[]; ordonnee: boolean };
 
 const Q: Record<CleChiffre, QuestionChiffre> = {
-  heures_travail: { cle: "heures_travail", type: "nombre", min: 0, max: 80 },
-  colles: { cle: "colles", type: "nombre", min: 0, max: 10 },
-  ambiance: { cle: "ambiance", type: "choix", options: ["entraide", "plutot_entraide", "plutot_competition", "competition"] },
-  internat_prix: { cle: "internat_prix", type: "nombre", min: 0, max: 2000 },
-  part_pratique: { cle: "part_pratique", type: "choix", options: ["moins_25", "25_50", "50_75", "plus_75"] },
-  alternance: { cle: "alternance", type: "choix", options: ["facile", "moyen", "difficile"] },
-  taille_td: { cle: "taille_td", type: "nombre", min: 0, max: 200 },
-  accompagnement_l1: { cle: "accompagnement_l1", type: "choix", options: ["bon", "moyen", "faible"] },
-  heures_cours: { cle: "heures_cours", type: "nombre", min: 0, max: 60 },
-  cout_annuel: { cle: "cout_annuel", type: "nombre", min: 0, max: 100000 },
-  admission: { cle: "admission", type: "choix", options: ["concours", "dossier", "entretien", "mixte"] },
+  heures_travail: { cle: "heures_travail", options: ["moins_20", "20_30", "30_40", "40_50", "plus_50"], ordonnee: true },
+  colles: { cle: "colles", options: ["0_1", "2", "3", "4_plus"], ordonnee: true },
+  ambiance: { cle: "ambiance", options: ["entraide", "plutot_entraide", "plutot_competition", "competition"], ordonnee: true },
+  internat_prix: { cle: "internat_prix", options: ["moins_300", "300_500", "500_700", "plus_700"], ordonnee: true },
+  part_pratique: { cle: "part_pratique", options: ["moins_25", "25_50", "50_75", "plus_75"], ordonnee: true },
+  alternance: { cle: "alternance", options: ["facile", "moyen", "difficile"], ordonnee: true },
+  taille_td: { cle: "taille_td", options: ["moins_25", "25_35", "35_45", "plus_45"], ordonnee: true },
+  accompagnement_l1: { cle: "accompagnement_l1", options: ["bon", "moyen", "faible"], ordonnee: true },
+  heures_cours: { cle: "heures_cours", options: ["moins_15", "15_20", "20_25", "25_30", "plus_30"], ordonnee: true },
+  cout_annuel: { cle: "cout_annuel", options: ["moins_1000", "1000_5000", "5000_10000", "10000_15000", "plus_15000"], ordonnee: true },
+  frais_annexes: { cle: "frais_annexes", options: ["moins_200", "200_500", "500_1000", "plus_1000"], ordonnee: true },
+  admission: { cle: "admission", options: ["concours", "dossier", "entretien", "mixte"], ordonnee: false },
 };
 
-/** Questions posées selon le type de formation (liste de data, D2 ; T-SOC-32 dans social.md). */
+/** Questions posées selon le type de formation (idée D2 de data, relue par Edouard ; T-SOC-32). */
 export const CHIFFRES_PAR_TYPE: Record<TypeFaq, QuestionChiffre[]> = {
   cpge: [Q.heures_travail, Q.colles, Q.ambiance, Q.internat_prix],
   bts: [Q.part_pratique, Q.alternance, Q.heures_cours],
@@ -41,11 +45,12 @@ export const CHIFFRES_PAR_TYPE: Record<TypeFaq, QuestionChiffre[]> = {
   sante: [Q.heures_travail, Q.accompagnement_l1, Q.cout_annuel],
   master: [Q.heures_cours, Q.alternance, Q.cout_annuel],
   ingenieur: [Q.cout_annuel, Q.admission, Q.heures_cours],
-  commerce: [Q.cout_annuel, Q.admission, Q.alternance],
+  // Écoles le plus souvent privées : les frais annexes (matériel, dossier) que l'ONISEP ne donne pas.
+  commerce: [Q.cout_annuel, Q.frais_annexes, Q.admission, Q.alternance],
   iep: [Q.heures_travail, Q.cout_annuel, Q.admission],
-  art: [Q.cout_annuel, Q.admission, Q.heures_travail],
+  art: [Q.cout_annuel, Q.frais_annexes, Q.admission, Q.heures_travail],
   paramedical: [Q.cout_annuel, Q.admission, Q.heures_cours],
-  autres: [Q.cout_annuel, Q.admission, Q.heures_cours],
+  autres: [Q.cout_annuel, Q.frais_annexes, Q.admission],
 };
 
 export type FormationDecrite = { programId: string; nom: string; etablissement: string; type: TypeFaq };
@@ -76,16 +81,16 @@ export async function decrireFormations(programIds: string[]): Promise<Map<strin
   return resultat;
 }
 
-/** Réponses de l'utilisateur connecté : formation → question → valeur (texte du formulaire). */
+/** Réponses de l'utilisateur connecté : formation → question → tranche choisie. */
 export async function mesChiffres(): Promise<Map<string, Record<string, string>>> {
   const parFormation = new Map<string, Record<string, string>>();
   if (!isSupabaseConfigured) return parFormation;
   const supabase = await createClient();
-  const { data, error } = await supabase.from("student_facts").select("program_id, fact, value_num, value_choice");
+  const { data, error } = await supabase.from("student_facts").select("program_id, fact, value");
   if (error) return parFormation; // migration *_social_chiffres pas encore appliquée
-  for (const l of (data ?? []) as { program_id: string; fact: string; value_num: number | null; value_choice: string | null }[]) {
+  for (const l of (data ?? []) as { program_id: string; fact: string; value: string }[]) {
     const valeurs = parFormation.get(l.program_id) ?? {};
-    valeurs[l.fact] = l.value_choice ?? String(l.value_num ?? "");
+    valeurs[l.fact] = l.value;
     parFormation.set(l.program_id, valeurs);
   }
   return parFormation;
@@ -94,13 +99,22 @@ export async function mesChiffres(): Promise<Map<string, Record<string, string>>
 export type ChiffreAgrege = {
   cle: CleChiffre;
   libelle: string;
-  /** Phrase prête à afficher : « 32 h par semaine (médiane) », « Plutôt entraide : 4 sur 6 ». */
+  /** Phrase prête à afficher : « 30 à 40 h (réponse médiane) », « Concours : 2 sur 3 ». */
   valeur: string;
   students: number;
   isDemo: boolean;
 };
 
-const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+/** Tranche médiane d'une répartition sur des tranches ordonnées. */
+function trancheMediane(options: string[], repartition: Record<string, number>): string | null {
+  const total = options.reduce((n, o) => n + (repartition[o] ?? 0), 0);
+  let cumul = 0;
+  for (const o of options) {
+    cumul += repartition[o] ?? 0;
+    if (cumul * 2 >= total && total > 0) return o;
+  }
+  return null;
+}
 
 /** Agrégats d'une formation, à partir de 3 étudiants par question (pour la page de chaque formation). */
 export async function getChiffres(programId: string): Promise<ChiffreAgrege[]> {
@@ -109,16 +123,18 @@ export async function getChiffres(programId: string): Promise<ChiffreAgrege[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("student_fact_stats", { p_program: programId });
   if (error) return [];
-  return ((data ?? []) as { fact: CleChiffre; students: number; median: number | null; distribution: Record<string, number> | null; demo: boolean }[])
-    .filter((l) => Q[l.fact])
+  return ((data ?? []) as { fact: CleChiffre; students: number; distribution: Record<string, number>; demo: boolean }[])
+    .filter((l) => Q[l.fact] && l.distribution)
     .map((l) => {
       const question = Q[l.fact];
+      const libelleTranche = (o: string) => textes.options[l.fact]?.[o] ?? o;
       let valeur = "";
-      if (question.type === "nombre" && l.median != null) {
-        valeur = textes.mediane(nombre.format(Number(l.median)), textes.unites[l.fact] ?? "");
-      } else if (l.distribution) {
+      if (question.ordonnee) {
+        const mediane = trancheMediane(question.options, l.distribution);
+        if (mediane) valeur = textes.mediane(libelleTranche(mediane));
+      } else {
         const [choix, compte] = Object.entries(l.distribution).sort((a, b) => b[1] - a[1])[0] ?? [];
-        if (choix) valeur = textes.majorite(textes.options[choix] ?? choix, compte, l.students);
+        if (choix) valeur = textes.majorite(libelleTranche(choix), compte, l.students);
       }
       return { cle: l.fact, libelle: textes.questions[l.fact], valeur, students: l.students, isDemo: l.demo };
     })

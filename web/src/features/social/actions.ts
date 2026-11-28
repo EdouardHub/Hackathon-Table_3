@@ -842,8 +842,8 @@ export async function retirerFormationPrecedente(id: string): Promise<void> {
 export type EtatChiffres = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
 
 /**
- * Enregistre les réponses factuelles sur une formation (actuelle ou précédente). Une case vide efface
- * la réponse. La base vérifie que la formation est bien la sienne (can_describe_program).
+ * Enregistre les réponses factuelles (des tranches fixes) sur une formation actuelle ou précédente.
+ * « Je ne sais pas » efface la réponse. La base vérifie que la formation est bien la sienne (can_describe_program).
  */
 export async function enregistrerChiffres(programId: string, _precedent: EtatChiffres, formData: FormData): Promise<EtatChiffres> {
   const textes = textesSocial.chiffres;
@@ -852,22 +852,14 @@ export async function enregistrerChiffres(programId: string, _precedent: EtatChi
   const formation = (await decrireFormations([programId])).get(programId);
   if (!formation) return { statut: "erreur", message: textes.erreurBase };
 
-  const aGarder: { user_id: string; program_id: string; fact: string; value_num: number | null; value_choice: string | null }[] = [];
+  const aGarder: { user_id: string; program_id: string; fact: string; value: string }[] = [];
   const aEffacer: string[] = [];
   for (const question of CHIFFRES_PAR_TYPE[formation.type]) {
-    const brut = String(formData.get(question.cle) ?? "").trim().replace(",", ".");
-    if (!brut) {
-      aEffacer.push(question.cle);
-      continue;
-    }
-    if (question.type === "nombre") {
-      const valeur = Number(brut);
-      if (!Number.isFinite(valeur) || valeur < question.min || valeur > question.max) {
-        return { statut: "erreur", message: textes.erreurValeur(textes.questions[question.cle]) };
-      }
-      aGarder.push({ user_id: utilisateur.id, program_id: programId, fact: question.cle, value_num: valeur, value_choice: null });
-    } else if (question.options.includes(brut)) {
-      aGarder.push({ user_id: utilisateur.id, program_id: programId, fact: question.cle, value_num: null, value_choice: brut });
+    const choix = String(formData.get(question.cle) ?? "");
+    if (question.options.includes(choix)) {
+      aGarder.push({ user_id: utilisateur.id, program_id: programId, fact: question.cle, value: choix });
+    } else {
+      aEffacer.push(question.cle); // « Je ne sais pas » : on efface une réponse précédente
     }
   }
 

@@ -39,6 +39,37 @@ const SOURCES: Record<string, string> = { "parcoursup-2025": "Parcoursup 2025", 
 const entier = new Intl.NumberFormat("fr-FR");
 const pourcent = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
+/** Faits de C2 v1.3 (#161, profil des admis) et v1.4 (#178, filtres), lus à part : null tant qu'ils ne sont pas en base. */
+type FaitsComplementaires = {
+  state_recognition?: string | null;
+  tuition_text?: string | null;
+  has_boarding?: boolean | null;
+  boarding_note?: string | null;
+  star_classes?: string[] | null;
+  admitted_pct_very_good?: number | null;
+  admitted_pct_general_bac?: number | null;
+  admitted_pct_techno_bac?: number | null;
+  admitted_pct_vocational_bac?: number | null;
+  admitted_pct_scholarship?: number | null;
+  admitted_boarding?: number | null;
+};
+
+async function lireFaitsComplementaires(id: string): Promise<FaitsComplementaires> {
+  if (!isSupabaseConfigured) return {};
+  const supabase = await createClient();
+  const lire = async (colonnes: string) => {
+    const { data, error } = await supabase.from("programs").select(colonnes).eq("id", id).maybeSingle();
+    return error || !data ? {} : (data as unknown as FaitsComplementaires);
+  };
+  const [filtres, admis] = await Promise.all([
+    lire("state_recognition, tuition_text, has_boarding, boarding_note, star_classes"),
+    lire(
+      "admitted_pct_very_good, admitted_pct_general_bac, admitted_pct_techno_bac, admitted_pct_vocational_bac, admitted_pct_scholarship, admitted_boarding",
+    ),
+  ]);
+  return { ...filtres, ...admis };
+}
+
 async function lireFormation(id: string): Promise<LigneFormation | null> {
   if (!isSupabaseConfigured) return null;
   const supabase = await createClient();
@@ -70,7 +101,7 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
   const type = typeDeFormation(formation, etablissement);
 
   const supabase = await createClient();
-  const [{ destinations, total: totalAnciens }, { origines, total: totalOrigines }, chiffres, { data: insertion }] =
+  const [{ destinations, total: totalAnciens }, { origines, total: totalOrigines }, chiffres, { data: insertion }, faits] =
     await Promise.all([
       getDestinations(id),
       getOrigines(etablissement.id, id),
@@ -81,6 +112,7 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
         .eq("program_id", id)
         .eq("months_after", 18)
         .maybeSingle<{ employment_rate: number; scope: string; cohort_year: number | null }>(),
+      lireFaitsComplementaires(id),
     ]);
 
   const officiels: { libelle: string; valeur: string }[] = [];
@@ -98,7 +130,36 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
       valeur: `${pourcent.format(Number(insertion.employment_rate))} %${insertion.scope === "mention" ? ` (${textes.emploiMention})` : ""}`,
     });
   }
-  const sources = [SOURCES[formation.source] ?? formation.source, insertion ? "InserSup" : null].filter(Boolean).join(", ");
+  // C2 v1.4 (#178) : reconnaissance, coût, internat, classes étoilées.
+  if (faits.state_recognition) {
+    officiels.push({ libelle: textes.reconnaissance, valeur: textes.reconnaissances[faits.state_recognition] ?? faits.state_recognition });
+  }
+  if (faits.tuition_text) officiels.push({ libelle: textes.cout, valeur: faits.tuition_text });
+  if (faits.has_boarding != null) {
+    officiels.push({ libelle: textes.internat, valeur: faits.has_boarding ? textes.oui : textes.non });
+  }
+  if (faits.star_classes && faits.star_classes.length > 0) {
+    officiels.push({ libelle: textes.classesEtoilees, valeur: faits.star_classes.join(", ") });
+  }
+  // C2 v1.3 (#161) : profil des admis Parcoursup.
+  const admis: { libelle: string; valeur: string }[] = [];
+  const taux = (n: number | null | undefined) => (n == null ? null : `${pourcent.format(Number(n))} %`);
+  if (faits.admitted_pct_very_good != null) admis.push({ libelle: textes.admisTresBien, valeur: taux(faits.admitted_pct_very_good)! });
+  if (faits.admitted_pct_general_bac != null) {
+    admis.push({
+      libelle: textes.admisBacs,
+      valeur: [faits.admitted_pct_general_bac, faits.admitted_pct_techno_bac, faits.admitted_pct_vocational_bac].map((n) => taux(n) ?? "?").join(" · "),
+    });
+  }
+  if (faits.admitted_pct_scholarship != null) admis.push({ libelle: textes.admisBoursiers, valeur: taux(faits.admitted_pct_scholarship)! });
+  if (faits.admitted_boarding != null) admis.push({ libelle: textes.admisInternes, valeur: entier.format(faits.admitted_boarding) });
+  const sources = [
+    SOURCES[formation.source] ?? formation.source,
+    faits.state_recognition || faits.tuition_text || faits.has_boarding != null ? "ONISEP, RNCP, ministère" : null,
+    insertion ? "InserSup" : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
   const lienFaq = `${routes.social(etablissement.id)}?faq=${encodeURIComponent(type)}&formation=${encodeURIComponent(id)}`;
 
   return (
@@ -145,6 +206,19 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
               </div>
             ))}
           </dl>
+        )}
+        {admis.length > 0 && (
+          <>
+            <h3 className="text-lg">{textes.admisTitre}</h3>
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {admis.map((o) => (
+                <div key={o.libelle} className="rounded-2xl bg-muted p-4">
+                  <dt className="text-sm text-muted-foreground">{o.libelle}</dt>
+                  <dd className="mt-1 text-xl font-semibold">{o.valeur}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
         )}
         <p className="text-sm text-muted-foreground">
           {textes.source(sources)}{" "}
