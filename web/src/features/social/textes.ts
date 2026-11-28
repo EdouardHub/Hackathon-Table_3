@@ -147,6 +147,18 @@ export const textesSocial = {
       interetsVides: "Aucun domaine choisi.",
       emailPrive: "Ton e-mail, visible par toi seul",
       promo: (annee: number) => `Promo ${annee}`,
+      reponses: "Réponses",
+      promoLibelle: "Promo",
+    },
+    /** Lignes « valeur · Modifier » de l’onglet Profil public (maquette B). */
+    lignes: {
+      modifier: "Modifier",
+      fermer: "Fermer",
+      modifierLabel: (champ: string) => `Modifier ${champ.toLowerCase()}`,
+      badge: "Badge",
+      badgeAction: "Choisir ce qui s’affiche",
+      badgeVide: "Pas encore de badge vérifié",
+      interetsResume: (n: number, max: number) => `(${n} sur ${max})`,
     },
   },
   badge: {

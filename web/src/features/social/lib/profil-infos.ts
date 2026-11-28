@@ -68,3 +68,15 @@ export const getResumeCursus = cache(async (): Promise<ResumeCursus | null> => {
     promo: premier.showPromo ? premier.promoYear : null,
   };
 });
+
+/** Nombre de réponses que l'utilisateur connecté a données (carte du profil). null si inconnu. */
+export const getMonNombreReponses = cache(async (): Promise<number | null> => {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) return null;
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("answers")
+    .select("id", { count: "exact", head: true })
+    .eq("author_id", utilisateur.id);
+  return error ? null : (count ?? 0);
+});
