@@ -17,7 +17,7 @@ const formatNote = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, ma
 
 function Ligne({ ligne, rang }: { ligne: LigneClassement; rang: number }) {
   return (
-    <li className="flex items-center gap-4 border-t border-border py-4 first:border-t-0">
+    <li className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 border-t border-border py-4 first:border-t-0 sm:grid-cols-[1.75rem_minmax(0,1fr)_auto]">
       <span aria-hidden className="w-7 shrink-0 font-heading text-3xl font-extrabold text-primary tabular-nums">
         {rang}
       </span>
@@ -37,13 +37,13 @@ function Ligne({ ligne, rang }: { ligne: LigneClassement; rang: number }) {
           {ligne.isDemo && <DemoBadge />}
         </p>
       </div>
-      <div className="shrink-0 text-right">
+      <div className="col-start-2 flex items-center gap-3 sm:col-start-auto sm:block sm:text-right">
         <p className="inline-flex items-center gap-1 text-base font-bold text-foreground tabular-nums">
           <StarIcon aria-hidden className="size-4 fill-current" />
           {formatNote.format(ligne.note)}
           <span className="font-normal text-muted-foreground">{textes.surCinq}</span>
         </p>
-        <p className="flex items-center justify-end gap-1 text-sm text-accent-foreground">
+        <p className="flex items-center gap-1 text-sm text-accent-foreground sm:justify-end">
           <BadgeCheckIcon aria-hidden className="size-3.5" />
           {textes.avis(ligne.nombreAvis)}
         </p>
@@ -57,11 +57,15 @@ function Liste({ classement }: { classement: Promise<LigneClassement[] | null> }
   if (lignes === null) return <p className="py-6 text-base text-muted-foreground">{textes.indisponible}</p>;
   if (lignes.length === 0) return <p className="py-6 text-base text-muted-foreground">{textes.vide}</p>;
   return (
-    <ol aria-label={textes.titreListe}>
-      {lignes.map((ligne, i) => (
-        <Ligne key={ligne.programId} ligne={ligne} rang={i + 1} />
-      ))}
-    </ol>
+    <>
+      <ol aria-label={textes.titreListe}>
+        {lignes.map((ligne, i) => (
+          <Ligne key={ligne.programId} ligne={ligne} rang={i + 1} />
+        ))}
+      </ol>
+      {/* Peu de formations ont déjà 3 avis : on dit pourquoi la liste est courte. */}
+      {lignes.length < 3 && <p className="border-t border-border py-4 text-sm text-muted-foreground">{textes.bientot}</p>}
+    </>
   );
 }
 
@@ -99,7 +103,7 @@ export function ClassementAvis({ classement }: { classement: Promise<LigneClasse
       </h2>
       <p className="mt-2 max-w-[70ch] text-base text-muted-foreground">{textes.intro}</p>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:gap-5">
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:items-start lg:gap-5">
         <div className="rounded-2xl border border-border px-5 py-2">
           <Suspense fallback={<Chargement />}>
             <Liste classement={classement} />

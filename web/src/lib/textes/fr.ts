@@ -61,12 +61,13 @@ export const fr = {
       surtitre: "Aucune école ne paie pour être ici",
       titre: "Le classement, puis le tien",
       intro:
-        "À gauche, les formations les mieux notées par leurs propres étudiants, vérifiés par l’adresse e-mail de leur établissement. À droite, ton classement à toi, calculé pour ton projet.",
+        "Les formations les mieux notées par leurs propres étudiants, vérifiés par l’adresse e-mail de leur établissement. Et ton classement à toi, calculé pour ton projet.",
       titreListe: "Formations les mieux notées par leurs étudiants vérifiés",
       rang: (n: number) => `Rang ${n}\u00a0:`,
       surCinq: "/\u00a05",
       avis: (n: number) => `${n} avis vérifiés`,
       vide: "Pas encore assez d’avis pour un classement\u00a0: une formation y entre dès que 3 étudiants vérifiés l’ont notée.",
+      bientot: "D’autres formations entrent dans le classement dès que 3 étudiants vérifiés les ont notées.",
       indisponible: "Le classement ne se charge pas pour l’instant. Réessaie dans quelques minutes.",
       methode:
         "Note = moyenne des 4 critères notés par les étudiants vérifiés (ambiance, pédagogie, accompagnement, cadre de vie), 3 avis au moins. Ce sont des ressentis, pas une évaluation officielle.",
