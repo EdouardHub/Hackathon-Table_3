@@ -197,117 +197,121 @@ export default async function FormationPage({ params }: PageProps<"/formations/[
   const lienFaq = `${routes.social(etablissement.id)}?faq=${encodeURIComponent(type)}&formation=${encodeURIComponent(id)}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-10 sm:px-6 md:py-12">
-      <header className="flex flex-col gap-3">
-        <span className="self-start rounded-full bg-muted px-3 py-1 text-sm font-semibold text-muted-foreground">
-          {textesSocial.faq.types[type]}
-        </span>
-        <h1 className="text-3xl md:text-4xl">{formation.name}</h1>
-        <p className="text-lg text-muted-foreground">
-          <Link
-            href={routes.etablissement(etablissement.id, undefined, { formation: id })}
-            className="font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            {etablissement.name}
-          </Link>
-          {etablissement.city && ` · ${etablissement.city}`}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Link href={lienFaq} className={cn(buttonVariants(), "h-11 px-5 text-base font-semibold")}>
-            {textes.voirFaq}
-          </Link>
-          <Link
-            href={routes.etablissement(etablissement.id, undefined, { formation: id })}
-            className={cn(buttonVariants({ variant: "outline" }), "h-11 px-5 text-base font-semibold")}
-          >
-            {textes.voirFiche}
-          </Link>
-        </div>
-      </header>
+    <>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-10 sm:px-6 md:py-12">
+        <header className="flex flex-col gap-3">
+          <span className="self-start rounded-full bg-muted px-3 py-1 text-sm font-semibold text-muted-foreground">
+            {textesSocial.faq.types[type]}
+          </span>
+          <h1 className="text-3xl md:text-4xl">{formation.name}</h1>
+          <p className="text-lg text-muted-foreground">
+            <Link
+              href={routes.etablissement(etablissement.id, undefined, { formation: id })}
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {etablissement.name}
+            </Link>
+            {etablissement.city && ` · ${etablissement.city}`}
+          </p>
+        </header>
 
-      <section aria-labelledby="officiels" className="flex flex-col gap-4">
-        <h2 id="officiels" className="text-xl">
-          {textes.officielsTitre}
-        </h2>
-        {officiels.length === 0 ? (
-          <p className="text-base text-muted-foreground">{textes.aucunChiffreOfficiel}</p>
-        ) : (
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {officiels.map((o) => (
-              <div key={o.libelle} className="rounded-2xl bg-muted p-4">
-                <dt className="text-sm text-muted-foreground">{o.libelle}</dt>
-                <dd className="mt-1 text-xl font-semibold">{o.valeur}</dd>
-                {o.note && <dd className="mt-1 text-sm text-muted-foreground">{o.note}</dd>}
-              </div>
-            ))}
-          </dl>
-        )}
-        {trop !== null && <p className="text-sm text-muted-foreground">{textes.admisTropPeu(trop)}</p>}
-        {admis.length > 0 && (
-          <>
-            <h3 className="text-lg">{textes.admisTitre}</h3>
+        <section aria-labelledby="officiels" className="flex flex-col gap-4">
+          <h2 id="officiels" className="text-xl">
+            {textes.officielsTitre}
+          </h2>
+          {officiels.length === 0 ? (
+            <p className="text-base text-muted-foreground">{textes.aucunChiffreOfficiel}</p>
+          ) : (
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {admis.map((o) => (
+              {officiels.map((o) => (
                 <div key={o.libelle} className="rounded-2xl bg-muted p-4">
                   <dt className="text-sm text-muted-foreground">{o.libelle}</dt>
                   <dd className="mt-1 text-xl font-semibold">{o.valeur}</dd>
+                  {o.note && <dd className="mt-1 text-sm text-muted-foreground">{o.note}</dd>}
                 </div>
               ))}
             </dl>
-          </>
-        )}
-        <p className="text-sm text-muted-foreground">
-          {textes.source(sources)}{" "}
-          {formation.url && (
-            <a href={formation.url} className="font-semibold text-primary underline-offset-4 hover:underline" rel="noopener noreferrer" target="_blank">
-              {textes.ficheOfficielle}
-            </a>
           )}
-        </p>
-      </section>
+          {trop !== null && <p className="text-sm text-muted-foreground">{textes.admisTropPeu(trop)}</p>}
+          {admis.length > 0 && (
+            <>
+              <h3 className="text-lg">{textes.admisTitre}</h3>
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {admis.map((o) => (
+                  <div key={o.libelle} className="rounded-2xl bg-muted p-4">
+                    <dt className="text-sm text-muted-foreground">{o.libelle}</dt>
+                    <dd className="mt-1 text-xl font-semibold">{o.valeur}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+          <p className="text-sm text-muted-foreground">
+            {textes.source(sources)}{" "}
+            {formation.url && (
+              <a href={formation.url} className="font-semibold text-primary underline-offset-4 hover:underline" rel="noopener noreferrer" target="_blank">
+                {textes.ficheOfficielle}
+              </a>
+            )}
+          </p>
+        </section>
 
-      <SectionDestinations destinations={destinations} total={totalAnciens} />
+        <SectionDestinations destinations={destinations} total={totalAnciens} />
 
-      {totalOrigines > 0 && <SectionOrigines origines={origines} total={totalOrigines} />}
+        {totalOrigines > 0 && <SectionOrigines origines={origines} total={totalOrigines} />}
 
-      <section aria-labelledby="etudiants" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 id="etudiants" className="text-xl">
-            {textes.etudiantsTitre}
+        <section aria-labelledby="etudiants" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="etudiants" className="text-xl">
+              {textes.etudiantsTitre}
+            </h2>
+            <p className="text-sm text-muted-foreground">{textes.etudiantsIntro}</p>
+          </div>
+          {chiffres.length === 0 ? (
+            <p className="text-base text-muted-foreground">{textes.aucunChiffreEtudiant}</p>
+          ) : (
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {chiffres.map((c) => (
+                <div key={c.cle} className="flex flex-col gap-1 rounded-2xl bg-muted p-4">
+                  <dt className="text-sm text-muted-foreground">{c.libelle}</dt>
+                  <dd className="text-xl font-semibold">{c.valeur}</dd>
+                  <dd className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                    {textesSocial.chiffres.source(c.students)}
+                    {c.isDemo && <DemoBadge />}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="flex flex-col items-start gap-3 rounded-2xl border border-border p-5">
+            <p className="text-base">{textes.raconter}</p>
+            <Link href={routes.profil} className={cn(buttonVariants({ variant: "outline" }), "h-10 px-4 text-sm font-semibold")}>
+              {textes.raconterLien}
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="avis" className="flex flex-col gap-4">
+          <h2 id="avis" className="text-xl">
+            {textes.avisTitre}
           </h2>
-          <p className="text-sm text-muted-foreground">{textes.etudiantsIntro}</p>
-        </div>
-        {chiffres.length === 0 ? (
-          <p className="text-base text-muted-foreground">{textes.aucunChiffreEtudiant}</p>
-        ) : (
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {chiffres.map((c) => (
-              <div key={c.cle} className="flex flex-col gap-1 rounded-2xl bg-muted p-4">
-                <dt className="text-sm text-muted-foreground">{c.libelle}</dt>
-                <dd className="text-xl font-semibold">{c.valeur}</dd>
-                <dd className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  {textesSocial.chiffres.source(c.students)}
-                  {c.isDemo && <DemoBadge />}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <div className="flex flex-col items-start gap-3 rounded-2xl border border-border p-5">
-          <p className="text-base">{textes.raconter}</p>
-          <Link href={routes.profil} className={cn(buttonVariants({ variant: "outline" }), "h-10 px-4 text-sm font-semibold")}>
-            {textes.raconterLien}
+          <ReviewsSummary institutionId={etablissement.id} programId={id} />
+        </section>
+      </div>
+
+      {/* Bandeau fixe en bas (maquette C de front) : la FAQ reste à portée pendant toute la lecture. */}
+      <div className="sticky bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <p className="text-base sm:text-lg">
+            <span className="font-semibold">{textes.bandeauQuestion}</span>{" "}
+            <span className="hidden text-muted-foreground sm:inline">{textes.bandeauReponse}</span>
+          </p>
+          <Link href={lienFaq} className={cn(buttonVariants(), "h-11 shrink-0 px-5 text-base font-semibold")}>
+            {textes.bandeauBouton}
           </Link>
         </div>
-      </section>
-
-      <section aria-labelledby="avis" className="flex flex-col gap-4">
-        <h2 id="avis" className="text-xl">
-          {textes.avisTitre}
-        </h2>
-        <ReviewsSummary institutionId={etablissement.id} programId={id} />
-      </section>
-    </div>
+      </div>
+    </>
   );
 }
 

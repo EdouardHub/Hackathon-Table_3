@@ -395,8 +395,9 @@ export const textesSocial = {
   formation: {
     titre: (formation: string, etablissement: string) => `${formation} · ${etablissement}`,
     introuvable: "Cette formation n’existe pas ou plus dans notre catalogue.",
-    voirFiche: "Voir la fiche de l’établissement",
-    voirFaq: "Questions et réponses sur cette formation",
+    bandeauQuestion: "Une question ?",
+    bandeauReponse: "Les étudiants vérifiés répondent.",
+    bandeauBouton: "Questions et réponses",
     officielsTitre: "Les chiffres officiels",
     places: "Places",
     candidats: "Candidats",
