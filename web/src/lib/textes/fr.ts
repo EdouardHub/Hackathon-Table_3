@@ -180,7 +180,8 @@ export const fr = {
         nom: "Par ordre alphabétique de l’intitulé.",
       },
     },
-    domaineBientot: "Le filtre par domaine arrive avec la classification des formations.",
+    domaineParMotsCles:
+      "Classification Onisep momentanément indisponible : le domaine est filtré d’après les mots de l’intitulé (résultats approximatifs).",
     vues: { label: "Type de résultats", formations: "Formations", etablissements: "Établissements" },
     compteFormations: (n: number) => (n <= 1 ? `${n} formation` : `${n.toLocaleString("fr-FR")} formations`),
     compteEtablissements: (n: number) => (n <= 1 ? `${n} établissement` : `${n.toLocaleString("fr-FR")} établissements`),

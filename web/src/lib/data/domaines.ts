@@ -56,6 +56,22 @@ export function groupeDuTag(tagId: string): IdDomaine | null {
   return GROUPE_PAR_TAG.get(tagId) ?? null;
 }
 
+/**
+ * Débuts de mots (sans accents) qui signalent un domaine dans un intitulé de formation. Secours seulement :
+ * quand les étiquettes ONISEP (C3) n'ont pas pu être lues, la recherche filtre un domaine par ces mots-clés
+ * plutôt que de tout afficher (critique impeccable du 28/11).
+ */
+export const MOTS_CLES_DOMAINE: Record<IdDomaine, string[]> = {
+  sante: ["sante", "soin", "infirm", "medec", "medic", "pharma", "kine", "paramedic", "sport", "staps", "social", "sociale", "educat"],
+  ingenierie: ["ingenie", "genie", "mecani", "electr", "industri", "batiment", "construction", "energ", "robot", "maintenance", "travaux"],
+  droit: ["droit", "juridi", "econom", "politi", "administration", "securite", "notari"],
+  commerce: ["commerc", "gestion", "management", "marketing", "vente", "comptab", "banque", "assurance", "immobili", "tourisme", "hotel", "restauration", "logistique", "transport", "business", "finance"],
+  sciences: ["science", "math", "physique", "chimie", "biolog", "agri", "agro", "environnement", "geolog", "animal", "statisti"],
+  lettres: ["lettre", "langue", "histoire", "geograph", "psycho", "sociolog", "philosoph", "anglais", "enseignement", "meef", "llcer", "lea"],
+  arts: ["art", "design", "audiovisuel", "cinema", "musique", "communication", "journalis", "graphi", "mode", "theatre", "photo", "animation"],
+  numerique: ["informati", "numerique", "web", "data", "donnees", "reseau", "cyber", "logiciel", "developpe", "digital", "multimedia"],
+};
+
 export function estIdDomaine(valeur: string): valeur is IdDomaine {
   return DOMAINES.some((d) => d.id === valeur);
 }

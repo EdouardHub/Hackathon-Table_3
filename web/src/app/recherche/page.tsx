@@ -41,7 +41,7 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
   const nomDomaine = DOMAINES.find((d) => d.id === criteres.domaine)?.nom;
   const titre = criteres.q
     ? textes.titre(criteres.q)
-    : nomDomaine && domaineDisponible
+    : nomDomaine
       ? textes.titreDomaine(nomDomaine)
       : textes.titreVide;
   const nombre = vueEtablissements ? totalEtablissements : totalFormations;

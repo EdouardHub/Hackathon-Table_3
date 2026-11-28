@@ -75,7 +75,7 @@ export function FiltresRecherche({ criteres, domaineDisponible }: { criteres: Cr
         <p id="filtre-domaine" className="w-28 shrink-0 pt-2 text-sm font-semibold text-muted-foreground">
           {textes.domaine}
         </p>
-        {domaineDisponible ? (
+        <div className="flex flex-col gap-1">
           <Pastilles
             labelledBy="filtre-domaine"
             elements={[
@@ -88,9 +88,11 @@ export function FiltresRecherche({ criteres, domaineDisponible }: { criteres: Cr
               })),
             ]}
           />
-        ) : (
-          <p className="pt-2 text-sm text-muted-foreground">{textes.domaineBientot}</p>
-        )}
+          {/* Secours : sans étiquettes ONISEP, le domaine choisi filtre par mots-clés de l'intitulé ; on le dit. */}
+          {!domaineDisponible && criteres.domaine && (
+            <p className="text-sm text-muted-foreground">{textes.domaineParMotsCles}</p>
+          )}
+        </div>
       </div>
     </div>
   );
