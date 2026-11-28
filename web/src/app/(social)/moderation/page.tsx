@@ -21,7 +21,7 @@ function lienContexte(s: Signalement): string {
   if ((s.targetType === "question" || s.targetType === "answer") && s.questionId) return `${base}/questions/${s.questionId}`;
   if (s.targetType === "review") return `${base}/avis`;
   if (s.targetType === "channel_message") return `${base}?onglet=canal`;
-  if (s.targetType === "private_message") return "/moderation";
+  if (s.targetType === "private_message" || s.targetType === "contact_request") return "/moderation";
   return base;
 }
 
