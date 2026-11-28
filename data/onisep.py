@@ -49,6 +49,10 @@ NIVEAU_MAX = 5  # au-delà (bac + 6 et plus : médecine, mastères…), hors pé
 TYPES_SPECIALISATION = {"mastère spécialisé", "Master of Science", "diplôme d'ingénieur spécialisé"}
 TYPES_SPECIALISES = {"specialized_master", "master_of_science", "specialized_engineering_degree"}
 
+# Q-REC-12 : niveau d'entrée d'un diplôme d'ingénieur que le calcul « sortie moins durée » donnerait faux. L'ESPCI
+# recrute après une prépa, mais sa fiche ONISEP compte 4 ans (3 ans d'école et une année de spécialisation).
+ENTREE_INGENIEUR_MANUELLE = {"onisep-af12355": 2}
+
 # Sigles ONISEP ambigus, précisés (« ENS » seul ne dit pas laquelle).
 SIGLES_ONISEP = {"0912423P": "ENS Paris-Saclay"}
 TYPES_MASTER = {"master", "Master of Science"}
@@ -152,8 +156,10 @@ def niveau_entree(p: dict) -> int | None:
     """Niveau minimal pour entrer, en années après le bac (C2 v1.2). Parcoursup : après le bac ; Mon Master : M1, après
     une licence ; spécialisation : niveau de sortie moins durée (mastère spécialisé bac + 6 en 1 an → bac + 5) ;
     master ONISEP d'1 an : c'est un M2, donc après un bac + 4 (T-DAT-20) ;
-    BTS, BUT, DN MADE, DEUST : après le bac ; licence pro : après un bac + 2 ; diplôme d'une ENS : après une prépa.
-    Le reste (licences et masters de l'ONISEP en 2 ans, diplômes d'ingénieur) est inconnu."""
+    BTS, BUT, DN MADE, DEUST : après le bac ; licence pro : après un bac + 2 ; diplôme d'une ENS : après une prépa ;
+    diplôme d'ingénieur de l'ONISEP : niveau de sortie moins durée (3 ans jusqu'à bac + 5 → après une prépa ; prépa
+    intégrée de 2 ans → après le bac ; Q-REC-12), sauf en 1 an (ambigu) et pour l'ESPCI (4 ans, mais après une prépa).
+    Le reste (licences et masters de l'ONISEP en 2 ans) est inconnu."""
     sortie, duree = p.get("level_after_bac"), p.get("duration_years")
     if p["id"].startswith("psup-"):
         e = 0
@@ -161,6 +167,10 @@ def niveau_entree(p: dict) -> int | None:
         e = 3
     elif p["degree_type"] in TYPES_SPECIALISES:
         e = int(sortie - float(duree)) if sortie is not None and duree else None
+    elif p["id"] in ENTREE_INGENIEUR_MANUELLE:
+        e = ENTREE_INGENIEUR_MANUELLE[p["id"]]
+    elif p["degree_type"] == "engineering_degree" and sortie is not None and duree and float(duree) > 1:
+        e = int(sortie - float(duree))
     elif p["degree_type"] == "master" and p["id"].startswith("onisep-") and sortie is not None and duree and float(duree) == 1:
         e = sortie - 1
     elif p["degree_type"] in ("bts", "but", "dn_made", "deust"):
