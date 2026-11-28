@@ -23,6 +23,7 @@ import {
 import { estIdDomaine } from "@/lib/data/domaines";
 import { estNiveau } from "@/lib/niveaux";
 import { rechercher } from "@/lib/data/recherche";
+import { CHIFFRES_PAR_TYPE, decrireFormations } from "./lib/chiffres";
 import { textesSocial } from "./textes";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -834,6 +835,52 @@ export async function retirerFormationPrecedente(id: string): Promise<void> {
   const supabase = await createClient();
   await supabase.from("previous_programs").delete().eq("id", id).eq("user_id", utilisateur.id);
   revalidatePath("/profil");
+}
+
+/* ---------- Chiffres des étudiants (D-SOC-09, idée D2) ---------- */
+
+export type EtatChiffres = { statut: "initial" } | { statut: "enregistre" } | { statut: "erreur"; message: string };
+
+/**
+ * Enregistre les réponses factuelles sur une formation (actuelle ou précédente). Une case vide efface
+ * la réponse. La base vérifie que la formation est bien la sienne (can_describe_program).
+ */
+export async function enregistrerChiffres(programId: string, _precedent: EtatChiffres, formData: FormData): Promise<EtatChiffres> {
+  const textes = textesSocial.chiffres;
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/connexion?suivant=/profil");
+  const formation = (await decrireFormations([programId])).get(programId);
+  if (!formation) return { statut: "erreur", message: textes.erreurBase };
+
+  const aGarder: { user_id: string; program_id: string; fact: string; value_num: number | null; value_choice: string | null }[] = [];
+  const aEffacer: string[] = [];
+  for (const question of CHIFFRES_PAR_TYPE[formation.type]) {
+    const brut = String(formData.get(question.cle) ?? "").trim().replace(",", ".");
+    if (!brut) {
+      aEffacer.push(question.cle);
+      continue;
+    }
+    if (question.type === "nombre") {
+      const valeur = Number(brut);
+      if (!Number.isFinite(valeur) || valeur < question.min || valeur > question.max) {
+        return { statut: "erreur", message: textes.erreurValeur(textes.questions[question.cle]) };
+      }
+      aGarder.push({ user_id: utilisateur.id, program_id: programId, fact: question.cle, value_num: valeur, value_choice: null });
+    } else if (question.options.includes(brut)) {
+      aGarder.push({ user_id: utilisateur.id, program_id: programId, fact: question.cle, value_num: null, value_choice: brut });
+    }
+  }
+
+  const supabase = await createClient();
+  if (aGarder.length > 0) {
+    const { error } = await supabase.from("student_facts").upsert(aGarder, { onConflict: "user_id,program_id,fact" });
+    if (error) return { statut: "erreur", message: textes.erreurBase };
+  }
+  if (aEffacer.length > 0) {
+    await supabase.from("student_facts").delete().eq("user_id", utilisateur.id).eq("program_id", programId).in("fact", aEffacer);
+  }
+  revalidatePath("/profil");
+  return { statut: "enregistre" };
 }
 
 /* ---------- Déconnexion ---------- */

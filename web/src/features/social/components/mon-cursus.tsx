@@ -1,8 +1,10 @@
-import { enregistrerCursus } from "../actions";
+import { enregistrerChiffres, enregistrerCursus } from "../actions";
 import { mesFormationsPrecedentes } from "../lib/anciens";
+import { CHIFFRES_PAR_TYPE, decrireFormations, mesChiffres } from "../lib/chiffres";
 import { GROUPES_NIVEAUX, anneesDePromo, formationsPourCursus, mesCursus, type FormationCursus } from "../lib/cursus";
 import { textesSocial } from "../textes";
 import { CursusPanel, type GroupeFormations } from "./cursus-panel";
+import { ChiffresFormation } from "./chiffres-formation";
 import { FormationsPrecedentes } from "./formations-precedentes";
 
 const textes = textesSocial.cursus;
@@ -31,10 +33,30 @@ export async function MonCursus() {
 
   const annees = anneesDePromo();
   const anneesDeSortie = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - i);
-  const [listes, precedentes] = await Promise.all([
+  const [listes, precedentes, reponses] = await Promise.all([
     Promise.all(cursus.map((c) => formationsPourCursus(c.institutionId))),
     mesFormationsPrecedentes(),
+    mesChiffres(),
   ]);
+  // Chiffres (D-SOC-09) : sur la formation actuelle déclarée et sur chaque formation précédente.
+  const aDecrire = cursus.flatMap((c) => [
+    ...(c.programId ? [c.programId] : []),
+    ...(precedentes.get(c.affiliationId) ?? []).map((p) => p.programId),
+  ]);
+  const formations = await decrireFormations(aDecrire);
+  const blocChiffres = (programId: string) => {
+    const f = formations.get(programId);
+    if (!f) return null;
+    return (
+      <ChiffresFormation
+        key={programId}
+        action={enregistrerChiffres.bind(null, programId)}
+        formation={`${f.nom} · ${f.etablissement}`}
+        questions={CHIFFRES_PAR_TYPE[f.type]}
+        valeurs={reponses.get(programId) ?? {}}
+      />
+    );
+  };
   return (
     <>
       {cursus.map((c, i) => (
@@ -48,6 +70,7 @@ export async function MonCursus() {
             annees={annees}
             valeurs={c}
           />
+          {c.programId && blocChiffres(c.programId)}
           {/* Formation précédente : « Où vont les anciens » (D-SOC-09). */}
           <FormationsPrecedentes
             affiliationId={c.affiliationId}
@@ -55,6 +78,7 @@ export async function MonCursus() {
             precedentes={precedentes.get(c.affiliationId) ?? []}
             annees={anneesDeSortie}
           />
+          {(precedentes.get(c.affiliationId) ?? []).map((p) => blocChiffres(p.programId))}
         </div>
       ))}
     </>
