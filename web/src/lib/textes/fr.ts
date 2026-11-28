@@ -58,8 +58,8 @@ export const fr = {
       diapo: (n: number, total: number) => `Diapositive ${n} sur ${total}`,
     },
     classement: {
-      surtitre: "Aucune école ne paie pour être ici",
-      titre: "Le classement, puis le tien",
+      surtitre: "Classé par ceux qui y étudient, pas par les écoles",
+      titre: "Notre classement, puis le tien personnalisé",
       intro:
         "Les formations les mieux notées par leurs propres étudiants, vérifiés par l’adresse e-mail de leur établissement. Et ton classement à toi, calculé pour ton projet.",
       titreListe: "Formations les mieux notées par leurs étudiants vérifiés",
