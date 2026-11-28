@@ -50,3 +50,7 @@ Dossier de Milyan : maquettes, croquis et photos de tableau qui décrivent les �
 | [accueil-piste-b.png](accueil-piste-b.png) | Accueil B | Deux portes de même poids : « Je sais ce que je cherche » et « Je ne sais pas encore » |
 | [accueil-piste-c.png](accueil-piste-c.png) | Accueil C | La conversation en vitrine : question de lycéen et réponses d'étudiants vérifiés en bulles |
 | [accueil-piste-d.png](accueil-piste-d.png) | Accueil D | La donnée d'abord : vrai nombre de formations, sources, domaines en liste typographique (nombres de la maquette fictifs) |
+| [classement-planche.png](classement-planche.png) | Accueil : à la place de « Explorer par domaine » | Le classement sans pub (2e pilier) : 3 propositions côte à côte (28/11, à choisir). Données fictives, marquées « Exemple » |
+| [classement-a.png](classement-a.png) | Classement A | Liste classée : rang, formation, note des étudiants vérifiés, nombre d'avis, filtrée par niveau |
+| [classement-b.png](classement-b.png) | Classement B | Quatre podiums, un par critère d'avis (ambiance, pédagogie, accompagnement, cadre de vie) |
+| [classement-c.png](classement-c.png) | Classement C | Classement des avis à gauche, entrée « Ton classement à toi » vers la recommandation à droite |
