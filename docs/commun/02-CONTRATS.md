@@ -391,7 +391,11 @@ bio           text            -- 200 caractères au plus, null = aucune
 
 -- v3.2 · lecture par un autre membre (security definer)
 public.member_infos(p_user uuid) returns table (current_level text, interests text[], bio text)
--- 1 ligne si l'appelant est connecté et que p_user est majeur ; 0 ligne sinon (sans dire pourquoi).
+-- Réservée aux connectés. 1 ligne pour un membre existant ; pour un compte de moins de 18 ans, les trois
+-- colonnes sont vides, exactement comme un profil non rempli (on ne révèle pas l'âge).
+public.member_badges(p_user uuid) returns table (institution_id text, kind text, institution_name text,
+  program_name text, level_label text, promo_year smallint, is_demo boolean)
+-- v3.2 · badges du membre dans tous ses établissements (mêmes colonnes et mêmes réglages que badges_for), lisible par tous.
 -- select * from public.member_infos('…uuid d''Hugo…');  → ('M1', '{dom.sciences,dom.informatique-internet}', 'En M1 à Rennes…')
 ```
 - **Maquette** : comptes de démo de `web/src/features/social/demo/demo.sql` (Léa candidate ; Hugo vérifié à l'Université de Rennes, M1 du master `mm-1701347rrjgm`, ce qui donne le badge « Étudiant vérifié · Université Rennes · Master … · M1 »), sur la base dev.
@@ -403,7 +407,7 @@ public.member_infos(p_user uuid) returns table (current_level text, interests te
   - v2.2 · 28/11 02h15 · Nassim (social) · `level` typé `NiveauCursus` (suggestion de Théau sur la #137), niveaux des études de santé et des DN MADE (remarque d'Edouard sur la #135). Rien ne casse : les valeurs possibles sont les mêmes, plus 13 nouvelles.
   - v3 · 28/11 05h10 · Nassim (social) · infos facultatives du profil (niveau actuel, domaines, présentation ; pas de ville), codées par front en renfort (PR #110, demande de Milyan) ; privées, hors de `public_profiles` (D-SOC-07, relecture de social). Ajout sans changement cassant : aucune interface existante ne change.
   - v3.1 · 28/11 08h15 · Nassim (social) · niveau actuel plus fin (lycée, puis liste du cursus) et 20 domaines ONISEP, 5 au plus ; codé par front en renfort (PR #195, migration `…070000` appliquée sur dev). Anciennes valeurs converties ou acceptées : rien ne casse.
-  - v3.2 · 28/11 08h15 · Nassim (social) · niveau, domaines et présentation visibles des membres connectés sur `/membres/[id]`, jamais pour un mineur (D-SOC-10) : fonction `member_infos`. Ajout sans changement cassant.
+  - v3.2 · 28/11 08h15 · Nassim (social) · niveau, domaines et présentation visibles des membres connectés sur `/membres/[id]`, jamais pour un mineur (D-SOC-10) : fonctions `member_infos` et `member_badges`. Ajout sans changement cassant.
 
 ### C7 · Composants et pages de social
 - Fournisseur : social · Consommateur : front · Statut : implémenté (`<ReviewsSummary>` et `<ReviewsList>` dans la PR #64) · Version : 1
