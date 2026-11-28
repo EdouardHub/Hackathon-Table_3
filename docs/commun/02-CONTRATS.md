@@ -13,7 +13,7 @@ Quatre Claude travaillent en parallèle sans se voir. Ils ne peuvent s'accorder 
 | ID | Contrat | Fournisseur | Consommateurs | Statut | Version |
 |---|---|---|---|---|---|
 | C1 | Établissement (et logo, photo) | data | reco, social, front | implémenté (v1.1 proposée : `institution_media`) | 1.1 |
-| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.2 proposée : niveau d'entrée, spécialisations) | 1.2 |
+| C2 | Formation (et insertion des diplômés) | data | reco, front, social | implémenté (v1.4 proposée : colonnes des filtres) | 1.4 |
 | C3 | Taxonomie (domaines, matières, métiers) | reco définit, data remplit | data, front, reco | implémenté (v1.1 proposée : métiers ONISEP) | 1.1 |
 | C4 | Domaines e-mail → établissement | data | social | validé et implémenté (v1.1 : sens de `audience`, domaines étudiants) | 1.1 |
 | C5 | API de recommandation | reco | front | implémenté (v1.2 proposée : `targetJobs` post-bac) | 1.2 |
@@ -124,7 +124,18 @@ create table public.programs (
   source             text not null,        -- 'parcoursup-2025', 'monmaster-2026', 'onisep'
   license            text not null,
   imported_at        date not null,
-  is_demo            boolean not null default false
+  is_demo            boolean not null default false,
+  -- v1.4 · filtres (chacun ne vaut que pour certains types : voir « Filtres par type » plus bas)
+  state_recognition  text,        -- national | visa | grade_licence | grade_master | engineering_cti | rncp | rncp_expired | school_certificate | university_diploma | local_course | private_label
+  is_state_recognized boolean,    -- filtre « Diplôme reconnu par l'État »
+  tuition_per_year_eur integer,   -- filtre « Coût maximal par an » : écrit par l'ONISEP, jamais calculé
+  tuition_year       smallint,
+  tuition_free_apprenticeship boolean,
+  tuition_text       text,        -- texte de l'ONISEP tel quel, à afficher
+  has_boarding       boolean,     -- filtre « Avec internat »
+  boarding_note      text,        -- texte de l'ONISEP tel quel
+  has_star_class     boolean,     -- filtre « Avec une classe étoilée » (prépas de 1re année)
+  star_classes       text[]       -- {MP*,PSI*}
 );
 ```
 - **Contenu** (27/11 18h, base dev) : 30 242 formations = 14 252 Parcoursup 2025 + 7 467 masters Mon Master 2026 + 8 523 formations ONISEP post-bac absentes de Parcoursup (écoles d'art, de cinéma, privées, santé… ; masters exclus pour éviter les doublons). Statistiques d'admission nulles pour les formations ONISEP.
@@ -164,11 +175,28 @@ create table public.program_outcomes (
   - Master ONISEP d'1 an : c'est un M2 (Mon Master ne recrute qu'en M1), donc `entry_level = 4` (28/11, aujourd'hui les 4 masters d'1 an des ENS).
   - M2 à entrée directe (T-DAT-20, chargés sur dev le 28/11 01h30) : 135 masters ONISEP d'1 an absents de Mon Master (Master ABC de l'ENSTIB…), en `degree_type = 'master'`, `admission_platform = 'direct'`, `entry_level = 4`. **Pour un consommateur** : un `master` en candidature `direct` n'est jamais une formation post-bac (reco l'exclut du post-bac, PR #129). Les masters ONISEP de 2 ans absents de Mon Master restent hors périmètre (doublons possibles).
   - Maquette : `data/sorties/programmes_specialisation_exemple.csv` (vraies lignes : un mastère spécialisé, un MSc, un ingénieur spécialisé, un BUT, un M1, le diplôme de l'ENS Rennes).
+- **v1.4 · Colonnes des filtres (proposée)** : migration `20261128061000_data_filtres.sql`, demandée par front (Milyan) pour remplacer les curseurs par des filtres (proposition « résultats utiles », `docs/equipe/data/proposition-resultats-utiles.md`). Ajout de colonnes, rien ne change pour les lecteurs actuels. Public ou privé et alternance existent déjà (`institutions.sector`, `programs.apprenticeship`).
+  - **Filtres par type** : un filtre n'a de sens que pour certains types de formation. Front ne l'affiche que si la liste de résultats en contient.
+
+| Filtre | Colonne | Pour quelles formations | Ailleurs |
+|---|---|---|---|
+| Diplôme reconnu par l'État | `is_state_recognized` (+ `state_recognition` pour le libellé) | écoles hors Parcoursup (`admission_platform = 'direct'` : art, cinéma, commerce, écoles privées) | Parcoursup et Mon Master : `national` quand la filière Parcoursup le garantit (licence, L.AS, PASS, BUT, BTS, IFSI, travail social) et pour les masters ; sinon `null` |
+| Coût maximal par an | `tuition_per_year_eur` (+ `tuition_text` à afficher) | écoles hors Parcoursup, surtout privées | `null` : le coût des formations publiques (droits d'inscription) n'est pas dans la base |
+| Avec internat | `has_boarding` (+ `boarding_note`) | prépas, BTS en lycée, écoles qui en ont un | rempli dès que l'ONISEP décrit l'hébergement du lieu |
+| Avec une classe étoilée | `has_star_class` (+ `star_classes`) | prépas de 1re année (MPSI, MP2I, PCSI, PTSI) | `null` |
+
+  - **Reconnaissance** : nature du diplôme selon l'ONISEP (`for_nature_du_certificat`), corrigée par le RNCP de France Compétences (Licence Ouverte) : un titre dont l'enregistrement a pris fin passe en `rncp_expired`, un label privé de la CGE avec un titre RNCP actif passe en `rncp`. `is_state_recognized` : `true` pour `national`, `visa`, `grade_licence`, `grade_master`, `engineering_cti`, `rncp` ; `false` pour `school_certificate`, `rncp_expired`, `university_diploma`, `local_course`, `private_label`. Libellés proposés pour front : « Diplôme national », « Diplôme visé par l'État », « Grade de licence », « Grade de master », « Titre d'ingénieur (CTI) », « Titre RNCP », « Titre RNCP expiré », « Certificat d'école, non reconnu par l'État », « Diplôme d'université », « Formation locale, sans diplôme national », « Label privé ».
+  - **Coût** : `tuition_per_year_eur` vient seulement d'un coût par an écrit par l'ONISEP (« 9650 euros par an »), du coût total d'une formation d'un an, ou d'une formation gratuite (0). **Jamais calculé** (choix d'Edouard) : sinon `null`, et `tuition_text` reste affichable. `tuition_year` est l'année écrite (« en 2026 »).
+  - **Internat** : `true` si l'ONISEP décrit un internat ouvert à cette formation, en lisant ses restrictions (« CPGE uniquement » vaut seulement pour une prépa, « sections de lycée uniquement » exclut le post-bac, « sauf BTS » exclut les BTS). Pour une prépa, `true` aussi dès qu'un admis est interne selon Parcoursup. `false` pour « sans hébergement » et « hébergement organisé hors établissement » (le texte reste dans `boarding_note`).
+  - **Classe étoilée** : classes de 2e année du même lycée (ministère, effectifs 2025-2026, `data/cpge.py`) dans la suite de la filière : MPSI → MP*, PSI* ; MP2I → MPI*, MP* ; PCSI → PC*, PSI* ; PTSI → PT*, PSI*.
+  - Contenu (construit le 28/11 vers 6h30, chargé après la relecture) : reconnaissance connue pour 27 197 formations, dont 9 094 des 9 126 formations hors Parcoursup ; parmi elles, **2 059 non reconnues par l'État** (1 332 certificats d'école, 292 labels privés sans titre RNCP actif, 163 DU, 142 titres RNCP expirés, 130 FCIL). Coût par an : 4 787 formations (médiane autour de 6 500 €). Internat : oui pour 5 334, non pour 16 731. Classe étoilée : 180 des 372 prépas scientifiques de 1re année. `null` pour la reconnaissance des prépas, des écoles d'ingénieurs et de commerce de Parcoursup et des « autres formations » de Parcoursup (lien Parcoursup ↔ ONISEP pas encore gardé).
+  - Maquette : `data/sorties/programs_filtres_exemple.csv` (vraies lignes : ESRA, AIS et ECV en cinéma et animation, La Fémis, Louis-Lumière, un titre RNCP expiré, les MPSI de Louis-le-Grand, Fermat et Orsay, un BTS dont l'internat exclut les BTS).
 - **Historique** :
   - v1 · 27/11 18h · Edouard (data) · première version implémentée : Parcoursup, ONISEP et Mon Master chargés sur dev ; règle de suppression des formations ajoutée après la relecture de la PR #27 de social.
   - v1.1 · 27/11 19h45 · Edouard (data) · ajout de `program_outcomes` (insertion InserSup des masters), format accepté par reco (Q-DAT-04) et déjà lu par front (PR #56) ; aucune colonne existante ne change.
   - v1.2, précision · 28/11 01h35 · Edouard (data) · `entry_level = 4` pour un master ONISEP d'1 an ; 135 M2 à entrée directe chargés après Q-DAT-08 (aucun champ ne change).
   - v1.2 · 27/11 22h45 · Edouard (data) · `entry_level` et trois types de spécialisation après un bac + 5 (question d'Edouard sur les diplômés d'école d'ingénieur ou d'architecture) ; à adapter par front avant le chargement (libellés).
+  - v1.4 · 28/11 06h30 · Edouard (data) · colonnes des filtres (reconnaissance, coût par an, internat, classe étoilée), demandées par front ; chaque filtre ne vaut que pour certains types (D-DAT-07). La v1.3 (PR #161) est indépendante.
 
 ### C3 · Taxonomie
 - Définition : reco · Remplissage : data · Consommateurs : data, front (filtres), reco (score, questionnaire) · Statut : v1 implémenté ; v1.1 (métiers ONISEP) proposée, relecture de data demandée · Version : 1.1
