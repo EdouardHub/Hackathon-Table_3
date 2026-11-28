@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DemoBadge } from "@/components/accueil/demo-badge";
 import { SourceDonnees } from "@/components/etablissement/source-donnees";
 import { OngletsSoulignes } from "@/components/navigation/onglets";
@@ -34,8 +35,10 @@ function lireCriteres(params: Record<string, string | string[] | undefined>): Cr
 
 export default async function RecherchePage({ searchParams }: PageProps<"/recherche">) {
   const criteres = lireCriteres(await searchParams);
-  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo, motsAjoutes } =
+  const { formations, etablissements, totalFormations, totalEtablissements, domaineDisponible, isDemo, motsAjoutes, totalSansNiveau } =
     await rechercher(criteres);
+  // Formations que le niveau choisi écarte : on le dit, avec un lien pour tout voir (critique impeccable, P1).
+  const masquees = totalSansNiveau === null ? 0 : totalSansNiveau - totalFormations;
 
   const vueEtablissements = criteres.type === "ecole";
   const nomDomaine = DOMAINES.find((d) => d.id === criteres.domaine)?.nom;
@@ -76,6 +79,15 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
         <p role="status" className="text-sm text-muted-foreground">
           {vueEtablissements ? textes.compteEtablissements(nombre) : textes.formationsCorrespondantes(nombre)}
           {affiches < nombre && ` · ${textes.premiers(affiches)}`}
+          {masquees > 0 && !vueEtablissements && (
+            <>
+              <br />
+              {textes.masquees(masquees)} ·{" "}
+              <Link href={urlRecherche(criteres, { niveau: null })} className="font-semibold text-primary underline underline-offset-4">
+                {textes.toutVoir}
+              </Link>
+            </>
+          )}
           {motsAjoutes.length > 0 && (
             <>
               <br />
