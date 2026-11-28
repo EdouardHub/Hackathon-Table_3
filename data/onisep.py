@@ -53,10 +53,10 @@ TYPES_SPECIALISES = {"specialized_master", "master_of_science", "specialized_eng
 SIGLES_ONISEP = {"0912423P": "ENS Paris-Saclay"}
 TYPES_MASTER = {"master", "Master of Science"}
 
-# T-DAT-20 : M2 à entrée directe (masters ONISEP d'1 an). Prêts, mais désactivés : le parcours post-bac de reco prend
-# toutes les formations en candidature directe, il les proposerait à un lycéen. À passer à True quand reco exclut
-# `degree_type = 'master'` du post-bac et lit ces M2 dans le parcours master (Q-DAT-08).
-M2_DIRECTS_ACTIFS = False
+# T-DAT-20 : M2 à entrée directe (masters ONISEP d'1 an). Activés le 28/11 : reco exclut `degree_type = 'master'` du
+# post-bac et les propose aux profils bac + 4 et bac + 5 (Q-DAT-08, PR #129 de reco). Ne pas réactiver sans
+# cette exclusion : le post-bac de reco prend toute la candidature directe.
+M2_DIRECTS_ACTIFS = True
 
 TYPES_DIPLOME_ONISEP = {
     "master": "master",
