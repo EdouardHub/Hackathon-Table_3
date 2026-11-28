@@ -41,7 +41,14 @@ insert into demo_comptes values
   ('de000000-0000-4000-8000-000000000006', 'theo.demo@example.com',   'Theo-M1',    '2002-04-08', 'bleu',      'sport'),
   ('de000000-0000-4000-8000-000000000007', 'sarah.demo@example.com',  'Sarah.L3',   '2004-07-22', 'jaune',     null),
   ('de000000-0000-4000-8000-000000000008', 'nolan.demo@example.com',  'Nolan_eco',  '2003-02-15', 'gris',      'monde'),
-  ('de000000-0000-4000-8000-000000000009', 'maeva.demo@example.com',  'Maeva.L3',   '2004-10-03', 'rose',      'musique');
+  ('de000000-0000-4000-8000-000000000009', 'maeva.demo@example.com',  'Maeva.L3',   '2004-10-03', 'rose',      'musique'),
+  -- Étudiants de l'ENSAI, anciens d'une MPSI de Rennes ou d'un BUT de Vannes (« Où vont les anciens », D-SOC-09).
+  ('de000000-0000-4000-8000-000000000010', 'jules.demo@example.com',  'Jules.1A',   '2005-05-14', 'bleu',      'science'),
+  ('de000000-0000-4000-8000-000000000011', 'clara.demo@example.com',  'Clara.2A',   '2004-08-02', 'violet',    'livre'),
+  ('de000000-0000-4000-8000-000000000012', 'malo.demo@example.com',   'Malo_3A',    '2003-12-19', 'vert',      null),
+  ('de000000-0000-4000-8000-000000000013', 'ambre.demo@example.com',  'Ambre.1A',   '2004-03-27', 'orange',    'code'),
+  ('de000000-0000-4000-8000-000000000014', 'kylian.demo@example.com', 'Kylian_2A',  '2003-09-08', 'turquoise', 'sport'),
+  ('de000000-0000-4000-8000-000000000015', 'sacha.demo@example.com',  'Sacha.1A',   '2004-11-11', 'rose',      'monde');
 
 -- 1. Remise à zéro. La suppression du compte efface en cascade identité, profil, affiliations,
 --    questions, réponses et avis de démo.
@@ -83,7 +90,8 @@ end;
 $$;
 
 -- 4. Affiliations. Léa : vérifiée à Rennes 2 (sa licence), donc « Candidat » dans l'espace du master.
---    Hugo et 4 autres : vérifiés à l'Université de Rennes, dans le master. Sarah, Nolan, Maëva : aucune.
+--    Hugo et 4 autres : vérifiés à l'Université de Rennes, dans le master. Jules et 5 autres : vérifiés à
+--    l'ENSAI (élèves ingénieurs). Sarah, Nolan, Maëva : aucune.
 insert into public.affiliations
   (user_id, institution_id, program_id, level_label, verification_status, verified_email_domain, verified_at, is_demo)
 values
@@ -92,7 +100,13 @@ values
   ('de000000-0000-4000-8000-000000000003', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
   ('de000000-0000-4000-8000-000000000004', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
   ('de000000-0000-4000-8000-000000000005', 'uai-0353074b', 'mm-1701347rrjgm', 'M2', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
-  ('de000000-0000-4000-8000-000000000006', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'etudiant.univ-rennes.fr', now(), true);
+  ('de000000-0000-4000-8000-000000000006', 'uai-0353074b', 'mm-1701347rrjgm', 'M1', 'email_verified', 'etudiant.univ-rennes.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000010', 'ror-00k206f19', 'onisep-af75513',  '1A', 'email_verified', 'eleve.ensai.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000011', 'ror-00k206f19', 'onisep-af75513',  '2A', 'email_verified', 'eleve.ensai.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000012', 'ror-00k206f19', 'onisep-af75513',  '3A', 'email_verified', 'eleve.ensai.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000013', 'ror-00k206f19', 'onisep-af75513',  '1A', 'email_verified', 'eleve.ensai.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000014', 'ror-00k206f19', 'onisep-af75513',  '2A', 'email_verified', 'eleve.ensai.fr', now(), true),
+  ('de000000-0000-4000-8000-000000000015', 'ror-00k206f19', 'onisep-af75513',  '1A', 'email_verified', 'eleve.ensai.fr', now(), true);
 
 -- 5. Trois questions de candidats sur le master, déjà répondues par des étudiants vérifiés.
 with q as (
@@ -146,6 +160,36 @@ begin
     raise notice 'Avis de démo : %', (select count(*) from public.reviews where is_demo and institution_id = 'uai-0353074b');
   else
     raise notice 'Avis de démo : table reviews absente (PR #64). Relancer ce script après sa fusion.';
+  end if;
+end;
+$$;
+
+-- 8. « Où vont les anciens » (D-SOC-09) : formations précédentes des étudiants de démo, si la migration
+--    est appliquée. La licence MIASHS de Rennes 2 (celle de Léa) envoie 3 anciens au master de Rennes ;
+--    la MPSI du lycée Chateaubriand et le BUT Science des données de Vannes envoient chacun 3 anciens
+--    à l'ENSAI (et le BUT, 2 au master de Rennes, regroupés dans « ailleurs »).
+do $$
+begin
+  if to_regclass('public.previous_programs') is not null then
+    insert into public.previous_programs (user_id, affiliation_id, program_id, exit_year, is_demo)
+    select a.user_id, a.id, v.formation, v.sortie, true
+    from (values
+      ('de000000-0000-4000-8000-000000000002'::uuid, 'psup-4755', 2025),
+      ('de000000-0000-4000-8000-000000000004'::uuid, 'psup-4755', 2025),
+      ('de000000-0000-4000-8000-000000000006'::uuid, 'psup-4755', 2025),
+      ('de000000-0000-4000-8000-000000000003'::uuid, 'psup-6468', 2023),
+      ('de000000-0000-4000-8000-000000000005'::uuid, 'psup-6468', 2023),
+      ('de000000-0000-4000-8000-000000000010'::uuid, 'psup-4671', 2025),
+      ('de000000-0000-4000-8000-000000000011'::uuid, 'psup-4671', 2024),
+      ('de000000-0000-4000-8000-000000000012'::uuid, 'psup-4671', 2023),
+      ('de000000-0000-4000-8000-000000000013'::uuid, 'psup-6468', 2025),
+      ('de000000-0000-4000-8000-000000000014'::uuid, 'psup-6468', 2024),
+      ('de000000-0000-4000-8000-000000000015'::uuid, 'psup-6468', 2025)
+    ) as v(compte, formation, sortie)
+    join public.affiliations a on a.user_id = v.compte;
+    raise notice 'Formations précédentes de démo : %', (select count(*) from public.previous_programs where is_demo);
+  else
+    raise notice 'Formations précédentes absentes (migration *_social_anciens). Relancer ce script après sa fusion.';
   end if;
 end;
 $$;
