@@ -18,13 +18,39 @@ export const recoTextes = {
     plusieursChoix: "Plusieurs choix possibles.",
     jusquA: (max: number) => `Jusqu'à ${max} choix.`,
     lectureFormation: "Lecture de ta formation…",
-    suggere: "suggéré",
+    suggere: "Suggéré",
     rechercheMetiers: "Recherche des métiers…",
     metiersOnisep: "Métiers de la liste officielle de l'ONISEP, choisis d'après tes centres d'intérêt.",
     aucunMetier: "Pas de métier ONISEP trouvé pour tes choix : indique plutôt une famille de métiers.",
     suggestionsDapres: (formation: string) =>
       `En tête de liste : nos suggestions d'après « ${formation} ». Coche celles qui te correspondent.`,
+    suggestionsFormation: "Formations du catalogue",
     provisoire: "Liste provisoire : elle sera remplacée par la liste complète des domaines et métiers (ONISEP).",
+  },
+  /** Carte « Ton profil, en direct » à côté des questions (présentation 3 de front, schemas/questionnaire-3.png). */
+  profil: {
+    titre: "Ton profil, en direct",
+    resumeMobile: "Ton profil",
+    enCours: "En cours",
+    aVenir: "À venir",
+    sansPreference: "Sans préférence",
+    modifier: (section: string) => `Modifier : ${section}`,
+    sections: {
+      level: "Niveau",
+      bacType: "Bac",
+      specialties: "Spécialités",
+      interestDomains: "Domaines",
+      favoriteSubjects: "Ce qui te plaît",
+      currentProgram: "Formation actuelle",
+      disciplines: "Domaines étudiés",
+      specialization: "À approfondir",
+      targetJobs: "Métiers",
+      pathways: "Voies envisagées",
+      orientation: "Après tes études",
+      format: "Préférences",
+      project: "Projet",
+    },
+    alternance: { yes: "En alternance", no: "Sans alternance" },
   },
   questions: {
     level: {
@@ -39,6 +65,7 @@ export const recoTextes = {
     currentProgram: {
       titre: "Quelle formation suis-tu en ce moment ?",
       exemple: "Ex. : licence de mathématiques, 3e année",
+      aide: "Tape le nom de ta formation ou de ton école : on te propose celles du catalogue. Tu peux aussi l'écrire à ta façon.",
     },
     disciplines: { titre: "Dans quels domaines as-tu étudié ?" },
     specialization: { titre: "Que veux-tu approfondir ?" },
@@ -97,7 +124,7 @@ export const recoTextes = {
     elargi: "Pour te proposer assez de formations, on a élargi :",
     score: (pourcentage: number) => `${pourcentage} % de correspondance`,
     annees: (nombre: number) => (nombre > 1 ? `${nombre} ans` : `${nombre} an`),
-    rang: (numero: number) => `n° ${numero}`,
+    rang: (numero: number) => `N° ${numero}`,
     nonRenseigne: "Non renseigné (ni bonus ni pénalité) :",
     voirEtablissement: "Voir l'établissement",
     modifier: "Modifier mes réponses",
@@ -110,7 +137,7 @@ export const recoTextes = {
     aussiDans: (nombre: number) =>
       nombre > 1 ? `Aussi proposée dans ${nombre} autres établissements` : "Aussi proposée dans 1 autre établissement",
     etAutres: (nombre: number) => `Et ${nombre} autres établissements, non affichés.`,
-    tauxAcces: (valeur: string) => `taux d'accès ${valeur} %`,
+    tauxAcces: (valeur: string) => `Taux d'accès ${valeur} %`,
   },
   criteres: {
     fit: "adéquation au projet",

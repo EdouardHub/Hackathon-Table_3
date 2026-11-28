@@ -23,7 +23,7 @@ export default async function OrientationPage({ searchParams }: OrientationPageP
   const user = await getCurrentUser();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 md:py-16">
+    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 md:py-16">
       <OrientationWizard
         initialProject={initialProject}
         suggestedTrack={trackFromNiveau(niveau)}

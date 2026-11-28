@@ -81,7 +81,7 @@ export default async function ResultatsPage({ searchParams }: ResultatsPageProps
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 md:py-16">
-      <h1 className="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl">{t.titre}</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{t.titre}</h1>
       <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">{t.intro}</p>
       <div className="mt-10">
         <RecoResultsView response={response} reviews={reviews} />
