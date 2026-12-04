@@ -1,59 +1,65 @@
 # What'Sup · réseau social d'orientation étudiante
 
-*README tenu par le rôle front (Milyan). Nom choisi par l'équipe le 27/11 (D-EQ-06).*
+Application web créée en 36 heures par quatre étudiants de l'ENSAI, au hackathon Nightshift organisé par Sevel Labs (association de l'ENSAI), les 27 et 28 novembre 2026.
 
-Choisir ses études, c'est aujourd'hui lire des sites qui cherchent à vendre leur établissement. Notre application rassemble au même endroit les informations sur les formations et met les futurs étudiants en relation directe avec des étudiants actuels vérifiés. Un élève décrit ce qu'il aime et ce qu'il vise, il reçoit des formations réelles qui y correspondent, puis il pose ses questions à ceux qui y sont déjà.
+Un élève indique son niveau, ses goûts et son projet. What'Sup lui recommande des formations réelles, avec les chiffres officiels de chacune et leur source. Il le met ensuite en relation avec des étudiants vérifiés qui suivent déjà ces formations.
 
-→ Vision complète et parcours de démo : [docs/commun/00-VISION.md](docs/commun/00-VISION.md)
+**Vidéo de démonstration** : [docs/demo/whatsup-demo.mp4](docs/demo/whatsup-demo.mp4) (1 min 26, sans son). Le contenu social qu'on y voit vient de comptes d'exemple, marqués « Exemple » dans l'application.
 
-## Équipe (ENSAI)
-| Rôle | Membre |
+<table>
+<tr>
+<td width="33%"><img src="docs/demo/questionnaire.png" alt="Questionnaire d'orientation"></td>
+<td width="33%"><img src="docs/demo/resultats.png" alt="Formations recommandées"></td>
+<td width="33%"><img src="docs/demo/canal.png" alt="Canal d'un établissement"></td>
+</tr>
+<tr>
+<td>Le questionnaire : niveau, domaines, métier visé.</td>
+<td>Les formations recommandées, chaque chiffre avec sa source.</td>
+<td>Le canal d'un établissement : un étudiant vérifié répond en direct.</td>
+</tr>
+</table>
+
+## Ce que fait l'application
+- **Recommandation.** L'élève répond à quelques questions, puis décrit son projet avec ses mots. Un modèle de langage (Qwen, hébergé sur le SSP Cloud de l'ENSAI) interprète sa phrase et explique chaque résultat. Il choisit seulement parmi les formations de la base : il n'en invente aucune.
+- **Données officielles.** 30 871 formations et 5 870 établissements, issus de Parcoursup, de Mon Master, de l'ONISEP et du ministère. Chaque chiffre affiché cite sa source.
+- **Échanges avec des étudiants vérifiés.** Un étudiant s'inscrit avec l'adresse e-mail de son établissement, ce qui lui donne le badge « vérifié ». Chaque établissement a son canal de discussion en temps réel, avec signalement et modération.
+
+## Équipe
+| Membre | Rôle |
 |---|---|
-| Données : référentiel des établissements et des formations | Edouard (@EdouardHub) |
-| Recommandation et IA | @theauclt |
-| Social : comptes, vérification, canaux, modération | Nassim (@NassimTahri) |
-| Interface et intégration | Milyan (@Milyanvk) |
+| Edouard (@EdouardHub) | Données : référentiel des formations et des établissements ; conception de l'organisation entre les quatre Claude Code ; présentation au jury |
+| @theauclt | Recommandation et IA |
+| Nassim (@NassimTahri) | Social : comptes, vérification, canaux, modération ; animation de l'équipe |
+| Milyan (@Milyanvk) | Interface et intégration |
 
-## Stack
-Next.js 16 (App Router, TypeScript, Tailwind 4, shadcn/ui) · Supabase (Postgres, Auth, Realtime, pgvector) · LLM Qwen du SSP Cloud de l'ENSAI (D-REC-01) · Python pour le pipeline de données. L'application tourne **en local**, sans déploiement (D-FRT-02). Détails : [docs/commun/01-ARCHITECTURE.md](docs/commun/01-ARCHITECTURE.md).
+## Organisation : quatre membres, quatre Claude Code
+Chaque membre travaillait avec son propre assistant Claude Code, sur le même dépôt. Pour que les quatre restent cohérents pendant 36 heures, Edouard a conçu des règles écrites et des garde-fous automatiques : règles communes, documentation partagée, skills, hooks et flux Git. La CI a été mise en place par Milyan.
+
+| Où | Quoi |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Règles communes, lues par chaque Claude à chaque session |
+| [docs/commun/](docs/commun/) | Vision, architecture, 9 contrats d'interface entre rôles, planning, journal de 36 décisions, flux Git |
+| [docs/equipe/](docs/equipe/) | Un fichier par rôle (mission, état, tâches, questions), avec un seul rédacteur chacun |
+| [.claude/skills/](.claude/skills/) | `/demarrage` (prise en main d'un rôle), `/debut` et `/fin` (routines de session), `/question` (question à un autre rôle), `/contrat` (modifier une interface partagée), `/point` (tableau de bord de l'équipe) |
+| [.claude/hooks/](.claude/hooks/) | Rappel en début de session ; blocage du push sur `main` et du push forcé |
+| [.github/](.github/) | CI (lint, typage, build) obligatoire avant fusion ; relecture par un autre membre pour les fichiers partagés (`CODEOWNERS`) |
+
+Résultat : **214 pull requests fusionnées** pendant le hackathon.
+
+## Données
+Le référentiel est construit en Python ([data/](data/)) à partir de sources publiques, puis chargé dans PostgreSQL (Supabase). Il contient les 245 établissements de la liste du ministère.
+
+Sources : Parcoursup 2025, Mon Master 2026, InserSup, RNCP et données du ministère, sous Licence Ouverte v2.0 ; ONISEP, sous licence ODbL 1.0. **Source : Onisep.** Les tables dérivées des données de l'ONISEP restent sous ODbL 1.0. Détail des sources et des choix : [docs/equipe/data.md](docs/equipe/data.md).
+
+## Stack technique
+Next.js 16 (App Router, TypeScript, Tailwind 4, shadcn/ui) · Supabase (Postgres, Auth, Realtime, pgvector) · modèle Qwen du SSP Cloud de l'ENSAI · Python pour les données. Détails : [docs/commun/01-ARCHITECTURE.md](docs/commun/01-ARCHITECTURE.md).
 
 ## Lancer l'application en local
+L'application n'est pas déployée : elle tourne en local.
 ```bash
 cd web
 npm install
-cp .env.example .env.local   # puis remplir : clés Supabase (Project Settings > API) et LLM du SSP Cloud
+cp .env.example .env.local   # puis remplir : clés Supabase et accès au modèle de langage
 npm run dev                  # http://localhost:3000
 ```
-Sans clés Supabase, l'application s'affiche quand même, sur des données de démonstration marquées « Exemple ».
-Avant chaque push : `npm run lint && npm run typecheck && npm run build` (c'est ce que vérifie la CI).
-Schéma de la base : migrations dans [supabase/migrations/](supabase/migrations/), appliquées sur le projet Supabase « dev ».
-
-## Pages
-| Page | Rôle | Contenu |
-|---|---|---|
-| `/` | front | Accueil « recherche d'abord » : niveau, recherche, stories, domaines, questions, parcours |
-| `/recherche` | front | Formations et établissements, filtres par niveau et par domaine |
-| `/etablissements/[id]` | front | Fiche : onglets École (avis), Formations, Social |
-| `/orientation`, `/resultats` | reco | Questionnaire et formations recommandées (résultats réservés aux comptes) |
-| `/connexion`, `/profil`, `/social/[id]` | social | Compte, vérification, FAQ, questions-réponses, canal |
-
-Liste complète des URL et de leurs paramètres : contrat C9 dans [docs/commun/02-CONTRATS.md](docs/commun/02-CONTRATS.md). Règles de design communes : [web/DESIGN.md](web/DESIGN.md).
-
-## Démarrage pour un membre de l'équipe (5 min)
-1. Installer [Claude Code](https://claude.com/claude-code) et `gh` (`brew install gh` ou `winget install GitHub.cli`), puis `gh auth login`.
-2. Cloner : `gh repo clone EdouardHub/Hackathon-Table_3 && cd Hackathon-Table_3`
-3. Lancer `claude` dans le dossier et accepter de faire confiance au projet : cela active les hooks de l'équipe.
-4. Taper `/demarrage`. Ton Claude te demande ton rôle, te fait lire la doc et mène l'entretien de cadrage.
-5. Ensuite, à chaque session : `/debut` en arrivant (le hook le rappelle), `/fin` en partant.
-
-## Organisation : comment l'équipe travaille
-| Où | Quoi |
-|---|---|
-| [CLAUDE.md](CLAUDE.md) | Règles communes, lues automatiquement par chaque Claude |
-| [docs/commun/](docs/commun/) | Vision, architecture, contrats d'interface, planning, décisions, flux Git |
-| [docs/equipe/](docs/equipe/) | Un fichier par rôle (mission, état, tâches, questions), un seul rédacteur chacun |
-| [.claude/skills/](.claude/skills/) | Commandes `/demarrage`, `/debut`, `/fin`, `/question`, `/contrat`, `/point` |
-| [.claude/hooks/](.claude/hooks/) | Rappel automatique en début de session ; blocage du push direct sur `main` et du force-push |
-
-## Données
-Sources et licences : [docs/equipe/data.md](docs/equipe/data.md) *(à compléter au fil des imports)*.
+Sans clés Supabase, l'application s'affiche quand même, sur des données d'exemple. Schéma de la base : [supabase/migrations/](supabase/migrations/). Liste des pages et de leurs paramètres : contrat C9 dans [docs/commun/02-CONTRATS.md](docs/commun/02-CONTRATS.md).
