@@ -27,13 +27,13 @@ Un élève indique son niveau, ses goûts et son projet. What'Sup lui recommande
 ## Équipe
 | Membre | Rôle |
 |---|---|
-| Edouard (@EdouardHub) | Données : référentiel des formations et des établissements ; présentation au jury |
+| Edouard (@EdouardHub) | Données : référentiel des formations et des établissements ; conception de l'organisation entre les quatre Claude Code ; présentation au jury |
 | @theauclt | Recommandation et IA |
 | Nassim (@NassimTahri) | Social : comptes, vérification, canaux, modération ; animation de l'équipe |
 | Milyan (@Milyanvk) | Interface et intégration |
 
 ## Organisation : quatre membres, quatre Claude Code
-Chaque membre travaillait avec son propre assistant Claude Code, sur le même dépôt. Pour que les quatre restent cohérents pendant 36 heures, l'équipe s'est donné des règles écrites et des garde-fous automatiques.
+Chaque membre travaillait avec son propre assistant Claude Code, sur le même dépôt. Pour que les quatre restent cohérents pendant 36 heures, Edouard a conçu des règles écrites et des garde-fous automatiques : règles communes, documentation partagée, skills, hooks et flux Git. La CI a été mise en place par Milyan.
 
 | Où | Quoi |
 |---|---|
